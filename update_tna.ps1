@@ -71,9 +71,18 @@ if ($cmd) { $pm2 = $cmd.Source } elseif (Test-Path "$env:APPDATA\npm\pm2.cmd") {
 if (-not $pm2) { Stop-Here 'pm2 was not found for this Windows user. Restart the app by hand, or run this as the user that runs pm2.' }
 $daemons = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'pm2[\\/]lib[\\/]Daemon\.js' })
 if ($daemons.Count -eq 0) { Stop-Here 'pm2 is not running (no pm2 daemon). This script never starts pm2 by itself - start the app the normal way first.' }
-if ($daemons.Count -gt 1) { Stop-Here "There are $($daemons.Count) pm2 daemons running (a wrong window was used before). Fix that first: keep the one that runs the app." }
+# Left-over pm2 daemons from wrong windows sit idle (no apps under them) - they are ignored. The one that RUNS apps is the real pm2.
+$nodeKids = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue)
+$busy = @($daemons | Where-Object { $dpid = $_.ProcessId; @($nodeKids | Where-Object { $_.ParentProcessId -eq $dpid }).Count -gt 0 })
+if ($busy.Count -eq 0) { Stop-Here "No pm2 daemon is running any app ($($daemons.Count) idle). Start the app the normal way first." }
+if ($busy.Count -gt 1) {
+    $busy | ForEach-Object { $dpid = $_.ProcessId; Say ("   pm2 daemon pid $dpid started $($_.CreationDate) runs " + @($nodeKids | Where-Object { $_.ParentProcessId -eq $dpid }).Count + ' app process(es)') 'Yellow' }
+    Stop-Here "$($busy.Count) pm2 daemons are each running apps (a wrong window started a second pm2). Fix that first - ask Claude."
+}
+$daemon = $busy[0]
+if ($daemons.Count -gt 1) { Say "pm2: daemon pid $($daemon.ProcessId) runs the apps; $($daemons.Count - 1) idle left-over daemon(s) ignored" 'DarkGray' }
 if (-not $isAdmin) {
-    $dp = Get-Process -Id $daemons[0].ProcessId -ErrorAction SilentlyContinue
+    $dp = Get-Process -Id $daemon.ProcessId -ErrorAction SilentlyContinue
     if ($dp -and -not $dp.Path) { Stop-Here 'pm2 on this server runs as administrator. Open PowerShell with "Run as administrator" and run the line again.' }
 }
 # small node helpers live in temp files (Windows PowerShell 5.1 strips double quotes from inline node -e code)
@@ -94,6 +103,8 @@ if ($mine.Count -ne 1) {
 $p0 = $mine[0]; $name = $p0.Name
 Say "pm2 app: $name   status $($p0.Status), pid $($p0.Pid)"
 if ($p0.Status -ne 'online') { Stop-Here "$name is '$($p0.Status)' right now, not online. Look at it first (pm2 logs $name)." }
+$appParent = (Get-CimInstance Win32_Process -Filter "ProcessId=$($p0.Pid)" -ErrorAction SilentlyContinue).ParentProcessId
+if ($appParent -ne $daemon.ProcessId) { Stop-Here "$name (pid $($p0.Pid)) is not run by the pm2 daemon this window talks to (pid $($daemon.ProcessId)). Wrong window? Ask Claude." }
 $oldPorts = @(Get-NetTCPConnection -State Listen -OwningProcess $p0.Pid -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort -Unique | Sort-Object)
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 function Get-HttpCode([int]$port) {
