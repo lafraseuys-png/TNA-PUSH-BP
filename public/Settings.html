@@ -5,9 +5,9 @@
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
     <script src="tna_loader.js?v=1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261113b"></script>
+    <script src="tna_session.js?v=20261201ld1"></script>
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
-    <script src="tna_demo.js?v=20261020a"></script>
+    <script src="tna_demo.js?v=20261201mt1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Company Settings</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -31,11 +31,16 @@
     <link rel="stylesheet" href="/css/styles.css?v=1.0.11">
     <link rel="stylesheet" href="/vendor/cdnjs/font-awesome/6.4.0/css/all.min.css">
     <!-- 2026-11-23 Audit Trail styles (both looks; folded in from company_audit.js) -->
-    <link rel="stylesheet" href="/css/company_audit.css?v=20261123a">
+    <link rel="stylesheet" href="/css/company_audit.css?v=20261128rf1">
     <!-- 2026-11-23 the new Create / Edit User pop-up ("Try new", js/ua_user_v2.js) - only under .uav2, so nothing changes until someone presses Try new -->
-    <link rel="stylesheet" href="/css/ua_user_v2.css?v=20261124a">
-    <!-- 2026-11-24 Connectivity > Legacy Systems: the PaySpace sheet (payroll_connections.js) -->
-    <link rel="stylesheet" href="/css/payspace_sheet.css?v=20261124f">
+    <link rel="stylesheet" href="/css/ua_user_v2.css?v=20261126h">
+    <!-- 2026-11-26 the shared filter bar (floating card + navy Filters button with count badge + arrow) - User Access -->
+    <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261126h">
+    <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a"><!-- 2026-11-26 drag pop-ups by their heading (lesson 4) -->
+    <!-- 2026-11-26 the date range picker (tna-ui-design lesson 1) - Mobile Transactions -->
+    <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
+    <!-- 2026-11-24 Connectivity > Payroll Systems (was Legacy Systems): the PaySpace sheet (payroll_connections.js) -->
+    <link rel="stylesheet" href="/css/payspace_sheet.css?v=20261127b">
    <link rel="stylesheet" href="/vendor/npm/leaflet@1.9.4/dist/leaflet.css" />
     <script src="/vendor/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     
@@ -207,6 +212,19 @@
         td:last-child [data-tooltip]:last-child:hover::before {
             transform: translateX(0) translateY(0);
         }
+        /* 2026-11-30 (Jarod: "hovering over the edit button hides the writing behind the column header"): the FIRST row's buttons show
+           their tip below - above them the pinned column headings cover it. The other rows keep the tip above. */
+        tbody tr:first-child td [data-tooltip]::before { bottom: auto; top: 125%; }
+        tbody tr:first-child td [data-tooltip]::after { bottom: auto; top: calc(125% - 5px); border-color: transparent transparent rgba(15, 23, 42, 0.85) transparent; }
+        body.dark-mode tbody tr:first-child td [data-tooltip]::after { border-color: transparent transparent rgba(255, 255, 255, 0.95) transparent; }
+        /* 2026-11-30 (Jarod, Company Entities: "the popup for hovering over the item is wrong"): a list with ONE row (first = last) put the
+           tip below the row, where the list box cut it off. The Actions column's tips in the first row show to the LEFT of the button,
+           inside the row - never under the headings, never past the bottom of the list. */
+        tbody tr:first-child td:last-child [data-tooltip]::before { bottom: auto; top: 50%; left: auto; right: calc(100% + 8px); transform: translateY(-50%) translateX(5px); }
+        tbody tr:first-child td:last-child [data-tooltip]:hover::before { transform: translateY(-50%) translateX(0); }
+        tbody tr:first-child td:last-child [data-tooltip]::after { bottom: auto; top: 50%; left: auto; right: calc(100% - 2px); transform: translateY(-50%) translateX(5px); border-color: transparent transparent transparent rgba(15, 23, 42, 0.85); }
+        tbody tr:first-child td:last-child [data-tooltip]:hover::after { transform: translateY(-50%) translateX(0); }
+        body.dark-mode tbody tr:first-child td:last-child [data-tooltip]::after { border-color: transparent transparent transparent rgba(255, 255, 255, 0.95); }
 
         /* --- OLD SIDEBAR LAYOUT & BEHAVIOR --- */
         body { display: block !important; }
@@ -481,56 +499,41 @@
         #usersTable th.ua-drop-l { box-shadow: inset 3px 0 0 #1a4c7b; }
         #usersTable th.ua-drop-r { box-shadow: inset -3px 0 0 #1a4c7b; }
         #usersTable th.ua-dragging { opacity: .45; }
-        #uaColPicker { position: fixed; z-index: 400; width: 280px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 14px 34px rgba(15,23,42,.22); font-size: 13px; color: #1e293b; display: flex; flex-direction: column; max-height: 78vh; }
-        #uaColPicker .h { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: #1a4c7b; }
-        #uaColPicker .h span { display: block; font-weight: 400; font-size: 11px; color: #64748b; margin-top: 2px; }
-        #uaColPicker .l { overflow-y: auto; padding: 4px 0; flex: 1; }
-        #uaColPicker .i { display: flex; align-items: center; gap: 8px; padding: 6px 14px; cursor: grab; }
-        #uaColPicker .i:hover { background: #f1f5f9; }
-        #uaColPicker .i.over { box-shadow: inset 0 2px 0 #1a4c7b; }
-        #uaColPicker .i .fa-grip-vertical { color: #94a3b8; }
-        #uaColPicker .i label { display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer; margin: 0; font-weight: 400; font-size: 13px; text-transform: none; letter-spacing: 0; color: inherit; }
-        #uaColPicker .i input { accent-color: #1a4c7b; }
-        #uaColPicker .f { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px; border-top: 1px solid #e2e8f0; }
-        #uaColPicker .f button { background: none; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; color: inherit; }
-        body.dark-mode #uaColPicker { background: #1e293b; border-color: #334155; color: #e2e8f0; }
-        body.dark-mode #uaColPicker .h, body.dark-mode #uaColPicker .f { border-color: #334155; }
-        body.dark-mode #uaColPicker .h { color: #93c5fd; }
-        body.dark-mode #uaColPicker .i:hover { background: #0f172a; }
+        /* 2026-11-25 #hlColPicker = the Org Hierarchy Columns chooser (org_sheet.js colsPick) - the same look */
+        :is(#uaColPicker, #hlColPicker) { position: fixed; z-index: 400; width: 280px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 14px 34px rgba(15,23,42,.22); font-size: 13px; color: #1e293b; display: flex; flex-direction: column; max-height: 78vh; }
+        :is(#uaColPicker, #hlColPicker) .h { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: #1a4c7b; }
+        :is(#uaColPicker, #hlColPicker) .h span { display: block; font-weight: 400; font-size: 11px; color: #64748b; margin-top: 2px; }
+        :is(#uaColPicker, #hlColPicker) .l { overflow-y: auto; padding: 4px 0; flex: 1; }
+        :is(#uaColPicker, #hlColPicker) .i { display: flex; align-items: center; gap: 8px; padding: 6px 14px; cursor: grab; }
+        :is(#uaColPicker, #hlColPicker) .i:hover { background: #f1f5f9; }
+        :is(#uaColPicker, #hlColPicker) .i.over { box-shadow: inset 0 2px 0 #1a4c7b; }
+        :is(#uaColPicker, #hlColPicker) .i .fa-grip-vertical { color: #94a3b8; }
+        :is(#uaColPicker, #hlColPicker) .i label { display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer; margin: 0; font-weight: 400; font-size: 13px; text-transform: none; letter-spacing: 0; color: inherit; }
+        :is(#uaColPicker, #hlColPicker) .i input { accent-color: #1a4c7b; }
+        :is(#uaColPicker, #hlColPicker) .f { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px; border-top: 1px solid #e2e8f0; }
+        :is(#uaColPicker, #hlColPicker) .f button { background: none; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; color: inherit; }
+        body.dark-mode :is(#uaColPicker, #hlColPicker) { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+        body.dark-mode :is(#uaColPicker, #hlColPicker) .h, body.dark-mode :is(#uaColPicker, #hlColPicker) .f { border-color: #334155; }
+        body.dark-mode :is(#uaColPicker, #hlColPicker) .h { color: #93c5fd; }
+        body.dark-mode :is(#uaColPicker, #hlColPicker) .i:hover { background: #0f172a; }
 
-        /* 2026-11-24 Connectivity tabs (user: "a highlighted blue line under the tab you are in, animated when switching so it feels
-           interactive"): ONE navy line slides and stretches to the open tab (settings.js switchApiCategory / apiTabInk), the label fades
-           to navy, a faint line previews the tab under the mouse, and the opened tab glides in from the side the line moved to. */
-        .stab { position: relative; display: flex; flex-wrap: wrap; gap: 2px 26px; border-bottom: 1px solid #cbd5e1; }
-        .stab-b { position: relative; display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 10px 2px 13px; font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #64748b; cursor: pointer; transition: color .25s ease; }
-        .stab-b i { font-size: 12px; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
-        .stab-b:hover { color: #1a4c7b; }
-        .stab-b:hover i { transform: translateY(-1px); }
-        .stab-b.on { color: #1a4c7b; }
-        .stab-b.on i { transform: scale(1.15); }
-        .stab-b:active i { transform: scale(.9); }
-        .stab-b:focus:not(:focus-visible) { outline: none; }
-        .stab-b:focus-visible { outline: 2px solid rgba(26, 76, 123, .35); outline-offset: 2px; border-radius: 4px; }
-        .stab-b::after { content: ''; position: absolute; left: 50%; right: 50%; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: rgba(26, 76, 123, .18); transition: left .25s ease, right .25s ease; }
-        .stab-b:not(.on):hover::after { left: 0; right: 0; }
-        .stab-ink { position: absolute; left: 0; top: 0; width: 0; height: 3px; border-radius: 3px 3px 0 0; background: #1a4c7b; box-shadow: 0 1px 8px rgba(26, 76, 123, .35); pointer-events: none; transition: transform .32s cubic-bezier(.65, .05, .25, 1), width .32s cubic-bezier(.65, .05, .25, 1); }
-        .stab.no-anim .stab-ink { transition: none; }
-        body.dark-mode .stab { border-bottom-color: #374151; }
-        body.dark-mode .stab-b { color: #94a3b8; }
-        body.dark-mode .stab-b:hover, body.dark-mode .stab-b.on { color: #93c5fd; }
-        body.dark-mode .stab-b::after { background: rgba(147, 197, 253, .2); }
-        body.dark-mode .stab-ink { background: #60a5fa; box-shadow: 0 1px 10px rgba(96, 165, 250, .45); }
-        @keyframes stabInR { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
-        @keyframes stabInL { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
-        .stab-in-r { animation: stabInR .4s cubic-bezier(.16, 1, .3, 1) both; }
-        .stab-in-l { animation: stabInL .4s cubic-bezier(.16, 1, .3, 1) both; }
-        @media (prefers-reduced-motion: reduce) {
-            .stab-ink, .stab-b, .stab-b i, .stab-b::after { transition: none; }
-            .stab-in-r, .stab-in-l { animation: none; }
-        }
+        /* 2026-11-26 the Connectivity tab styles (.stab / .stab-b / .stab-ink / .stab-in-r|l) moved unchanged to css/tna_stab.css (shared with the T&A work tabs) */
     </style>
+    <link rel="stylesheet" href="/css/tna_stab.css?v=20261126a"><!-- 2026-11-26 Connectivity tab row (moved from the <style> above, shared with T&A work tabs) -->
+    <link rel="stylesheet" href="/css/tna_work_tabs.css?v=20261130cg5"><!-- 2026-11-28 work tabs on Company Settings (js/tna_work_tabs.js) -->
     <!-- 2026-11-03 User Access bulk bar in the Org Hierarchy look (look only). AUTO-HEAL: safe to remove. -->
     <link rel="stylesheet" href="/css/bulk_bar.css?v=20261103a">
+    <!-- 2026-11-28 the shared paging footer (js/tna_pager.js): the Team View footer under every list (User Access, Audit Trail, Mobile Transactions, Mobile Bug Reports, My Tickets) -->
+    <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
+    <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
+    <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css"><!-- 2026-11-28 Inter for the compact pop-ups (tna_compact.css section 35) -->
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261202es6">
+    <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
+    <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
+    <link rel="stylesheet" href="/css/hw_terminals.css?v=20261129hf6"><!-- 2026-11-29 Hardware terminals in the theme -->
+    <link rel="stylesheet" href="/css/tna_shift_sheet.css?v=20261128e"><!-- 2026-11-29 the Create shift sheet look, for the Access Zone wizard -->
+    <link rel="stylesheet" href="/css/settings_zone_wizard.css?v=20261129az4"><!-- 2026-11-29 Access Zone wizard lists -->
+    <link rel="stylesheet" href="/css/settings_device_sheet.css?v=20261129dm2"><!-- 2026-11-29 Device Management sheet -->
 </head>
 <body class="font-sans relative">
     <script>
@@ -617,7 +620,7 @@
 
         <div class="flex-1 overflow-y-auto p-6 relative">
             
-            <section id="page-profile" class="page-section active">
+            <section id="page-profile" class="page-section active" data-permission="set_profile,settings_all"><!-- 2026-11-27 company section needs set_profile (page guard) -->
                 <div class="glass-panel p-6 rounded-lg border-t-[3px] border-t-[#1a4c7b] mb-6">
                     <!-- ⚡ 2026-11-10 (user: "only company entities and then a filter to see deactivated ones"): one heading + a Show
                          filter in the toolbar instead of two tabs. Both lists, their loading and switchCompanyTab() are unchanged - the old
@@ -635,23 +638,25 @@
                     <div id="tab-comp-active">
                         <!-- Toolbar -->
                         <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 20px;">
-                            <div style="display: flex; align-items: flex-end; gap: 14px;">
+                            <div class="tna-fbar" style="display: flex; align-items: flex-end; gap: 14px; flex: none;"><!-- 2026-11-26 the floating filter-bar card (css/tna_filter_bar.css, tna-ui-design lesson 3) -->
                                 <div class="w-72">
-                                    <label class="block text-xs font-bold text-slate-600 dark:text-gray-400 mb-1">Search Companies</label>
-                                    <div class="relative"><div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none"><i class="fas fa-search srch-ico"></i></div><input type="text" id="searchCompany" placeholder="Search by name..." class="form-control" style="padding-left:34px"></div>
+                                    <div class="relative"><div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none"><i class="fas fa-search srch-ico"></i></div><input type="text" id="searchCompany" aria-label="Search companies" placeholder="Search by name..." class="form-control" style="padding-left:34px"></div>
                                 </div>
                                 <div class="w-44">
-                                    <label class="block text-xs font-bold text-slate-600 dark:text-gray-400 mb-1" for="compShowA">Show</label>
-                                    <select id="compShowA" class="form-control comp-show" onchange="compShow(this.value)"><option value="active" selected>Active</option><option value="deactivated">Deactivated</option></select>
+                                    <select id="compShowA" aria-label="Show active or deactivated" class="form-control comp-show" onchange="compShow(this.value)"><option value="active" selected>Active</option><option value="deactivated">Deactivated</option></select>
                                 </div>
                             </div>
+                            <!-- 2026-11-30 Jarod: "change history should be a button next to create company and its a popup" -->
+                            <button type="button" onclick="openCompHistory()" class="btn-primary" style="margin-left: auto;">
+                                <i class="fas fa-clock-rotate-left"></i> Change History
+                            </button>
                             <button onclick="openCreateCompanyModal()" class="btn-primary">
                                 <i class="fas fa-plus"></i> Create Company
                             </button>
                         </div>
 
                         <!-- Glass Table for Companies -->
-                        <div class="glass-table-container">
+                        <div class="glass-table-container tna-pscroll" data-no-sticky-heads><!-- 2026-11-28 lesson 7: own scroll box, headings pinned (one pin) -->
                             <table class="glass-table">
                                 <thead>
                                     <tr>
@@ -669,26 +674,32 @@
                                 </tbody>
                             </table>
                         </div>
+                        <!-- 2026-11-28 tna-ui-design lesson 7: the shared paging footer (css/tna_pager.css + js/tna_pager.js), locked under the list's own scroll box -->
+                        <div class="tna-pager" id="compAPager" style="display: none;">
+                            <span id="compAPageInfo" class="tna-pager-info">Showing 0 of 0</span>
+                            <div class="tna-pager-r">
+                                <button type="button" onclick="setPageStep('compA', -1, 'compA', compPagers)" id="btnPrevCompAPage" class="tna-pager-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                                <button type="button" onclick="setPageStep('compA', 1, 'compA', compPagers)" id="btnNextCompAPage" class="tna-pager-btn">Next <i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- DEACTIVATED COMPANIES VIEW -->
                     <div id="tab-comp-deactivated" style="display: none; animation: slideFadeIn 0.3s ease forwards;">
                         <!-- Toolbar -->
                         <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 20px;">
-                            <div style="display: flex; align-items: flex-end; gap: 14px;">
+                            <div class="tna-fbar" style="display: flex; align-items: flex-end; gap: 14px; flex: none;"><!-- 2026-11-26 the floating filter-bar card (css/tna_filter_bar.css, tna-ui-design lesson 3) -->
                                 <div class="w-72">
-                                    <label class="block text-xs font-bold text-slate-600 dark:text-gray-400 mb-1">Search Companies</label>
-                                    <div class="relative"><div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none"><i class="fas fa-search srch-ico"></i></div><input type="text" id="searchDeactCompany" placeholder="Search by name..." class="form-control" style="padding-left:34px"></div>
+                                    <div class="relative"><div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none"><i class="fas fa-search srch-ico"></i></div><input type="text" id="searchDeactCompany" aria-label="Search companies" placeholder="Search by name..." class="form-control" style="padding-left:34px"></div>
                                 </div>
                                 <div class="w-44">
-                                    <label class="block text-xs font-bold text-slate-600 dark:text-gray-400 mb-1" for="compShowD">Show</label>
-                                    <select id="compShowD" class="form-control comp-show" onchange="compShow(this.value)"><option value="active">Active</option><option value="deactivated" selected>Deactivated</option></select>
+                                    <select id="compShowD" aria-label="Show active or deactivated" class="form-control comp-show" onchange="compShow(this.value)"><option value="active">Active</option><option value="deactivated" selected>Deactivated</option></select>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Glass Table for Deactivated Companies -->
-                        <div class="glass-table-container">
+                        <div class="glass-table-container tna-pscroll" data-no-sticky-heads><!-- 2026-11-28 lesson 7: own scroll box, headings pinned (one pin) -->
                             <table class="glass-table">
                                 <thead>
                                     <tr>
@@ -706,120 +717,96 @@
                                 </tbody>
                             </table>
                         </div>
+                        <!-- 2026-11-28 tna-ui-design lesson 7: the shared paging footer (css/tna_pager.css + js/tna_pager.js), locked under the list's own scroll box -->
+                        <div class="tna-pager" id="compDPager" style="display: none;">
+                            <span id="compDPageInfo" class="tna-pager-info">Showing 0 of 0</span>
+                            <div class="tna-pager-r">
+                                <button type="button" onclick="setPageStep('compD', -1, 'compD', compPagers)" id="btnPrevCompDPage" class="tna-pager-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                                <button type="button" onclick="setPageStep('compD', 1, 'compD', compPagers)" id="btnNextCompDPage" class="tna-pager-btn">Next <i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Change History Panel -->
-                <div class="glass-panel p-6 rounded-lg border-t-[3px] border-t-[#1a4c7b] mb-6">
-                    <div class="flex items-center gap-2 mb-4 border-b border-slate-300 dark:border-gray-700 pb-2">
-                        <h3 class="font-bold text-slate-700 dark:text-gray-300"><i class="fas fa-clock-rotate-left text-[#1a4c7b] dark:text-gray-300 mr-2"></i>Change History</h3>
-                    </div>
-                    <div class="bg-slate-50 dark:bg-gray-900 border border-slate-300 dark:border-gray-700 rounded p-6 text-center text-xs italic text-slate-500 dark:text-gray-500">
-                        No changes recorded yet.
-                    </div>
-                </div>
             </section>
 
            
            <section id="page-api" class="page-section">
                 <div class="glass-panel p-6 rounded-lg border-t-[3px] border-t-[#1a4c7b]">
-                    <!-- Category Tabs Header: 2026-11-24 one sliding navy line (.stab, <style> "Connectivity tabs"; settings.js switchApiCategory) -->
+                    <!-- Category Tabs Header: 2026-11-24 one sliding navy line (.stab, css/tna_stab.css since 26 Nov; settings.js switchApiCategory) -->
                     <div id="apiCatTabs" class="stab mb-6" role="tablist" aria-label="Connectivity">
                         <button type="button" role="tab" aria-selected="true" onclick="switchApiCategory('email')" id="btn-cat-email" class="stab-b on"><i class="fas fa-envelope"></i>Email Config</button>
                         <button type="button" role="tab" aria-selected="false" onclick="switchApiCategory('sso')" id="btn-cat-sso" class="stab-b"><i class="fas fa-key"></i>Login Setup</button>
                         <button type="button" role="tab" aria-selected="false" onclick="switchApiCategory('tna')" id="btn-cat-tna" class="stab-b"><i class="fas fa-globe"></i>ZKTeco API</button>
-                        <button type="button" role="tab" aria-selected="false" onclick="switchApiCategory('cvs')" id="btn-cat-cvs" class="stab-b"><i class="fas fa-database"></i>Legacy Systems</button>
+                        <button type="button" role="tab" aria-selected="false" onclick="switchApiCategory('cvs')" id="btn-cat-cvs" class="stab-b"><i class="fas fa-database"></i>Payroll Systems</button>
                         <button type="button" role="tab" aria-selected="false" onclick="switchApiCategory('mobilesec')" id="btn-cat-mobilesec" class="stab-b"><i class="fas fa-shield-alt"></i>Mobile Security</button>
                         <span class="stab-ink" aria-hidden="true"></span>
                     </div>
 
                     <!-- CATEGORY: EMAIL -->
-                    <div id="cat-email" class="api-category block">
-                        <p class="text-xs text-slate-600 dark:text-gray-400 mb-4">Configure custom SMTP settings for this tenant. If left blank, the system will seamlessly use the Master Global Email Settings.</p>
-                        <!-- Email Configuration Container -->
-                        <div id="emailConfigContainer" class="mt-4">
-                            
-                            <!-- Read-Only View -->
-                            <div id="emailViewMode" class="bg-white/40 dark:bg-gray-900/40 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm overflow-hidden">
-                                <div class="p-5 flex justify-between items-center border-b border-slate-200 dark:border-gray-700 bg-slate-50/50 dark:bg-gray-800/50">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-700 dark:text-gray-200">Current Configuration</h4>
-                                        <p class="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5">Your active SMTP settings for outgoing system emails.</p>
-                                    </div>
-                                    <button type="button" onclick="toggleEmailEditMode(true)" class="btn-primary !py-1.5 !px-4 !text-xs shadow-sm"><i class="fas fa-edit mr-1"></i> Edit</button>
+                    <div id="cat-email" class="api-category block" data-no-sticky-heads><!-- 2026-11-27 data-no-sticky-heads: the sheet look (like Payroll Systems) - contractors_sticky_heads.js would strip it -->
+                        <!-- 2026-11-27 the Payroll Systems sheet look (css/payspace_sheet.css) - Jarod: "make the email config screen look like the payroll
+                             system screen ... the excel column look is solid". Same ids + same form (settings.js toggleEmailEditMode / tenantEmailForm). -->
+                        <div id="emailConfigContainer" class="pss-host">
+                            <form id="tenantEmailForm" novalidate autocomplete="off">
+                                <div class="pss-bar">
+                                    <span class="pss-title"><i class="fas fa-envelope"></i>Email <small>Outgoing system emails (SMTP)</small></span>
+                                    <span class="pss-mode">Editing <b id="emailChangeCount">0</b> <span id="emailChangeWord">changes</span></span>
+                                    <span class="pss-sp"></span>
+                                    <span id="emailErrorMsg" class="pss-msg hidden" role="status"></span>
+                                    <button type="button" onclick="toggleEmailEditMode(true)" class="btn-primary pss-btn pss-view"><i class="fas fa-pen"></i> Edit</button>
+                                    <button type="button" onclick="toggleEmailEditMode(false)" class="btn-primary pss-btn pss-edit">Cancel</button>
+                                    <button type="submit" class="btn-primary pss-btn is-main pss-edit"><i class="fas fa-check"></i> Save</button>
                                 </div>
-                                <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-8 text-sm">
-                                    <div>
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-server mr-1"></i> SMTP Host</p>
-                                        <p id="viewSmtpHost" class="font-semibold text-slate-800 dark:text-gray-200">Not configured</p>
-                                    </div>
-                                    <div>
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-network-wired mr-1"></i> SMTP Port</p>
-                                        <p id="viewSmtpPort" class="font-semibold text-slate-800 dark:text-gray-200">-</p>
-                                    </div>
-                                    <div>
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-user-circle mr-1"></i> User / Email</p>
-                                        <p id="viewSmtpUser" class="font-semibold text-slate-800 dark:text-gray-200">-</p>
-                                    </div>
-                                    <div>
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-reply mr-1"></i> From Email</p>
-                                        <p id="viewFromEmail" class="font-semibold text-slate-800 dark:text-gray-200">-</p>
-                                    </div>
-                                    <div class="col-span-1 md:col-span-2 border-t border-slate-200 dark:border-gray-700 pt-4 mt-1">
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-lock mr-1"></i> Password</p>
-                                        <p class="font-bold text-slate-400 dark:text-gray-500 tracking-[0.3em] text-lg leading-none mt-1">••••••••</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Edit Form Mode (Hidden by Default) -->
-                            <form id="tenantEmailForm" class="hidden">
-                                <div class="bg-white/40 dark:bg-gray-900/40 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm flex flex-col overflow-hidden">
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 p-5">
-                                        <div class="col-span-1">
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-server mr-1"></i> SMTP Host</label>
-                                            <input type="text" id="tenantSmtpHost" placeholder="e.g., smtp.gmail.com" class="form-control">
-                                        </div>
-                                        <div class="col-span-1">
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-network-wired mr-1"></i> SMTP Port</label>
-                                            <input type="number" id="tenantSmtpPort" placeholder="e.g., 587 or 465" class="form-control">
-                                        </div>
-                                        <div class="col-span-1">
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-user-circle mr-1"></i> SMTP User / Email</label>
-                                            <input type="text" id="tenantSmtpUser" placeholder="User" class="form-control" autocomplete="off">
-                                        </div>
-                                        <div class="col-span-1">
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-lock mr-1"></i> SMTP Password</label>
-                                            <input type="password" id="tenantSmtpPassword" placeholder="App Password" class="form-control" autocomplete="new-password">
-                                        </div>
-                                        <div class="col-span-1 md:col-span-2 border-t border-slate-200 dark:border-gray-700 pt-4 mt-1">
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-reply mr-1"></i> From Email Address</label>
-                                            <input type="email" id="tenantFromEmail" placeholder="e.g., noreply@mycompany.com" class="form-control">
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="bg-slate-100/80 dark:bg-gray-800/80 border-t border-slate-200 dark:border-gray-700 py-3 px-5 flex justify-between items-center">
-                                        <div>
-                                            <p id="emailErrorMsg" class="text-red-500 dark:text-red-400 text-xs font-bold hidden"></p>
-                                            <p class="text-[10px] text-slate-500 dark:text-gray-400 font-bold" id="emailHelperText">Save configuration to apply globally.</p>
-                                        </div>
-                                        <div class="flex gap-2">
-                                            <button type="button" onclick="toggleEmailEditMode(false)" class="btn-primary !bg-slate-200 !text-slate-700 !border-slate-300 dark:!bg-gray-700 dark:!text-white dark:!border-gray-600 !m-0 !py-1.5 !px-4 shadow-sm">Cancel</button>
-                                            <button type="submit" class="btn-primary !m-0 !py-1.5 !px-5 shadow-sm">Save</button>
-                                        </div>
-                                    </div>
+                                <div class="pss-sheet">
+                                    <table class="pss-grid" id="emailSheet">
+                                        <colgroup><col class="pss-c-rn"><col class="pss-c-k"><col><col class="pss-c-s"></colgroup>
+                                        <thead><tr><th class="pss-rn"></th><th>Setting</th><th>Value</th><th>Status</th></tr></thead>
+                                        <tbody>
+                                            <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-server pss-gi"></i>Server<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Your own mail server. Leave it all blank and the system sends with the Master Global Email Settings."></i></td></tr>
+                                            <tr data-pss-f="tenantSmtpHost">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="tenantSmtpHost"><i class="fas fa-server pss-ki"></i>SMTP host</label></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewSmtpHost">-</span><div class="pss-edit"><input type="text" id="tenantSmtpHost" class="form-control pss-in" placeholder="e.g. smtp.gmail.com"></div></td>
+                                                <td><span class="pss-view" id="emailStHost"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                            <tr data-pss-f="tenantSmtpPort">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="tenantSmtpPort"><i class="fas fa-network-wired pss-ki"></i>SMTP port</label><i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Usually 587 (TLS) or 465 (SSL)."></i></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewSmtpPort">-</span><div class="pss-edit"><input type="number" id="tenantSmtpPort" class="form-control pss-in" placeholder="e.g. 587 or 465"></div></td>
+                                                <td><span class="pss-view" id="emailStPort"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                            <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-user-circle pss-gi"></i>Sign in</td></tr>
+                                            <tr data-pss-f="tenantSmtpUser">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="tenantSmtpUser"><i class="fas fa-user-circle pss-ki"></i>SMTP user / email</label></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewSmtpUser">-</span><div class="pss-edit"><input type="text" id="tenantSmtpUser" class="form-control pss-in" placeholder="User" autocomplete="off"></div></td>
+                                                <td><span class="pss-view" id="emailStUser"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                            <tr data-pss-f="tenantSmtpPassword">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="tenantSmtpPassword"><i class="fas fa-lock pss-ki"></i>SMTP password</label><i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Never shown again after saving. Leave the box blank to keep the saved one."></i></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewSmtpPass">-</span><div class="pss-edit"><input type="password" id="tenantSmtpPassword" class="form-control pss-in" placeholder="App Password" autocomplete="new-password"></div></td>
+                                                <td><span class="pss-view" id="emailStPass"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                            <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-reply pss-gi"></i>Sender</td></tr>
+                                            <tr data-pss-f="tenantFromEmail">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="tenantFromEmail"><i class="fas fa-reply pss-ki"></i>From email address</label></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewFromEmail">-</span><div class="pss-edit"><input type="email" id="tenantFromEmail" class="form-control pss-in" placeholder="e.g. noreply@mycompany.com"></div></td>
+                                                <td><span class="pss-view" id="emailStFrom"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                            <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-paper-plane pss-gi"></i>Test<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Sends a test email with the SAVED settings."></i></td></tr>
+                                            <tr class="pss-test">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="testEmailTo"><i class="fas fa-paper-plane pss-ki"></i>Send a test email</label></th>
+                                                <td class="pss-v pss-e"><div class="pss-test-in"><input type="email" id="testEmailTo" class="form-control pss-in" placeholder="Recipient email"><input type="text" id="testEmailSubject" class="form-control pss-in" placeholder="Subject"></div></td>
+                                                <td><button type="button" onclick="testTenantEmail()" class="btn-primary pss-btn"><i class="fas fa-paper-plane"></i> Send test</button> <span id="testEmailResult" class="pss-msg hidden"></span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </form>
-                        </div>
-
-                        <div class="mt-6 border-t border-slate-300 dark:border-gray-700 pt-4">
-                            <h4 class="text-sm font-bold text-slate-700 dark:text-gray-300 mb-3">Send Test Email</h4>
-                            <div class="flex flex-col md:flex-row gap-3">
-                                <input type="email" id="testEmailTo" placeholder="Recipient Email" class="form-control flex-1">
-                                <input type="text" id="testEmailSubject" placeholder="Subject" class="form-control flex-1">
-                                <button type="button" onclick="testTenantEmail()" class="btn-primary whitespace-nowrap">Send Test</button>
-                            </div>
-                            <p id="testEmailResult" class="text-xs font-bold mt-2 hidden"></p>
                         </div>
                     </div>
 
@@ -904,71 +891,54 @@
                     </div>
 
                     <!-- CATEGORY: ZKTECO API -->
-                    <div id="cat-tna" class="api-category hidden" style="display: none;">
-                        <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-200 dark:border-gray-700">
-                            <span id="handshakeStatus" class="hidden bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400 border border-green-300 dark:border-green-600 px-2 py-0.5 rounded text-[10px] font-bold tracking-widest uppercase"><i class="fas fa-check-circle mr-1"></i> Handshake Active</span>
-                            <div class="flex items-center gap-2 ml-auto">
-                                <span id="apiTestIndicator" class="text-xs font-bold hidden"></span>
-                                <button type="button" onclick="testTnaApi()" class="btn-primary !py-1.5 !px-3 !text-xs">Test API Connection</button>
-                            </div>
-                        </div>
-                        <!-- API Configuration Container -->
-                        <div id="tnaApiConfigContainer" class="mt-4">
-                            <!-- Read-Only View -->
-                            <div id="tnaApiViewMode" class="bg-white/40 dark:bg-gray-900/40 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm overflow-hidden">
-                                <div class="p-5 flex justify-between items-center border-b border-slate-200 dark:border-gray-700 bg-slate-50/50 dark:bg-gray-800/50">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-700 dark:text-gray-200">Current Configuration</h4>
-                                        <p class="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5">Your active ZKTeco BioTime / CVS server link.</p>
-                                    </div>
-                                    <button type="button" onclick="toggleTnaApiEditMode(true)" class="btn-primary !py-1.5 !px-4 !text-xs shadow-sm"><i class="fas fa-edit mr-1"></i> Edit</button>
+                    <div id="cat-tna" class="api-category hidden" style="display: none;" data-no-sticky-heads><!-- 2026-11-27 data-no-sticky-heads: the sheet look (like Payroll Systems) -->
+                        <!-- 2026-11-27 the Payroll Systems sheet look (css/payspace_sheet.css). Same ids + same form (settings.js toggleTnaApiEditMode / tnaApiForm). -->
+                        <div id="tnaApiConfigContainer" class="pss-host">
+                            <form id="tnaApiForm" autocomplete="off">
+                                <div class="pss-bar">
+                                    <span class="pss-title"><i class="fas fa-globe"></i>ZKTeco API <small>BioTime / CVS server link</small></span>
+                                    <span class="pss-mode">Editing <b id="tnaApiChangeCount">0</b> <span id="tnaApiChangeWord">changes</span></span>
+                                    <span class="pss-sp"></span>
+                                    <span id="handshakeStatus" class="hidden pss-b is-on"><i class="fas fa-check-circle"></i> Handshake active</span>
+                                    <span id="apiTestIndicator" class="pss-msg hidden"></span>
+                                    <button type="button" onclick="testTnaApi()" class="btn-primary pss-btn pss-view"><i class="fas fa-plug"></i> Test connection</button>
+                                    <button type="button" onclick="toggleTnaApiEditMode(true)" class="btn-primary pss-btn pss-view"><i class="fas fa-pen"></i> Edit</button>
+                                    <button type="button" onclick="toggleTnaApiEditMode(false)" class="btn-primary pss-btn pss-edit">Cancel</button>
+                                    <button type="submit" class="btn-primary pss-btn is-main pss-edit"><i class="fas fa-check"></i> Save</button>
                                 </div>
-                                <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-8 text-sm">
-                                    <div class="col-span-1 md:col-span-2">
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-link mr-1"></i> Base URL</p>
-                                        <p id="viewTnaApiUrl" class="font-semibold text-slate-800 dark:text-gray-200 truncate">Not configured</p>
-                                    </div>
-                                    <div class="col-span-1 border-t border-slate-200 dark:border-gray-700 pt-4 mt-1">
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-history mr-1"></i> Legacy Username</p>
-                                        <p id="viewTnaUsername" class="font-semibold text-slate-800 dark:text-gray-200">-</p>
-                                    </div>
-                                    <div class="col-span-1 border-t border-slate-200 dark:border-gray-700 pt-4 mt-1">
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-key mr-1"></i> Client Secret / Password</p>
-                                        <p class="font-bold text-slate-400 dark:text-gray-500 tracking-[0.3em] text-lg leading-none mt-1">••••••••</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Edit Form Mode -->
-                            <form id="tnaApiForm" class="hidden">
-                                <div class="bg-white/40 dark:bg-gray-900/40 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm flex flex-col overflow-hidden">
-                                    <div class="flex flex-col gap-5 p-5">
-                                        <div>
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-link mr-1"></i> Base URL</label>
-                                            <input type="url" id="tnaApiUrl" required placeholder="https://your-server:8098/api" class="form-control">
-                                        </div>
-                                        <div class="border-t border-slate-200 dark:border-gray-700 pt-4 mt-1">
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-key mr-1"></i> Client Secret (Token)</label>
-                                            <input type="password" id="tnaClientSecret" required placeholder="Enter persistent token..." class="form-control">
-                                        </div>
-                                       <div class="border-t border-slate-200 dark:border-gray-700 pt-4 mt-1 opacity-50 focus-within:opacity-100 transition-opacity duration-300">
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-history mr-1"></i> Legacy Credentials (Optional)</label>
-                                            <div class="flex gap-3">
-                                                <input type="text" id="tnaUsername" placeholder="Username" class="form-control">
-                                                <input type="password" id="tnaPassword" placeholder="Password" class="form-control">
-                                                <input type="text" id="tnaClientId" placeholder="Client ID" class="hidden"> 
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="bg-slate-100/80 dark:bg-gray-800/80 border-t border-slate-200 dark:border-gray-700 py-3 px-5 flex justify-between items-center">
-                                        <div>
-                                            <p class="text-[10px] text-slate-500 dark:text-gray-400 font-bold">Save configuration to apply globally.</p>
-                                        </div>
-                                        <div class="flex gap-2">
-                                            <button type="button" onclick="toggleTnaApiEditMode(false)" class="btn-primary !bg-slate-200 !text-slate-700 !border-slate-300 dark:!bg-gray-700 dark:!text-white dark:!border-gray-600 !m-0 !py-1.5 !px-4 shadow-sm">Cancel</button>
-                                            <button type="submit" class="btn-primary !m-0 !py-1.5 !px-5 shadow-sm">Save</button>
-                                        </div>
-                                    </div>
+                                <div class="pss-sheet">
+                                    <table class="pss-grid" id="tnaApiSheet">
+                                        <colgroup><col class="pss-c-rn"><col class="pss-c-k"><col><col class="pss-c-s"></colgroup>
+                                        <thead><tr><th class="pss-rn"></th><th>Setting</th><th>Value</th><th>Status</th></tr></thead>
+                                        <tbody>
+                                            <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-link pss-gi"></i>Connection<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="The server address and the token that signs in to it. Save, then press Test connection."></i></td></tr>
+                                            <tr data-pss-f="tnaApiUrl">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="tnaApiUrl"><i class="fas fa-link pss-ki"></i>Base URL</label></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewTnaApiUrl">-</span><div class="pss-edit"><input type="url" id="tnaApiUrl" class="form-control pss-in" placeholder="https://your-server:8098/api" required></div></td>
+                                                <td><span class="pss-view" id="tnaStUrl"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                            <tr data-pss-f="tnaClientSecret">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="tnaClientSecret"><i class="fas fa-key pss-ki"></i>Client secret (token)</label></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewTnaSecret">-</span><div class="pss-edit"><input type="password" id="tnaClientSecret" class="form-control pss-in" placeholder="Enter persistent token..." required></div></td>
+                                                <td><span class="pss-view" id="tnaStSecret"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                            <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-history pss-gi"></i>Legacy credentials<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Optional - only for older BioTime servers that sign in with a username and password."></i></td></tr>
+                                            <tr data-pss-f="tnaUsername">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="tnaUsername"><i class="fas fa-user pss-ki"></i>Username</label></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewTnaUsername">-</span><div class="pss-edit"><input type="text" id="tnaUsername" class="form-control pss-in" placeholder="Username"><input type="text" id="tnaClientId" class="hidden"></div></td>
+                                                <td><span class="pss-view" id="tnaStUser"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                            <tr data-pss-f="tnaPassword">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="tnaPassword"><i class="fas fa-lock pss-ki"></i>Password</label></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewTnaPass">-</span><div class="pss-edit"><input type="password" id="tnaPassword" class="form-control pss-in" placeholder="Password"></div></td>
+                                                <td><span class="pss-view" id="tnaStPass"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </form>
                         </div>
@@ -991,75 +961,53 @@
                             </ul>
                         </div>
 
-                        <div class="flex justify-between items-center mb-4 border-b border-slate-200 dark:border-gray-700 pb-2">
-                            <h4 class="font-bold text-slate-700 dark:text-gray-300 text-sm">Direct CVS Database Link</h4>
-                            <div class="flex space-x-2 items-center">
-                                <span id="testResult" class="text-xs font-bold hidden"></span>
-                                <button type="button" onclick="testDb()" class="btn-primary !py-1.5 !px-3 !text-xs">Test Connection</button>
-                            </div>
-                        </div>
-                        <!-- DB Configuration Container -->
-                        <div id="dbConfigContainer" class="mt-4">
-                            <!-- Read-Only View -->
-                            <div id="dbViewMode" class="bg-white/40 dark:bg-gray-900/40 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm overflow-hidden">
-                                <div class="p-5 flex justify-between items-center border-b border-slate-200 dark:border-gray-700 bg-slate-50/50 dark:bg-gray-800/50">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-700 dark:text-gray-200">Current Configuration</h4>
-                                        <p class="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5">Your active SQL Database connection parameters.</p>
-                                    </div>
-                                    <button type="button" onclick="toggleDbEditMode(true)" class="btn-primary !py-1.5 !px-4 !text-xs shadow-sm"><i class="fas fa-edit mr-1"></i> Edit</button>
+                        <!-- 2026-11-27 the Payroll Systems sheet look. Same ids + same form (settings.js toggleDbEditMode / dbSettingsForm). -->
+                        <div id="dbConfigContainer" class="pss-host">
+                            <form id="dbSettingsForm" novalidate autocomplete="off">
+                                <div class="pss-bar">
+                                    <span class="pss-title"><i class="fas fa-database"></i>Direct CVS database link <small>SQL connection to the CVS database</small></span>
+                                    <span class="pss-mode">Editing <b id="dbChangeCount">0</b> <span id="dbChangeWord">changes</span></span>
+                                    <span class="pss-sp"></span>
+                                    <span id="testResult" class="pss-msg hidden"></span>
+                                    <span id="dbError" class="pss-msg hidden" role="status"></span>
+                                    <button type="button" onclick="testDb()" class="btn-primary pss-btn pss-view"><i class="fas fa-plug"></i> Test connection</button>
+                                    <button type="button" onclick="toggleDbEditMode(true)" class="btn-primary pss-btn pss-view"><i class="fas fa-pen"></i> Edit</button>
+                                    <button type="button" onclick="toggleDbEditMode(false)" class="btn-primary pss-btn pss-edit">Cancel</button>
+                                    <button type="submit" class="btn-primary pss-btn is-main pss-edit"><i class="fas fa-check"></i> Save</button>
                                 </div>
-                                <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-8 text-sm">
-                                    <div>
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-server mr-1"></i> DB Server</p>
-                                        <p id="viewDbServer" class="font-semibold text-slate-800 dark:text-gray-200">Not configured</p>
-                                    </div>
-                                    <div>
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-database mr-1"></i> Database Name</p>
-                                        <p id="viewDbName" class="font-semibold text-slate-800 dark:text-gray-200">-</p>
-                                    </div>
-                                    <div class="border-t border-slate-200 dark:border-gray-700 pt-4 mt-1">
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-user mr-1"></i> DB User</p>
-                                        <p id="viewDbUser" class="font-semibold text-slate-800 dark:text-gray-200">-</p>
-                                    </div>
-                                    <div class="border-t border-slate-200 dark:border-gray-700 pt-4 mt-1">
-                                        <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1"><i class="fas fa-lock mr-1"></i> DB Password</p>
-                                        <p class="font-bold text-slate-400 dark:text-gray-500 tracking-[0.3em] text-lg leading-none mt-1">••••••••</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Edit Form Mode -->
-                            <form id="dbSettingsForm" class="hidden">
-                                <div class="bg-white/40 dark:bg-gray-900/40 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm flex flex-col overflow-hidden">
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 p-5">
-                                        <div class="col-span-1">
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-server mr-1"></i> DB Server</label>
-                                            <input type="text" id="cvsDbServer" placeholder="localhost" class="form-control">
-                                        </div>
-                                        <div class="col-span-1">
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-database mr-1"></i> Database Name</label>
-                                            <input type="text" id="cvsDbName" placeholder="CVS" class="form-control">
-                                        </div>
-                                        <div class="col-span-1 border-t border-slate-200 dark:border-gray-700 pt-4 mt-1">
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-user mr-1"></i> DB User</label>
-                                            <input type="text" id="cvsDbUser" placeholder="sa" class="form-control" autocomplete="off">
-                                        </div>
-                                        <div class="col-span-1 border-t border-slate-200 dark:border-gray-700 pt-4 mt-1">
-                                            <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-lock mr-1"></i> DB Password</label>
-                                            <input type="password" id="cvsDbPassword" class="form-control" autocomplete="new-password">
-                                        </div>
-                                    </div>
-                                    <div class="bg-slate-100/80 dark:bg-gray-800/80 border-t border-slate-200 dark:border-gray-700 py-3 px-5 flex justify-between items-center">
-                                        <div>
-                                            <p id="dbError" class="text-red-500 dark:text-red-400 text-xs font-bold hidden"></p>
-                                            <p class="text-[10px] text-slate-500 dark:text-gray-400 font-bold">Save configuration to apply globally.</p>
-                                        </div>
-                                        <div class="flex gap-2">
-                                            <button type="button" onclick="toggleDbEditMode(false)" class="btn-primary !bg-slate-200 !text-slate-700 !border-slate-300 dark:!bg-gray-700 dark:!text-white dark:!border-gray-600 !m-0 !py-1.5 !px-4 shadow-sm">Cancel</button>
-                                            <button type="submit" class="btn-primary !m-0 !py-1.5 !px-5 shadow-sm">Save</button>
-                                        </div>
-                                    </div>
+                                <div class="pss-sheet">
+                                    <table class="pss-grid" id="dbSheet">
+                                        <colgroup><col class="pss-c-rn"><col class="pss-c-k"><col><col class="pss-c-s"></colgroup>
+                                        <thead><tr><th class="pss-rn"></th><th>Setting</th><th>Value</th><th>Status</th></tr></thead>
+                                        <tbody>
+                                            <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-database pss-gi"></i>Database</td></tr>
+                                            <tr data-pss-f="cvsDbServer">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="cvsDbServer"><i class="fas fa-server pss-ki"></i>DB server</label></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewDbServer">-</span><div class="pss-edit"><input type="text" id="cvsDbServer" class="form-control pss-in" placeholder="localhost"></div></td>
+                                                <td><span class="pss-view" id="dbStServer"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                            <tr data-pss-f="cvsDbName">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="cvsDbName"><i class="fas fa-database pss-ki"></i>Database name</label></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewDbName">-</span><div class="pss-edit"><input type="text" id="cvsDbName" class="form-control pss-in" placeholder="CVS"></div></td>
+                                                <td><span class="pss-view" id="dbStName"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                            <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-user pss-gi"></i>Sign in</td></tr>
+                                            <tr data-pss-f="cvsDbUser">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="cvsDbUser"><i class="fas fa-user pss-ki"></i>DB user</label></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewDbUser">-</span><div class="pss-edit"><input type="text" id="cvsDbUser" class="form-control pss-in" placeholder="sa" autocomplete="off"></div></td>
+                                                <td><span class="pss-view" id="dbStUser"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                            <tr data-pss-f="cvsDbPassword">
+                                                <td class="pss-rn"></td>
+                                                <th scope="row" class="pss-k"><label for="cvsDbPassword"><i class="fas fa-lock pss-ki"></i>DB password</label></th>
+                                                <td class="pss-v pss-e"><span class="pss-view" id="viewDbPass">-</span><div class="pss-edit"><input type="password" id="cvsDbPassword" class="form-control pss-in" placeholder="" autocomplete="new-password"></div></td>
+                                                <td><span class="pss-view" id="dbStPass"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </form>
                         </div>
@@ -1067,7 +1015,7 @@
                         </div>
                     </div>
 
-                    <!-- CATEGORY: LEGACY SYSTEMS -->
+                    <!-- CATEGORY: PAYROLL SYSTEMS (was Legacy Systems; ids still cvs) -->
                     <div id="cat-cvs" class="api-category hidden" style="display: none;" data-no-sticky-heads><!-- 2026-11-24 data-no-sticky-heads: the sheets size themselves; contractors_sticky_heads.js boxed them at 610px and cut off rows + dropdowns -->
                         <!-- ⚡ 2026-10-12 ACTIVE PAYROLL SYSTEM (payroll_connections.js). Employee Master > Data Tools > Payroll Sync follows it.
                              2026-11-24 sheet look (css/payspace_sheet.css): row 0 of the sheet. -->
@@ -1375,10 +1323,12 @@
             <section id="page-sync" class="page-section">
                 <div class="glass-panel p-6 rounded-lg border-t-[3px] border-t-[#1a4c7b]">
                     <!-- Category Tabs Header -->
-                    <div class="flex flex-wrap border-b border-slate-300 dark:border-gray-700 mb-6 gap-4">
-                        <button type="button" onclick="switchSyncCategory('mobile')" id="btn-sync-mobile" class="bg-transparent border-none border-b-2 border-blue-600 dark:border-sky-400 text-blue-600 dark:text-sky-400 font-bold py-2 px-2 cursor-pointer transition-all uppercase tracking-wide text-xs"><i class="fas fa-mobile-alt mr-1"></i> Mobile App Prefs</button>
-                        <button type="button" onclick="switchSyncCategory('hierarchy')" id="btn-sync-hierarchy" class="bg-transparent border-none border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-gray-300 font-bold py-2 px-2 cursor-pointer transition-all uppercase tracking-wide text-xs"><i class="fas fa-sitemap mr-1"></i> Hierarchy Constraints</button>
-                        <button type="button" onclick="switchSyncCategory('manual')" id="btn-sync-manual" class="bg-transparent border-none border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-gray-300 font-bold py-2 px-2 cursor-pointer transition-all uppercase tracking-wide text-xs"><i class="fas fa-play mr-1"></i> Manual Sync</button>
+                    <!-- 2026-11-27 the Connectivity tab row (.stab, css/tna_stab.css; settings.js stabSwitch) - Jarod: "hardware should have the same tabs at the top as connectivity" -->
+                    <div id="syncCatTabs" class="stab mb-6" role="tablist" aria-label="Sync Engine">
+                        <button type="button" role="tab" aria-selected="true" onclick="switchSyncCategory('mobile')" id="btn-sync-mobile" class="stab-b on"><i class="fas fa-mobile-alt"></i>Mobile App Prefs</button>
+                        <button type="button" role="tab" aria-selected="false" onclick="switchSyncCategory('hierarchy')" id="btn-sync-hierarchy" class="stab-b"><i class="fas fa-sitemap"></i>Hierarchy Constraints</button>
+                        <button type="button" role="tab" aria-selected="false" onclick="switchSyncCategory('manual')" id="btn-sync-manual" class="stab-b"><i class="fas fa-play"></i>Manual Sync</button>
+                        <span class="stab-ink" aria-hidden="true"></span>
                     </div>
 
                     <!-- CATEGORY: MOBILE PREFS -->
@@ -1575,7 +1525,7 @@
                     </div>
 
                   <!-- Search & Filter Toolbar -->
-                    <div class="flex flex-col md:flex-row gap-3 mb-4 w-full items-center md:justify-start">
+                    <div class="tna-fbar flex flex-col md:flex-row gap-3 mb-4 w-full items-center md:justify-start"><!-- 2026-11-26 the floating filter-bar card (css/tna_filter_bar.css) -->
                         <!-- Shortened Search Bar -->
                         <div class="w-full md:w-80 relative flex-shrink-0">
                             <input type="text" id="userSearchInput" onkeyup="applyUserFilters()" placeholder="Search by name, username, or email..." class="form-control" style="padding-left:34px">
@@ -1585,13 +1535,16 @@
                         </div>
                         
                         <!-- 2026-11-23 Columns (settings.js uaOpenColumns - was added by ua_columns.js): tick + drag to order.
-                             Same day: Columns + Filters are the Org Hierarchy drop-down buttons (org_sheet.js ddBtn classes, floating via
-                             org_sheet.css #page-users .hl-fbtn); Filters reads "Filters · 2" and turns navy while a filter is on (settings.js compute) -->
+                             Same day: Columns + Filters are the Org Hierarchy drop-down buttons (org_sheet.js ddBtn classes).
+                             2026-11-26 Filters became the shared navy button with a count badge (below); Columns keeps its shape + caret and sits
+                             flat inside the floating filter-bar card (css/tna_filter_bar.css .tna-fbar) -->
                         <button type="button" id="uaColsBtn" data-ua-cols onclick="uaOpenColumns(event)" title="Choose and order the columns (or right-click a heading)" class="form-control emdp-btn hl-dd !w-auto hl-fbtn" aria-haspopup="dialog"><span>Columns</span><i class="fas fa-caret-down" aria-hidden="true"></i></button>
 
                         <!-- Advanced Filter Hub -->
                         <div class="relative w-full md:w-auto flex justify-end">
-                            <button type="button" id="btnFilterHub" onclick="toggleUserFilterHub(this)" class="form-control emdp-btn hl-dd !w-auto hl-fbtn" aria-haspopup="dialog"><span>Filters</span><i class="fas fa-caret-down" aria-hidden="true"></i></button>
+                            <!-- 2026-11-26 the shared Filters button (css/tna_filter_bar.css, tna-ui-design lesson 3): navy, white sliders icon,
+                                 the count in a round badge (hidden at 0) - was the Org-look "Filters · 2" drop-down button -->
+                            <button type="button" id="btnFilterHub" onclick="toggleUserFilterHub(this)" class="tna-filters-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Filters"><i class="fas fa-sliders" aria-hidden="true"></i><span class="tna-filters-lbl">Filters</span><span class="tna-filters-n" hidden></span><i class="fas fa-chevron-down tna-filters-caret" aria-hidden="true"></i></button>
 
                             <!-- Filter Popover Panel: since 2026-11-23 only the fallback when org_sheet.js is missing (the Org Hierarchy
                                  Filters pop-up opens instead, settings.js toggleUserFilterHub); its two selects still hold the filter values -->
@@ -1669,7 +1622,7 @@
                                  button here is all that is needed to bring it back. -->
                         </div>
                     </div>
-                   <div class="glass-table-container">
+                   <div class="glass-table-container tna-pscroll" data-no-sticky-heads><!-- 2026-11-28 lesson 7: one pin (the old sticky-heads script hid the footer in compact) -->
                         <table id="usersTable" class="glass-table">
                             <!-- 2026-11-23 the headings are drawn by settings.js (USER ACCESS - THE USERS LIST): your columns, in your order -->
                             <thead>
@@ -1680,19 +1633,21 @@
                         </table>
                     </div>
 
-                    <div class="flex justify-between items-center mt-4 pt-4 border-t border-slate-300 dark:border-gray-700">
-                        <div class="flex items-center space-x-3">
-                            <span id="userPageInfo" class="text-xs text-slate-500 dark:text-gray-400">Showing 0 to 0 of 0 users</span>
-                            <select id="userRowsPerPage" onchange="changeUsersPerPage(this)" class="border border-slate-300 py-1 px-2 text-xs w-auto shadow-sm cursor-pointer dark:border-gray-600 bg-white dark:bg-gray-800 text-slate-600 dark:text-gray-300 rounded outline-none focus:border-[#1a4c7b] dark:focus:border-teal-500 transition-colors">
+                    <!-- 2026-11-28 the shared paging footer (css/tna_pager.css + js/tna_pager.js), locked under the list's own scroll box: the Rows
+                         choice (20/50/100/200) is drawn by TnaPager.ui; the old "per page" select stays hidden and in step (settings.js renderUsersTable) -->
+                    <div class="tna-pager">
+                        <span id="userPageInfo" class="tna-pager-info">Showing 0 of 0</span>
+                        <div class="tna-pager-r">
+                            <select id="userRowsPerPage" onchange="changeUsersPerPage(this)" hidden aria-hidden="true" tabindex="-1">
                                 <option value="10">10 per page</option>
+                                <option value="20">20 per page</option>
                                 <option value="25">25 per page</option>
                                 <option value="50">50 per page</option>
                                 <option value="100">100 per page</option>
+                                <option value="200">200 per page</option>
                             </select>
-                        </div>
-                        <div class="flex space-x-2">
-                            <button type="button" onclick="changeUserPage(-1)" id="btnPrevUserPage" class="btn-primary text-xs disabled:opacity-50 disabled:cursor-not-allowed"><i class="fas fa-chevron-left mr-1"></i> Prev</button>
-                            <button type="button" onclick="changeUserPage(1)" id="btnNextUserPage" class="btn-primary text-xs disabled:opacity-50 disabled:cursor-not-allowed">Next <i class="fas fa-chevron-right ml-1"></i></button>
+                            <button type="button" onclick="changeUserPage(-1)" id="btnPrevUserPage" class="tna-pager-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button type="button" onclick="changeUserPage(1)" id="btnNextUserPage" class="tna-pager-btn">Next <i class="fas fa-chevron-right"></i></button>
                         </div>
                     </div>
                 </div>
@@ -1707,12 +1662,15 @@
                     </div>
                     <p class="text-sm text-slate-600 dark:text-gray-400 mb-4">View every transaction batch pushed from mobile devices to the server. Use filters to trace lost records.</p>
                     
-                    <div class="flex flex-col md:flex-row gap-3 mb-4 bg-slate-50 dark:bg-gray-900 p-3 rounded border border-slate-300 dark:border-gray-700 flex-wrap">
+                    <div class="tna-fbar flex flex-col md:flex-row gap-3 mb-4 flex-wrap"><!-- 2026-11-26 the floating filter-bar card (css/tna_filter_bar.css; was a grey bordered box) -->
                         <div class="flex items-center space-x-2">
                             <label class="text-xs font-bold text-slate-700 dark:text-gray-400">Date Range:</label>
-                            <div class="w-36"><input type="date" id="mobTxStartDate" class="form-control !p-1.5 !text-xs"></div>
+                            <!-- 2026-11-26 the date range picker (js/tna_range_picker.js, tna-ui-design lesson 1) - settings.js mobTxRangeInit puts it here and
+                                 hides the two old boxes, which stay in the page and still hold the dates (AUTO-HEAL: no picker script = the old boxes) -->
+                            <span id="mobTxRangeHost"></span>
+                            <span id="mobTxDatesOld" class="flex items-center space-x-2"><div class="w-36"><input type="date" id="mobTxStartDate" class="form-control !p-1.5 !text-xs"></div>
                             <span class="text-slate-500 dark:text-gray-500 text-xs">to</span>
-                            <div class="w-36"><input type="date" id="mobTxEndDate" class="form-control !p-1.5 !text-xs"></div>
+                            <div class="w-36"><input type="date" id="mobTxEndDate" class="form-control !p-1.5 !text-xs"></div></span>
                         </div>
                         <div class="flex items-center space-x-2">
                             <label class="text-xs font-bold text-slate-700 dark:text-gray-400">User:</label>
@@ -1731,7 +1689,7 @@
                         <button onclick="loadMobileTransactions(false)" class="btn-primary !py-1.5 !px-4 !text-xs ml-auto"><i class="fas fa-filter mr-1"></i> Filter</button>
                     </div>
 
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto tna-pscroll" data-no-sticky-heads><!-- 2026-11-28 lesson 7: one pin (the old sticky-heads script hid the footer in compact) -->
                         <table class="w-full text-left text-sm border-collapse">
                             <thead class="bg-slate-200 dark:bg-gray-700 uppercase text-xs font-bold text-slate-600 dark:text-gray-400">
                                 <tr>
@@ -1748,6 +1706,15 @@
                             </tbody>
                         </table>
                     </div>
+                    <!-- 2026-11-28 the shared paging footer (css/tna_pager.css + js/tna_pager.js): NEW paging, locked under the list's own scroll box.
+                         Shown by settings.js when js/tna_pager.js is loaded (AUTO-HEAL: no pager script = every row, as before) -->
+                    <div class="tna-pager" id="mobTxPager" style="display: none;">
+                        <span id="mobTxPageInfo" class="tna-pager-info">Showing 0 of 0</span>
+                        <div class="tna-pager-r">
+                            <button type="button" onclick="changeMobTxPage(-1)" id="btnPrevMobTxPage" class="tna-pager-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button type="button" onclick="changeMobTxPage(1)" id="btnNextMobTxPage" class="tna-pager-btn">Next <i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -1759,7 +1726,7 @@
                     </div>
                     <p class="text-sm text-slate-600 dark:text-gray-400 mb-4">A read-only view of your currently active support requests logged with TNA Africa.</p>
                     
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto tna-pscroll" data-no-sticky-heads><!-- 2026-11-28 lesson 7: one pin (the old sticky-heads script hid the footer in compact) -->
                         <table class="w-full text-left text-sm border-collapse">
                             <thead class="bg-slate-200 dark:bg-gray-700 uppercase text-xs font-bold text-slate-600 dark:text-gray-400">
                                 <tr>
@@ -1775,6 +1742,15 @@
                                 <tr><td colspan="6" class="p-4 text-center text-slate-500 dark:text-gray-500">Loading your tickets...</td></tr>
                             </tbody>
                         </table>
+                    </div>
+                    <!-- 2026-11-28 the shared paging footer (css/tna_pager.css + js/tna_pager.js): NEW paging, locked under the list's own scroll box.
+                         Shown by settings.js when js/tna_pager.js is loaded (AUTO-HEAL: no pager script = every row, as before) -->
+                    <div class="tna-pager" id="myTicketsPager" style="display: none;">
+                        <span id="myTicketsPageInfo" class="tna-pager-info">Showing 0 of 0</span>
+                        <div class="tna-pager-r">
+                            <button type="button" onclick="changeMyTicketsPage(-1)" id="btnPrevMyTicketsPage" class="tna-pager-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button type="button" onclick="changeMyTicketsPage(1)" id="btnNextMyTicketsPage" class="tna-pager-btn">Next <i class="fas fa-chevron-right"></i></button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1807,7 +1783,7 @@
                         <button onclick="loadAuditLogs(false)" class="btn-primary h-fit self-end md:self-center !py-1.5 !px-4 !text-xs">Filter</button>
                     </div>
 
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto tna-pscroll" data-no-sticky-heads><!-- 2026-11-28 lesson 7: one pin (the old sticky-heads script hid the footer in compact) -->
                         <table class="w-full text-left text-sm border-collapse">
                             <thead class="bg-slate-200 dark:bg-gray-700 uppercase text-xs font-bold text-slate-600 dark:text-gray-400">
                                 <tr>
@@ -1824,11 +1800,13 @@
                         </table>
                     </div>
 
-                    <div class="flex justify-between items-center mt-4 pt-4 border-t border-slate-300 dark:border-gray-700">
-                        <span id="auditPageInfo" class="text-xs text-slate-500 dark:text-gray-400">Showing 0 to 0 of 0 logs</span>
-                        <div class="flex space-x-2">
-                            <button type="button" onclick="changeAuditPage(-1)" id="btnPrevAuditPage" class="btn-primary text-xs disabled:opacity-50 disabled:cursor-not-allowed !py-1.5 !px-3"><i class="fas fa-chevron-left mr-1"></i> Prev</button>
-                            <button type="button" onclick="changeAuditPage(1)" id="btnNextAuditPage" class="btn-primary text-xs disabled:opacity-50 disabled:cursor-not-allowed !py-1.5 !px-3">Next <i class="fas fa-chevron-right ml-1"></i></button>
+                    <!-- 2026-11-28 the shared paging footer (css/tna_pager.css + js/tna_pager.js). This old table only shows when the server has no
+                         /api/audit/all (company_audit.js fallback); the Audit Trail list itself (company_audit.js) has the same footer -->
+                    <div class="tna-pager">
+                        <span id="auditPageInfo" class="tna-pager-info">Showing 0 of 0</span>
+                        <div class="tna-pager-r">
+                            <button type="button" onclick="changeAuditPage(-1)" id="btnPrevAuditPage" class="tna-pager-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button type="button" onclick="changeAuditPage(1)" id="btnNextAuditPage" class="tna-pager-btn">Next <i class="fas fa-chevron-right"></i></button>
                         </div>
                     </div>
                 </div>
@@ -1864,44 +1842,43 @@
 
            <section id="page-zones" class="page-section">
                 
-                <div class="glass-panel p-6 rounded-lg border-t-[3px] border-t-[#1a4c7b] mb-6">
-                    <div class="flex justify-between items-center mb-4 border-b border-slate-300 dark:border-gray-700 pb-2">
-                        <h3 class="font-bold text-slate-700 dark:text-gray-300"><i class="fas fa-map-marker-alt text-[#1a4c7b] dark:text-gray-300 mr-2"></i>Create Access Zone</h3>
-                    </div>
-                    <p class="text-[11px] text-slate-600 dark:text-gray-400 mb-4 leading-relaxed">Zones group physical devices together. You link employees to these zones in the Master Directory.</p>
-                    
-                    <form id="createZoneForm" class="mt-2">
-                        <div class="flex flex-col md:flex-row md:items-start gap-4 bg-white/40 dark:bg-gray-900/40 rounded-xl border border-slate-200 dark:border-gray-700 p-5 shadow-sm">
-                            <div class="flex-1 w-full">
-                                <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-gray-400 mb-1.5"><i class="fas fa-layer-group mr-1"></i> Zone Name</label>
-                                <input type="text" id="newZoneName" placeholder="e.g. Main Gate, Warehouse A" required class="form-control">
-                            </div>
-                            <div class="mt-0 md:mt-6 w-full md:w-auto">
-                                <button type="submit" class="btn-primary w-full md:w-auto whitespace-nowrap">Create Zone</button>
-                            </div>
-                        </div>
-                        <div class="px-1 mt-2">
-                            <p id="zoneSuccess" class="text-green-600 dark:text-green-400 text-xs font-bold hidden"><i class="fas fa-check-circle mr-1"></i> Zone created successfully!</p>
-                        </div>
-                    </form>
-                </div>
 
                 <div class="glass-panel p-6 rounded-lg border-t-[3px] border-t-[#1a4c7b]">
                     <div class="flex justify-between items-center mb-4 border-b border-slate-300 dark:border-gray-700 pb-2">
                         <h3 class="font-bold text-slate-700 dark:text-gray-300"><i class="fas fa-layer-group text-[#1a4c7b] dark:text-gray-300 mr-2"></i>Configured Zones</h3>
+                        <!-- 2026-11-29 Add Zone opens the Access Zone wizard (js/settings_zone_wizard.js); the old create card + pop-ups were deleted -->
+                        <button type="button" id="azwAdd" onclick="window.TnaZoneWizard && window.TnaZoneWizard.open()" class="btn-primary !m-0 !py-1.5 !px-4 !text-xs"><i class="fas fa-plus mr-1"></i> Add Zone</button>
                     </div>
-                    <div class="overflow-x-auto">
+                    <!-- 2026-11-29 Jarod: "the access zones screen does not have filters or a way to search an access zone". The shared filter bar
+                         (css/tna_filter_bar.css, lesson 3): search (zone / clock / department) + the navy Filters button -> the Org-look Filters
+                         pop-up (Department, Access, Clock status, Clock brand; settings.js zonesFilters). Lesson 7: own scroll box + paging footer. -->
+                    <div class="tna-fbar flex flex-col md:flex-row gap-3 mb-4 w-full items-center md:justify-start">
+                        <div class="w-full md:w-80 relative flex-shrink-0">
+                            <input type="text" id="zoneSearchInput" oninput="zonesApply()" placeholder="Search zone, clock or department..." class="form-control" style="padding-left:34px" aria-label="Search access zones">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none"><i class="fas fa-search srch-ico"></i></div>
+                        </div>
+                        <button type="button" id="zoneFilterBtn" onclick="zonesFilters(this)" class="tna-filters-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Filters"><i class="fas fa-sliders" aria-hidden="true"></i><span class="tna-filters-lbl">Filters</span><span class="tna-filters-n" hidden></span><i class="fas fa-chevron-down tna-filters-caret" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="overflow-x-auto tna-pscroll" data-no-sticky-heads><!-- 2026-11-29 lesson 7: own scroll box, headings pinned (one pin) -->
                         <table id="zonesTable" class="w-full text-left text-sm border-collapse">
                             <thead class="bg-slate-200 dark:bg-gray-700 uppercase text-xs font-bold text-slate-600 dark:text-gray-400">
                                 <tr>
                                     <th class="p-3 border-r border-slate-300 dark:border-gray-600">Zone Name</th>
-                                    <th class="p-3 border-r border-slate-300 dark:border-gray-600 w-1/2">Connected Devices</th>
+                                    <th class="p-3 border-r border-slate-300 dark:border-gray-600 w-1/3">Connected Devices</th>
+                                    <th class="p-3 border-r border-slate-300 dark:border-gray-600 w-1/3">Departments</th>
                                     <th class="p-3 text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-200 dark:divide-gray-700 bg-white dark:bg-gray-900 text-slate-700 dark:text-gray-300">
                             </tbody>
                         </table>
+                    </div>
+                    <div class="tna-pager" id="zonesPager">
+                        <span id="zonesPageInfo" class="tna-pager-info">Showing 0 of 0</span>
+                        <div class="tna-pager-r">
+                            <button type="button" onclick="zonesPage(-1)" id="btnPrevZonesPage" class="tna-pager-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button type="button" onclick="zonesPage(1)" id="btnNextZonesPage" class="tna-pager-btn">Next <i class="fas fa-chevron-right"></i></button>
+                        </div>
                     </div>
                 </div>
 
@@ -1910,38 +1887,49 @@
             <section id="page-devices" class="page-section">
                 <div class="glass-panel p-6 rounded-lg border-t-[3px] border-t-[#1a4c7b]">
                     <!-- Category Tabs Header -->
-                    <div class="flex flex-wrap border-b border-slate-300 dark:border-gray-700 mb-6 gap-4">
-                        <button type="button" onclick="switchHardwareCategory('terminals')" id="btn-hw-terminals" class="bg-transparent border-none border-b-2 border-blue-600 dark:border-sky-400 text-blue-600 dark:text-sky-400 font-bold py-2 px-2 cursor-pointer transition-all uppercase tracking-wide text-xs"><i class="fas fa-microchip mr-1"></i> Hardware Terminals</button>
-                        <button type="button" onclick="switchHardwareCategory('licenses')" id="btn-hw-licenses" class="bg-transparent border-none border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-gray-300 font-bold py-2 px-2 cursor-pointer transition-all uppercase tracking-wide text-xs"><i class="fas fa-id-card-clip mr-1"></i> Facial AI Licenses</button>
-                        <button type="button" onclick="switchHardwareCategory('mobile')" id="btn-hw-mobile" class="bg-transparent border-none border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-gray-300 font-bold py-2 px-2 cursor-pointer transition-all uppercase tracking-wide text-xs"><i class="fas fa-mobile-alt mr-1"></i> Connected Mobile Devices</button>
-                        <button type="button" onclick="switchHardwareCategory('csvimport')" id="btn-hw-csvimport" class="bg-transparent border-none border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-gray-300 font-bold py-2 px-2 cursor-pointer transition-all uppercase tracking-wide text-xs"><i class="fas fa-file-import mr-1"></i> CSV Imports</button>
+                    <!-- 2026-11-27 the Connectivity tab row (.stab, css/tna_stab.css; settings.js stabSwitch) - Jarod: "hardware should have the same tabs at the top as connectivity" -->
+                    <div id="hwCatTabs" class="stab mb-6" role="tablist" aria-label="Hardware">
+                        <button type="button" role="tab" aria-selected="true" onclick="switchHardwareCategory('terminals')" id="btn-hw-terminals" class="stab-b on"><i class="fas fa-microchip"></i>Hardware Terminals</button>
+                        <button type="button" role="tab" aria-selected="false" onclick="switchHardwareCategory('licenses')" id="btn-hw-licenses" class="stab-b"><i class="fas fa-id-card-clip"></i>Facial AI Licenses</button>
+                        <button type="button" role="tab" aria-selected="false" onclick="switchHardwareCategory('mobile')" id="btn-hw-mobile" class="stab-b"><i class="fas fa-mobile-alt"></i>Connected Mobile Devices</button>
+                        <button type="button" role="tab" aria-selected="false" onclick="switchHardwareCategory('csvimport')" id="btn-hw-csvimport" class="stab-b"><i class="fas fa-file-import"></i>CSV Imports</button>
+                        <span class="stab-ink" aria-hidden="true"></span>
                     </div>
 
                     <!-- CATEGORY: TERMINALS -->
                     <div id="hw-terminals" class="hw-category block animate-[slideFadeIn_0.3s_ease_forwards]">
-                        <div class="flex justify-between items-center mb-4 border-b border-slate-300 dark:border-gray-700 pb-2">
-                            <h3 class="font-bold text-slate-700 dark:text-gray-300"><i class="fas fa-microchip text-[#1a4c7b] dark:text-gray-300 mr-2"></i>Assigned Hardware Terminals</h3>
-                            <button onclick="loadZonesAndDevices()" class="text-slate-500 hover:text-[#1a4c7b] dark:text-gray-400 dark:hover:text-white transition"><i class="fas fa-sync-alt"></i></button>
+                        <!-- 2026-11-29 Hardware terminals in the theme (Jarod: "fix the hardware terminals screen ... not matching our theme"):
+                             own markup + css/hw_terminals.css (settings.js draws the rows with these classes; settings_hw_theme.js skips .hwt2). -->
+                        <div class="hwt2-head">
+                            <div class="hwt2-title"><h3><i class="fas fa-microchip" aria-hidden="true"></i>Hardware terminals</h3>
+                                <p>The clocks assigned to your company. Name them, map them to access zones and see whether they are online.</p></div>
+                            <div class="hwt2-sum" id="hwt2Sum"></div>
+                            <button type="button" class="hwt2-ibtn" onclick="loadZonesAndDevices()" title="Refresh" aria-label="Refresh"><i class="fas fa-rotate"></i></button>
                         </div>
-                        <p class="text-sm text-slate-600 dark:text-gray-400 mb-4">Physical devices assigned to your tenant by the administrator. Map them to your Access Zones here.</p>
-                        
-                        <div class="overflow-x-auto">
-                            <table id="tenantDevicesTable" class="w-full text-left text-sm border-collapse">
-                                <thead class="bg-slate-200 dark:bg-gray-700 uppercase text-xs font-bold text-slate-600 dark:text-gray-400">
-                                    <tr>
-                                        <th class="p-3 border-r border-slate-300 dark:border-gray-600">Device Name</th>
-                                        <th class="p-3 border-r border-slate-300 dark:border-gray-600">Serial Number</th>
-                                        <th class="p-3 border-r border-slate-300 dark:border-gray-600">IP Address</th>
-                                        <th class="p-3 border-r border-slate-300 dark:border-gray-600 text-center">Status</th>
-                                        <th class="p-3 border-r border-slate-300 dark:border-gray-600">Assigned Zones</th>
-                                        <th class="p-3 text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-200 dark:divide-gray-700 bg-white dark:bg-gray-900 text-slate-700 dark:text-gray-300">
-                                </tbody>
+                        <!-- 2026-11-29 Jarod: "we also need filters on this screen search bar and filters please". The shared filter bar (css/tna_filter_bar.css,
+                             lesson 3) like Access Zones: search (name / serial / zone) + the navy Filters button -> the Org-look Filters pop-up (Status, Brand,
+                             Mode, Zone; settings.js hwFilters). The online / offline counts above are quick filters. Lesson 7: paging footer under the list. -->
+                        <div class="tna-fbar flex flex-col md:flex-row gap-3 mb-3 w-full items-center md:justify-start">
+                            <div class="w-full md:w-80 relative flex-shrink-0">
+                                <input type="text" id="hwSearchInput" oninput="hwApply()" placeholder="Search clock name, serial or zone..." class="form-control" style="padding-left:34px" aria-label="Search clocks">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none"><i class="fas fa-search srch-ico"></i></div>
+                            </div>
+                            <button type="button" id="hwFilterBtn" onclick="hwFilters(this)" class="tna-filters-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Filters"><i class="fas fa-sliders" aria-hidden="true"></i><span class="tna-filters-lbl">Filters</span><span class="tna-filters-n" hidden></span><i class="fas fa-chevron-down tna-filters-caret" aria-hidden="true"></i></button>
+                        </div>
+                        <div class="hwt2-box tna-pscroll" data-no-sticky-heads><!-- 2026-11-29 lesson 7: own scroll box fitted by tna_pager.js, one pinned heading (hw_terminals.css) -->
+                            <table id="tenantDevicesTable" class="hwt2">
+                                <thead><tr><th>Device</th><th>Serial number</th><th>Type</th><th>Status</th><th>Access zones</th><th class="r">Actions</th></tr></thead>
+                                <tbody></tbody>
                             </table>
                         </div>
-                        <p id="tenantDevicesError" class="text-red-500 dark:text-red-400 mt-2 hidden"></p>
+                        <div class="tna-pager" id="hwPager" hidden><!-- shown by settings.js hwApply when js/tna_pager.js is loaded (AUTO-HEAL) -->
+                            <span id="hwPageInfo" class="tna-pager-info">Showing 0 of 0</span>
+                            <div class="tna-pager-r">
+                                <button type="button" onclick="hwPage(-1)" id="btnPrevHwPage" class="tna-pager-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                                <button type="button" onclick="hwPage(1)" id="btnNextHwPage" class="tna-pager-btn">Next <i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <p id="tenantDevicesError" class="hwt2-err hidden"></p>
                     </div>
 
                     <!-- CATEGORY: LICENSES -->
@@ -1956,7 +1944,7 @@
                         </div>
                         <p class="text-sm text-slate-600 dark:text-gray-400 mb-4">Secure 4-character shortcodes to activate the Facial Recognition engine on mobile devices offline. The Master Admin provisions these. Each code burns upon use and permanently binds to that mobile device.</p>
                         <!-- 2026-10-23: search (code, device, model, user, target) + Status and Assigned filters. AUTO-HEAL: settings.js draws without it if missing. -->
-                        <div id="flToolbar" class="flex flex-wrap items-center gap-3 mb-4">
+                        <div id="flToolbar" class="tna-fbar flex flex-wrap items-center gap-3 mb-4"><!-- 2026-11-26 the floating filter-bar card (css/tna_filter_bar.css) -->
                             <div class="relative" style="flex: 1 1 260px; max-width: 380px;">
                                 <i class="fas fa-search absolute text-slate-400" style="left: 12px; top: 50%; transform: translateY(-50%); font-size: 12px;"></i>
                                 <input type="text" id="flSearch" oninput="renderFacialLicenses()" placeholder="Search code, device, user or target..." autocomplete="off"
@@ -1974,7 +1962,7 @@
                             </div>
                             <span id="flShown" class="text-xs text-slate-500 dark:text-gray-400 font-bold"></span>
                         </div>
-                        <div class="overflow-x-auto">
+                        <div class="overflow-x-auto tna-pscroll" data-no-sticky-heads><!-- 2026-11-28 lesson 7: own scroll box, headings pinned (one pin) -->
                             <table class="w-full text-left text-sm border-collapse">
                                 <thead class="bg-slate-200 dark:bg-gray-700 uppercase text-xs font-bold text-slate-600 dark:text-gray-400">
                                     <tr>
@@ -1991,6 +1979,28 @@
                                     <tr><td colspan="6" class="p-4 text-center text-slate-500 dark:text-gray-500">Loading licenses...</td></tr>
                                 </tbody>
                             </table>
+                        </div>
+                        <!-- 2026-11-28 tna-ui-design lesson 7: the shared paging footer (css/tna_pager.css + js/tna_pager.js), locked under the list's own scroll box -->
+                        <div class="tna-pager" id="flPager" style="display: none;">
+                            <span id="flPageInfo" class="tna-pager-info">Showing 0 of 0</span>
+                            <div class="tna-pager-r">
+                                <button type="button" onclick="setPageStep('facial', -1, 'fl', renderFacialLicenses)" id="btnPrevFlPage" class="tna-pager-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                                <button type="button" onclick="setPageStep('facial', 1, 'fl', renderFacialLicenses)" id="btnNextFlPage" class="tna-pager-btn">Next <i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- FACIAL LICENCE TESTS (developer tests from the app; hidden until a test phone has sent records) -->
+                        <div id="facialTestsPanel" class="hidden mt-8">
+                            <div class="flex justify-between items-center mb-3 border-b border-slate-300 dark:border-gray-700 pb-2">
+                                <h3 class="font-bold text-slate-700 dark:text-gray-300"><i class="fas fa-flask text-[#1a4c7b] dark:text-gray-300 mr-2"></i>Device Identity Tests</h3>
+                                <div class="flex items-center gap-2">
+                                    <select id="facialTestPhone" onchange="renderFacialDiagnostics()" class="form-control !w-auto !py-1 text-xs font-bold"></select>
+                                    <button type="button" onclick="loadFacialDiagnostics()" class="text-slate-500 hover:text-[#1a4c7b] dark:text-gray-400 dark:hover:text-white transition px-2" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+                                    <button type="button" onclick="clearFacialDiagnostics()" class="text-red-500 hover:text-red-700 transition px-2" title="Delete this test phone's records"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                            <p class="text-sm text-slate-600 dark:text-gray-400 mb-2">Results sent from the app's developer screen. A value that stays the same through every step (reinstall, signed app, factory reset) can be used to recognise the phone. Nothing on this screen contacts Armatura or uses a licence.</p>
+                            <div id="facialTestsBody"></div>
                         </div>
                     </div>
 
@@ -2019,7 +2029,7 @@
                         </div>
                         <p class="text-sm text-slate-600 dark:text-gray-400 mb-4">Diagnostic view of all physical tablets and phones that have successfully communicated with this tenant's backend, regardless of their license status.</p>
                         <!-- 2026-10-23: search (licence code, device UUID, name, user) + licence filter. AUTO-HEAL: settings.js draws without it if missing. -->
-                        <div id="cmdToolbar" class="flex flex-wrap items-center gap-3 mb-4">
+                        <div id="cmdToolbar" class="tna-fbar flex flex-wrap items-center gap-3 mb-4"><!-- 2026-11-26 the floating filter-bar card (css/tna_filter_bar.css) -->
                             <div class="relative" style="flex: 1 1 260px; max-width: 380px;">
                                 <i class="fas fa-search absolute text-slate-400" style="left: 12px; top: 50%; transform: translateY(-50%); font-size: 12px;"></i>
                                 <input type="text" id="cmdSearch" oninput="renderConnectedMobileDevices()" placeholder="Search licence, device UUID, name or user..." autocomplete="off"
@@ -2032,7 +2042,7 @@
                             </div>
                             <span id="cmdShown" class="text-xs text-slate-500 dark:text-gray-400 font-bold"></span>
                         </div>
-                        <div class="overflow-x-auto">
+                        <div class="overflow-x-auto tna-pscroll" data-no-sticky-heads><!-- 2026-11-28 lesson 7: own scroll box, headings pinned (one pin) -->
                             <table class="w-full text-left text-sm border-collapse">
                                <thead class="bg-slate-200 dark:bg-gray-700 uppercase text-xs font-bold text-slate-600 dark:text-gray-400">
                                     <tr>
@@ -2048,6 +2058,14 @@
                                      <tr><td colspan="6" class="p-4 text-center text-slate-500 dark:text-gray-500">Loading mobile devices...</td></tr>
                                 </tbody>
                             </table>
+                        </div>
+                        <!-- 2026-11-28 tna-ui-design lesson 7: the shared paging footer (css/tna_pager.css + js/tna_pager.js), locked under the list's own scroll box -->
+                        <div class="tna-pager" id="cmdPager" style="display: none;">
+                            <span id="cmdPageInfo" class="tna-pager-info">Showing 0 of 0</span>
+                            <div class="tna-pager-r">
+                                <button type="button" onclick="setPageStep('phones', -1, 'cmd', renderConnectedMobileDevices)" id="btnPrevCmdPage" class="tna-pager-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                                <button type="button" onclick="setPageStep('phones', 1, 'cmd', renderConnectedMobileDevices)" id="btnNextCmdPage" class="tna-pager-btn">Next <i class="fas fa-chevron-right"></i></button>
+                            </div>
                         </div>
                     </div>
 
@@ -2120,7 +2138,7 @@
                     </div>
                     <p class="text-sm text-slate-600 dark:text-gray-400 mb-4">Issues reported by mechanics and field workers directly from the mobile app.</p>
                     
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto tna-pscroll" data-no-sticky-heads><!-- 2026-11-28 lesson 7: one pin (the old sticky-heads script hid the footer in compact) -->
                         <table class="w-full text-left text-sm border-collapse">
                             <thead class="bg-slate-200 dark:bg-gray-700 uppercase text-xs font-bold text-slate-600 dark:text-gray-400">
                                 <tr>
@@ -2136,6 +2154,15 @@
                             </tbody>
                         </table>
                     </div>
+                    <!-- 2026-11-28 the shared paging footer (css/tna_pager.css + js/tna_pager.js): NEW paging, locked under the list's own scroll box.
+                         Shown by settings.js when js/tna_pager.js is loaded (AUTO-HEAL: no pager script = every row, as before) -->
+                    <div class="tna-pager" id="errorLogsPager" style="display: none;">
+                        <span id="errorLogsPageInfo" class="tna-pager-info">Showing 0 of 0</span>
+                        <div class="tna-pager-r">
+                            <button type="button" onclick="changeErrorLogsPage(-1)" id="btnPrevErrorLogsPage" class="tna-pager-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button type="button" onclick="changeErrorLogsPage(1)" id="btnNextErrorLogsPage" class="tna-pager-btn">Next <i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
                 </div>
             </section>
             <section id="page-billing" class="page-section">
@@ -2147,11 +2174,8 @@
                 </div>
             </section>
 
-            <footer class="border-t border-[#334155] pt-4 mt-8 text-center z-20 pb-4">
-                <p class="text-[11px] font-bold text-gray-400 uppercase tracking-widest">
-                    This software is under license and developed by <span class="text-[#70A827] font-black ml-1">TNA AFRICA&trade; 2026</span> <span class="text-gray-600 mx-2">|</span> <a href="https://www.tnaafrica.co.za" target="_blank" class="text-[#70A827] hover:text-white transition hover:underline underline-offset-4 decoration-[#70A827]/50">www.tnaafrica.co.za</a>
-                </p>
-            </footer>
+            <!-- 2026-11-26 the page footer is drawn here by js/tna_footer.js (one shared footer, loaded by tna_topbar.js) -->
+            <footer data-tna-footer></footer>
         </div>
     </main>
 
@@ -2173,6 +2197,25 @@
             <div class="info-modal-footer">
                 <button type="button" class="btn-primary" onclick="payspaceDeptClose(false)">Cancel</button>
                 <button type="button" class="btn-primary pss-btn is-main" onclick="payspaceDeptClose(true)"><i class="fas fa-check"></i> Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2026-11-30 CHANGE HISTORY pop-up (Jarod: "a button next to create company and its a popup, not something spammed under the
+         screen"). js/settings.js loadCompanyProfile fills #compHistoryTimeline. -->
+    <div id="compHistoryModal" class="modal-backdrop z-[70]" onclick="if (event.target === this) closeCompHistory()">
+        <div class="info-modal-content" style="max-width: 760px;">
+            <div class="info-modal-header">
+                <h2 class="info-modal-title" style="letter-spacing: 0.5px;"><i class="fas fa-clock-rotate-left" style="margin-right: 8px;"></i> Change History</h2>
+                <button type="button" onclick="closeCompHistory()" class="info-modal-close" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="info-modal-body" style="max-height: 60vh; overflow-y: auto;">
+                <ul id="compHistoryTimeline" class="m-0 p-0 list-none">
+                    <li class="text-slate-500 dark:text-gray-500 text-xs italic text-center py-4">No changes recorded yet.</li>
+                </ul>
+            </div>
+            <div class="info-modal-footer">
+                <button type="button" onclick="closeCompHistory()" class="btn-primary m-0 w-auto">Close</button>
             </div>
         </div>
     </div>
@@ -2286,7 +2329,7 @@
 
                 <div style="display: flex; align-items: center; gap: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); margin-bottom: 10px; z-index: 100;">
                     <!-- Clickable Logo Container -->
-                    <div class="profile-menu-container" style="position: relative;">
+                    <div class="profile-menu-container" style="position: relative; text-align: center;">
                         <div style="position: relative; width: 120px; height: 80px; cursor: pointer; border-radius: 8px; overflow: hidden;" onclick="toggleCompPhotoMenu(event, 'editCompPhotoMenu')" onmouseover="document.getElementById('editPhotoOverlay').style.opacity='1'" onmouseout="document.getElementById('editPhotoOverlay').style.opacity='0'">
                             <div id="editCompPhotoPlaceholder" style="width: 100%; height: 100%; background: #64748b; display: flex; align-items: center; justify-content: center; border-radius: 8px; box-sizing: border-box;">
                                 <i class="fas fa-camera" style="font-size: 28px; color: #ffffff; margin: 0;"></i>
@@ -2302,9 +2345,32 @@
                             <div class="dropdown-divider"></div>
                             <a href="#" onclick="removeCompPhoto('edit'); return false;" class="dropdown-item"><i class="fas fa-trash" style="color: #ef4444;"></i> <span style="color: #ef4444;">Remove Logo</span></a>
                         </div>
+                        <div class="text-[11px] font-bold text-slate-500 dark:text-gray-400" style="margin-top: 6px;">Normal logo</div>
                     </div>
                     <input type="file" id="editCompanyLogoUpload" accept="image/*" style="display: none;" onchange="previewCompPhoto(event, 'edit')">
-                    
+                    <!-- 2026-11-30 (Jarod: "compact mode logo is different to normal"): second logo for compact mode, beside the normal one.
+                         Same View / Upload / Remove menu - the shared functions take the 'editCmp' mode (ids editCmpCompPhoto...).
+                         Empty = compact mode keeps showing the normal logo. Saved as companyLogoCompact (settings.js). -->
+                    <div class="profile-menu-container" style="position: relative; text-align: center;">
+                        <div style="position: relative; width: 120px; height: 80px; cursor: pointer; border-radius: 8px; overflow: hidden;" onclick="toggleCompPhotoMenu(event, 'editCmpCompPhotoMenu')" onmouseover="document.getElementById('editCmpPhotoOverlay').style.opacity='1'" onmouseout="document.getElementById('editCmpPhotoOverlay').style.opacity='0'" title="Shown in compact mode. Empty = the normal logo is used.">
+                            <div id="editCmpCompPhotoPlaceholder" style="width: 100%; height: 100%; background: #64748b; display: flex; align-items: center; justify-content: center; border-radius: 8px; box-sizing: border-box;">
+                                <i class="fas fa-compress" style="font-size: 24px; color: #ffffff; margin: 0;"></i>
+                            </div>
+                            <img id="editCmpCompPhoto" src="" style="width: 100%; height: 100%; object-fit: contain; background: #ffffff; border: 2px solid rgba(148, 163, 184, 0.3); display: none; border-radius: 8px; box-sizing: border-box;">
+                            <div id="editCmpPhotoOverlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s ease; border-radius: 8px;">
+                                <i class="fas fa-camera" style="color: white; font-size: 18px;"></i>
+                            </div>
+                        </div>
+                        <div id="editCmpCompPhotoMenu" class="profile-dropdown-menu" style="top: 100%; left: 0; margin-top: 10px; min-width: 180px; bottom: auto; z-index: 105;">
+                            <a href="#" onclick="viewCompPhoto('editCmp'); return false;" class="dropdown-item"><i class="fas fa-eye"></i> View Logo</a>
+                            <a href="#" onclick="document.getElementById('editCmpCompanyLogoUpload').click(); return false;" class="dropdown-item"><i class="fas fa-upload"></i> Upload New Logo</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="removeCompPhoto('editCmp'); return false;" class="dropdown-item"><i class="fas fa-trash"></i> Remove Logo</a>
+                        </div>
+                        <div class="text-[11px] font-bold text-slate-500 dark:text-gray-400" style="margin-top: 6px;">Compact mode logo</div>
+                    </div>
+                    <input type="file" id="editCmpCompanyLogoUpload" accept="image/*" style="display: none;" onchange="previewCompPhoto(event, 'editCmp')">
+
                     <div style="flex: 1;">
                         <h3 class="info-modal-title" style="font-size: 16px; font-weight: 700; margin-bottom: 4px;">Company Name Placeholder</h3>
                         <p style="font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 0; text-transform: uppercase; letter-spacing: 0.5px;">Status: Active</p>
@@ -2733,29 +2799,6 @@
         </form>
     </div>
 
-    <div id="editZoneModal" class="modal-backdrop">
-        <form id="editZoneFormBox" class="info-modal-content !max-w-[450px]">
-            <div class="info-modal-header">
-                <h2 class="info-modal-title"><i class="fas fa-edit mr-2"></i>Edit Access Zone</h2>
-                <button type="button" onclick="closeModal('editZoneModal')" class="info-modal-close"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="info-modal-body">
-                <input type="hidden" id="editZoneId">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-gray-400 mb-1">Zone Name</label>
-                    <input type="text" id="editZoneNameInput" required class="form-control">
-                </div>
-                <div>
-                    <label class="block mb-2 font-bold text-xs text-slate-600 dark:text-gray-300">Select Hardware Devices for this Zone:</label>
-                    <div id="editZoneDevicesContainer" class="zone-grid bg-slate-50 dark:bg-gray-900 p-3 rounded border border-slate-300 dark:border-gray-700"></div>
-                </div>
-            </div>
-            <div class="info-modal-footer">
-                <button type="button" onclick="closeModal('editZoneModal')" class="btn-primary !bg-slate-200 !text-slate-700 !border-slate-300 dark:!bg-gray-700 dark:!text-white dark:!border-gray-600">Cancel</button>
-                <button type="submit" class="btn-primary">Save Changes</button>
-            </div>
-        </form>
-    </div> 
 
     <div id="assignLicenseModal" class="modal-backdrop z-[100]">
         <div class="info-modal-content !max-w-[450px]">
@@ -2780,26 +2823,6 @@
         </div>
     </div>
 
-    <div id="zoneModal" class="modal-backdrop z-[60]">
-        <form id="zoneFormBox" class="info-modal-content !max-w-[450px]">
-            <div class="info-modal-header">
-                <h2 class="info-modal-title"><i class="fas fa-link mr-2"></i>Map Hardware to Zones</h2>
-                <button type="button" onclick="closeModal('zoneModal')" class="info-modal-close"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="info-modal-body space-y-2">
-                <p id="zoneDeviceName" class="text-sm font-bold text-slate-700 dark:text-gray-300 pb-2 border-b border-slate-300 dark:border-gray-700"></p>
-                <input type="hidden" id="zoneDeviceId">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-gray-400 mb-1">Select Allowed Zones</label>
-                    <div id="zoneCheckboxContainer" class="zone-grid bg-slate-50 dark:bg-gray-900 p-3 rounded border border-slate-300 dark:border-gray-700 max-h-48 overflow-y-auto"></div>
-                </div>
-            </div>
-            <div class="info-modal-footer">
-                <button type="button" onclick="closeModal('zoneModal')" class="btn-primary !bg-slate-200 !text-slate-700 !border-slate-300 dark:!bg-gray-700 dark:!text-white dark:!border-gray-600">Cancel</button>
-                <button type="submit" class="btn-primary">Save Mapping</button>
-            </div>
-        </form>
-    </div>
 
     <div id="roleModal" class="modal-backdrop">
         <form id="roleForm" class="info-modal-content !max-w-[800px] !w-[95%]">
@@ -2860,7 +2883,6 @@
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="tna_dashboard_hr" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> └─ Allow HR View Toggle</label>
                             
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="tna_maps" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> Tab: Maps</label>
-                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="tna_maps_edit" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> └─ Can Save Defaults</label>
 
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="tna_employees" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> Tab: Global Master Data</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="tna_employees_edit" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> └─ Can Edit Base Profile</label>
@@ -2890,7 +2912,7 @@
                             
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="tna_overtime" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> Tab: OT Validations</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="tna_overtime_edit" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> └─ Can Approve OT</label>
-                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6" title="Pre-approved overtime: log authorised overtime (approved straight away). By default anyone who can approve OT may log it; see TNA Settings > Pre-approved Overtime."><input type="checkbox" value="tna_ot_auth_edit" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> └─ Can Log Authorised OT</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6" title="Pre-approved overtime: pre-approve overtime for people (approved straight away). By default anyone who can approve OT may pre-approve it; see TNA Settings > Pre-approved Overtime."><input type="checkbox" value="tna_ot_auth_edit" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> └─ Can Pre-approve OT</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6" title="Pre-approved overtime: save authorised overtime above a day, week or month cap. Off unless ticked."><input type="checkbox" value="tna_ot_cap_override" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> └─ Can Override OT Caps</label>
                             
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="tna_logs" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> Tab: Time Logs</label>
@@ -2909,6 +2931,7 @@
                             
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="tna_settings" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> Tab: System Settings</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="tna_settings_edit" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> └─ Can Edit Settings</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6" title="Payroll readiness: send to payroll while days are still open (missing clockings, absences, OT waiting...). Asks to confirm and writes an audit line. Off unless ticked."><input type="checkbox" value="tna_payroll_override" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> └─ Can Override Payroll Readiness</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer" title="Everything users change or do in TNA. Off unless ticked."><input type="checkbox" value="tna_audit" class="perm-chk-tna accent-green-500 mr-2 w-3.5 h-3.5"> Tab: Audit Trail</label>
                          </div>
                     </div>
@@ -2987,6 +3010,7 @@
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="sys_users" class="perm-chk-sys accent-green-500 mr-2 w-3.5 h-3.5"> Manage Users & Roles</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="sys_hardware" class="perm-chk-sys accent-green-500 mr-2 w-3.5 h-3.5"> Hardware & Zones</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="sys_api" class="perm-chk-sys accent-green-500 mr-2 w-3.5 h-3.5"> API Connectivity</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer" title="Launchpad panel with the modules, employee cap, fuel tanks and paid-until date"><input type="checkbox" value="sys_info_panel" class="perm-chk-sys accent-green-500 mr-2 w-3.5 h-3.5"> Launchpad: Your system panel</label>
                         </div>
                     </div>
 
@@ -3084,7 +3108,7 @@
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_documents" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Document Center</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_broadcasts" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Global Broadcasts</label>
                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_triplogs" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Live Trip Logs</label>
-                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_locate" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Locate Employees</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_locate" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Trip View</label>
                         </div>
                     </div>
 
@@ -3156,6 +3180,7 @@
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="tile_maintenance" data-group="mobile" class="role-mod-chk mr-2 accent-purple-500 w-4 h-4"> Tile: Asset Maint</label>
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="tile_verify" data-group="mobile" class="role-mod-chk mr-2 accent-purple-500 w-4 h-4"> Tile: Verify Identity</label>
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="tile_print" data-group="mobile" class="role-mod-chk mr-2 accent-purple-500 w-4 h-4"> Tile: Print Labels</label>
+                                <label class="flex items-center cursor-pointer hover:opacity-80" title="Sign workers' timesheets on the phone with their face scan (only people in the user's data scope; needs ESS Master > Settings > General > Timesheet sign-off)"><input type="checkbox" value="tile_tsign" data-group="mobile" class="role-mod-chk mr-2 accent-purple-500 w-4 h-4"> Tile: Timesheet Sign-off</label><!-- 2026-11-26 routes/timesheetSignoff.js, www/tsign.js -->
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="tile_ess" data-group="mobile" class="role-mod-chk mr-2 accent-purple-500 w-4 h-4"> Tile: ESS Dashboard</label>
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="export_csv" data-group="mobile" class="role-mod-chk mr-2 accent-purple-500 w-4 h-4"> Feature: Export CSV</label>
                             </div>
@@ -3216,7 +3241,6 @@
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="tna_dashboard_hr" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Allow HR View Toggle</label>
                             
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="tna_maps" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Maps</label>
-                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="tna_maps_edit" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Save Defaults</label>
 
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="tna_employees" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Global Master Data</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="tna_employees_edit" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Edit Base Profile</label>
@@ -3246,7 +3270,7 @@
                             
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="tna_overtime" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: OT Validations</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="tna_overtime_edit" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Approve OT</label>
-                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6" title="Pre-approved overtime: log authorised overtime (approved straight away). By default anyone who can approve OT may log it; see TNA Settings > Pre-approved Overtime."><input type="checkbox" value="tna_ot_auth_edit" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Log Authorised OT</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6" title="Pre-approved overtime: pre-approve overtime for people (approved straight away). By default anyone who can approve OT may pre-approve it; see TNA Settings > Pre-approved Overtime."><input type="checkbox" value="tna_ot_auth_edit" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Pre-approve OT</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6" title="Pre-approved overtime: save authorised overtime above a day, week or month cap. Off unless ticked."><input type="checkbox" value="tna_ot_cap_override" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Override OT Caps</label>
                             
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="tna_logs" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Time Logs</label>
@@ -3265,6 +3289,7 @@
                             
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="tna_settings" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: System Settings</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="tna_settings_edit" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Edit Settings</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6" title="Payroll readiness: send to payroll while days are still open (missing clockings, absences, OT waiting...). Asks to confirm and writes an audit line. Off unless ticked."><input type="checkbox" value="tna_payroll_override" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Override Payroll Readiness</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer" title="Everything users change or do in TNA. Off unless ticked."><input type="checkbox" value="tna_audit" class="operm-chk operm-chk-tna accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Audit Trail</label>
                          </div>
                     </div>
@@ -3333,6 +3358,7 @@
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="sys_users" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Manage Users & Roles</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="sys_hardware" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Hardware & Zones</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="sys_api" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> API Connectivity</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer" title="Launchpad panel with the modules, employee cap, fuel tanks and paid-until date"><input type="checkbox" value="sys_info_panel" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Launchpad: Your system panel</label>
                         </div>
                     </div>
 
@@ -3425,7 +3451,7 @@
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_documents" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Document Center</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_broadcasts" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Global Broadcasts</label>
                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_triplogs" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Live Trip Logs</label>
-                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_locate" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Locate Employees</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_locate" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Trip View</label>
                         </div>
                     </div>
 
@@ -3663,6 +3689,14 @@
 
     <script>
         // --- Modal Display Engine (Company Profile) ---
+        // 2026-11-30 Change History pop-up (the list is filled with the company profile; opening it reads the newest lines again)
+        function openCompHistory() {
+            document.getElementById('compHistoryModal').classList.add('active');
+            if (typeof loadCompanyProfile === 'function') loadCompanyProfile();
+        }
+        function closeCompHistory() { document.getElementById('compHistoryModal').classList.remove('active'); }
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { const m = document.getElementById('compHistoryModal'); if (m && m.classList.contains('active')) closeCompHistory(); } });
+
         function openCreateCompanyModal() {
             document.getElementById('createCompanyModal').classList.add('active');
         }
@@ -3673,6 +3707,7 @@
         }
 
         function openEditCompanyModal() {
+            if (window.compFillLogoBoxes) window.compFillLogoBoxes();   // 2026-11-30 boxes = the saved logos (a cancelled Remove/Upload is dropped)
             document.getElementById('editCompanyModal').classList.add('active');
         }
 
@@ -4044,7 +4079,11 @@
   <script>window.TNA_POPUP_NAVY = true;</script>
   <script src="/vendor/npm/sweetalert2@11.26.25/default.js"></script>
   <script src="contractors_modern_popups.js?v=20261117cdn"></script>
-  <script src="settings.js?v=20261124tb2"></script>
+  <script src="tna_range_picker.js?v=20261128tv3"></script><!-- 2026-11-26 the date range picker (tna-ui-design lesson 1) -->
+  <script src="tna_pager.js?v=20261129rc2"></script><!-- 2026-11-28 the shared paging footer (window.TnaPager), before settings.js -->
+  <script src="settings.js?v=20261202sg1"></script>
+  <script src="settings_zone_wizard.js?v=20261129dm2"></script><!-- 2026-11-29 Access Zones: Add / Edit zone = 2-step wizard -->
+  <script src="settings_device_sheet.js?v=20261129dm2"></script><!-- 2026-11-29 Hardware > Manage = Device Management sheet -->
     <!-- 2026-11-23 sidebar groups (user: "categorised like the Farmers module does it"): the Farmers module's script with the Settings list -->
     <script>window.TNA_SIDEBAR_GROUPS = { store: 'setSidebarGroupsOpen', groups: [
         { key: 'access', title: 'Users & Access', screens: ['users', 'roles', 'orgh'] },
@@ -4055,9 +4094,9 @@
     <!-- ⚡ 2026-10-20 Hardware > Facial AI Licenses: "Data Tools" - license tracker wizard (Excel only, nothing saved). AUTO-HEAL: safe to remove. -->
     <script src="facial_license_tracker.js?v=20261020a"></script>
     <!-- ⚡ 2026-10-20 Hardware, Mobile Errors, Audit Trail, Mobile Transactions in the theme (tables, navy pills, theme buttons). Look only. AUTO-HEAL: safe to remove. -->
-    <script src="settings_hw_theme.js?v=20261020l"></script>
+    <script src="settings_hw_theme.js?v=20261129dm2"></script>
     <!-- ⚡ 2026-10-12 Connections: active payroll system + PaySpace (Deel Local Payroll). AUTO-HEAL: safe to remove. -->
-    <script src="payroll_connections.js?v=20261124ps3"></script>
+    <script src="payroll_connections.js?v=20261127sh1"></script>
     <script src="settings_leave_tabs.js?v=20261008b"></script>
   <!-- ⚡ Settings > Notifications: clock reminder emails per 5 minutes (new file). AUTO-HEAL: safe to remove. -->
   <script src="clock_reminder_limit.js?v=20261005a"></script>
@@ -4080,18 +4119,20 @@
       })();
   </script>
    <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-   <script src="tna_topbar.js?v=88"></script>
+   <script src="tna_topbar.js?v=20261202es1"></script>
     <script src="csvimport.js?v=20261020a"></script>
     <!-- Contractors screen/action permissions (role editor + overrides). Safe to remove. -->
-   <script src="contractor_perms.js?v=20261106b"></script>
-   <script src="roles_v2.js?v=20261123sf"></script>
+   <script src="contractor_perms.js?v=20261129fd1"></script>
+   <script src="tna_popup_drag.js?v=20261126a"></script><!-- 2026-11-26 shared: drag a pop-up by its heading ([data-drag-handle]) -->
+   <script src="roles_v2.js?v=20261201rf2"></script>
    <!-- 2026-11-09 Audit Trail: every module in one list (js/company_audit.js + /api/audit/all) -->
-   <script src="company_audit.js?v=20261123sf"></script>
+   <script src="company_audit.js?v=20261129kp1"></script>
+   <script src="tna_work_tabs.js?v=20261130ac2"></script><!-- 2026-11-28 work tabs (drag a Settings screen or an audit preset up into the tab row). AUTO-HEAL: safe to remove = no tabs -->
    <!-- 2026-11-03 Org Hierarchy sheet. AUTO-HEAL: without the file the menu item opens an empty section, nothing else changes. -->
-   <script src="org_sheet.js?v=20261124u5"></script>
+   <script src="org_sheet.js?v=20261201rf2"></script>
    <!-- 2026-11-23 User Access: the new Create / Edit User pop-up, opened with "Try new" (remembered per user). AUTO-HEAL: without the file the
         old pop-ups are unchanged and there is no Try new button. -->
-   <script src="ua_user_v2.js?v=20261124a"></script>
+   <script src="ua_user_v2.js?v=20261126h"></script>
         <!-- ================================================================
          RESIZABLE MODALS - bottom-right diagonal grip (inline)
          Drag to resize, double-click the grip to reset. Size is remembered
@@ -4145,6 +4186,7 @@
 
         function applySize(box, w, h) {
             const s = clampSize(w, h);
+            if (box.closest('.uav2')) return s;   // 2026-11-26 the new user pop-up sizes itself (ua_user_v2.js)
             box.style.setProperty('width', s.w + 'px', 'important');
             box.style.setProperty('max-width', '96vw', 'important');
             box.style.setProperty('height', s.h + 'px', 'important');
@@ -4258,17 +4300,17 @@
     </script>
 
     <!-- Guided tours, section tours, how-to guides + What's new (content in /tours/settings_tours.json). AUTO-HEAL: safe to remove. -->
-    <script src="ad_identity.js?v=20261124gs2"></script>
+    <script src="ad_identity.js?v=20261126fc"></script>
     <!-- ⚡ 2026-10-20 Connectivity > Login Setup as a pop-up window (SSO Client + AD Integration). AUTO-HEAL: safe to remove (the two tabs show instead). -->
-    <script src="login_setup_popup.js?v=20261030a"></script>
-    <script src="tna_tour.js?v=20261123r" data-tour-page="settings" data-tour-help-position="right-raised"></script>
+    <script src="login_setup_popup.js?v=20261126b"></script>
+    <script src="tna_tour.js?v=20261201mt1" data-tour-page="settings" data-tour-help-position="right-raised"></script>
     <!-- ⚡ Help as a side panel with a search, opened from a "?" in the top bar (shared with Employee Master). "Tour an area"
          opens any Settings area from the sidebar, then tours it. AUTO-HEAL: safe to remove - the round "?" comes back. -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="Settings" data-help-placeholder="What do you want to do? e.g. add a user, schedule" data-help-examples="user, role, sync, notification" data-help-btn-class="btn-primary" data-help-areas="#sidebarNav"></script>
     <!-- ⚡ 2026-11-10 (user): the Farmers & Distribution list look in Company Settings too - the Action column pinned on the right with its
          white band + shadow, and the headings pinned at the top while scrolling. Both are shared, generic files. AUTO-HEAL: safe to remove. -->
     <script src="contractors_sticky_actions.js?v=20261104a"></script>
-    <script src="contractors_sticky_heads.js?v=20261123a"></script>
+    <script src="contractors_sticky_heads.js?v=20261129fd1"></script>
     <!-- Demo / Setup mode: Settings are live-only. In demo the page can be looked at, but the server refuses every save,
          and this notice says why. AUTO-HEAL: safe to remove. -->
     <script>

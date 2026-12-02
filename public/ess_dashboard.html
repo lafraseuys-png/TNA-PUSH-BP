@@ -23,7 +23,9 @@
         body { background-color: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     </style>
     <!-- 2026-11-24 the page's own styles (first: My Profile > Documents) -->
-    <link rel="stylesheet" href="/css/ess_dashboard.css?v=20261124a">
+    <link rel="stylesheet" href="/css/ess_dashboard.css?v=20261125ps">
+    <!-- 2026-11-25 file cards with a picture of page 1 (Payslips, My team) - the Contract Templates look -->
+    <link rel="stylesheet" href="/css/tna_file_cards.css?v=20261125fc">
 </head>
 <body class="bg-gray-900 min-h-screen">
 
@@ -388,6 +390,37 @@
         </form>
     </div>
 
+    <!-- ⚡ 2026-11-25 UPLOAD PAYSLIP - my own, or for a team member (line manager / Payslips rights). The Submit claim pop-up's
+         look (ess_embed.js styles both by id). Opened by ess_dashboard.js openEssPayslipUpload(); POST /api/ess/payslips/upload. -->
+    <div id="essPayslipUploadModal" class="hidden fixed inset-0 bg-black bg-opacity-80 z-[100] flex justify-center items-center p-4">
+        <form id="essPayslipUploadForm" onsubmit="submitEssPayslipUpload(event)" class="bg-gray-800 p-0 rounded-lg w-full max-w-sm shadow-2xl border border-gray-600 flex flex-col">
+            <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-900 rounded-t-lg">
+                <h2 class="text-lg font-bold text-pink-400"><i class="fas fa-file-invoice-dollar mr-2"></i>Upload Payslip</h2>
+                <button type="button" onclick="closeEssPayslipUpload()" class="text-gray-400 hover:text-white" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1">Payslip For</label>
+                    <div id="essPsUpFor" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white">Myself</div>
+                </div>
+                <div>
+                    <label for="essPsUpMonth" class="block text-xs font-bold text-gray-400 mb-1">Month <span class="text-red-400">*</span></label>
+                    <input type="month" id="essPsUpMonth" required min="2000-01" max="2100-12" placeholder="YYYY-MM" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-pink-500">
+                </div>
+                <div class="pt-2 border-t border-gray-700 mt-2">
+                    <label for="essPsUpFile" class="block text-xs font-bold text-gray-400 mb-1">Payslip File <span class="text-red-400">*</span></label>
+                    <input type="file" id="essPsUpFile" required accept="application/pdf,image/jpeg,image/png" class="w-full text-[10px] text-gray-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:font-bold file:bg-gray-700 file:text-white cursor-pointer">
+                    <p class="text-[9px] text-gray-500 mt-1">A PDF or a photo (JPG / PNG) of the payslip, up to 10 MB.</p>
+                </div>
+                <p id="essPsUpErr" class="hidden text-xs font-bold text-red-400"></p>
+            </div>
+            <div class="p-4 border-t border-gray-700 bg-gray-900 rounded-b-lg flex justify-end gap-3 shadow-inner">
+                <button type="button" onclick="closeEssPayslipUpload()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm transition">Cancel</button>
+                <button type="submit" id="saveEssPsUpBtn" class="px-4 py-2 bg-pink-700 hover:bg-pink-600 text-white rounded font-bold text-sm shadow transition">Upload</button>
+            </div>
+        </form>
+    </div>
+
     <!-- ⚡ 2026-11-24 MY PROFILE > DOCUMENTS: search + tags on top; the list on the left (To sign / Signed / All), the picked
          document shown on the right with Full screen / Download / Sign & Accept above it. Drawn by ess_dashboard.js
          (renderEssDocuments), styled by css/ess_dashboard.css. The id and open/closeEssDocumentsModal keep their names:
@@ -540,6 +573,17 @@
                 <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-3"><i class="fas fa-clipboard-list mr-2"></i>Pending Requests & Upcoming Leave</h3>
                 <div id="tmUpcomingLeaveList" class="space-y-2 max-h-40 overflow-y-auto pr-2"></div>
             </div>
+
+            <!-- ⚡ 2026-11-25 PAYSLIPS of this team member + Upload payslip (shows only when you may: line manager / Payslips rights).
+                 A line manager without Payslips rights sees only the ones they uploaded. ess_dashboard.js loadTmPayslips -->
+            <div id="tmPayslipsContainer" class="hidden bg-gray-800 rounded-xl p-4 shadow-lg border border-gray-700 mb-6">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                    <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider"><i class="fas fa-file-invoice-dollar mr-2"></i>Payslips</h3>
+                    <button type="button" onclick="openEssPayslipUpload({ forTeamMember: true })" class="bg-blue-700 hover:bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-bold transition"><i class="fas fa-upload mr-1"></i> Upload payslip</button>
+                </div>
+                <p id="tmPayslipsNote" class="hidden text-[10px] text-gray-500 mb-2">Only the payslips you uploaded show here - payroll's stay private.</p>
+                <div id="tmPayslipsList" class="space-y-2"></div>
+            </div>
         </main>
     </div>
 
@@ -624,11 +668,12 @@
     </div>
     <!-- Lafras Test --> 
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): before the other scripts -->
-    <script src="tna_session.js?v=20261113b"></script>
-    <script src="ess_dashboard.js?v=20261124a"></script>
+    <script src="tna_session.js?v=20261201ld1"></script>
+    <script src="tna_file_cards.js?v=20261125fc"></script>
+    <script src="ess_dashboard.js?v=20261125fc"></script>
     <!-- Pre-approved overtime: shows overtime authorised by the manager on the timesheet and calendar. AUTO-HEAL: safe to remove. -->
     <script src="ess_ot_auth.js?v=1"></script>
     <!-- 2026-10-23: ESS inside My Profile (the look, the parts, the pop-ups over the window). -->
-    <script src="ess_embed.js?v=20261124a"></script>
+    <script src="ess_embed.js?v=20261125ps"></script>
 </body>
 </html>

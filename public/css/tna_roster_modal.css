@@ -1,0 +1,98 @@
+/* =====================================================================
+   css/tna_roster_modal.css - T&A Roster Management pop-up (#rosterModal), 2026-11-26
+   Jarod: "the roster management popup needs to be put on the new theme also outdated a bit". Ticked: the newer pop-up window
+   (css/tna_clockings.css .ck-box / .ck-hd / .ck-x values), navy tabs, searchable drop-downs (css/tna_select_search.css), switches
+   instead of tick boxes (the values of css/tna_ot_auth.css .otpa-switch), move by the heading (js/tna_popup_drag.js), Revoke & Refund
+   = navy outline. Navy only. No !important.
+   The tabs and fields are also shown INSIDE the Timesheet pop-up (#drillDownRosterSlot, ddOpenRoster moves them there and back),
+   so every rule below covers both places.
+   ===================================================================== */
+
+/* ---------- the window ---------- */
+#rosterModal > .rm-box { position: relative; width: min(480px, calc(100vw - 32px)); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+    background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 20px; box-shadow: 0 30px 70px rgba(15, 23, 42, .25); }
+.modal-backdrop.active > .rm-box { animation: modalScaleIn .3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+#rosterModal .rm-hd { display: flex; align-items: center; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid #f1f5f9; cursor: move; user-select: none; touch-action: none; }
+#rosterModal .rm-hd h3 { margin: 0; font-size: 17px; font-weight: 800; color: #1a4c7b; line-height: 1.3; }
+#rosterModal .rm-hd h3 i { margin-right: 9px; font-size: 15px; }
+#rosterModal .rm-x { margin-left: auto; flex-shrink: 0; width: 34px; height: 34px; display: inline-grid; place-items: center; border: 0; border-radius: 10px;
+    background: #f1f5f9; color: #64748b; cursor: pointer; }
+#rosterModal .rm-x:hover { background: #e2e8f0; color: #0f172a; }
+
+/* ---------- tabs: navy underline on the open one (2026-11-28 no Pre-approve OT tab on the T&A version 2 roster any more) ---------- */
+:is(#rosterModal, #drillDownRosterSlot) .rm-tabs { display: flex; gap: 4px; padding: 0 16px; border-bottom: 1px solid #e2e8f0; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-tabs > button { flex: 1; padding: 11px 8px 9px; border: 0; border-bottom: 2px solid transparent; background: transparent;
+    font: inherit; font-size: 12.5px; font-weight: 700; color: #64748b; cursor: pointer; transition: color .15s, border-color .15s; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-tabs > button:hover { color: #1a4c7b; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-tabs > button.on { color: #1a4c7b; border-bottom-color: #1a4c7b; }
+
+/* ---------- body ---------- */
+:is(#rosterModal, #drillDownRosterSlot) .rm-bd { padding: 16px 22px 20px; overflow-y: auto; min-height: 0; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-for { margin: 0 0 14px; font-size: 12.5px; font-weight: 700; color: #475569; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-lbl { display: block; margin: 12px 0 5px; font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #64748b; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-lbl small { margin-left: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #94a3b8; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-bd > div > .rm-lbl:first-child, :is(#rosterModal, #drillDownRosterSlot) .rm-grid2 .rm-lbl { margin-top: 0; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-in { width: 100%; height: 40px; margin: 0; padding: 0 12px; border-radius: 10px; box-sizing: border-box; font-size: 13px; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-bal { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+    background: #eaf1f8; border: 1px solid #c6d6e8; font-size: 12px; font-weight: 700; color: #334155; }
+/* the balance: navy / slate (was red / orange / green), told apart by weight and a sign */
+:is(#rosterModal, #drillDownRosterSlot) .rm-bal-amt { font-size: 13px; font-weight: 800; color: #1a4c7b; font-variant-numeric: tabular-nums; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-bal-amt.muted { color: #94a3b8; font-weight: 600; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-bal-amt.zero { color: #64748b; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-bal-amt.neg { color: #143f68; font-weight: 900; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-bal-amt.neg::before { content: "\f071"; margin-right: 6px; font-family: "Font Awesome 6 Free", "Font Awesome 5 Free"; font-weight: 900; font-size: 11px; }
+
+/* ---------- switches (instead of tick boxes); the checkbox inside keeps its id and .checked ---------- */
+:is(#rosterModal, #drillDownRosterSlot) .rm-sws { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-sw-row { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-sw { position: relative; display: inline-block; width: 38px; height: 22px; flex: none; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-sw input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-slider { position: absolute; inset: 0; border-radius: 999px; background: #cbd5e1; transition: background-color .2s; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-slider::before { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .25); transition: transform .2s; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-sw input:checked + .rm-slider { background: #1a4c7b; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-sw input:checked + .rm-slider::before { transform: translateX(16px); }
+:is(#rosterModal, #drillDownRosterSlot) .rm-sw input:focus-visible + .rm-slider { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { :is(#rosterModal, #drillDownRosterSlot) :is(.rm-slider, .rm-slider::before) { transition: none; } }
+
+/* ---------- buttons: navy main, grey Cancel, Revoke & Refund navy outline on the left ---------- */
+:is(#rosterModal, #drillDownRosterSlot) .rm-ft { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid #e2e8f0;
+    background: #f1f5f9; color: #334155; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-btn:hover { background: #e2e8f0; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-btn.pri:hover { background: #143f68; border-color: #143f68; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-btn.rm-out { margin-right: auto; background: transparent; border-color: #1a4c7b; color: #1a4c7b; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-btn.rm-out:hover { background: #eaf1f8; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-btn.hidden { display: none; }
+:is(#rosterModal, #drillDownRosterSlot) .rm-btn:disabled { opacity: .6; cursor: default; }
+
+/* ---------- dark mode: the pop-up slate (#1a212c window, #20262f wells, inputs rgba(255,255,255,.05)) ---------- */
+:is(html.dark-mode, body.dark-mode) #rosterModal > .rm-box { background: #1a212c; color: #e2e8f0; border-color: rgba(255, 255, 255, .09); box-shadow: 0 30px 70px rgba(0, 0, 0, .5); color-scheme: dark; }
+:is(html.dark-mode, body.dark-mode) #rosterModal .rm-hd { border-color: rgba(255, 255, 255, .08); }
+:is(html.dark-mode, body.dark-mode) #rosterModal .rm-hd h3 { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) #rosterModal .rm-x { background: #20262f; color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) #rosterModal .rm-x:hover { background: #2a313c; color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-tabs { border-color: rgba(255, 255, 255, .08); }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-tabs > button { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-tabs > button:hover { color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-tabs > button.on { color: #93c5fd; border-bottom-color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-for, :is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-sw-row { color: #cbd5e1; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-lbl { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) #rosterModal .rm-in { background-color: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-bal { background: rgba(147, 197, 253, .08); border-color: rgba(147, 197, 253, .25); color: #cbd5e1; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-bal-amt { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-bal-amt.zero { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-bal-amt.neg { color: #dbeafe; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-sws { border-color: rgba(255, 255, 255, .08); }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-slider { background: #475569; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-sw input:checked + .rm-slider { background: #1a4c7b; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-btn { background: #20262f; border-color: rgba(255, 255, 255, .1); color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-btn:hover { background: #2a313c; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-btn.rm-out { background: transparent; border-color: #93c5fd; color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) :is(#rosterModal, #drillDownRosterSlot) .rm-btn.rm-out:hover { background: rgba(147, 197, 253, .1); }
+@media (max-width: 480px) { :is(#rosterModal, #drillDownRosterSlot) .rm-grid2 { grid-template-columns: 1fr; } }
+/* where "Auto" comes from (css/tna_departments.css .dp-roster-src) - a little room under the Shift box */
+:is(#rosterModal, #drillDownRosterSlot) #rosterShiftContent .dp-roster-src { margin-top: 8px; }

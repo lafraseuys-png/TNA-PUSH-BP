@@ -58,13 +58,19 @@
 .ota-ok { color: #1a4c7b; font-size: 12.5px; font-weight: 800; }
 .ota-results { margin-top: 10px; font-size: 12.5px; max-height: 240px; overflow-y: auto; }
 .ota-results li { margin-bottom: 2px; }
-.ota-badge { display: block; margin: 4px auto 0; width: max-content; padding: 1px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 800; background: #1a4c7b; color: #fff; }
-.ota-tab-on { color: #1a4c7b !important; border-bottom-color: #1a4c7b !important; } /* the roster pop-up's tabs set their colours with !important too */
 .ota-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; background: #f8fafc; }
 .ota-big { font-size: 20px; font-weight: 800; color: #1a4c7b; }
 
 /* Pop-ups: the T&A box (css/tna_clockings.css) with the buttons on top */
 .ota-modal.ck-box { width: min(760px, calc(100vw - 32px)); }
+/* 2026-11-28 over-approval pop-up (V2): the split as 4 small tiles - the Over tile is navy-edged while something waits */
+.ota-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.ota-tile { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; background: transparent; min-width: 0; }
+.ota-tile .k { display: block; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
+.ota-tile b { display: block; font-size: 17px; font-weight: 800; color: #1a4c7b; margin-top: 2px; }
+.ota-tile small { display: block; font-size: 11px; color: #64748b; line-height: 1.3; }
+.ota-tile.on { border-color: #1a4c7b; box-shadow: inset 3px 0 0 #1a4c7b; }
+@media (max-width: 520px) { .ota-tiles { grid-template-columns: repeat(2, 1fr); } }
 .ota-modal .ck-bar { flex-wrap: wrap; justify-content: flex-end; }
 .ota-modal .ck-bar .btn { height: 38px; padding: 0 14px; }
 .ota-modal .ck-bar-t { font-weight: 700; color: #475569; font-size: 12.5px; }
@@ -214,6 +220,15 @@ body.light-mode .ota-tv-over { color: #b91c1c; } body.light-mode .ota-tv-unused 
 #page-ot-auth td.otp-tot b { display: block; font-size: 14px; font-weight: 800; color: #1a4c7b; font-variant-numeric: tabular-nums; }
 #page-ot-auth td.otp-tot span { display: block; margin-top: 2px; font-size: 10.5px; color: #64748b; white-space: nowrap; }
 #page-ot-auth td.otp-tot.otp-capped b, #page-ot-auth td.otp-tot.otp-capped span.otp-cap { color: #b45309; }
+/* 2026-11-28 V2 Planner (Jarod "too cluttered"): Week = "1.5h / 10h" */
+#page-ot-auth td.otp-cell > .otp-val:first-child { margin-top: 0; } /* 2026-11-28 V2: no shift line above the hours box any more (the Shift box filters) */
+#page-ot-auth td.otp-tot b small { font-size: 11px; font-weight: 600; color: #94a3b8; }
+#page-ot-auth td.otp-tot b .fa-exclamation-triangle { font-size: 11px; }
+/* 2026-11-28 V2 shift rows under each department (js plShiftHead): the department row's button look (.tvd-grp-b), one step in, lighter */
+#otpBody tr.otp-sgrp > td { padding: 0; background: rgba(26, 76, 123, .02); border-bottom: 1px solid rgba(26, 76, 123, .08); }
+#otpBody .otp-sgrp-b { margin-left: 23px; padding-top: 5px; padding-bottom: 5px; font-size: 12px; } /* the step in = a margin: compact resets cell + button padding */
+#otpBody .otp-sgrp-b b { font-weight: 700; }
+#page-ot-auth td.otp-away { background: rgba(100, 116, 139, .035); }
 /* the work bar under the filters: always shown, ONE fixed height (a bar that appears or grows would push the grid down under
    the mouse while picking days), what is picked on the left, Unpick / Cancel / Save on the right */
 #page-ot-auth .otp-selbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; height: 48px; box-sizing: border-box; overflow: hidden; margin: -4px 0 12px; padding: 0 8px 0 14px; border-radius: 10px;
@@ -228,6 +243,18 @@ body.light-mode .ota-tv-over { color: #b91c1c; } body.light-mode .ota-tv-unused 
 #page-ot-auth .otp-fillbox { display: flex; align-items: center; gap: 8px; flex: none; padding-left: 10px; border-left: 1px solid rgba(26, 76, 123, .14); }
 #page-ot-auth .otp-fill { width: 92px; height: 34px; box-sizing: border-box; padding: 0 10px; text-align: center; font-weight: 800; color: #1a4c7b; }
 #page-ot-auth .otp-fill::placeholder { font-weight: 600; color: #94a3b8; }
+/* 2026-11-28 work bar: quick hours (1h-4h) and the Reason pick (tna_ot_auth.js); the bar lets an open list show below it */
+#page-ot-auth .otp-quick { display: flex; gap: 4px; flex: none; }
+#page-ot-auth .otp-selbar .otp-quick .btn { padding: 0 9px; font-weight: 700; }
+#page-ot-auth .otp-barreason { flex: none; }
+#page-ot-auth .otp-barreason .form-group { display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; width: auto; }
+#page-ot-auth .otp-barreason .rs-lbl { margin: 0; }
+#page-ot-auth .otp-barreason .otp-dd { width: 150px; }
+#page-ot-auth .otp-barreason .otp-dd-btn { height: 34px; }
+#page-ot-auth .otp-selbar:has(.otp-dd.open) { overflow: visible; }
+#page-ot-auth .ota-hrs.ota-bad { border-color: #b91c1c; box-shadow: inset 0 0 0 1px #b91c1c; } /* an hour box that cannot be read (blocks saving) */
+:is(html.dark-mode, body.dark-mode) #page-ot-auth .ota-hrs.ota-bad { border-color: #fca5a5; box-shadow: inset 0 0 0 1px #fca5a5; }
+@media (max-width: 760px) { #page-ot-auth .otp-selbar { flex-wrap: wrap; height: auto; min-height: 48px; padding: 6px 8px; } #page-ot-auth .otp-fillbox { border-left: 0; padding-left: 0; } } /* phone: the bar wraps, Save stays reachable */
 #page-ot-auth .otp-empty-row td { padding: 28px; text-align: center; color: #64748b; }
 #page-ot-auth .otp-loading td { padding: 28px; text-align: center; color: #64748b; }
 
@@ -269,6 +296,35 @@ body.light-mode .ota-tv-over { color: #b91c1c; } body.light-mode .ota-tv-unused 
 #page-ot-auth .otp-range span { color: #94a3b8; }
 #page-ot-auth .otp-go { height: 38px; }
 #page-ot-auth .otp-rep-hint { margin: -6px 0 12px; }
+/* V2 Planner: the rule + Show boxes are one Filters button (lesson 3, css/tna_filter_bar.css); same height as the boxes beside it */
+#page-ot-auth .rs-bar .otp-filt-btn { height: 38px; align-self: flex-end; flex: none; }
+/* its pop-up (on <body>): a thin line between the parts of "Show people who" (pre-approved / roster / worked / changes) */
+.otp-fpop .dk.otp-fgap { margin-top: 3px; border-top: 1px solid #eef2f7; padding-top: 7px; }
+:is(html.dark-mode, body.dark-mode) .otp-fpop .dk.otp-fgap { border-top-color: #334155; }
+/* V2 High level overview (Report tab) = the Planner grid; a day is read-only, a waiting day is clicked to decide */
+#page-ot-auth td.ohv-cell { cursor: default; }
+#page-ot-auth td.ohv-cell .otp-fig { margin-top: 4px; }
+#page-ot-auth td.ohv-cell .rs-sub { font-size: 10.5px; color: #64748b; }
+#page-ot-auth td.ohv-hit .otp-val { font-weight: 800; color: #1a4c7b; }
+#page-ot-auth td.ohv-wait { cursor: pointer; }
+#page-ot-auth td.ohv-wait:hover .otp-val, #page-ot-auth td.ohv-wait:focus-visible .otp-val { box-shadow: 0 0 0 2px #1a4c7b; border-color: transparent; }
+#page-ot-auth td.ohv-wait:focus-visible { outline: none; }
+#page-ot-auth td.ohv-rej .otp-val { font-weight: 700; color: #94a3b8; }
+#page-ot-auth td.ohv-rej .otp-val s { color: inherit; }
+/* Month view: narrow day columns, hours only */
+#page-ot-auth .ohv-month th.ohv-mday { min-width: 46px; padding: 6px 2px; text-align: center; }
+#page-ot-auth .ohv-month th.ohv-mday b { display: block; font-size: 9.5px; }
+#page-ot-auth .ohv-month th.ohv-mday span { font-size: 12.5px; font-weight: 800; }
+#page-ot-auth .ohv-month td.otp-cell { min-width: 46px; padding: 6px 2px; vertical-align: middle; }
+#page-ot-auth .ohv-month td.otp-cell .otp-val { height: 26px; margin: 0 auto; max-width: 52px; font-size: 11.5px; }
+#page-ot-auth .ohv-month td.otp-cell .otp-val.otp-empty { border-color: transparent; background: transparent; }
+:is(html.dark-mode, body.dark-mode) #page-ot-auth td.ohv-hit .otp-val { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) #page-ot-auth td.ohv-rej .otp-val { color: #64748b; }
+#page-ot-auth td.ohv-hit .otp-val s.ohv-s { margin-left: 4px; font-weight: 700; color: #94a3b8; }
+/* read-only empty days: no box in either theme (the dark .otp-val rule drew dashed typing boxes) */
+:is(html.dark-mode, body.dark-mode) #page-ot-auth td.ohv-cell .otp-val.otp-empty { border-color: transparent; background: transparent; }
+:is(html.dark-mode, body.dark-mode) #page-ot-auth td.ohv-cell .rs-sub { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) #page-ot-auth td.ohv-wait:hover .otp-val, :is(html.dark-mode, body.dark-mode) #page-ot-auth td.ohv-wait:focus-visible .otp-val { box-shadow: 0 0 0 2px #93c5fd; }
 
 /* last in the screen block: anything with the hidden attribute is hidden (the theme's .btn display:inline-flex, .ota-group,
    .rs-week and .otp-selbar would otherwise beat the browser's own [hidden]) */
@@ -286,6 +342,10 @@ body.light-mode .ota-tv-over { color: #b91c1c; } body.light-mode .ota-tv-unused 
 :is(html.dark-mode, body.dark-mode) .ota-c-red { background: rgba(248, 113, 113, .12); border-color: rgba(248, 113, 113, .3); color: #fca5a5; }
 :is(html.dark-mode, body.dark-mode) :is(.ota-fs, .ota-list, .ota-days label, .ota-card) { border-color: #334155; }
 :is(html.dark-mode, body.dark-mode) .ota-card { background: #172133; }
+:is(html.dark-mode, body.dark-mode) .ota-tile { background: #1a212c; border-color: #334155; }
+:is(html.dark-mode, body.dark-mode) .ota-tile b { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .ota-tile.on { border-color: #93c5fd; box-shadow: inset 3px 0 0 #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .ota-tile .k, :is(html.dark-mode, body.dark-mode) .ota-tile small { color: #94a3b8; }
 :is(html.dark-mode, body.dark-mode) .ota-item { border-color: rgba(255, 255, 255, .06); }
 :is(html.dark-mode, body.dark-mode) .ota-item:hover { background: #273449; }
 :is(html.dark-mode, body.dark-mode) :is(.ota-check, .ota-days label) { color: #cbd5e1; }
@@ -293,7 +353,6 @@ body.light-mode .ota-tv-over { color: #b91c1c; } body.light-mode .ota-tv-unused 
 :is(html.dark-mode, body.dark-mode) .ota-tab.on { color: #93c5fd; border-bottom-color: #93c5fd; }
 :is(html.dark-mode, body.dark-mode) .ota-err { color: #fca5a5; }
 :is(html.dark-mode, body.dark-mode) :is(.ota-ok, .ota-big) { color: #93c5fd; }
-:is(html.dark-mode, body.dark-mode) .ota-badge { background: #2563a8; }
 :is(html.dark-mode, body.dark-mode) .ota-modal .ck-bar-t { color: #cbd5e1; }
 
 :is(html.dark-mode, body.dark-mode) #page-ot-auth .rs-tabs { background: rgba(255, 255, 255, .06); }
@@ -348,6 +407,9 @@ body.light-mode .ota-tv-over { color: #b91c1c; } body.light-mode .ota-tv-unused 
 :is(html.dark-mode, body.dark-mode) :is(#page-ot-auth, #tvVisualPane) .otp-tag.otp-over { background: #2563a8; border-color: #2563a8; color: #fff; }
 :is(html.dark-mode, body.dark-mode) #page-ot-auth .rs-emp .otp-rule.otp-none { background: transparent; border-color: #334155; color: #64748b; }
 :is(html.dark-mode, body.dark-mode) #page-ot-auth td.otp-tot b { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) #page-ot-auth td.otp-tot b small { color: #64748b; }
+:is(html.dark-mode, body.dark-mode) #otpBody tr.otp-sgrp > td { background: rgba(147, 197, 253, .03); border-color: rgba(147, 197, 253, .08); }
+:is(html.dark-mode, body.dark-mode) #page-ot-auth td.otp-away { background: rgba(148, 163, 184, .05); }
 :is(html.dark-mode, body.dark-mode) #page-ot-auth td.otp-tot span { color: #94a3b8; }
 :is(html.dark-mode, body.dark-mode) #page-ot-auth .otp-selbar { background: rgba(147, 197, 253, .08); border-color: #334155; color: #e2e8f0; }
 :is(html.dark-mode, body.dark-mode) #page-ot-auth .otp-selbar b { color: #93c5fd; }
@@ -756,46 +818,16 @@ body.light-mode .ota-tv-over { color: #b91c1c; } body.light-mode .ota-tv-unused 
 :is(#otPreApprovalRoot, .otpa-pop) .otpa-table td .dp-btn.otpa-ib { width: 32px; height: 32px; padding: 0; justify-content: center; margin-left: 4px; }
 .otpa-line { display: block; }
 .otpa-tagrow { display: flex; flex-wrap: wrap; gap: 4px; }
-#otPreApprovalRoot .otpa-table-wrap .otpa-table { min-width: 820px; }
-#otPreApprovalRoot .otpa-rcell { min-width: 200px; }
-#otPreApprovalRoot .otpa-rcell > .otpa-tagrow { margin-top: 6px; }
-#otPreApprovalRoot .otpa-rcell small { max-width: 34ch; }
+#otPreApprovalRoot .otpa-table-wrap .otpa-table { min-width: 860px; }   /* 2026-11-30 one-line rows; a narrower panel scrolls sideways */
 #otPreApprovalRoot .otpa-table-wrap td .otpa-line { white-space: nowrap; }
 #otPreApprovalRoot tr.otpa-off td:not(.otpa-act) { opacity: .7; }
 #otPreApprovalRoot tr.otpa-exempt td { background: var(--op-soft); }
-#otPreApprovalRoot .otpa-sum { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 2px 0; font-size: 12.5px; color: var(--op-muted); }
-#otPreApprovalRoot .otpa-sum > i { color: var(--op-navy); }
-#otPreApprovalRoot .otpa-sum b { color: var(--op-text); font-weight: 800; }
 /* empty states */
 :is(#otPreApprovalRoot, .otpa-pop) .otpa-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 16px; text-align: center; font-size: 13px; color: var(--op-muted); }
 :is(#otPreApprovalRoot, .otpa-pop) .otpa-empty > i { font-size: 20px; color: var(--op-navy); opacity: .8; }
 :is(#otPreApprovalRoot, .otpa-pop) .otpa-empty b { font-size: 14px; font-weight: 800; color: var(--op-text); }
 :is(#otPreApprovalRoot, .otpa-pop) .otpa-empty .otpa-a { margin-left: 4px; }
-#otPreApprovalRoot .otpa-more { margin: 8px 2px 0; font-size: 12px; color: var(--op-muted); }
-
-/* Check a person: count tiles (one picked = navy edge, like the chosen Payroll cycle) + the Departments search box */
-#otPreApprovalRoot .otpa-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin-bottom: 14px; }
-#otPreApprovalRoot .otpa-tile { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; text-align: left; padding: 12px 14px; border-radius: 12px;
-    border: 1px solid var(--op-line); background: var(--op-card); color: var(--op-text); box-shadow: 0 1px 2px rgba(15, 23, 42, .04); font: inherit; cursor: pointer;
-    transition: border-color .15s ease, box-shadow .15s ease; }
-#otPreApprovalRoot .otpa-tile > i { grid-row: span 2; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 13px; background: var(--op-chip); color: var(--op-navy); }
-#otPreApprovalRoot .otpa-tile b { font-size: 20px; font-weight: 900; line-height: 1.15; color: var(--op-navy); font-variant-numeric: tabular-nums; }
-#otPreApprovalRoot .otpa-tile span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 700; color: var(--op-muted); }
-#otPreApprovalRoot .otpa-tile:hover { border-color: var(--op-chipline); }
-#otPreApprovalRoot .otpa-tile:focus-visible { outline: none; border-color: var(--op-navy); box-shadow: 0 0 0 3px rgba(26, 76, 123, .14); }
-#otPreApprovalRoot .otpa-tile.on { border-color: var(--op-navy); box-shadow: inset 3px 0 0 var(--op-navy), 0 2px 10px rgba(15, 23, 42, .06); }
-#otPreApprovalRoot .otpa-tile.on > i { background: #1a4c7b; color: #ffffff; }
-:is(html.dark-mode, body.dark-mode) #otPreApprovalRoot .otpa-tile { box-shadow: none; }
-:is(html.dark-mode, body.dark-mode) #otPreApprovalRoot .otpa-tile.on > i { background: #93c5fd; color: #0b1220; }
-#otPreApprovalRoot .otpa-tool { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
-#otPreApprovalRoot .otpa-search { position: relative; flex: 0 1 360px; min-width: 200px; }
-#otPreApprovalRoot .otpa-search i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 13px; color: #64748b; pointer-events: none; }
-#otPreApprovalRoot .otpa-search input { width: 100%; box-sizing: border-box; min-height: 36px; padding: 8px 12px 8px 36px; border: 1px solid #cbd5e1; border-radius: 10px;
-    background: var(--op-card); color: var(--op-text); font-size: 13px; outline: none; }
-#otPreApprovalRoot .otpa-search input:focus { border-color: #1a4c7b; box-shadow: 0 0 0 3px rgba(26, 76, 123, .12); }
-:is(html.dark-mode, body.dark-mode) #otPreApprovalRoot .otpa-search i { color: #94a3b8; }
-:is(html.dark-mode, body.dark-mode) #otPreApprovalRoot .otpa-search input { background: rgba(15, 23, 42, .6); border-color: rgba(255, 255, 255, .1); color-scheme: dark; }
-#otPreApprovalRoot .otpa-count { font-size: 12.5px; font-weight: 800; color: var(--op-text); }
+/* 2026-11-30 "Check a person" (count tiles + search + list) REMOVED - Jarod: "remove this check a person section" */
 
 /* Change history */
 :is(#otPreApprovalRoot, .otpa-pop) .otpa-hist td.otpa-when { white-space: nowrap; }
@@ -835,8 +867,200 @@ body.light-mode .ota-tv-over { color: #b91c1c; } body.light-mode .ota-tv-unused 
 @media (max-width: 760px) {
     #otPreApprovalRoot .otpa-srow, #otPreApprovalRoot .otpa-setup { padding-left: 16px; padding-right: 16px; }
     #otPreApprovalRoot .otpa-srow .c { width: 100%; }
-    #otPreApprovalRoot .otpa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    #otPreApprovalRoot .otpa-search { flex: 1 1 100%; }
     .otpa-pop .otpa-pwin .otw-scroll { padding: 16px; }
     .otpa-pop .otpa-pwin .otw-foot { padding: 12px 16px; }
 }
+
+/* =====================================================================
+   2026-11-28 PRE-APPROVE OVERTIME pop-up (#otaPreModal) in the CREATE SHIFT sheet's colour theme (css/tna_shift_sheet.css)
+   Jarod: "make the pre approved overtime screen also have that look like the create shift ... and the create shift on
+   compact mode" + "we not taking the look we want the color theme and the sharp edges". Same layout and steps as before;
+   only colours, font (Inter), sizes of boxes / buttons and corners: rounded in normal view, SQUARE in compact
+   (html.tna-compact), like the Create shift sheet. Scoped to #otaPreModal - the OT rule wizard shares the .otw-* classes and
+   is not changed in normal view; IN COMPACT every .otw-ov wizard (OT rule wizard, pre-approval pop-ups) gets this look too (2026-11-28, compact pop-up rule - tna_compact.css section 35). T&A version 2 only (V1 loads its own copy, tna_v1/css/tna_ot_auth.css).
+   ===================================================================== */
+:is(#otaPreModal, html.tna-compact .otw-ov) {
+    --pa-win: #f4f5f7; --pa-card: #ffffff; --pa-line: #e5e5e5; --pa-line2: #efefef; --pa-head: #f7f7f7; --pa-soft: #fafafa;
+    --pa-text: #1e293b; --pa-text2: #334155; --pa-lbl: #475569; --pa-mut: #64748b; --pa-dim: #94a3b8;
+    --pa-navy: #1a4c7b; --pa-navyh: #133a5e; --pa-acc: #1a4c7b; --pa-tint: #eef3f8; --pa-btnline: #d6dbe1; --pa-in: #ffffff;
+    --pa-shadow: 0 10px 30px rgba(0, 0, 0, .04);
+}
+:is(html, body).dark-mode :is(#otaPreModal, html.tna-compact .otw-ov) {
+    --pa-win: #151b24; --pa-card: #1a212c; --pa-line: rgba(255, 255, 255, .1); --pa-line2: rgba(255, 255, 255, .07); --pa-head: #20262f; --pa-soft: #151b24;
+    --pa-text: #e2e8f0; --pa-text2: #cbd5e1; --pa-lbl: #cbd5e1; --pa-mut: #94a3b8; --pa-dim: #64748b;
+    --pa-navyh: #2d65a0; --pa-acc: #93c5fd; --pa-tint: rgba(147, 197, 253, .1); --pa-btnline: rgba(255, 255, 255, .14); --pa-in: #151b24;
+    --pa-shadow: none;
+}
+/* the window: grey sheet background, Inter, the shift sheet's border and corner */
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-win { background: var(--pa-win); color: var(--pa-text); border: 1px solid var(--pa-line); border-radius: 16px; font-size: 13px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-win, :is(#otaPreModal, html.tna-compact .otw-ov) .otw-win :where(*:not(i):not(.fa):not(.fas):not(.far):not(.fab)) { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+/* the top bar = the shift sheet's white bar inside the window */
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-hdr { margin: 14px 14px 0; padding: 10px 12px 10px 16px; border-radius: 10px; background: var(--pa-card); border: 1px solid var(--pa-line); box-shadow: var(--pa-shadow); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-title > i { font-size: 16px; color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-title b { font-size: 14px; font-weight: 800; color: var(--pa-text); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-title small { font-size: 12px; font-weight: 500; color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-x { width: 32px; height: 32px; border-radius: 7px; border: 1px solid var(--pa-btnline); background: var(--pa-card); color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-x:hover { color: var(--pa-text); border-color: var(--pa-dim); }
+/* body: the steps list and the step itself sit on the grey, each in its own white box */
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-body { gap: 12px; padding: 12px 14px 14px; grid-template-columns: 250px minmax(0, 1fr); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-nav { background: var(--pa-card); border: 1px solid var(--pa-line); border-radius: 10px; box-shadow: var(--pa-shadow); padding: 12px 8px 16px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-g { font-size: 11px; font-weight: 700; letter-spacing: .5px; color: var(--pa-lbl); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-step { border-radius: 7px; padding: 7px 10px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-step:hover:not(:disabled) { background: var(--pa-soft); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-step.on { background: var(--pa-head); border-color: var(--pa-line); box-shadow: none; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-step .n { font-size: 11px; font-weight: 700; border-color: var(--pa-btnline); color: var(--pa-mut); background: var(--pa-card); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-step.on .n { background: var(--pa-navy); border-color: var(--pa-navy); color: #ffffff; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-step.ok:not(.on) .n { background: var(--pa-tint); border-color: var(--pa-btnline); color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-step.bad:not(.on) .n { background: transparent; border: 1px dashed var(--pa-acc); color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-step .t { font-size: 13px; font-weight: 600; color: var(--pa-text2); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-step.on .t { font-weight: 800; color: var(--pa-text); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-step .s { font-size: 11.5px; font-weight: 500; color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-step.bad .s { color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-main { min-height: 0; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-scroll { padding: 4px 2px 12px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-crumb { font-size: 12px; font-weight: 600; color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-h { margin: 4px 0 2px; font-size: 19px; font-weight: 800; color: var(--pa-text); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-desc { margin: 0 0 12px; font-size: 13px; color: var(--pa-lbl); }
+/* cards = the white sheet boxes */
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-card { background: var(--pa-card); border: 1px solid var(--pa-line); border-radius: 10px; box-shadow: var(--pa-shadow); padding: 14px 16px; gap: 12px; margin-bottom: 12px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-cardh b { font-size: 13px; font-weight: 800; color: var(--pa-text); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-cardh small { font-size: 12px; font-weight: 500; color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-lbl > span { font-size: 11px; font-weight: 700; letter-spacing: .5px; color: var(--pa-lbl); }
+:is(#otaPreModal, html.tna-compact .otw-ov) :is(.otw-lbl > small, .otw-muted) { color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-sep { background: var(--pa-line2); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-link { font-size: 12px; font-weight: 600; color: var(--pa-acc); }
+/* boxes, segments, options */
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-win .otw-in { height: 36px; border-radius: 7px; border: 1px solid var(--pa-btnline); background-color: var(--pa-in); color: var(--pa-text); font-size: 13px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-win .otw-in:focus { border-color: var(--pa-navy); background-color: var(--pa-in); box-shadow: inset 0 0 0 1px var(--pa-navy); }
+:is(html, body).dark-mode :is(#otaPreModal, html.tna-compact .otw-ov) .otw-win .otw-in { color-scheme: dark; }
+:is(html, body).dark-mode :is(#otaPreModal, html.tna-compact .otw-ov) .otw-win .otw-in:focus { border-color: #60a5fa; box-shadow: inset 0 0 0 1px #60a5fa; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-seg { border-radius: 8px; background: var(--pa-head); border: 1px solid var(--pa-line); padding: 3px; gap: 3px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-seg button { height: 28px; padding: 0 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--pa-lbl); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-seg button:hover:not(:disabled) { color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-seg button.on { background: var(--pa-navy); color: #ffffff; box-shadow: none; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-opt { border-radius: 8px; border: 1px solid var(--pa-line); background: var(--pa-card); padding: 12px 14px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-opt:hover { border-color: var(--pa-dim); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-opt.on { border: 2px solid var(--pa-navy); background: var(--pa-tint); padding: 11px 13px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-opt .dot { border-color: var(--pa-dim); background: var(--pa-card); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-opt.on .dot { border: 6px solid var(--pa-navy); }
+:is(html, body).dark-mode :is(#otaPreModal, html.tna-compact .otw-ov) .otw-opt.on { border-color: #2d65a0; }
+:is(html, body).dark-mode :is(#otaPreModal, html.tna-compact .otw-ov) .otw-opt.on .dot { border-color: #60a5fa; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-opt b { font-size: 13px; font-weight: 700; color: var(--pa-text); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-opt b i { color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-opt small { font-size: 12px; color: var(--pa-lbl); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-chk { font-size: 13px; font-weight: 600; color: var(--pa-text); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-chk small { font-size: 12px; font-weight: 500; color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-chk input[type="checkbox"] { width: 34px; min-width: 34px; height: 20px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-chk input[type="checkbox"]::before { width: 14px; height: 14px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-chk input[type="checkbox"]:checked::before { transform: translateX(14px); }
+:is(html, body).dark-mode :is(#otaPreModal, html.tna-compact .otw-ov) .otw-chk input[type="checkbox"]:checked { background: #2d65a0; }
+/* Who: tabs, the tick list, the picked chips (the shift sheet's square-ish badges) */
+:is(#otaPreModal, html.tna-compact .otw-ov) .ota-tabs { border-color: var(--pa-line2); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .ota-tab { font-size: 12.5px; font-weight: 600; color: var(--pa-mut); padding: 8px 12px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .ota-tab.on { color: var(--pa-acc); border-bottom-color: var(--pa-acc); font-weight: 700; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-who .ota-list { border-radius: 8px; border-color: var(--pa-line); background: var(--pa-card); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-who .ota-item { font-size: 13px; padding: 8px 12px; border-color: var(--pa-line2); color: var(--pa-text2); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-who .ota-item:hover { background: var(--pa-soft); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-who .ota-item b { color: var(--pa-text); font-weight: 600; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pchk { font-size: 12.5px; font-weight: 600; color: var(--pa-text2); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pre-none { color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pre-chip { border-radius: 4px; background: var(--pa-tint); border: 1px solid var(--pa-line); color: var(--pa-acc); font-size: 12px; font-weight: 600; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pre-chip button { border-radius: 3px; color: var(--pa-acc); }
+/* the calendar */
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-cal-m > b { font-size: 12.5px; font-weight: 700; color: var(--pa-text); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-cal-g > .h { font-size: 10.5px; font-weight: 700; color: var(--pa-lbl); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-cal-g > :where(span:not(.h), button) { height: 28px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--pa-line); }
+:is(html, body).dark-mode :is(#otaPreModal, html.tna-compact .otw-ov) .otw-cal-g > :where(span:not(.h), button) { color: #475569; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-cal-g > .off { color: var(--pa-dim); border: 1px dashed var(--pa-btnline); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-cal-g > .on { background: var(--pa-navy); border-color: var(--pa-navy); color: #ffffff; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-cal-g > button.off:hover { border-color: var(--pa-acc); color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-cal-g > button.on:hover { background: var(--pa-navyh); }
+/* notes, checks, the example, the summary - navy only (the shift sheet's dashed navy box for something to fix) */
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-note { border-radius: 8px; background: var(--pa-head); border: 1px solid var(--pa-line); color: var(--pa-text2); font-size: 12.5px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-note i { color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-note.bad, :is(#otaPreModal, html.tna-compact .otw-ov) .otw-issue.bad { background: var(--pa-card); border: 1px dashed var(--pa-acc); color: var(--pa-text); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-note.bad i, :is(#otaPreModal, html.tna-compact .otw-ov) .otw-issue.bad > i { color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-issue { border-radius: 8px; background: var(--pa-head); border: 1px solid var(--pa-line); color: var(--pa-text); font-size: 13px; padding: 9px 12px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-issue > i { color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-issue.warn { background: var(--pa-tint); border-color: var(--pa-line); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-issue.info { color: var(--pa-lbl); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-issue.info > i { color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-ex { border-radius: 8px; background: var(--pa-head); border: 1px solid var(--pa-line); padding: 14px 16px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-ex-h, :is(#otaPreModal, html.tna-compact .otw-ov) .otw-ex p { color: var(--pa-text2); font-size: 13px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-ex-h i { color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) :is(.otw-ex-h b, .otw-ex p b, .otw-sum b) { color: var(--pa-text); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-ex p.otw-muted { font-size: 12px; color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-band { border-radius: 8px; height: 44px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-band b { font-weight: 800; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-band .a { background: var(--pa-navy); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-band .o { border-radius: 0 8px 8px 0; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-sum { font-size: 13px; color: var(--pa-text2); border-color: var(--pa-line2); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-sum > i { color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-sum small { color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pre-sub small { color: var(--pa-lbl); font-size: 12px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pre-list { color: var(--pa-text2); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pre-list summary { font-weight: 700; color: var(--pa-acc); font-size: 12.5px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pre-list ul { border-radius: 8px; border-color: var(--pa-line); background: var(--pa-card); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pre-list li { border-color: var(--pa-line2); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pre-list li b { color: var(--pa-text); font-weight: 600; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pre-list li small { color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-pre-wait { font-size: 13px; font-weight: 600; color: var(--pa-acc); }
+/* the footer = a white bar like the top one; buttons = the shift sheet's buttons */
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-foot { padding: 10px 12px 10px 16px; border: 1px solid var(--pa-line); border-radius: 10px; background: var(--pa-card); box-shadow: var(--pa-shadow); margin: 0 2px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-foot .l { font-size: 12px; font-weight: 500; color: var(--pa-mut); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-foot .l > i { color: var(--pa-acc); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-btn { height: 34px; padding: 0 14px; border-radius: 7px; border: 1px solid var(--pa-btnline); background: var(--pa-card); color: var(--pa-text); font-size: 12.5px; font-weight: 600; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-btn:hover:not(:disabled) { border-color: var(--pa-dim); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-btn.grey { background: var(--pa-card); }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-btn.go { background: var(--pa-navy); border-color: var(--pa-navy); color: #ffffff; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-btn.go:hover:not(:disabled) { background: #133a5e; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-btn.otw-fix { height: 28px; padding: 0 10px; font-size: 12px; }
+@media (max-width: 820px) {
+    :is(#otaPreModal, html.tna-compact .otw-ov) .otw-win { border-radius: 0; }
+    :is(#otaPreModal, html.tna-compact .otw-ov) .otw-body { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+}
+/* compact mode: every corner square (as the Create shift sheet in compact) - the radio dots stay round so they never look like tick boxes */
+html.tna-compact :is(#otaPreModal, .otw-ov) :is(.otw-win, .otw-hdr, .otw-x, .otw-nav, .otw-step, .otw-step .n, .otw-card, .otw-in, .otw-seg, .otw-seg button, .otw-opt,
+    .ota-list, .otw-pre-chip, .otw-pre-chip button, .otw-cal-g > *, .otw-note, .otw-issue, .otw-ex, .otw-band, .otw-band > div, .otw-pre-list ul, .otw-foot, .otw-btn,
+    .otw-chk input[type="checkbox"]) { border-radius: 0; }
+html.tna-compact :is(#otaPreModal, .otw-ov) .otw-chk input[type="checkbox"]::before { border-radius: 0; }
+/* 2026-11-28 review fixes: the small .otpa-pop windows (Link people / History) have no .otw-body - their scroll box and footer sit
+   straight in the window, so they get the inset of the header bar here; and every corner inside a compact .otw-ov is square
+   (their own .otpa-* / .dp-btn pieces too), the radio dots stay round */
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-win > .otw-scroll { padding: 12px 16px 12px; }
+:is(#otaPreModal, html.tna-compact .otw-ov) .otw-win > .otw-foot { margin: 0 14px 14px; }
+html.tna-compact .otw-ov .otw-win *:not(.dot, input[type=radio], .rounded-full, [class*="avatar"]) { border-radius: 0; }
+
+/* 2026-11-30 T&A Settings > Pre-approved Overtime > Rules (Jarod: "remove all the wording and put it in an information icon ... organize
+   and neaten the columns and rows"): ONE short row per rule - name + (i) + tags, approver (+ deadline when set), grace, limits, buttons on
+   the same line. The words sit in the (i) tip (.ts-info / .ts-tip from tna_settings_ui.js). The table fits its box (cells may wrap), so the
+   box does not clip the tips; on a phone-width screen it scrolls sideways again. */
+#otPreApprovalRoot .otpa-head.otpa-head-r { justify-content: flex-end; margin-bottom: 10px; }
+#otPreApprovalRoot .otpa-rules td { vertical-align: middle; padding: 10px 8px; }
+#otPreApprovalRoot .otpa-rules thead th { padding: 10px 8px; position: static; }
+#otPreApprovalRoot .otpa-rules :is(td, th):first-child { padding-left: 12px; }
+#otPreApprovalRoot .otpa-rules :is(td, th):last-child { padding-right: 8px; }
+#otPreApprovalRoot .otpa-rules thead th .otpa-dim { text-transform: none; letter-spacing: 0; font-weight: 600; margin-left: 4px; }
+#otPreApprovalRoot .otpa-rules .otpa-rname { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+#otPreApprovalRoot .otpa-rules .otpa-rn { display: inline-flex; align-items: center; gap: 6px; }
+#otPreApprovalRoot .otpa-rules .otpa-rname .ts-info { margin-left: 0; }
+#otPreApprovalRoot .otpa-rules .otpa-rname .ts-tip { font-weight: 400; white-space: normal; width: 320px; text-align: left; line-height: 1.5; }
+#otPreApprovalRoot .otpa-rules td.otpa-one { white-space: nowrap; }
+#otPreApprovalRoot .otpa-rules .otpa-dim { color: var(--op-muted); }
+#otPreApprovalRoot .otpa-rules td .dp-btn.otpa-ib { width: 28px; height: 28px; margin-left: 0; }
+#otPreApprovalRoot .otpa-rules td.otpa-act { font-size: 0; }
+#otPreApprovalRoot .otpa-rules td.otpa-act .dp-btn.otpa-ib + .dp-btn.otpa-ib { margin-left: 3px; }
+/* inactive rule: greyed by colour, not opacity (opacity made its (i) tip see-through and put later rows on top of it) */
+#otPreApprovalRoot .otpa-rules tr.otpa-off td:not(.otpa-act) { opacity: 1; color: var(--op-muted); }
+#otPreApprovalRoot .otpa-rules tr.otpa-off :is(.otpa-rn b, .dp-tag) { opacity: .7; }
+/* the last row's corners follow the box (it no longer clips) */
+#otPreApprovalRoot .otpa-rules tbody tr:last-child td:first-child { border-bottom-left-radius: 14px; }
+#otPreApprovalRoot .otpa-rules tbody tr:last-child td:last-child { border-bottom-right-radius: 14px; }
+#otPreApprovalRoot .otpa-rules thead th:first-child { border-top-left-radius: 14px; }
+#otPreApprovalRoot .otpa-rules thead th:last-child { border-top-right-radius: 14px; }
+@media (min-width: 1280px) { #otPreApprovalRoot .otpa-wrap.otpa-table-wrap { overflow: visible; } }   /* narrower: the settings panel is too narrow, the table scrolls sideways */
+/* the Rules heading (i): its bold words are normal words, not the heading's navy capitals */
+#otPreApprovalRoot .ts-sub .ts-tip b { color: #fff; font-size: inherit; font-weight: 700; letter-spacing: 0; text-transform: none; }
+
+/* 2026-11-30 T&A Settings > Workflow: a pre-approval still waiting for the Workflow Routing levels (Team View PRE-APPR. cell) */
+.ota-preot-wait { display: block; width: max-content; margin: 2px auto 0; font-size: 9px; padding: 0 5px; white-space: nowrap; }

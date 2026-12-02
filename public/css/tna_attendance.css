@@ -42,34 +42,46 @@
 #page-attendance .rs-dd:not(:has(.rs-dd-menu > button:not(.hidden):not([style*="display: none"]))) { display: none; }
 
 /* ---------- Search + department bar (the Roster's .rs-bar) ---------- */
-#page-attendance .rs-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 15px; margin: 16px 0; }
-#page-attendance .rs-fld { width: 250px; margin-bottom: 0; }
+/* 2026-11-26 one floating card (tna-ui-design lesson 3, css/tna_filter_bar.css .tna-fbar): boxes flat inside it, the words in the
+   boxes (the labels above them are kept for screen readers only), the count at the right end */
+#page-attendance .rs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; }
+#page-attendance .rs-fld { width: 260px; margin-bottom: 0; }
 #page-attendance .rs-lbl { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
-#page-attendance .rs-fld .form-control { width: 100%; height: 38px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
+#page-attendance .rs-lbl.att-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+#page-attendance .rs-fld .form-control { width: 100%; height: 42px; margin: 0; padding-top: 0; padding-bottom: 0; border-radius: 10px; box-sizing: border-box; }
 /* search icon on the LEFT in soft grey (user's search-box rule, 10 Nov) */
 #page-attendance .rs-search { position: relative; }
 #page-attendance .rs-search .form-control { padding-left: 34px; }
 #page-attendance .rs-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 12px; pointer-events: none; }
-#page-attendance .rs-count { margin-left: auto; padding-bottom: 10px; font-size: 12px; font-weight: 700; color: #64748b; white-space: nowrap; }
+#page-attendance .rs-count { margin-left: auto; padding: 0 6px 0 0; font-size: 12px; font-weight: 700; color: #64748b; white-space: nowrap; }
 #page-attendance .rs-hint { margin-top: 8px; font-size: 11px; color: #64748b; }
 
-/* ---------- Table ---------- */
-#page-attendance .rs-table th, #page-attendance .rs-table td { padding: 9px 8px; border-color: rgba(15, 23, 42, .07); vertical-align: middle; }
-/* faint line between the columns, as on the Roster (its cells carry border-r) */
-#page-attendance .rs-table th:not(:last-child), #page-attendance .rs-table td:not(:last-child) { border-right: 1px solid rgba(15, 23, 42, .07); }
-#page-attendance .rs-table thead th { background: rgba(0, 0, 0, .03); color: #475569; }
-#page-attendance .rs-table th.rs-day { text-align: center; line-height: 1.25; min-width: 104px; }
+/* ---------- Table: 2026-11-26 THE SHEET (Jarod: "also the rows and columns") ----------
+   Ticked: the Shift Rules / Payroll Readiness sheet - theme's sheet markup (oh-tc + oh-table, org_sheet.css) with thin grid lines,
+   grey headings, soft navy hover, frozen Employee column, pinned "All employees" row; chips navy / slate told apart by icon + word.
+   Values = css/tna_payroll_readiness.css "the sheet" / css/tna_shift_rules.css, scoped here. */
+#page-attendance { --oh-navy: #1a4c7b; --oh-head: #f1f1f1; --oh-badge: #e2e8f0; --oh-badge-t: #1a4c7b; --oh-mut: #64748b; --oh-faint: #94a3b8; --oh-hover: rgba(26, 76, 123, .05); --oh-text: #1e293b; --oh-grid: rgba(0, 0, 0, .06); }
+body.dark-mode #page-attendance { --oh-head: #11151c; --oh-badge: #374151; --oh-badge-t: #93c5fd; --oh-mut: #94a3b8; --oh-faint: #64748b; --oh-hover: rgba(255, 255, 255, .04); --oh-text: #e2e8f0; --oh-grid: rgba(255, 255, 255, .05); }
+#page-attendance .att-wrap.oh-tc { min-height: 0; max-height: var(--tna-pfit, calc(100vh - 330px)); }   /* as Shift Rules: the page foot never covers the last row. 2026-11-28 --tna-pfit = fitted with its paging footer (js/tna_pager.js) */
+/* the table does NOT take .oh-table: its heading rule is !important and would wipe the Today column's heading tint. The pinned
+   headings are here instead (same values). */
+#page-attendance .att-sheet { min-width: 960px; table-layout: auto; border-collapse: separate; border-spacing: 0; }
+#page-attendance .att-sheet thead th { position: sticky; top: 0; z-index: 6; }
+#page-attendance .rs-table th, #page-attendance .rs-table td { padding: 10px 9px; border-color: var(--oh-grid); vertical-align: middle; }
+#page-attendance .rs-table th:not(:last-child), #page-attendance .rs-table td:not(:last-child) { border-right: 1px solid var(--oh-grid); }
+#page-attendance .rs-table thead th { background: var(--oh-head); color: #475569; white-space: normal; vertical-align: bottom; line-height: 1.3; }
+#page-attendance .rs-table th.rs-day { text-align: center; line-height: 1.25; min-width: 88px; }   /* 88 (was 104): the week fits at 1366 */
 #page-attendance .rs-table th.rs-day b { display: block; font-size: 11px; font-weight: 800; }
 #page-attendance .rs-table th.rs-day span { display: block; font-size: 11px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #64748b; }
 #page-attendance .rs-table th.rs-day em { display: inline-block; margin-top: 3px; font-style: normal; font-size: 9.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #1a4c7b; color: #fff; }
-#page-attendance .rs-table th.rs-day em.rs-hol-tag { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 0 6px; }
-#page-attendance .rs-table th.rs-today { background: rgba(26, 76, 123, .09); border-bottom: 2px solid #1a4c7b; }
+#page-attendance .rs-table th.rs-day em.rs-hol-tag { background: #eaf1f8; color: #1a4c7b; border: 1px solid #c6d6e8; padding: 0 6px; }   /* navy (was green) */
+#page-attendance .rs-table th.rs-today { background: #e4ebf3; border-bottom: 2px solid #1a4c7b; }   /* solid: the headings are pinned */
 #page-attendance .rs-table th.rs-today span { color: #1a4c7b; }
 #page-attendance .rs-table th.rs-total-h { text-align: center; }
 
 /* Employee heading: both sorts kept (PIN with the 123 numbers-only switch, and Name) */
 #page-attendance .rs-sorts { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-#page-attendance .rs-sorts .rs-sort-lbl { margin-right: 6px; }
+#page-attendance .rs-sorts .rs-sort-lbl { margin-right: 3px; }
 #page-attendance .rs-sort { padding: 2px 5px; border-radius: 5px; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: transparent; }
 #page-attendance .rs-sort:hover { color: #1a4c7b; background: rgba(26, 76, 123, .08); }
 #page-attendance .rs-sort i { margin-left: 3px; color: #cbd5e1; }
@@ -80,20 +92,22 @@
 #page-attendance .rs-num.rs-on { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
 #page-attendance .rs-sorts .rs-dot { color: #cbd5e1; }
 
-#page-attendance .rs-table td.rs-emp { min-width: 190px; max-width: 260px; padding-left: 14px; }
+#page-attendance .rs-table td.rs-emp { min-width: 190px; max-width: 260px; padding-left: 12px; }
 #page-attendance .rs-emp b { display: block; font-size: 13px; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #page-attendance .rs-emp span { display: block; margin-top: 2px; font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #page-attendance .rs-emp .rs-pin { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 6px; font-style: normal; font-size: 11px; font-weight: 800; background: rgba(26, 76, 123, .1); color: #1a4c7b; vertical-align: 1px; }
-#page-attendance .rs-table td.rs-emp, #page-attendance .rs-table th.rs-emp-h { position: sticky; left: 0; z-index: 2; background: #f8fafc; box-shadow: 1px 0 0 rgba(15, 23, 42, .08); }
+#page-attendance .rs-table td.rs-emp, #page-attendance .rs-table th.rs-emp-h { position: sticky; left: 0; z-index: 3; background: #f8fafc;   /* solid, the glass card's tint (not a white strip) */ box-shadow: 1px 0 0 rgba(15, 23, 42, .08); }
+#page-attendance .rs-table thead th.rs-emp-h { z-index: 7; background: var(--oh-head); }
 
 /* a row opens the clockings pop-up (openDrillDown) */
 #page-attendance .rs-table tbody tr.rs-row { cursor: pointer; }
-#page-attendance .rs-table tbody tr.rs-row:hover td { background-color: rgba(26, 76, 123, .05); }
-#page-attendance .rs-table tbody tr.rs-row:hover td.rs-emp { background-color: #eef3f8; }
+#page-attendance .rs-table tbody tr.rs-row:hover td { background-color: var(--oh-hover); }
+#page-attendance .rs-table tbody tr.rs-row:hover td.rs-emp { background-color: #f2f5f8; }   /* solid: the frozen column never shows rows through */
 
 #page-attendance td.rs-cell { text-align: center; }
+#page-attendance .rs-table td.rs-cell, #page-attendance .rs-table th.rs-day { padding-left: 6px; padding-right: 6px; }   /* the week fits at 1366 */
 #page-attendance td.rs-cell.rs-today-col { background-color: rgba(26, 76, 123, .045); }
-#page-attendance td.rs-cell.rs-hol-col { background-color: rgba(16, 185, 129, .045); }
+#page-attendance td.rs-cell.rs-hol-col { background-color: rgba(100, 116, 139, .06); }   /* slate (was green) */
 #page-attendance .rs-hrs { font-size: 13px; font-weight: 700; color: #1e293b; font-variant-numeric: tabular-nums; }
 #page-attendance .rs-dash { color: #cbd5e1; }
 #page-attendance td.rs-total { text-align: center; }
@@ -102,14 +116,24 @@
 #page-attendance td.rs-empty.rs-err { color: #b91c1c; }
 
 /* Roster chips */
-#page-attendance .rs-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 140px; padding: 3px 10px; border-radius: 10px; font-size: 11.5px; line-height: 1.25; border: 1px solid transparent; vertical-align: middle; text-align: left; }
+#page-attendance .rs-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 140px; padding: 3px 8px; border-radius: 10px; font-size: 11.5px; line-height: 1.25; border: 1px solid transparent; vertical-align: middle; text-align: left; }
 #page-attendance .rs-chip b { font-weight: 700; white-space: nowrap; }
+#page-attendance .rs-chip i { font-size: 10px; }
 #page-attendance .rs-present { background: rgba(26, 76, 123, .08); border-color: rgba(26, 76, 123, .2); color: #1e293b; }
 #page-attendance .rs-off { background: #f1f5f9; border-color: #e2e8f0; color: #475569; }
-#page-attendance .rs-leave { background: #f5f3ff; border-color: #ddd6fe; color: #6d28d9; }
-#page-attendance .rs-hol { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
-#page-attendance .rs-miss { background: #fffbeb; border-color: #fde68a; color: #b45309; }
-#page-attendance .rs-absent { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+/* 2026-11-26 navy / slate only (answer key #1, #19 - were purple / green / amber / red), told apart by icon + word + fill:
+   Absent = navy tint (x), Missing punch = navy outline (clock), On leave = soft navy (plane), Holiday = soft slate (flag), Off = grey */
+#page-attendance .rs-leave { background: #eaf1f8; border-color: #c6d6e8; color: #1a4c7b; }
+#page-attendance .rs-hol { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+#page-attendance .rs-miss { background: transparent; border-color: #1a4c7b; border-style: dashed; color: #1a4c7b; }
+#page-attendance .rs-absent { background: rgba(26, 76, 123, .14); border-color: rgba(26, 76, 123, .35); color: #143f68; }
+
+/* the pinned "All employees" row - the sheet's grey, under the headings; per day: hours + what needs a look */
+#page-attendance .rs-table tr.att-total td { position: sticky; top: var(--att-headh, 58px); z-index: 4; background: var(--oh-head); font-weight: 800; border-bottom: 1px solid rgba(0, 0, 0, .08); cursor: default; }
+#page-attendance .rs-table tr.att-total td.rs-emp { z-index: 5; background: var(--oh-head); }
+#page-attendance .rs-table tr.att-total td.rs-cell.rs-today-col { background: #e4ebf3; }
+#page-attendance .rs-table tr.att-total td small { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: var(--oh-faint); }
+#page-attendance .rs-table tr.att-total .att-tn { color: var(--oh-faint); font-weight: 700; }
 
 /* ---------- Dark mode ---------- */
 body.dark-mode #page-attendance .rs-week { background: rgba(15, 23, 42, .5); border-color: rgba(255, 255, 255, .1); }
@@ -119,13 +143,13 @@ body.dark-mode #page-attendance .rs-dd-menu .dropdown-item:hover { background-co
 body.dark-mode #page-attendance .rs-dd-menu .dropdown-item small, body.dark-mode #page-attendance .rs-dd-h { color: #94a3b8; }
 body.dark-mode #page-attendance .rs-search i { color: #94a3b8; }
 body.dark-mode #page-attendance .rs-table th, body.dark-mode #page-attendance .rs-table td { border-color: rgba(255, 255, 255, .05); }
-body.dark-mode #page-attendance .rs-table thead th { background: rgba(0, 0, 0, .3); color: #cbd5e1; }
+body.dark-mode #page-attendance .rs-table thead th { background: var(--oh-head); color: #cbd5e1; }
 body.dark-mode #page-attendance .rs-table th.rs-day span, body.dark-mode #page-attendance .rs-emp span, body.dark-mode #page-attendance .rs-hint, body.dark-mode #page-attendance .rs-count, body.dark-mode #page-attendance td.rs-empty { color: #94a3b8; }
 body.dark-mode #page-attendance td.rs-empty.rs-err { color: #fca5a5; }
-body.dark-mode #page-attendance .rs-table th.rs-today { background: rgba(37, 99, 168, .2); border-bottom-color: #60a5fa; }
+body.dark-mode #page-attendance .rs-table th.rs-today { background: #172436; border-bottom-color: #60a5fa; }
 body.dark-mode #page-attendance .rs-table th.rs-today span { color: #93c5fd; }
 body.dark-mode #page-attendance .rs-table th.rs-day em { background: #2563a8; }
-body.dark-mode #page-attendance .rs-table th.rs-day em.rs-hol-tag { background: rgba(16, 185, 129, .12); border-color: rgba(16, 185, 129, .35); color: #6ee7b7; }
+body.dark-mode #page-attendance .rs-table th.rs-day em.rs-hol-tag { background: rgba(147, 197, 253, .12); border-color: rgba(147, 197, 253, .3); color: #93c5fd; }
 body.dark-mode #page-attendance .rs-sort:hover { color: #e2e8f0; background: rgba(255, 255, 255, .06); }
 body.dark-mode #page-attendance .rs-sort i, body.dark-mode #page-attendance .rs-sorts .rs-dot { color: #475569; }
 body.dark-mode #page-attendance .rs-sort.rs-on, body.dark-mode #page-attendance .rs-sort.rs-on i { color: #93c5fd; }
@@ -134,20 +158,23 @@ body.dark-mode #page-attendance .rs-num:hover { border-color: #93c5fd; color: #9
 body.dark-mode #page-attendance .rs-num.rs-on { background: #2563a8; border-color: #2563a8; color: #fff; }
 body.dark-mode #page-attendance .rs-emp b { color: #e2e8f0; }
 body.dark-mode #page-attendance .rs-emp .rs-pin { background: rgba(59, 130, 246, .18); color: #93c5fd; }
-body.dark-mode #page-attendance .rs-table td.rs-emp, body.dark-mode #page-attendance .rs-table th.rs-emp-h { background: #111827; box-shadow: 1px 0 0 rgba(255, 255, 255, .08); }
+body.dark-mode #page-attendance .rs-table td.rs-emp, body.dark-mode #page-attendance .rs-table th.rs-emp-h { background: #1a212c; box-shadow: 1px 0 0 rgba(255, 255, 255, .08); }
+body.dark-mode #page-attendance .rs-table thead th.rs-emp-h { background: var(--oh-head); }
 body.dark-mode #page-attendance .rs-table tbody tr.rs-row:hover td { background-color: rgba(255, 255, 255, .04); }
-body.dark-mode #page-attendance .rs-table tbody tr.rs-row:hover td.rs-emp { background-color: #172033; }
+body.dark-mode #page-attendance .rs-table tbody tr.rs-row:hover td.rs-emp { background-color: #232a35; }
 body.dark-mode #page-attendance td.rs-cell.rs-today-col { background-color: rgba(37, 99, 168, .1); }
-body.dark-mode #page-attendance td.rs-cell.rs-hol-col { background-color: rgba(16, 185, 129, .06); }
+body.dark-mode #page-attendance td.rs-cell.rs-hol-col { background-color: rgba(148, 163, 184, .06); }
 body.dark-mode #page-attendance .rs-hrs { color: #e2e8f0; }
 body.dark-mode #page-attendance .rs-dash { color: #475569; }
 body.dark-mode #page-attendance td.rs-total b { color: #93c5fd; }
 body.dark-mode #page-attendance .rs-present { background: rgba(59, 130, 246, .14); border-color: rgba(59, 130, 246, .3); color: #e2e8f0; }
 body.dark-mode #page-attendance .rs-off { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .1); color: #cbd5e1; }
-body.dark-mode #page-attendance .rs-leave { background: rgba(139, 92, 246, .14); border-color: rgba(139, 92, 246, .35); color: #c4b5fd; }
-body.dark-mode #page-attendance .rs-hol { background: rgba(16, 185, 129, .12); border-color: rgba(16, 185, 129, .35); color: #6ee7b7; }
-body.dark-mode #page-attendance .rs-miss { background: rgba(245, 158, 11, .12); border-color: rgba(245, 158, 11, .35); color: #fcd34d; }
-body.dark-mode #page-attendance .rs-absent { background: rgba(239, 68, 68, .12); border-color: rgba(239, 68, 68, .35); color: #fca5a5; }
+body.dark-mode #page-attendance .rs-leave { background: rgba(147, 197, 253, .1); border-color: rgba(147, 197, 253, .28); color: #bfdbfe; }
+body.dark-mode #page-attendance .rs-hol { background: rgba(255, 255, 255, .05); border-color: rgba(148, 163, 184, .3); color: #cbd5e1; }
+body.dark-mode #page-attendance .rs-miss { background: transparent; border-color: #93c5fd; border-style: dashed; color: #93c5fd; }
+body.dark-mode #page-attendance .rs-absent { background: rgba(147, 197, 253, .2); border-color: rgba(147, 197, 253, .45); color: #dbeafe; }
+body.dark-mode #page-attendance .rs-table tr.att-total td { border-bottom-color: rgba(255, 255, 255, .08); }
+body.dark-mode #page-attendance .rs-table tr.att-total td.rs-cell.rs-today-col { background: #172436; }
 
 /* ---------- Import fixes: preview pop-up (#importConfirmModal, body level) - 2026-11-16 ----------
    Same look as the Resolve pop-up (css/tna_violations.css .vra-*): white box, navy title and buttons, one navy chip style.
@@ -194,3 +221,79 @@ body.dark-mode #importConfirmModal .af-table tr.af-no td, body.dark-mode #import
 body.dark-mode #importConfirmModal .af-tag { background: rgba(147, 197, 253, .12); border-color: rgba(147, 197, 253, .3); color: #bfdbfe; }
 body.dark-mode #importConfirmModal .af-btn { background: transparent; color: #93c5fd; border-color: rgba(147, 197, 253, .3); }
 body.dark-mode #importConfirmModal .af-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+/* 2026-11-26 the same fix as Shift Rules: the "All employees" row's first cell keeps the row's grey in dark mode */
+body.dark-mode #page-attendance .rs-table tr.att-total td.rs-emp { background: var(--oh-head); }
+
+/* 2026-11-26 WEEK | MONTH tabs (#attModeTabs) - the Weekly Roster's tab values (open = navy); "on" instead of bg-pink-600 so the
+   shell's button[class*="bg-"] look does not apply and no !important is needed */
+:is(#page-attendance, #page-timelogs) .rs-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: rgba(15, 23, 42, .06); }
+:is(#page-attendance, #page-timelogs) .rs-tab { padding: 6px 14px; border: 0; border-radius: 6px; font: inherit; font-size: 12px; font-weight: 700; color: #475569; background: transparent; cursor: pointer; transition: background .15s, color .15s; }
+:is(#page-attendance, #page-timelogs) .rs-tab:hover { color: #1a4c7b; }
+:is(#page-attendance, #page-timelogs) .rs-tab.on { background: #1a4c7b; color: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .2); }
+body.dark-mode :is(#page-attendance, #page-timelogs) .rs-tabs { background: rgba(255, 255, 255, .06); }
+body.dark-mode :is(#page-attendance, #page-timelogs) .rs-tab { color: #94a3b8; }
+body.dark-mode :is(#page-attendance, #page-timelogs) .rs-tab:hover { color: #e2e8f0; }
+body.dark-mode :is(#page-attendance, #page-timelogs) .rs-tab.on { background: #2563a8; color: #fff; }
+/* MONTH (table.att-month, renderAttendanceGrid): narrow day columns, hours or a small icon chip per day, weekends shaded;
+   a day is clickable (the person's pop-up on that week), the name too */
+#page-attendance .att-month th.rs-day, #page-attendance .att-month td.att-mcell { min-width: 50px; }
+#page-attendance .att-month th.att-mday, #page-attendance .att-month td.att-mcell { padding: 6px 3px; text-align: center; }
+#page-attendance .att-month th.att-mday b { font-size: 9.5px; color: #64748b; }
+#page-attendance .att-month th.att-mday span { font-size: 12.5px; font-weight: 800; color: #334155; }
+#page-attendance .att-month th.rs-today span { color: #1a4c7b; }
+#page-attendance .att-month .att-mhol { display: block; margin-top: 2px; font-size: 8px; color: #1a4c7b; }
+#page-attendance .att-month td.att-we { background-color: rgba(15, 23, 42, .025); }
+#page-attendance .att-month td.att-mcell { cursor: pointer; }
+#page-attendance .att-month td.att-mcell:hover { background-color: rgba(26, 76, 123, .08); }
+#page-attendance .att-month td.rs-emp { cursor: pointer; }
+#page-attendance .att-month .rs-hrs { font-size: 11.5px; }
+#page-attendance .att-mchip { gap: 3px; padding: 2px 6px; font-size: 10.5px; border-radius: 8px; }
+body.dark-mode #page-attendance .att-month th.att-mday span { color: #e2e8f0; }
+body.dark-mode #page-attendance .att-month th.rs-today span, body.dark-mode #page-attendance .att-month .att-mhol { color: #93c5fd; }
+body.dark-mode #page-attendance .att-month td.att-we { background-color: rgba(255, 255, 255, .02); }
+body.dark-mode #page-attendance .att-month td.att-mcell:hover { background-color: rgba(147, 197, 253, .08); }
+/* Month: Total hrs pinned on the right (Jarod: "always visible without you having to scroll") - the Employee column's solid tint */
+#page-attendance .att-month td.rs-total, #page-attendance .att-month th.rs-total-h { position: sticky; right: 0; z-index: 3; background: #f8fafc; box-shadow: -1px 0 0 rgba(15, 23, 42, .08); min-width: 76px; }
+#page-attendance .att-month thead th.rs-total-h { z-index: 7; background: var(--oh-head); }
+body.dark-mode #page-attendance .att-month td.rs-total { background: #1a212c; box-shadow: -1px 0 0 rgba(255, 255, 255, .08); }
+body.dark-mode #page-attendance .att-month thead th.rs-total-h { background: var(--oh-head); }
+/* hovering a row: the pinned Total cell stays solid (the row's hover tint is see-through) - same colours as the Employee column */
+#page-attendance .att-month tbody tr.rs-row:hover td.rs-total { background-color: #f2f5f8; }
+body.dark-mode #page-attendance .att-month tbody tr.rs-row:hover td.rs-total { background-color: #232a35; }
+/* ---------- 2026-11-28 STATUS FILTER (Jarod: "add a filter to filter for absent missing punches off etc"; attStToggle in
+   tna_dashboard.js). The pop-up is on <body> = the department pop-up (.dv2-pop .dv2-pop-dept, css/tna_dashboard_v2.css): only
+   its extras here (status icons + counts, the day picker). Then the "All employees" counts as buttons, and the other days faded. */
+.att-st-pop .dl { max-height: none; }
+.att-st-pop .dk i.fas { width: 14px; flex: none; text-align: center; font-size: 11px; }
+.att-st-pop .dk span { flex: 1; min-width: 0; }
+.att-st-pop .dk small { margin-left: auto; font-size: 11px; font-weight: 700; color: #64748b; font-variant-numeric: tabular-nums; }
+.att-st-pop .att-st-ph { margin-top: 6px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+.att-st-pop .pi i.fa-calendar-week { margin-right: 8px; }
+.att-st-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 4px 4px 0; }
+.att-st-d { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0; border: 1px solid #e2e8f0; border-radius: 8px; background: transparent; color: #334155; font: inherit; font-size: 12px; font-weight: 800; line-height: 1.2; cursor: pointer; font-variant-numeric: tabular-nums; }
+.att-st-d small { font-size: 9px; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
+.att-st-d:hover { background: #f1f5f9; }
+.att-st-d.on { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+.att-st-d.on small { color: rgba(255, 255, 255, .75); }
+.att-st-d.fut:not(.on) { opacity: .5; }
+.att-st-month .att-st-d { padding: 4px 0; font-size: 11.5px; }
+.att-st-month .att-st-d small { display: none; }
+.att-st-wh { padding-top: 2px; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-align: center; text-transform: uppercase; color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .att-st-pop .att-st-ph { border-top-color: #334155; }
+:is(html.dark-mode, body.dark-mode) .att-st-pop .dk small, :is(html.dark-mode, body.dark-mode) .att-st-wh { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .att-st-d { border-color: #334155; color: #cbd5e1; }
+:is(html.dark-mode, body.dark-mode) .att-st-d:hover { background: rgba(255, 255, 255, .06); }
+:is(html.dark-mode, body.dark-mode) .att-st-d.on { background: #2563a8; border-color: #2563a8; color: #fff; }
+/* the "All employees" row: "5 absent" = a button (only those people that day); the one in use navy */
+#page-attendance .att-tq { padding: 0; border: 0; border-bottom: 1px dotted currentColor; background: none; color: inherit; font: inherit; cursor: pointer; }
+#page-attendance .att-tq:hover, #page-attendance .att-tq.on { color: #1a4c7b; }
+#page-attendance .att-tq.on { font-weight: 800; border-bottom-style: solid; }
+#page-attendance .rs-empty .att-tq { margin-left: 6px; color: #1a4c7b; font-weight: 700; }
+body.dark-mode #page-attendance .att-tq:hover, body.dark-mode #page-attendance .att-tq.on, body.dark-mode #page-attendance .rs-empty .att-tq { color: #93c5fd; }
+/* fade the other days: a cell whose status is not ticked (or not the picked day) */
+#page-attendance td.rs-cell.att-fade > * { opacity: .28; }
+/* 2026-11-28 reviewer fixes: the pop-up never runs off a short screen (scrolls inside); its search = one box only (the page's input look
+   would draw a second box inside the .ps frame - the department pop-up's own fix, css/tna_dept_multi.css); Clear / Apply side by side */
+.att-st-pop { max-height: calc(100vh - 24px); overflow-y: auto; }
+.dv2-pop.att-st-pop .ps input[type="search"], .dv2-pop.att-st-pop .ps input[type="search"]:focus { height: 36px; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: inherit; }
+.att-st-pop .att-st-btns { display: flex; gap: 6px; }

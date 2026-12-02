@@ -5,9 +5,9 @@
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
     <script src="tna_loader.js?v=1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261113b"></script>
+    <script src="tna_session.js?v=20261201ld1"></script>
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
-    <script src="tna_demo.js?v=20261020a"></script>
+    <script src="tna_demo.js?v=20261201mt1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fuel Management</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
@@ -107,6 +107,7 @@
         /* Main Content UI Elements */
         .main-content { margin-left: 300px !important; padding: 40px 40px 40px 0 !important; width: auto !important; display: flex; flex-direction: column; gap: 20px; background-color: transparent !important; position: relative; z-index: 10; transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
         .sidebar.collapsed ~ .main-content { margin-left: 120px !important; }
+        body .main-content { padding: 20px 40px 40px 0 !important; }   /* 2026-11-30 was written inline (!important) by Fueldashboard.js - inline beat compact mode; same look here */
         
         .page-header-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; border-bottom: 1px solid rgba(0,0,0,0.1); width: 100%; }
         
@@ -133,8 +134,6 @@
         .glass-table tbody tr:hover { background: rgba(255,255,255,0.85); box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
 
         /* Retained Classes */
-        .mgmt-content { display: none; }
-        .mgmt-content.active { display: block; }
         .tile-scroll::-webkit-scrollbar { width: 4px; }
         .evidence-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
         .evidence-img { width: 100%; height: 60px; object-fit: cover; border-radius: 8px; cursor: pointer; }
@@ -179,10 +178,21 @@
         body.dark-mode ::-webkit-scrollbar-thumb { background: #475569; }
     </style>
     <!-- 2026-10-16: the Employee Master look (shared shell) + the Fuel theme. AUTO-HEAL: safe to remove (older look). -->
-    <link rel="stylesheet" href="/css/tna_shell.css">
+    <link rel="stylesheet" href="/css/tna_shell.css?v=20261127a">
     <link rel="stylesheet" href="/css/fuel_theme.css?v=20261016e">
+    <!-- 2026-11-30 Settings window (Production Pay look), dashboard + Map tab, and the shared parts they use -->
+    <link rel="stylesheet" href="/vendor/fonts/nunito.css">
+    <link rel="stylesheet" href="/css/fuel_settings.css?v=20261130b">
+    <link rel="stylesheet" href="/css/fuel_dashboard.css?v=20261130c">
+    <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
+    <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261126h">
+    <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
+    <!-- 2026-11-30 compact mode (View: Compact in the profile menu, per user): every rule in it sits under html.tna-compact; the Fuel rules under body.fuel-page -->
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261202es6">
+    <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
+    <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
-<body>
+<body class="fuel-page"><!-- 2026-11-30 fuel-page: css/tna_compact.css scopes its Fuel rules to it (compact only) -->
     <div class="background-container"></div>
     <aside class="sidebar" id="mainSidebar">
         <div class="sidebar-toggle-btn" onclick="toggleDesktopSidebar()" title="Toggle Sidebar">
@@ -214,7 +224,6 @@
                 <li><a onclick="showSection('inventory', this)" title="Inventory"><i class="fas fa-boxes-stacked"></i> <span>Inventory</span></a></li>
                 
                 <li style="padding: 10px 15px 5px; font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px;">System Control</li>
-                <li><a onclick="showSection('management', this)" title="Management"><i class="fas fa-sliders-h"></i> <span>Management</span></a></li>
                 <li><a onclick="showSection('reports', this)" title="Reports"><i class="fas fa-chart-line"></i> <span>Reports</span></a></li>
                 <li><a onclick="showSection('settings', this)" title="Settings"><i class="fas fa-cogs"></i> <span>Settings</span></a></li>
             </ul>
@@ -256,61 +265,11 @@
         <div class="space-y-8">
             
            <section id="page-stats" class="page-section active">
-                <div class="settings-panel">
-                    <div class="fuel-panel-head">
-                        <div><i class="fas fa-tachometer-alt" style="color: #3b82f6;"></i> Dashboard Overview <span id="currentMonthLabel" class="sub">Current Month</span></div>
-                        <button onclick="refreshAll()" class="btn btn-secondary"><i class="fas fa-sync-alt"></i> Refresh</button>
-                    </div>
-                    <div class="dash-wrap">
-                        <div class="dash-grid dash-grid-3">
-                            <div class="dash-card dash-stat">
-                                <h3 class="dash-stat-label">Fill-ups This Month</h3>
-                                <div id="stat-total-tx" class="dash-stat-value" style="color: #10b981;">0</div>
-                                <div class="dash-stat-sub">all vehicles and depots</div>
-                            </div>
-                            <div class="dash-card dash-stat">
-                                <h3 class="dash-stat-label">Litres Dispensed</h3>
-                                <div id="stat-liters" class="dash-stat-value" style="color: #3b82f6;">0 L</div>
-                                <div class="dash-stat-sub">this month</div>
-                            </div>
-                            <div class="dash-card dash-stat">
-                                <h3 class="dash-stat-label">Fuel In Tanks</h3>
-                                <div id="stat-tank-total" class="dash-stat-value" style="color: #f59e0b;">-</div>
-                                <div id="stat-tank-sub" class="dash-stat-sub">own depots, now</div>
-                            </div>
-                        </div>
-
-                        <div class="dash-grid dash-grid-4">
-                            <div class="dash-card">
-                                <h3 class="dash-card-title"><i class="fas fa-truck" style="color: #10b981;"></i> Asset Utilisation</h3>
-                                <div id="stat-vehicle-list" class="dash-list"></div>
-                            </div>
-                            <div class="dash-card">
-                                <h3 class="dash-card-title"><i class="fas fa-user-check" style="color: #3b82f6;"></i> Operator Efficiency</h3>
-                                <div id="stat-driver-list" class="dash-list"></div>
-                            </div>
-                            <div class="dash-card">
-                                <h3 class="dash-card-title"><i class="fas fa-tractor" style="color: #f59e0b;"></i> Activity Distribution</h3>
-                                <div id="stat-activity-list" class="dash-list"></div>
-                            </div>
-                            <div class="dash-card">
-                                <h3 class="dash-card-title"><i class="fas fa-gauge-high" style="color: #a855f7;"></i> Fleet Efficiency</h3>
-                                <div id="stat-efficiency-list" class="dash-list"></div>
-                            </div>
-                        </div>
-
-                        <div class="dash-card">
-                            <h3 class="dash-card-title"><i class="fas fa-oil-can" style="color: #3b82f6;"></i> Physical Depot Inventory</h3>
-                            <div id="dashboard-tank-levels" class="tank-tiles"></div>
-                        </div>
-
-                        <!-- 2026-10-16: the six dashboard chart boxes (activity, vehicle, farm, farm unit, efficiency, department) were removed
-                             at the user's request. drawChart() skips charts whose canvas is missing, so nothing else changes. -->
-
-                        <!-- 2026-10-16: the Geospatial Heat Map box was removed at the user's request (it only showed farms with a saved GPS location).
-                             updateHeatmap() / populateHeatmapFilters() stay in Fueldashboard.js and do nothing without it. -->
-                    </div>
-                </div>
+                <!-- ⚡ 2026-11-30 the dashboard in the Production Pay look + a Map tab (Jarod: "modernize dashboard to look like production pay
+                     add a map tab showing the farm units and also the location of where the fuel transaction took place"). Drawn by
+                     js/fuel_dashboard.js (css/fuel_dashboard.css) from the fill-ups loadTransactions() loads. The old month-only stat
+                     boxes, lists and tank tiles are gone (their numbers are on the new dashboard, for any period). -->
+                <div id="fdb"><div class="fdb-empty">Loading the dashboard…</div></div>
             </section>
             <section id="page-transactions" class="page-section">
                 <div class="settings-panel">
@@ -830,364 +789,389 @@
                 </div>
             </section>
 
-            <section id="page-management" class="page-section">
-                <div class="settings-panel">
-                    <div class="fuel-tabs">
-                        <button onclick="showMgmt('farms', this)" class="mgmt-tab edit-tab-btn active"><i class="fas fa-tractor"></i> Farms &amp; Units</button>
-                        <button onclick="showMgmt('activities', this)" class="mgmt-tab edit-tab-btn"><i class="fas fa-list-check"></i> Activities</button>
-                        <button onclick="showMgmt('farming-depts', this)" class="mgmt-tab edit-tab-btn"><i class="fas fa-sitemap"></i> Farming Depts</button>
-                        <button onclick="showMgmt('trips', this)" class="mgmt-tab edit-tab-btn"><i class="fas fa-route"></i> Trip Activities</button>
-                        <button onclick="showMgmt('clients', this)" class="mgmt-tab edit-tab-btn"><i class="fas fa-building"></i> Clients</button>
-                        <button onclick="showMgmt('subcontractors', this)" class="mgmt-tab edit-tab-btn"><i class="fas fa-handshake"></i> Sub-Contractors</button>
-                        <button onclick="showMgmt('pricing', this)" class="mgmt-tab edit-tab-btn"><i class="fas fa-tags"></i> Fuel Pricing</button>
-                        <button onclick="showMgmt('delivery', this); loadDeliverySetup();" class="mgmt-tab edit-tab-btn"><i class="fas fa-truck-ramp-box"></i> Deliveries</button>
-                    </div>
+        </div>
+        <!-- 2026-11-26 the page footer is drawn here by js/tna_footer.js (one shared footer, loaded by tna_topbar.js) -->
+        <footer data-tna-footer></footer>
+    </main>
+    <!-- ⚡ 2026-11-30 FUEL SETTINGS = ONE WINDOW in the Production Pay Settings look (Jarod: "modernize farm units and activities on fuel
+         module management screen into settings and look at the production pay settings as reference"; tick boxes: the whole pop-up in
+         that look, ALL of Management moved in here, no switch). The Management screen and its menu item are gone.
+         It sits OUTSIDE <main> on purpose: .main-content makes its own layer (z-index 10), so a window inside it would open under the
+         sidebar. Every control keeps its id + onchange, so loadSettings() / saveFuelModuleSettings() / the delivery settings and the
+         list functions (farming depts, trips, clients, sub-contractors, prices, delivery lists) work exactly as before.
+         Behaviour: js/fuel_settings_popup.js (open / close, menu, search, Farms & Units sheet, Activities sheet). Look: css/fuel_settings.css. -->
+    <section id="page-settings" class="page-section">
+        <div class="pps-win" role="dialog" aria-modal="true" aria-label="Fuel Settings" data-drag-box>
+            <div class="pps-hdr" data-drag-handle>
+                <div class="pps-title"><i class="fas fa-cog"></i><div><b>Settings</b><small>Fuel Management: farms, activities, lists, fill-up rules, vehicles, deliveries and reports</small></div></div>
+                <button type="button" class="pps-close" aria-label="Close settings" title="Close (Esc)"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="pps-layout">
+                <nav class="pps-nav" aria-label="Settings sections">
+                    <div class="pps-search"><div class="box"><i class="fas fa-search"></i><input type="search" id="fsSearch" placeholder="Search settings" autocomplete="off" spellcheck="false" aria-label="Search settings" data-native-inputs><kbd>/</kbd></div><div class="pps-results" id="fsResults" hidden></div></div>
+                    <label class="fs-pf"><input type="checkbox" id="fsPhoneOnly" data-native-inputs><span>Only show what changes the phone app</span></label>
 
-                   <div id="mgmt-farms" class="mgmt-content active">
-                        <div class="dash-grid dash-grid-2" style="margin-bottom: 25px;">
-                            <div class="fuel-box">
-                                <h3 class="fuel-box-title">Add Parent Farm <span id="farmLocBadge" class="text-gray-500"><i class="fas fa-map-marker-alt"></i> Not Set</span></h3>
-                                <input type="hidden" id="newFarmLat"><input type="hidden" id="newFarmLng"><input type="hidden" id="newFarmRad">
-                                <div style="display: flex; gap: 8px;">
-                                    <input type="text" id="newFarmName" placeholder="e.g. Highlands" class="form-control" style="flex: 1;">
-                                    <button onclick="openLocationPicker('farm', null, null, null, null)" class="btn btn-secondary" title="Set Boundary"><i class="fas fa-map-pin"></i></button>
-                                    <button onclick="addFarm()" class="btn"><i class="fas fa-plus"></i> Add</button>
-                                </div>
+                    <div class="pps-group first"><span class="pps-n">1</span>Farms</div>
+                    <button type="button" class="pps-nav-btn" data-pane="farms" data-phone="1"><i class="fas fa-tractor"></i><span>Farms &amp; Units</span><i class="fas fa-mobile-screen fs-ph" title="Changes the phone app"></i></button>
+                    <button type="button" class="pps-nav-btn" data-pane="activities" data-phone="1"><i class="fas fa-list-check"></i><span>Activities</span><i class="fas fa-mobile-screen fs-ph" title="Changes the phone app"></i></button>
+                    <button type="button" class="pps-nav-btn" data-pane="farmingdepts" data-phone="1"><i class="fas fa-sitemap"></i><span>Farming Departments</span><i class="fas fa-mobile-screen fs-ph" title="Changes the phone app"></i></button>
+
+                    <div class="pps-group"><span class="pps-n">2</span>Fill-ups</div>
+                    <button type="button" class="pps-nav-btn" data-pane="capture" data-phone="1"><i class="fas fa-camera"></i><span>Capture Rules</span><i class="fas fa-mobile-screen fs-ph" title="Changes the phone app"></i></button>
+                    <button type="button" class="pps-nav-btn" data-pane="natroad" data-phone="1"><i class="fas fa-road"></i><span>National Road</span><i class="fas fa-mobile-screen fs-ph" title="Changes the phone app"></i></button>
+                    <button type="button" class="pps-nav-btn" data-pane="pricing"><i class="fas fa-tags"></i><span>Fuel Pricing</span></button>
+                    <button type="button" class="pps-nav-btn" data-pane="subcontractors"><i class="fas fa-handshake"></i><span>Sub-Contractors</span></button>
+
+                    <div class="pps-group"><span class="pps-n">3</span>Vehicles &amp; Display</div>
+                    <button type="button" class="pps-nav-btn" data-pane="vehservice"><i class="fas fa-wrench"></i><span>Vehicle Service</span></button>
+                    <button type="button" class="pps-nav-btn" data-pane="efficiency"><i class="fas fa-gauge-high"></i><span>Efficiency Display</span></button>
+
+                    <div class="pps-group"><span class="pps-n">4</span>Trips &amp; Deliveries</div>
+                    <button type="button" class="pps-nav-btn" data-pane="trips" data-phone="1"><i class="fas fa-route"></i><span>Trip Activities</span><i class="fas fa-mobile-screen fs-ph" title="Changes the phone app"></i></button>
+                    <button type="button" class="pps-nav-btn" data-pane="clients" data-phone="1"><i class="fas fa-building"></i><span>Delivery Clients</span><i class="fas fa-mobile-screen fs-ph" title="Changes the phone app"></i></button>
+                    <button type="button" class="pps-nav-btn" data-pane="dlists" data-phone="1"><i class="fas fa-boxes-stacked"></i><span>Delivery Lists</span><i class="fas fa-mobile-screen fs-ph" title="Changes the phone app"></i></button>
+                    <button type="button" class="pps-nav-btn" data-pane="proof" data-phone="1"><i class="fas fa-file-signature"></i><span>Proof At The Stop</span><i class="fas fa-mobile-screen fs-ph" title="Changes the phone app"></i></button>
+                    <button type="button" class="pps-nav-btn" data-pane="driverrules" data-phone="1"><i class="fas fa-truck"></i><span>Driver Rules</span><i class="fas fa-mobile-screen fs-ph" title="Changes the phone app"></i></button>
+                    <button type="button" class="pps-nav-btn" data-pane="epod"><i class="fas fa-envelope-open-text"></i><span>ePOD Emails</span></button>
+
+                    <div class="pps-group"><span class="pps-n">5</span>Reports</div>
+                    <button type="button" class="pps-nav-btn" data-pane="reportmail"><i class="fas fa-paper-plane"></i><span>Report Emails</span></button>
+                </nav>
+
+                <div class="pps-content" id="fsContent">
+                    <!-- ======================= 1 FARMS ======================= -->
+                    <section class="pps-pane" data-pane="farms">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Farms</div>
+                        <h2 class="pps-h">Farms &amp; Units</h2>
+                        <p class="pps-d">The farms you fill up on and the units (blocks, orchards, fields) on each. Fill-ups, the phones, the reports and the dashboard map use this list. Production Pay uses the same list.</p>
+                        <div id="fsFarmSheet"><div class="fs-empty">Loading the farms…</div></div>
+                    </section>
+
+                    <section class="pps-pane" data-pane="activities">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Farms</div>
+                        <h2 class="pps-h">Activities</h2>
+                        <p class="pps-d">What the fuel is used for. Each activity says whether its diesel can be claimed back under the SARS diesel rebate. Drivers pick from this list on the phone.</p>
+                        <div id="fsActSheet"><div class="fs-empty">Loading the activities…</div></div>
+                    </section>
+
+                    <section class="pps-pane" data-pane="farmingdepts">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Farms</div>
+                        <h2 class="pps-h">Farming Departments</h2>
+                        <p class="pps-d">An optional extra grouping of fuel, e.g. by division. Switch it on, then keep the list of departments below.</p>
+                        <div class="fs-gh">Tracking</div>
+                        <div class="fs-card">
+                            <div class="fs-row" data-ctl="settingShowFarmingDept" data-phone="1">
+                                <div class="fs-txt"><div class="t">Farming Department Tracking</div><div class="d">Adds an optional department field to manual entries and the phone fuel form.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingShowFarmingDept" onchange="saveFuelModuleSettings()"><span></span></label></div>
                             </div>
-                            <div class="fuel-box">
-                                <h3 class="fuel-box-title">Add Field Unit <span id="unitLocBadge" class="text-gray-500"><i class="fas fa-map-marker-alt"></i> Not Set</span></h3>
-                                <input type="hidden" id="newUnitLat"><input type="hidden" id="newUnitLng"><input type="hidden" id="newUnitRad">
-                                <div class="pop-grid">
-                                    <select id="unitFarmSelect" class="form-control"></select>
-                                    <div style="display: flex; gap: 8px;">
-                                        <input type="text" id="newUnitName" placeholder="Unit name" class="form-control" style="flex: 1;">
-                                        <input type="number" id="newUnitSize" placeholder="Ha" class="form-control" style="width: 90px;">
-                                        <button onclick="openLocationPicker('unit', null, null, null, null)" class="btn btn-secondary" title="Set Boundary"><i class="fas fa-map-pin"></i></button>
-                                        <button onclick="addUnit()" class="btn"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                        <div class="fs-gh">Departments</div>
+                        <div class="fs-card">
+                            <div class="fs-add"><input type="text" id="newFarmingDeptName" placeholder="New department, e.g. Avocado Division" class="pps-in"><button type="button" onclick="addFarmingDept()" class="pps-btn pri"><i class="fas fa-plus"></i> Add</button></div>
+                            <ul id="farmingDeptList" class="fs-list"></ul>
+                        </div>
+                    </section>
+
+                    <!-- ======================= 2 FILL-UPS ======================= -->
+                    <section class="pps-pane" data-pane="capture">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Fill-ups</div>
+                        <h2 class="pps-h">Capture Rules</h2>
+                        <p class="pps-d">What must be captured before a fill-up can be saved, on the phone and on Manual Entry. Changes save straight away.</p>
+                        <div class="fs-gh">Readings &amp; photos</div>
+                        <div class="fs-card">
+                            <div class="fs-row" data-ctl="settingFuelOdoMandatory" data-phone="1">
+                                <div class="fs-txt"><div class="t">Mandatory Odometer Capture</div><div class="d">If on, a fill-up cannot be saved without an odometer / hour reading.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingFuelOdoMandatory" onchange="saveFuelModuleSettings()"><span></span></label></div>
+                            </div>
+                            <div class="fs-row" data-ctl="settingFuelPhotoMandatory" data-phone="1">
+                                <div class="fs-txt"><div class="t">Mandatory Phone Photos</div><div class="d">If on, the phone requires the odometer, before and after photos.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingFuelPhotoMandatory" onchange="saveFuelModuleSettings()"><span></span></label></div>
+                            </div>
+                        </div>
+                        <!-- 2026-10-16: typo checks. On = litres more than the tank holds, an odometer lower than last time or a very big jump asks
+                             the user to type a reason (phone + manual entry). Off = nothing asked; the phone still refuses a lower odometer. Never saved = on. -->
+                        <div class="fs-gh">Typo checks</div>
+                        <div class="fs-card">
+                            <div class="fs-row" data-ctl="settingTypoChecks" data-phone="1">
+                                <div class="fs-txt"><div class="t">Typo Checks (Ask for a Reason)</div><div class="d">If on, litres more than the tank holds, an odometer lower than last time or a very big jump must be explained (typed reason) before saving. If off, nothing is asked, but the phone still refuses a lower odometer. Future dates are always refused.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingTypoChecks" onchange="saveFuelModuleSettings()" checked><span></span></label></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="pps-pane" data-pane="natroad">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Fill-ups</div>
+                        <h2 class="pps-h">National Road</h2>
+                        <p class="pps-d">Fuel used on a public national road is left out of the SARS diesel rebate. Decide how the question is asked.</p>
+                        <div class="fs-gh">On new fill-ups</div>
+                        <div class="fs-card">
+                            <!-- 2026-10-16: show / hide 'National Road Used' on the phone. Off = the phone does not ask (saved as No). Never saved = on. -->
+                            <div class="fs-row" data-ctl="settingShowNationalRoad" data-phone="1">
+                                <div class="fs-txt"><div class="t">Show National Road on the Phone</div><div class="d">If off, the phone does not show 'National Road Used' (saved as No). You can still set it on Manual Entry and Edit.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingShowNationalRoad" onchange="saveFuelModuleSettings()" checked><span></span></label></div>
+                            </div>
+                            <div class="fs-row" data-ctl="settingDefaultNationalRoad" data-phone="1">
+                                <div class="fs-txt"><div class="t">Default National Road Policy</div><div class="d">If on, 'National Road Used' starts ticked for new fuel entries (web and phone).</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDefaultNationalRoad" onchange="saveFuelModuleSettings()"><span></span></label></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="pps-pane" data-pane="pricing">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Fill-ups</div>
+                        <h2 class="pps-h">Fuel Pricing</h2>
+                        <p class="pps-d">The price per litre of each fuel type from a date on. Fill-ups are costed at the price that was valid on their day, so you can add a price back-dated.</p>
+                        <div class="fs-two rev">
+                            <div class="fs-card">
+                                <div class="fs-boxh">Add / back-dated price</div>
+                                <div class="fs-form">
+                                    <div><label class="l" for="newPriceType">Fuel type</label>
+                                        <select id="newPriceType" class="pps-in">
+                                            <option value="Diesel 50ppm">Diesel 50ppm</option><option value="Diesel 500ppm">Diesel 500ppm</option><option value="Petrol 95">Petrol 95</option><option value="Petrol 93">Petrol 93</option><option value="Paraffin">Paraffin</option>
+                                        </select>
                                     </div>
+                                    <div><label class="l" for="newPriceValue">Price per litre (R)</label><input type="number" step="0.01" id="newPriceValue" class="pps-in" placeholder="e.g. 23.50"></div>
+                                    <div><label class="l" for="newPriceDate">Valid from</label><input type="date" id="newPriceDate" class="pps-in"></div>
+                                    <button type="button" onclick="addFuelPrice()" class="pps-btn pri"><i class="fas fa-save"></i> Save price</button>
                                 </div>
+                                <div class="fs-boxh">Price history</div>
+                                <div class="fs-tbl"><table><tbody id="fuelPriceListBody"></tbody></table></div>
+                            </div>
+                            <div class="fs-card">
+                                <div class="fs-boxh"><span><i class="fas fa-chart-line"></i> Pricing trends</span>
+                                    <span class="fs-dates"><input type="date" id="chartPriceStart" onchange="renderFuelPriceChart()" class="pps-in" aria-label="Trend from"><span>to</span><input type="date" id="chartPriceEnd" onchange="renderFuelPriceChart()" class="pps-in" aria-label="Trend to"></span>
+                                </div>
+                                <div class="fs-chart"><canvas id="chartFuelPricingTrend"></canvas></div>
                             </div>
                         </div>
-                        <div class="glass-table-container fuel-table-wrap">
-                            <table class="glass-table" data-hs="farmUnits">
-                                <thead>
-                                    <tr><th>Parent Farm</th><th>Unit Name</th><th class="num">Size (Ha)</th><th class="actions" data-nosearch>Actions</th></tr>
-                                </thead>
-                                <tbody id="farmUnitListBody"></tbody>
-                            </table>
+                    </section>
+
+                    <section class="pps-pane" data-pane="subcontractors">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Fill-ups</div>
+                        <h2 class="pps-h">Sub-Contractors</h2>
+                        <p class="pps-d">Outside companies whose vehicles fill up from your tanks. A vehicle can be linked to one of them on the vehicle register.</p>
+                        <div class="fs-card">
+                            <div class="fs-add"><input type="text" id="newSubContractorName" placeholder="New sub-contractor, e.g. XYZ Logistics" class="pps-in"><button type="button" onclick="addFuelSubContractor()" class="pps-btn pri"><i class="fas fa-plus"></i> Add</button></div>
+                            <ul id="subContractorList" class="fs-list"></ul>
                         </div>
-                    </div>
-                    <!-- ⚡ NEW: DELIVERY SETUP (products, units, fail reasons) -->
-                    <div id="mgmt-delivery" class="mgmt-content">
-                        <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 25px; align-items: start;">
-                            <div class="fuel-box">
-                                <h3 class="fuel-box-title">Delivery Products</h3>
-                                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
-                                    <input type="text" id="newDeliveryProductName" placeholder="Product name, e.g. Maize Meal 10kg" class="form-control" style="flex: 2; min-width: 200px;">
-                                    <input type="text" id="newDeliveryProductCode" placeholder="Code (optional)" class="form-control" style="flex: 1; min-width: 120px;">
-                                    <select id="newDeliveryProductUom" class="form-control" style="flex: 1; min-width: 130px;"></select>
-                                    <button onclick="addDeliveryProduct()" class="btn"><i class="fas fa-plus"></i> Add</button>
+                    </section>
+
+                    <!-- ======================= 3 VEHICLES & DISPLAY ======================= -->
+                    <section class="pps-pane" data-pane="vehservice">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Vehicles &amp; Display</div>
+                        <h2 class="pps-h">Vehicle Service</h2>
+                        <p class="pps-d">How the service schedule of a vehicle stays in step with Asset Tagging.</p>
+                        <div class="fs-gh">Asset Tagging</div>
+                        <div class="fs-card">
+                            <!-- 2026-10-21: a service logged in Asset Tagging updates the vehicle's Last Service KM here. Never saved = on. -->
+                            <div class="fs-row" data-ctl="settingSyncAssetServices">
+                                <div class="fs-txt"><div class="t">Asset Tagging Services Update the Service Schedule</div><div class="d">If on, a vehicle service logged in Asset Tagging (web or phone) sets the vehicle's Last Service KM here, so Next Service follows. The odometer and the service interval always stay in step between Fuel and Asset Tagging.</div></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingSyncAssetServices" onchange="saveFuelModuleSettings()" checked><span></span></label></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="pps-pane" data-pane="efficiency">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Vehicles &amp; Display</div>
+                        <h2 class="pps-h">Efficiency Display</h2>
+                        <p class="pps-d">How fuel efficiency is shown on the dashboard, the vehicle register and the reports. Only the display changes, never the data.</p>
+                        <div class="fs-gh">Units</div>
+                        <div class="fs-card">
+                            <div class="fs-row" data-ctl="settingEffKm">
+                                <div class="fs-txt"><div class="t">KM Efficiency Display</div><div class="d">How vehicles tracked in KM are shown.</div></div>
+                                <div class="fs-ctl"><select id="settingEffKm" onchange="saveFuelModuleSettings()" class="pps-in" aria-label="KM efficiency display">
+                                    <option value="KML">Km / Litre (e.g., 10 km/L)</option>
+                                    <option value="LKM">Litres / Km (e.g., 0.1 L/km)</option>
+                                </select></div>
+                            </div>
+                            <div class="fs-row" data-ctl="settingEffHrs">
+                                <div class="fs-txt"><div class="t">HRS Efficiency Display</div><div class="d">How machines tracked in HRS are shown.</div></div>
+                                <div class="fs-ctl"><select id="settingEffHrs" onchange="saveFuelModuleSettings()" class="pps-in" aria-label="HRS efficiency display">
+                                    <option value="LPH">Litres / Hour (e.g., 15 L/hr)</option>
+                                    <option value="HPL">Hours / Litre (e.g., 0.06 hrs/L)</option>
+                                </select></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ======================= 4 TRIPS & DELIVERIES ======================= -->
+                    <section class="pps-pane" data-pane="trips">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Trips &amp; Deliveries</div>
+                        <h2 class="pps-h">Trip Activities</h2>
+                        <p class="pps-d">What a trip is for. Drivers pick from this list when they log a trip on the phone.</p>
+                        <div class="fs-card">
+                            <div class="fs-add"><input type="text" id="newTripActivityName" placeholder="New trip activity, e.g. Delivery Run" class="pps-in"><button type="button" onclick="addTripActivity()" class="pps-btn pri"><i class="fas fa-plus"></i> Add</button></div>
+                            <ul id="tripActivityList" class="fs-list"></ul>
+                        </div>
+                    </section>
+
+                    <section class="pps-pane" data-pane="clients">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Trips &amp; Deliveries</div>
+                        <h2 class="pps-h">Delivery Clients</h2>
+                        <p class="pps-d">The clients you deliver to and collect from. Deliveries, trips and the ePOD emails use this list.</p>
+                        <div class="fs-card">
+                            <div class="fs-add"><input type="text" id="newClientName" placeholder="New client, e.g. ABC Fresh Produce" class="pps-in"><button type="button" onclick="addClient()" class="pps-btn pri"><i class="fas fa-plus"></i> Add</button></div>
+                            <ul id="clientList" class="fs-list"></ul>
+                        </div>
+                    </section>
+
+                    <section class="pps-pane" data-pane="dlists">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Trips &amp; Deliveries</div>
+                        <h2 class="pps-h">Delivery Lists</h2>
+                        <p class="pps-d">The products you deliver, their units of measure, and the reasons a driver can pick when a stop cannot be completed.</p>
+                        <div class="fs-two">
+                            <div class="fs-card">
+                                <div class="fs-boxh">Delivery products</div>
+                                <div class="fs-add">
+                                    <input type="text" id="newDeliveryProductName" placeholder="Product name, e.g. Maize Meal 10kg" class="pps-in">
+                                    <input type="text" id="newDeliveryProductCode" placeholder="Code (optional)" class="pps-in sm">
+                                    <select id="newDeliveryProductUom" class="pps-in sm" aria-label="Default unit"></select>
+                                    <button type="button" onclick="addDeliveryProduct()" class="pps-btn pri"><i class="fas fa-plus"></i> Add</button>
                                 </div>
-                                <div class="glass-table-container">
-                                    <table class="glass-table" data-hs="deliveryProducts">
-                                        <thead>
-                                            <tr><th>Code</th><th>Product</th><th>Default Unit</th><th class="actions" data-nosearch>Action</th></tr>
-                                        </thead>
+                                <div class="fs-tbl" style="max-height: none;">
+                                    <table data-hs="deliveryProducts">
+                                        <thead><tr><th>Code</th><th>Product</th><th>Default unit</th><th class="actions" data-nosearch>Action</th></tr></thead>
                                         <tbody id="deliveryProductListBody"></tbody>
                                     </table>
                                 </div>
                             </div>
-
-                            <div style="display: flex; flex-direction: column; gap: 25px;">
-                                <div class="fuel-box">
-                                    <h3 class="fuel-box-title">Units of Measure</h3>
-                                    <div class="pop-grid" style="margin-bottom: 14px;">
-                                        <div style="display: flex; gap: 8px;">
-                                            <input type="text" id="newDeliveryUomCode" placeholder="CRATE" class="form-control" style="width: 110px; text-transform: uppercase;">
-                                            <input type="text" id="newDeliveryUomName" placeholder="Crate" class="form-control" style="flex: 1;">
-                                        </div>
-                                        <button onclick="addDeliveryUom()" class="btn"><i class="fas fa-plus"></i> Add Unit</button>
+                            <div class="fs-stack">
+                                <div class="fs-card">
+                                    <div class="fs-boxh">Units of measure</div>
+                                    <div class="fs-add">
+                                        <input type="text" id="newDeliveryUomCode" placeholder="CRATE" class="pps-in sm" style="text-transform: uppercase;">
+                                        <input type="text" id="newDeliveryUomName" placeholder="Crate" class="pps-in">
+                                        <button type="button" onclick="addDeliveryUom()" class="pps-btn pri"><i class="fas fa-plus"></i> Add</button>
                                     </div>
-                                    <ul id="deliveryUomList" class="fuel-list" style="max-height: 260px; overflow-y: auto;"></ul>
+                                    <ul id="deliveryUomList" class="fs-list"></ul>
                                 </div>
-
-                                <div class="fuel-box">
-                                    <h3 class="fuel-box-title">Failed Delivery Reasons</h3>
-                                    <p class="pop-p" style="margin-bottom: 12px;">The list drivers pick from when a stop cannot be completed.</p>
-                                    <div style="display: flex; gap: 8px; margin-bottom: 14px;">
-                                        <input type="text" id="newDeliveryReason" placeholder="e.g. Gate locked" class="form-control" style="flex: 1;">
-                                        <button onclick="addDeliveryReason()" class="btn"><i class="fas fa-plus"></i> Add</button>
-                                    </div>
-                                    <ul id="deliveryReasonList" class="fuel-list" style="max-height: 260px; overflow-y: auto;"></ul>
+                                <div class="fs-card">
+                                    <div class="fs-boxh">Failed delivery reasons</div>
+                                    <p class="fs-boxp">The list drivers pick from when a stop cannot be completed.</p>
+                                    <div class="fs-add"><input type="text" id="newDeliveryReason" placeholder="e.g. Gate locked" class="pps-in"><button type="button" onclick="addDeliveryReason()" class="pps-btn pri"><i class="fas fa-plus"></i> Add</button></div>
+                                    <ul id="deliveryReasonList" class="fs-list"></ul>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    <div id="mgmt-activities" class="mgmt-content">
-                        <div class="fuel-box" style="max-width: 640px;">
-                            <h3 class="fuel-box-title">Master Activity List</h3>
-                            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-                                <input type="text" id="newActivityName" placeholder="e.g. Silage Harvesting" class="form-control" style="flex: 1;">
-                                <button onclick="addActivity()" class="btn"><i class="fas fa-plus"></i> Add</button>
+                    <section class="pps-pane" data-pane="proof">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Trips &amp; Deliveries</div>
+                        <h2 class="pps-h">Proof At The Stop</h2>
+                        <p class="pps-d">What the driver must capture on the phone before a delivery or collection can be saved.</p>
+                        <div id="deliverySettingsLoadError" class="fs-note hidden" data-fs-dlock><i class="fas fa-circle-exclamation"></i><div>The delivery settings could not be loaded, so they are locked to protect them. Refresh the page to try again.</div></div>
+                        <div class="fs-gh">Photos</div>
+                        <div class="fs-card">
+                            <div class="fs-row" data-ctl="settingDeliveryPhotoMandatory" data-phone="1">
+                                <div class="fs-txt"><div class="t">Mandatory Evidence Photo</div><div class="d">The driver must photograph the goods at the stop before it can be saved.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDeliveryPhotoMandatory" onchange="saveDeliverySettings()"><span></span></label></div>
                             </div>
-                            <label class="pop-check" style="margin-bottom: 16px; width: max-content;">
-                                <input type="checkbox" id="newActivityRebate" checked>
-                                <span>Can claim the diesel rebate</span>
-                            </label>
-                            <ul id="activityList" class="fuel-list"></ul>
-                        </div>
-                    </div>
-
-                    <div id="mgmt-farming-depts" class="mgmt-content">
-                        <div class="fuel-box" style="max-width: 640px;">
-                            <h3 class="fuel-box-title">Farming Departments</h3>
-                            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-                                <input type="text" id="newFarmingDeptName" placeholder="e.g. Avocado Division" class="form-control" style="flex: 1;">
-                                <button onclick="addFarmingDept()" class="btn"><i class="fas fa-plus"></i> Add</button>
+                            <div class="fs-row" data-ctl="settingDeliveryPodMandatory" data-phone="1">
+                                <div class="fs-txt"><div class="t">Mandatory POD Photo</div><div class="d">The signed proof of delivery document must be photographed.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDeliveryPodMandatory" onchange="saveDeliverySettings()"><span></span></label></div>
                             </div>
-                            <ul id="farmingDeptList" class="fuel-list"></ul>
-                        </div>
-                    </div>
-
-                    <div id="mgmt-trips" class="mgmt-content">
-                        <div class="fuel-box" style="max-width: 640px;">
-                            <h3 class="fuel-box-title">Trip Activities</h3>
-                            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-                                <input type="text" id="newTripActivityName" placeholder="e.g. Delivery Run" class="form-control" style="flex: 1;">
-                                <button onclick="addTripActivity()" class="btn"><i class="fas fa-plus"></i> Add</button>
-                            </div>
-                            <ul id="tripActivityList" class="fuel-list"></ul>
-                        </div>
-                    </div>
-
-                    <div id="mgmt-clients" class="mgmt-content">
-                            <div class="fuel-box" style="max-width: 760px;">
-                                <h3 class="fuel-box-title">Delivery Clients</h3>
-                                <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-                                    <input type="text" id="newClientName" placeholder="e.g. ABC Fresh Produce" class="form-control" style="flex: 1;">
-                                    <button onclick="addClient()" class="btn"><i class="fas fa-plus"></i> Add</button>
-                                </div>
-                                <ul id="clientList" class="fuel-list"></ul>
+                            <div class="fs-row" data-ctl="settingDeliveryDamagedPhotoMandatory" data-phone="1">
+                                <div class="fs-txt"><div class="t">Damaged Goods Need A Photo</div><div class="d">Marking a line Damaged forces the driver to write a note and take a photo.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDeliveryDamagedPhotoMandatory" onchange="saveDeliverySettings()"><span></span></label></div>
                             </div>
                         </div>
-
-                        <div id="mgmt-subcontractors" class="mgmt-content">
-                            <div class="fuel-box" style="max-width: 640px;">
-                                <h3 class="fuel-box-title">Fuel Sub-Contractors</h3>
-                                <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-                                    <input type="text" id="newSubContractorName" placeholder="e.g. XYZ Logistics" class="form-control" style="flex: 1;">
-                                    <button onclick="addFuelSubContractor()" class="btn"><i class="fas fa-plus"></i> Add</button>
-                                </div>
-                                <ul id="subContractorList" class="fuel-list"></ul>
+                        <div class="fs-gh">Signatures</div>
+                        <div class="fs-card">
+                            <div class="fs-row" data-ctl="settingDeliverySignatureMandatory" data-phone="1">
+                                <div class="fs-txt"><div class="t">Mandatory Client Signature</div><div class="d">The person receiving the goods must sign on the phone.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDeliverySignatureMandatory" onchange="saveDeliverySettings()"><span></span></label></div>
+                            </div>
+                            <div class="fs-row" data-ctl="settingDeliveryDriverSignatureMandatory" data-phone="1">
+                                <div class="fs-txt"><div class="t">Mandatory Driver Signature</div><div class="d">The driver signs the ePOD as well as the client.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDeliveryDriverSignatureMandatory" onchange="saveDeliverySettings()"><span></span></label></div>
                             </div>
                         </div>
+                    </section>
 
-                        <div id="mgmt-pricing" class="mgmt-content">
-                            <div style="display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); gap: 25px; align-items: start;">
-                                <div class="fuel-box">
-                                    <h3 class="fuel-box-title">Add / Back-dated Price</h3>
-                                    <div class="pop-grid">
-                                        <div class="form-group"><label class="tb-label">Fuel Type</label>
-                                            <select id="newPriceType" class="form-control">
-                                                <option value="Diesel 50ppm">Diesel 50ppm</option><option value="Diesel 500ppm">Diesel 500ppm</option><option value="Petrol 95">Petrol 95</option><option value="Petrol 93">Petrol 93</option><option value="Paraffin">Paraffin</option>
-                                            </select>
-                                        </div>
-                                        <div class="form-group"><label class="tb-label">Price per Litre (R)</label><input type="number" step="0.01" id="newPriceValue" class="form-control" placeholder="e.g. 23.50" style="font-weight: 700;"></div>
-                                        <div class="form-group"><label class="tb-label">Valid From</label><input type="date" id="newPriceDate" class="form-control"></div>
-                                        <button onclick="addFuelPrice()" class="btn"><i class="fas fa-save"></i> Save Price</button>
-                                    </div>
-                                    <h3 class="fuel-box-title" style="margin-top: 22px;">Price History</h3>
-                                    <div class="glass-table-container" style="max-height: 300px;">
-                                        <table class="glass-table">
-                                            <tbody id="fuelPriceListBody"></tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                                <div class="fuel-box">
-                                    <h3 class="fuel-box-title"><span><i class="fas fa-chart-line" style="color: #d97706;"></i> Pricing Trends</span>
-                                        <span style="display: flex; gap: 8px; align-items: center; text-transform: none; letter-spacing: 0;">
-                                            <input type="date" id="chartPriceStart" onchange="renderFuelPriceChart()" class="form-control" style="height: 34px;">
-                                            <span class="muted">to</span>
-                                            <input type="date" id="chartPriceEnd" onchange="renderFuelPriceChart()" class="form-control" style="height: 34px;">
-                                        </span>
-                                    </h3>
-                                    <div style="position: relative; height: 400px; width: 100%;"><canvas id="chartFuelPricingTrend"></canvas></div>
-                                </div>
+                    <section class="pps-pane" data-pane="driverrules">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Trips &amp; Deliveries</div>
+                        <h2 class="pps-h">Driver Rules</h2>
+                        <p class="pps-d">What drivers are allowed to do at a stop, and how the vehicle and loading point are filled in.</p>
+                        <div class="fs-note hidden" data-fs-dlock><i class="fas fa-circle-exclamation"></i><div>The delivery settings could not be loaded, so they are locked to protect them. Refresh the page to try again.</div></div>
+                        <div class="fs-gh">What drivers may do</div>
+                        <div class="fs-card">
+                            <div class="fs-row" data-ctl="settingDeliveryAllowPartial" data-phone="1">
+                                <div class="fs-txt"><div class="t">Allow Partial Deliveries</div><div class="d">Drivers may deliver less than planned. The stop becomes Partial and waits in Resolve.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDeliveryAllowPartial" onchange="saveDeliverySettings()"><span></span></label></div>
+                            </div>
+                            <div class="fs-row" data-ctl="settingDeliveryAllowAdhoc" data-phone="1">
+                                <div class="fs-txt"><div class="t">Allow Unplanned Stops</div><div class="d">Drivers may capture a delivery or collection that was never loaded on the system.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDeliveryAllowAdhoc" onchange="saveDeliverySettings()"><span></span></label></div>
                             </div>
                         </div>
-
-                    </div>
-                </section>
-            
-                <section id="page-settings" class="page-section">
-
-                <div class="settings-panel">
-                    <div class="fuel-panel-head">
-                        <div><i class="fas fa-cogs"></i> Feature Module Settings</div>
-                    </div>
-                    <div class="pop-grid">
-                        <div class="fuel-setting">
-                            <div><div class="t">Farming Department Tracking</div><div class="d">Adds an optional department field to manual entries and the phone fuel form.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingShowFarmingDept" onchange="saveFuelModuleSettings()"><span></span></label>
-                        </div>
-
-                        <!-- 2026-10-16: show / hide 'National Road Used' on the phone. Off = the phone does not ask (saved as No).
-                             The office can still set it on Manual Entry and Edit Transaction. Never saved = on (as before). -->
-                        <div class="fuel-setting">
-                            <div><div class="t">Show National Road on the Phone</div><div class="d">If off, the phone does not show 'National Road Used' (saved as No). You can still set it on Manual Entry and Edit.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingShowNationalRoad" onchange="saveFuelModuleSettings()" checked><span></span></label>
-                        </div>
-
-                        <!-- 2026-10-16: typo checks. On = litres more than the tank holds, an odometer lower than last time or a very
-                             big jump asks the user to type a reason (phone + manual entry). Off = nothing asked; the phone still refuses
-                             a lower odometer (the old rule). Never saved = on. -->
-                        <div class="fuel-setting">
-                            <div><div class="t">Typo Checks (Ask for a Reason)</div><div class="d">If on, litres more than the tank holds, an odometer lower than last time or a very big jump must be explained (typed reason) before saving. If off, nothing is asked, but the phone still refuses a lower odometer. Future dates are always refused.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingTypoChecks" onchange="saveFuelModuleSettings()" checked><span></span></label>
-                        </div>
-
-                        <!-- 2026-10-21: a service logged in Asset Tagging updates the vehicle's Last Service KM here (the odometer, the
-                             interval and Last Service KM edited in either place always stay in step). Never saved = on. -->
-                        <div class="fuel-setting">
-                            <div><div class="t">Asset Tagging Services Update the Service Schedule</div><div class="d">If on, a vehicle service logged in Asset Tagging (web or phone) sets the vehicle's Last Service KM here, so Next Service follows. The odometer and the service interval always stay in step between Fuel and Asset Tagging.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingSyncAssetServices" onchange="saveFuelModuleSettings()" checked><span></span></label>
-                        </div>
-
-                        <div class="fuel-setting">
-                            <div><div class="t">Default National Road Policy</div><div class="d">If on, 'National Road Used' starts ticked for new fuel entries (web and phone).</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDefaultNationalRoad" onchange="saveFuelModuleSettings()"><span></span></label>
-                        </div>
-
-                        <div class="fuel-setting">
-                            <div><div class="t">Mandatory Odometer Capture</div><div class="d">If on, a fill-up cannot be saved without an odometer / hour reading.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingFuelOdoMandatory" onchange="saveFuelModuleSettings()"><span></span></label>
-                        </div>
-
-                        <div class="fuel-setting">
-                            <div><div class="t">Mandatory Phone Photos</div><div class="d">If on, the phone requires the odometer, before and after photos.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingFuelPhotoMandatory" onchange="saveFuelModuleSettings()"><span></span></label>
-                        </div>
-
-                        <div class="pop-grid c2">
-                            <div class="fuel-setting" style="flex-direction: column; align-items: stretch;">
-                                <div><div class="t">KM Efficiency Display</div><div class="d">How vehicles tracked in KM are shown.</div></div>
-                                <select id="settingEffKm" onchange="saveFuelModuleSettings()" class="form-control">
-                                    <option value="KML">Km / Litre (e.g., 10 km/L)</option>
-                                    <option value="LKM">Litres / Km (e.g., 0.1 L/km)</option>
-                                </select>
-                            </div>
-                            <div class="fuel-setting" style="flex-direction: column; align-items: stretch;">
-                                <div><div class="t">HRS Efficiency Display</div><div class="d">How machines tracked in HRS are shown.</div></div>
-                                <select id="settingEffHrs" onchange="saveFuelModuleSettings()" class="form-control">
-                                    <option value="LPH">Litres / Hour (e.g., 15 L/hr)</option>
-                                    <option value="HPL">Hours / Litre (e.g., 0.06 hrs/L)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- 2026-10-16: scheduled fuel reports only go to this company's users or to these domains -->
-                        <div class="fuel-setting" style="flex-direction: column; align-items: stretch;">
-                            <div><div class="t">Allowed Report Domains</div><div class="d">Scheduled reports can go to your own users, plus addresses on these domains (comma separated, e.g. accountants.co.za).</div></div>
-                            <div style="display: flex; gap: 8px;">
-                                <input type="text" id="settingReportDomains" placeholder="e.g. accountants.co.za, head-office.com" class="form-control" style="flex: 1;">
-                                <button type="button" onclick="saveFuelModuleSettings(true)" class="btn"><i class="fas fa-save"></i> Save</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="settings-panel">
-                    <div class="fuel-panel-head">
-                        <div><i class="fas fa-truck-ramp-box"></i> Deliveries &amp; Collections</div>
-                    </div>
-                    <div id="deliverySettingsLoadError" class="hidden fuel-note danger" style="margin-bottom: 14px;"><i class="fas fa-circle-exclamation"></i><div>The delivery settings could not be loaded, so they are locked to protect them. Refresh the page to try again.</div></div>
-                    <div id="deliverySettingsBox" class="pop-grid">
-                        <div class="fuel-setting">
-                            <div><div class="t">Mandatory Evidence Photo</div><div class="d">The driver must photograph the goods at the stop before it can be saved.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDeliveryPhotoMandatory" onchange="saveDeliverySettings()"><span></span></label>
-                        </div>
-                        <div class="fuel-setting">
-                            <div><div class="t">Mandatory POD Photo</div><div class="d">The signed proof of delivery document must be photographed.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDeliveryPodMandatory" onchange="saveDeliverySettings()"><span></span></label>
-                        </div>
-                        <div class="fuel-setting">
-                            <div><div class="t">Mandatory Client Signature</div><div class="d">The person receiving the goods must sign on the phone.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDeliverySignatureMandatory" onchange="saveDeliverySettings()"><span></span></label>
-                        </div>
-                        <div class="fuel-setting">
-                            <div><div class="t">Allow Partial Deliveries</div><div class="d">Drivers may deliver less than planned. The stop becomes Partial and waits in Resolve.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDeliveryAllowPartial" onchange="saveDeliverySettings()"><span></span></label>
-                        </div>
-                        <div class="fuel-setting">
-                            <div><div class="t">Allow Unplanned Stops</div><div class="d">Drivers may capture a delivery or collection that was never loaded on the system.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDeliveryAllowAdhoc" onchange="saveDeliverySettings()"><span></span></label>
-                        </div>
-                        <div class="fuel-setting">
-                            <div><div class="t">Mandatory Driver Signature</div><div class="d">The driver signs the ePOD as well as the client.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDeliveryDriverSignatureMandatory" onchange="saveDeliverySettings()"><span></span></label>
-                        </div>
-                        <div class="fuel-setting">
-                            <div><div class="t">Damaged Goods Need A Photo</div><div class="d">Marking a line Damaged forces the driver to write a note and take a photo.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDeliveryDamagedPhotoMandatory" onchange="saveDeliverySettings()"><span></span></label>
-                        </div>
-                        <div class="fuel-setting">
-                            <div><div class="t">Email The ePOD Automatically</div><div class="d">As soon as a stop syncs, the PDF is emailed to the client. Off means you send it by hand.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDeliveryEpodAutoEmail" onchange="saveDeliverySettings()"><span></span></label>
-                        </div>
-                        <div class="fuel-setting">
-                            <div><div class="t">ePOD For Failed Stops</div><div class="d">A PDF is also produced when a stop could not be completed.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDeliveryEpodOnFailed" onchange="saveDeliverySettings()"><span></span></label>
-                        </div>
-                        <div class="fuel-setting">
-                            <div><div class="t">Photos On The ePOD</div><div class="d">Adds the POD, evidence, damage and extra photos on a page after the signatures.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDeliveryEpodPhotos" onchange="saveDeliverySettings()"><span></span></label>
-                        </div>
-                        <div class="fuel-setting">
-                            <div><div class="t">Office Copy For Opted-Out Clients</div><div class="d">The client gets nothing, but the CC address below still receives the ePOD.</div></div>
-                            <label class="fuel-switch"><input type="checkbox" id="settingDeliveryEpodCcOnOptOut" onchange="saveDeliverySettings()"><span></span></label>
-                        </div>
-                        <div class="pop-grid c3">
-                            <div class="form-group">
-                                <label class="tb-label">Vehicle On The ePOD</label>
-                                <select id="settingDeliveryVehicleMode" onchange="saveDeliverySettings()" class="form-control">
+                        <div class="fs-gh">Vehicle &amp; loading point</div>
+                        <div class="fs-card">
+                            <div class="fs-row" data-ctl="settingDeliveryVehicleMode" data-phone="1">
+                                <div class="fs-txt"><div class="t">Vehicle On The ePOD</div><div class="d">Ask the driver once per shift, on every stop, or use the vehicle the office assigned to the delivery.</div><span class="fs-chip"><i class="fas fa-mobile-screen"></i> Phone app</span></div>
+                                <div class="fs-ctl"><select id="settingDeliveryVehicleMode" onchange="saveDeliverySettings()" class="pps-in" aria-label="Vehicle on the ePOD">
                                     <option value="shift">Ask the driver once per shift</option>
                                     <option value="driver">Ask on every stop</option>
                                     <option value="assigned">Use the vehicle the office assigned</option>
-                                </select>
+                                </select></div>
                             </div>
-                            <div class="form-group">
-                                <label class="tb-label">Default Loading Point</label>
-                                <input type="text" id="settingDeliveryDefaultLoadingPoint" onchange="saveDeliverySettings()" placeholder="e.g. Valley View Ranch depot" class="form-control">
-                            </div>
-                            <div class="form-group">
-                                <label class="tb-label">CC The Office On Every ePOD</label>
-                                <input type="text" id="settingDeliveryEpodCc" onchange="saveDeliverySettings()" placeholder="pod@yourcompany.co.za" class="form-control">
+                            <div class="fs-row" data-ctl="settingDeliveryDefaultLoadingPoint">
+                                <div class="fs-txt"><div class="t">Default Loading Point</div><div class="d">Where goods are loaded, printed on the ePOD when a delivery has none of its own.</div></div>
+                                <div class="fs-ctl"><input type="text" id="settingDeliveryDefaultLoadingPoint" onchange="saveDeliverySettings()" placeholder="e.g. Valley View Ranch depot" class="pps-in" aria-label="Default loading point"></div>
                             </div>
                         </div>
-                    </div>
-                </div>
+                    </section>
 
-                <!-- 2026-10-16: build / support panel hidden for now (user request). To bring it back, remove this comment's start and end lines.
-                <div class="settings-panel" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
-                    <div>
-                        <div style="font-size: 18px; font-weight: 800; color: #1a4c7b;"><i class="fas fa-gas-pump"></i> TNA AFRICA CORE</div>
-                        <div class="pop-sub">Fuel Management System</div>
-                    </div>
-                    <div class="pop-sub" style="text-align: right; line-height: 1.7;">
-                        <div><b>Build:</b> v3.12.8</div>
-                        <div><b>Dev:</b> TNA Africa</div>
-                        <div><b>Support:</b> support@tnaafrica.co.za</div>
-                    </div>
+                    <section class="pps-pane" data-pane="epod">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Trips &amp; Deliveries</div>
+                        <h2 class="pps-h">ePOD Emails</h2>
+                        <p class="pps-d">How the electronic proof of delivery (PDF) is made and emailed to clients.</p>
+                        <div class="fs-note hidden" data-fs-dlock><i class="fas fa-circle-exclamation"></i><div>The delivery settings could not be loaded, so they are locked to protect them. Refresh the page to try again.</div></div>
+                        <div class="fs-gh">Sending</div>
+                        <div class="fs-card">
+                            <div class="fs-row" data-ctl="settingDeliveryEpodAutoEmail">
+                                <div class="fs-txt"><div class="t">Email The ePOD Automatically</div><div class="d">As soon as a stop syncs, the PDF is emailed to the client. Off means you send it by hand.</div></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDeliveryEpodAutoEmail" onchange="saveDeliverySettings()"><span></span></label></div>
+                            </div>
+                            <div class="fs-row" data-ctl="settingDeliveryEpodCc">
+                                <div class="fs-txt"><div class="t">CC The Office On Every ePOD</div><div class="d">An office address that gets a copy of every ePOD email, e.g. pod@yourcompany.co.za.</div></div>
+                                <div class="fs-ctl"><input type="text" id="settingDeliveryEpodCc" onchange="saveDeliverySettings()" placeholder="pod@yourcompany.co.za" class="pps-in" aria-label="CC the office on every ePOD"></div>
+                            </div>
+                            <div class="fs-row" data-ctl="settingDeliveryEpodCcOnOptOut">
+                                <div class="fs-txt"><div class="t">Office Copy For Opted-Out Clients</div><div class="d">A client ticked "Do not email ePODs" gets nothing, but the CC address above still receives the ePOD.</div></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDeliveryEpodCcOnOptOut" onchange="saveDeliverySettings()"><span></span></label></div>
+                            </div>
+                        </div>
+                        <div class="fs-gh">What is on the ePOD</div>
+                        <div class="fs-card">
+                            <div class="fs-row" data-ctl="settingDeliveryEpodOnFailed">
+                                <div class="fs-txt"><div class="t">ePOD For Failed Stops</div><div class="d">A PDF is also produced when a stop could not be completed.</div></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDeliveryEpodOnFailed" onchange="saveDeliverySettings()"><span></span></label></div>
+                            </div>
+                            <div class="fs-row" data-ctl="settingDeliveryEpodPhotos">
+                                <div class="fs-txt"><div class="t">Photos On The ePOD</div><div class="d">Adds the POD, evidence, damage and extra photos on a page after the signatures.</div></div>
+                                <div class="fs-ctl"><label class="fuel-switch"><input type="checkbox" id="settingDeliveryEpodPhotos" onchange="saveDeliverySettings()"><span></span></label></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ======================= 5 REPORTS ======================= -->
+                    <section class="pps-pane" data-pane="reportmail">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Reports</div>
+                        <h2 class="pps-h">Report Emails</h2>
+                        <p class="pps-d">Who scheduled reports (Reports &rsaquo; Mailing Schedules) may be emailed to.</p>
+                        <div class="fs-gh">Allowed addresses</div>
+                        <div class="fs-card">
+                            <!-- 2026-10-16: scheduled fuel reports only go to this company's users or to these domains -->
+                            <div class="fs-row" data-ctl="settingReportDomains">
+                                <div class="fs-txt"><div class="t">Allowed Report Domains</div><div class="d">Scheduled reports can go to your own users, plus addresses on these domains (comma separated, e.g. accountants.co.za). Click Save.</div></div>
+                                <div class="fs-ctl"><input type="text" id="settingReportDomains" placeholder="e.g. accountants.co.za, head-office.com" class="pps-in" aria-label="Allowed report domains"><button type="button" onclick="saveFuelModuleSettings(true)" class="pps-btn pri"><i class="fas fa-save"></i> Save</button></div>
+                            </div>
+                        </div>
+                    </section>
                 </div>
-                -->  <!-- end of the hidden build / support panel -->
-                </section>
-        </div> <footer class="border-t border-[#334155] pt-4 mt-8 text-center z-20">
-            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-widest">
-                This software is under license and developed by <span class="text-[#70A827] font-black ml-1">TNA AFRICA&trade; 2026</span> <span class="text-gray-600 mx-2">|</span> <a href="https://www.tnaafrica.co.za" target="_blank" class="text-[#70A827] hover:text-white transition hover:underline underline-offset-4 decoration-[#70A827]/50">www.tnaafrica.co.za</a>
-            </p>
-        </footer>
-    </main>
+            </div>
+        </div>
+    </section>
 
         <div id="addDepotModal" class="hidden fixed inset-0 fuel-modal">
         <div class="info-modal-content" style="max-width: 800px;">
@@ -2011,7 +1995,10 @@
         </div>
     </div>
 
-    <script src="Fueldashboard.js?v=20261113a"></script>
+    <!-- 2026-11-30 the dashboard (Production Pay look + Map tab) - before Fueldashboard.js, which hands it the fill-ups -->
+    <script src="tna_range_picker.js?v=20261128tv3"></script>
+    <script src="fuel_dashboard.js?v=20261130e"></script>
+    <script src="Fueldashboard.js?v=20261201ls1"></script>
     <script src="report_unsubs.js?v=20261031a"></script>
     <!-- 2026-10-16: Period drop-down (one day / week / month / custom range) on Fuel Logs + Trip Logs, centred columns. AUTO-HEAL: safe to remove (one day as before). -->
     <script src="fuel_log_period.js?v=20261016a"></script>
@@ -2019,17 +2006,23 @@
     <script src="fuel_depot_ledger.js?v=20261019b"></script>
     <script src="fuel_report_center.js?v=20261019b"></script>
     <!-- 2026-10-16 modern calendar + drop-down for every date box and select (not #page-settings). AUTO-HEAL: safe to remove. -->
-    <script src="tna_modern_inputs.js?v=20261117cdn"></script>
+    <script src="tna_modern_inputs.js?v=20261130c"></script>
     <!-- 2026-10-16 Settings opens as a pop-up window (the Contractors Settings look). UI only - same ids, onchange and saves. AUTO-HEAL: safe to remove. -->
-    <script src="fuel_settings_popup.js?v=20261117cdn"></script>
+    <!-- 2026-11-30 Settings window: the Production Pay farm sheet + outline map (shared files, same /api/farms + /api/units),
+         the Activities sheet, the window itself, and the shared drag-by-heading (lesson 4) -->
+    <script src="piecework_farm_map.js?v=20261112f"></script>
+    <script src="piecework_farm_sheet.js?v=20261130b"></script>
+    <script src="fuel_activity_sheet.js?v=20261130d"></script>
+    <script src="fuel_settings_popup.js?v=20261130b"></script>
+    <script src="tna_popup_drag.js?v=20261126a"></script>
     <!-- 2026-10-16: a search box under every column heading (as Employee Master / Contractors). AUTO-HEAL: safe to remove. -->
     <script src="contractors_header_search.js?v=20261006a"></script>
     <script src="fuel_header_search.js?v=20261016b"></script>
     <script src="sars_pump_meter_patch.js"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-    <script src="tna_topbar.js?v=88"></script>
+    <script src="tna_topbar.js?v=20261202es1"></script>
     <!-- Guided tours, how-to guides + What's new (content in /tours/fueldashboard_tours.json). AUTO-HEAL: safe to remove. -->
-    <script src="tna_tour.js?v=20261123r" data-tour-page="fueldashboard" data-tour-help-position="right"></script>
+    <script src="tna_tour.js?v=20261201mt1" data-tour-page="fueldashboard" data-tour-help-position="right"></script>
     <!-- 2026-10-16: Help as a side panel opened from the "?" next to the profile, with search and a Screen filter - the same
          shared panel as Employee Master (guides in /tours/fueldashboard_guides.json). AUTO-HEAL: safe to remove (the round "?" comes back). -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="Fuel" data-help-placeholder="What do you want to do? e.g. refill a tank, void a fill-up" data-help-examples="fill-up, refill, vehicle, delivery, report, price"></script>

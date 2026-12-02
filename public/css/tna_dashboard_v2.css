@@ -77,6 +77,24 @@ body.dark-mode #dv2, html.dark-mode #dv2 { --dv-card: rgba(30,41,59,.62); --dv-s
 #dv2 .dv-seg-sm button { padding: 5px 10px; font-size: 11px; }
 #dv2 .dv-maprow { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; }
 #dv2 .dv-maplist { max-height: 600px; overflow: auto; }
+/* 2026-11-29 the Map strip (Today · Pins | Heatmap · Map | Satellite · searches) stays fixed under the filter row while the page scrolls (Jarod).
+   --dv2-head-h = the filter row's height, kept up to date by tna_dashboard_v2.js head(). Solid behind it so the map does not show through;
+   isolation keeps Leaflet's own layers (z-index 400-1000) under the strip. */
+#dv2 #dv2PMap > .dv-bar { position: sticky; top: var(--dv2-head-h, 66px); z-index: 39; background: var(--dv-solid); }
+#dv2 #dv2Map { isolation: isolate; }
+/* 2026-11-29 the Locations list folds away (Jarod: "close it and see the map in full view, then open it from the side again") */
+#dv2 .dv-maprow.side-off { grid-template-columns: minmax(0, 1fr); }
+#dv2 .dv-maprow.side-off > .dv-maplist { display: none; }
+#dv2 .dv-mapbox { position: relative; }
+#dv2 .dv-mapside-x { margin-left: auto; width: 28px; height: 28px; display: inline-grid; place-items: center; border: 1px solid #d5dce4; border-radius: 8px; background: #ffffff; color: #1a4c7b; cursor: pointer; font-size: 11px; flex: none; }
+#dv2 .dv-mapside-x:hover { border-color: #1a4c7b; background: #f5f9fd; }
+#dv2 .dv-mapside-open { display: none; position: absolute; top: 12px; right: 12px; z-index: 1000; height: 32px; padding: 0 12px; align-items: center; gap: 7px; border: 1px solid #c6d6e8; border-radius: 9px; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(15, 23, 42, .35); }
+#dv2 .dv-mapside-open:hover { border-color: #1a4c7b; }
+#dv2 .dv-maprow.side-off .dv-mapside-open { display: inline-flex; }
+:is(html.dark-mode, body.dark-mode) #dv2 :is(.dv-mapside-x, .dv-mapside-open) { background: #20262f; border-color: rgba(255, 255, 255, .14); color: #93c5fd; }
+html.tna-compact #dv2 :is(.dv-mapside-x, .dv-mapside-open) { border-radius: 0; }
+html.tna-compact #dv2 .dv-mapside-x { width: 22px; height: 22px; }
+html.tna-compact #dv2 .dv-mapside-open { height: 26px; font-size: 12px; }
 .dv2-pin div { width: 34px; height: 34px; border-radius: 50%; background: #1a4c7b; color: #fff; border: 3px solid #70a827; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; box-shadow: 0 3px 8px rgba(15,23,42,.35); }
 
 /* ---- Command centre (Manager) ---- */
@@ -286,7 +304,7 @@ body.dark-mode #dv2 .c-W, html.dark-mode #dv2 .c-W { background: #36597d; } body
 #hloBar .hb-btn.set > i { color: #fff !important; }
 #hloBar .hb-n { background: #70a827; color: #fff; border-radius: 999px; font-size: 10px; padding: 0 6px; line-height: 16px; }
 #hloBar .hb-caret { font-size: 9px; color: #94a3b8; }
-#dv2PHlo .hlo-card > .overflow-x-auto { background: transparent !important; border: 0 !important; border-radius: 0 !important; max-height: 640px; }
+#dv2PHlo .hlo-card > .overflow-x-auto { background: transparent !important; border: 0 !important; border-radius: 0 !important; }   /* 2026-11-28 height: .tna-pscroll (css/tna_pager.css, 72vh like Team View) */
 #dv2PHlo table { font-size: 12.5px; }
 #dv2PHlo thead { background: transparent !important; box-shadow: none !important; }
 #dv2PHlo thead th { background: rgba(248,250,252,.97) !important; color: #475569 !important; font-size: 10.5px; letter-spacing: .06em; padding: 12px 12px !important; border-color: var(--dv-line) !important; border-bottom: 1px solid var(--dv-line) !important; font-weight: 800; }
@@ -302,12 +320,14 @@ body.dark-mode #dv2 .c-W, html.dark-mode #dv2 .c-W { background: #36597d; } body
 #dv2PHlo tfoot { background: #f1f5f9 !important; box-shadow: 0 -1px 0 var(--dv-line) !important; border-color: var(--dv-line) !important; }
 #dv2PHlo tfoot td { color: #0f172a !important; padding: 12px 12px !important; border-color: var(--dv-line) !important; font-weight: 800; }
 #dv2PHlo .hlo-card > .flex.justify-between { background: transparent !important; border: 0 !important; border-top: 1px solid var(--dv-line) !important; border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; padding: 12px 18px !important; }
-#dv2PHlo #hloPageInfo { color: var(--dv-sub) !important; letter-spacing: .04em; }
-#dv2PHlo #hloPageInfo span { color: var(--dv-text) !important; }
+#dv2PHlo #hloPageInfo:not(.tna-pager-info) { color: var(--dv-sub) !important; letter-spacing: .04em; }   /* 2026-11-28 the shared footer (.tna-pager-*) draws its own look */
+#dv2PHlo #hloPageInfo:not(.tna-pager-info) span { color: var(--dv-text) !important; }
 #dv2PHlo tbody td.font-bold:not(:nth-child(2)) { font-weight: 600 !important; }
-#dv2PHlo tbody td.hz0, #dv2PHlo tbody td.hz0 span { color: #cbd5e1 !important; border-color: transparent !important; font-weight: 500 !important; }
+/* 2026-11-27 zero values greyed; only the dashed underline under the number goes - the cell keeps its grid lines (Jarod: "some rows and columns with lines missing") */
+#dv2PHlo tbody td.hz0, #dv2PHlo tbody td.hz0 span { color: #cbd5e1 !important; font-weight: 500 !important; }
+#dv2PHlo tbody td.hz0 span { border-color: transparent !important; }
 body.dark-mode #dv2PHlo tbody td.hz0, html.dark-mode #dv2PHlo tbody td.hz0, body.dark-mode #dv2PHlo tbody td.hz0 span, html.dark-mode #dv2PHlo tbody td.hz0 span { color: #475569 !important; }
-#dv2PHlo #hloRowsPerPage, #dv2PHlo #hloBtnPrev, #dv2PHlo #hloBtnNext { background: var(--dv-solid) !important; border: 1px solid var(--dv-line) !important; color: #1a4c7b !important; border-radius: 10px !important; padding: 6px 12px !important; }
+#dv2PHlo #hloRowsPerPage, #dv2PHlo #hloBtnPrev:not(.tna-pager-btn), #dv2PHlo #hloBtnNext:not(.tna-pager-btn) { background: var(--dv-solid) !important; border: 1px solid var(--dv-line) !important; color: #1a4c7b !important; border-radius: 10px !important; padding: 6px 12px !important; }
 body.dark-mode #dv2PHlo thead th, html.dark-mode #dv2PHlo thead th { background: #1e293b !important; color: #94a3b8 !important; }
 body.dark-mode #dv2PHlo tbody td, html.dark-mode #dv2PHlo tbody td { color: #cbd5e1 !important; }
 body.dark-mode #dv2PHlo tbody td.font-bold, html.dark-mode #dv2PHlo tbody td.font-bold { color: #f1f5f9 !important; }
@@ -646,11 +666,13 @@ body.dark-mode #dv2 .rv.ws .rv-nav, html.dark-mode #dv2 .rv.ws .rv-nav { backgro
 body.dark-mode #dv2 .ws-bar, html.dark-mode #dv2 .ws-bar { background: rgba(30,41,59,.95); }
 
 /* ---- NAVY ONLY (2026-10-29): one colour for icons, badges and accents (errors stay red) ---- */
-#dv2 i.fas, #dv2 i.far, #dv2Act i.fas, #dv2Modal i.fas, .dv2-pop i.fas, #hloBar i.fas { color: #1a4c7b !important; }
+/* 2026-11-30 (Jarod: Level Overview Filters icons navy on navy): icons ON the shared navy Filters button keep their white
+   (css/tna_filter_bar.css) - :not(.tna-filters-btn) > here and in the dark-mode line below */
+#dv2 :not(.tna-filters-btn) > i.fas, #dv2 i.far, #dv2Act i.fas, #dv2Modal i.fas, .dv2-pop i.fas, #hloBar i.fas { color: #1a4c7b !important; }
 #dv2 .dv-hero i.fas, #dv2 .as-go i.fas, #dv2 .pp-btn.primary i.fas, #dv2 .dv-seg button.on i.fas, #dv2Tabs button.on i.fas, #dv2 .rv-card.on > i.fas,
 #dv2Act .as-go i.fas, #dv2Act .rv-card.on > i.fas, #dv2Modal .go i.fas, #dv2 .pp-bulk i.fas, #hloBar .hb-btn.set i.fas, #dv2Head .dh-btn.set i.fas, #dv2 .dv-err i.fas { color: inherit !important; }
 #dv2 .dv-err i.fas { color: #b91c1c !important; }
-body.dark-mode #dv2 i.fas, html.dark-mode #dv2 i.fas { color: #93c5fd !important; }
+body.dark-mode #dv2 :not(.tna-filters-btn) > i.fas, html.dark-mode #dv2 :not(.tna-filters-btn) > i.fas { color: #93c5fd !important; }
 #dv2 .dv-live-dot { background: #fff; animation: none; }
 #dv2 .dv-lv span i { background: rgba(255,255,255,.75) !important; }
 #dv2 .dv-ring circle:last-child { stroke: #fff; }
@@ -998,3 +1020,31 @@ body.dark-mode #dv2 .hr-flag, html.dark-mode #dv2 .hr-flag { color: #fbbf24; }
 #dv2 .hr-wd b { font-size: 12px; font-weight: 900; }
 #dv2 .hr-wd.zero b, #dv2 .hr-wd.zero .dt { color: var(--dv-sub); font-weight: 700; }
 @media (max-width: 560px) { #dv2 .hr-stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } #dv2 .hr-week { gap: 3px; } }
+/* 2026-11-26 the chart per day under "This period" (#dv2PerDay) - the F&D / Production Pay chart card (cd-trend), same values */
+#dv2 .dv-kpi.on { background: var(--dv-navy-soft); }
+#dv2 .dv-pd { padding: 16px 18px; }
+#dv2 .dv-pd-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+#dv2 .dv-pd-h b { font-size: 13px; font-weight: 800; color: var(--dv-text); }
+#dv2 .dv-pd-h small { font-size: 11px; color: var(--dv-sub); font-weight: 600; margin-left: 6px; }
+#dv2 .dv-pd-r { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#dv2 .dv-pd .dv-seg button { font-size: 11px; font-weight: 800; padding: 5px 10px; }
+#dv2 .dv-pd-canvas { position: relative; height: 240px; }
+#dv2 .dv-pd-legend { display: flex; gap: 16px; font-size: 11px; color: var(--dv-sub); font-weight: 700; margin-top: 8px; flex-wrap: wrap; }
+#dv2 .dv-pd-legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; background: #1a4c7b; }
+#dv2 .dv-pd-legend i.p { background: repeating-linear-gradient(90deg, #94a3b8 0 5px, transparent 5px 8px); }
+body.dark-mode #dv2 .dv-pd-legend i:not(.p), html.dark-mode #dv2 .dv-pd-legend i:not(.p) { background: #93c5fd; }
+#dv2.loading .dv-pd { opacity: .55; transition: opacity .2s; }
+@media (max-width: 640px) { #dv2 .dv-pd { padding: 14px; } #dv2 .dv-pd-canvas { height: 200px; } }
+
+/* 2026-11-26 the lesson-1 date range picker in the period group (between the ‹ › arrows): its button sits flat inside the glass
+   group like the old period button did (as it does inside a lesson-3 filter card); hover / open = the group's soft navy */
+#dv2Head .dh-group .tdr-wrap .drp-trigger { border-color: transparent; background: transparent; box-shadow: none; padding-top: 4px; padding-bottom: 4px; }
+#dv2Head .dh-group .tdr-wrap .drp-trigger:hover, #dv2Head .dh-group .tdr-wrap .drp-trigger[aria-expanded="true"] { background: rgba(26,76,123,.09); }
+body.dark-mode #dv2Head .dh-group .tdr-wrap .drp-trigger, html.dark-mode #dv2Head .dh-group .tdr-wrap .drp-trigger { background: transparent; border-color: transparent; }
+body.dark-mode #dv2Head .dh-group .tdr-wrap .drp-trigger:hover, html.dark-mode #dv2Head .dh-group .tdr-wrap .drp-trigger:hover,
+body.dark-mode #dv2Head .dh-group .tdr-wrap .drp-trigger[aria-expanded="true"], html.dark-mode #dv2Head .dh-group .tdr-wrap .drp-trigger[aria-expanded="true"] { background: rgba(255,255,255,.06); }
+/* phones: the picker's pop-over becomes a fixed sheet (tna_range_picker.css); a backdrop-filter on the group / header would make THEM
+   its frame (squeezed to the group's width), so no blur there on phones */
+@media (max-width: 760px) {
+    #dv2, body.dark-mode #dv2, html.dark-mode #dv2, #dv2Head, #dv2Head .dh-group, body.dark-mode #dv2Head, html.dark-mode #dv2Head { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

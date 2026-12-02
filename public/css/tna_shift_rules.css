@@ -1,0 +1,128 @@
+/* =====================================================================
+   css/tna_shift_rules.css - T&A > Shift Rules & Thresholds (#page-shifts), 2026-11-26
+   Jarod: "lets apply our theme in our skills to this screen and also add some cards that show us more information of what is
+   happening here". Ticked: KPI strip cards (Shifts by type, Needs a look, People on each shift, Pay & overtime), floating filter
+   bar + navy Filters button (tna-ui-design lesson 3, css/tna_filter_bar.css), white card page look. No switch.
+   Markup: #shiftRulesCard in tna_dashboard.html. Behaviour: renderShifts / renderShiftCards in tna_dashboard.js.
+   Look = Payroll Periods / Departments (white card, navy title) + the Payroll Readiness KPI strip (css/tna_payroll_readiness.css
+   .pr-hero / .pr-kpi - same values, copied here under #shiftRulesCard). Navy only. No !important.
+   ===================================================================== */
+
+#shiftRulesCard { --sr-navy: #1a4c7b; --sr-text: #1e293b; --sr-muted: #64748b; --sr-faint: #94a3b8; --sr-line: #e2e8f0; --sr-chip: #eaf1f8; --sr-chipline: #c6d6e8; --sr-card: #ffffff; }
+:is(html, body).dark-mode #shiftRulesCard { --sr-navy: #93c5fd; --sr-text: #e2e8f0; --sr-muted: #94a3b8; --sr-faint: #64748b; --sr-line: rgba(255, 255, 255, .1); --sr-chip: rgba(147, 197, 253, .12); --sr-chipline: rgba(147, 197, 253, .3); --sr-card: #1e293b; }
+
+/* ---------- head: navy title left, Preset shifts + Create Shift right (buttons unchanged) ---------- */
+#shiftRulesCard .sr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+#shiftRulesCard .sr-head h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--sr-navy); }
+#shiftRulesCard .sr-head > div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- the summary cards: one floating panel, numbers side by side with thin dividers ---------- */
+#shiftRulesCard .sr-cards:empty { display: none; }
+#shiftRulesCard .sr-cards { margin-bottom: 14px; }
+#shiftRulesCard .sr-hero { border: 1px solid var(--sr-line); border-radius: 14px; background: var(--sr-card); overflow: hidden; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06); }
+:is(html, body).dark-mode #shiftRulesCard .sr-hero { background: rgba(255, 255, 255, .03); box-shadow: none; }
+/* 2026-11-26 ONE card line (Jarod: "maybe we reduce it to one card line"): the numbers side by side, no group headings */
+#shiftRulesCard .sr-one .sr-kpi { padding-top: 12px; }
+#shiftRulesCard .sr-sg-r { display: flex; flex-wrap: wrap; }
+#shiftRulesCard .sr-kpi { flex: 1 1 0; min-width: 110px; display: flex; flex-direction: column; gap: 2px; padding: 8px 16px 14px; border: 0; border-right: 1px solid var(--sr-line);
+    background: transparent; color: var(--sr-text); text-align: left; font: inherit; position: relative; }
+#shiftRulesCard .sr-kpi:last-child { border-right: 0; }
+#shiftRulesCard button.sr-kpi { cursor: pointer; transition: background-color .15s ease; }
+#shiftRulesCard button.sr-kpi:hover, #shiftRulesCard button.sr-kpi:focus-visible { background: var(--sr-chip); outline: none; }
+#shiftRulesCard button.sr-kpi[aria-pressed="true"] { background: var(--sr-chip); }
+#shiftRulesCard button.sr-kpi[aria-pressed="true"]::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--sr-navy); }
+#shiftRulesCard .sr-kl { font-size: 11.5px; font-weight: 700; color: var(--sr-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#shiftRulesCard .sr-kv { font-size: 22px; font-weight: 900; line-height: 1.15; color: var(--sr-text); font-variant-numeric: tabular-nums; }
+#shiftRulesCard button.sr-kpi .sr-kv { color: var(--sr-navy); }
+#shiftRulesCard .sr-ks { font-size: 10.5px; color: var(--sr-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#shiftRulesCard .sr-kpi.zero .sr-kv { color: var(--sr-faint); }
+@media (max-width: 600px) { #shiftRulesCard .sr-kpi { flex-basis: 50%; border-bottom: 1px solid var(--sr-line); } }
+
+/* ---------- the floating filter bar (lesson 3): search, Filters, the chip, the count ---------- */
+#shiftRulesCard .sr-fbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+#shiftRulesCard .sr-search { position: relative; flex: 0 1 300px; min-width: 200px; }
+#shiftRulesCard .sr-search .form-control { width: 100%; height: 42px; margin: 0; padding: 0 36px 0 14px; box-sizing: border-box; border-radius: 10px; }
+#shiftRulesCard .sr-search i { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--sr-faint); pointer-events: none; }
+#shiftRulesCard .sr-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+#shiftRulesCard .sr-chips:empty { display: none; }
+#shiftRulesCard .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+/* the searchable Shift type list in the Filters pop-up (2026-11-26, Jarod's rule: a search box inside every drop-down).
+   Values = the Employee Master picker (css/em_v2.css .emdp-search / .emdp-all / .emdp-list - not loaded on this page), magnifier
+   left + grey. The select it is drawn from is hidden once the list is drawn. */
+#shiftRulesCard #shiftFiltersMenu { min-width: 280px; }
+#shiftRulesCard select.sr-dd-src[hidden] { display: none; }
+#shiftRulesCard .sr-dd:not(:has(.sr-dd-list > *)) { display: none; }
+#shiftRulesCard .sr-dd-search { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 10px; color: #64748b; cursor: text;
+    font-size: 12px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+#shiftRulesCard .sr-dd-search:focus-within { border-color: #1a4c7b; box-shadow: 0 0 0 3px rgba(26, 76, 123, .12); }
+#shiftRulesCard .sr-dd-search input { flex: 1; min-width: 0; height: 36px; margin: 0; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: inherit; font-size: 12.5px; box-shadow: none; }
+#shiftRulesCard .sr-dd-list { max-height: 290px; overflow: auto; }
+#shiftRulesCard .sr-dd-h { padding: 8px 10px 4px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
+#shiftRulesCard .sr-dd-opt { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent;
+    cursor: pointer; text-align: left; font: inherit; font-size: 12.5px; font-weight: 700; color: #334155; }
+#shiftRulesCard .sr-dd-opt em { margin-left: 6px; font-style: normal; font-size: 11px; font-weight: 700; color: #64748b; }
+#shiftRulesCard .sr-dd-opt > .fa-check { color: #1a4c7b; visibility: hidden; }
+#shiftRulesCard .sr-dd-opt:hover, #shiftRulesCard .sr-dd-opt:focus-visible { background: #f1f5f9; outline: none; }
+#shiftRulesCard .sr-dd-opt.on { background: rgba(26, 76, 123, .09); color: #1a4c7b; }
+#shiftRulesCard .sr-dd-opt.on > .fa-check { visibility: visible; }
+#shiftRulesCard .sr-dd-opt[disabled] { opacity: .45; cursor: default; background: transparent; }
+#shiftRulesCard .sr-dd-none { padding: 12px 10px; font-size: 12px; color: #64748b; text-align: center; }
+:is(html, body).dark-mode #shiftRulesCard .sr-dd-search { border-color: #334155; color: #94a3b8; }
+:is(html, body).dark-mode #shiftRulesCard .sr-dd-opt { color: #e2e8f0; }
+:is(html, body).dark-mode #shiftRulesCard .sr-dd-opt em, :is(html, body).dark-mode #shiftRulesCard .sr-dd-h, :is(html, body).dark-mode #shiftRulesCard .sr-dd-none { color: #94a3b8; }
+:is(html, body).dark-mode #shiftRulesCard .sr-dd-opt:hover, :is(html, body).dark-mode #shiftRulesCard .sr-dd-opt:focus-visible { background: #0f172a; }
+:is(html, body).dark-mode #shiftRulesCard .sr-dd-opt.on { background: rgba(147, 197, 253, .12); color: #93c5fd; }
+:is(html, body).dark-mode #shiftRulesCard .sr-dd-opt > .fa-check { color: #93c5fd; }
+/* the Filters pop-up sits inside the card: its select keeps a visible edge on the white pop-up */
+#shiftRulesCard #shiftFiltersMenu select { border: 1px solid var(--sr-line); }
+
+/* ---------- the sheet: 2026-11-26 Jarod "I like these excel column look lets put this on shifts screen columns and rows" ----------
+   Ticked: grid + grey headings, frozen Shift column, minutes as navy badges, pinned "All shifts" row, own People column (no row numbers).
+   Markup = the theme's sheet (glass-table-container oh-tc + glass-table oh-table, tna_shell.css + org_sheet.css) as Payroll
+   Readiness; these rules = css/tna_payroll_readiness.css "the sheet" values under #shiftRulesCard. */
+#shiftRulesCard { --oh-navy: #1a4c7b; --oh-head: #f1f1f1; --oh-badge: #e2e8f0; --oh-badge-t: #1a4c7b; --oh-mut: #64748b; --oh-faint: #94a3b8; --oh-hover: rgba(26, 76, 123, .05); --oh-text: #1e293b; --oh-grid: rgba(0, 0, 0, .06); }
+:is(html, body).dark-mode #shiftRulesCard { --oh-head: #11151c; --oh-badge: #374151; --oh-badge-t: #93c5fd; --oh-mut: #94a3b8; --oh-faint: #64748b; --oh-hover: rgba(255, 255, 255, .04); --oh-text: #e2e8f0; --oh-grid: rgba(255, 255, 255, .05); }
+#shiftRulesCard .sr-wrap.oh-tc { min-height: 0; max-height: var(--tna-pfit, calc(100vh - 330px)); }   /* 2026-11-28 --tna-pfit: sheet + paging footer fitted to the window like Weekly Roster (js/tna_pager.js) */
+#shiftRulesCard .sr-table.oh-table { min-width: 900px; table-layout: auto; border-collapse: separate; border-spacing: 0; }
+#shiftRulesCard .sr-table th, #shiftRulesCard .sr-table td { padding: 10px 9px; border-right: 1px solid var(--oh-grid); }
+#shiftRulesCard .sr-table th:last-child, #shiftRulesCard .sr-table td:last-child { border-right: 0; }
+#shiftRulesCard .sr-table th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
+#shiftRulesCard .sr-table th small { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--oh-faint); }
+#shiftRulesCard .sr-table td { color: var(--oh-text); }
+/* sheet cells stay on one line; a narrow screen scrolls the sheet sideways (the Shift column stays put) */
+#shiftRulesCard .sr-table td .sr-val, #shiftRulesCard .sr-table tbody tr:not(.sr-total) .sr-pills, #shiftRulesCard .sr-table tr.sr-total td { white-space: nowrap; flex-wrap: nowrap; }
+/* hover = soft navy; the pinned row and the frozen Shift cell keep a SOLID colour so rows scrolling under them never show through */
+#shiftRulesCard .sr-table tbody tr:not(.sr-total):hover td:not(.sr-c-shift) { background-color: var(--oh-hover); }
+#shiftRulesCard .sr-table tbody tr:not(.sr-total):hover td.sr-c-shift { background-color: #f2f5f8; }
+:is(html, body).dark-mode #shiftRulesCard .sr-table tbody tr:not(.sr-total):hover td.sr-c-shift { background-color: #232a35; }
+/* the frozen Shift column (stays put when the other columns scroll sideways) */
+#shiftRulesCard .sr-table th.sr-c-shift, #shiftRulesCard .sr-table td.sr-c-shift { position: sticky; left: 0; z-index: 3; min-width: 160px; font-weight: 700; }
+#shiftRulesCard .sr-table thead th.sr-c-shift { z-index: 7; }
+#shiftRulesCard .sr-table td.sr-c-shift { background: var(--sr-card); }
+/* 2026-11-28 Jarod ("better way to show the color of the shift without those little color dots"): first a 4px edge, then the same day
+   ("lightly highlight the block ... the whole cell has that color lightly", ticked for Shift Rules too): the name cell washed in the
+   shift's own colour at 12% (--sr-c, set per row in renderShifts). A background IMAGE over the cell's solid colour, so the frozen cell
+   stays solid when the sheet scrolls sideways and its hover grey still shows under it. "All shifts" row = none. No color-mix = no wash.
+   14px in front of the name = the room compact mode already gives the first column, so the heading lines up with the names. */
+#shiftRulesCard .sr-table th.sr-c-shift, #shiftRulesCard .sr-table td.sr-c-shift { padding-left: 14px; }
+#shiftRulesCard .sr-table tbody tr:not(.sr-total) td.sr-c-shift { background-image: linear-gradient(color-mix(in srgb, var(--sr-c, transparent) 12%, transparent), color-mix(in srgb, var(--sr-c, transparent) 12%, transparent)); }
+:is(html, body).dark-mode #shiftRulesCard .sr-table td.sr-c-shift { background: #1a212c; }
+/* People: a number in the middle, the small line under it; 0 / not used faint. Hidden until /usage-summary answers. */
+#shiftRulesCard .sr-table .sr-c-ppl { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#shiftRulesCard .sr-table td.sr-c-ppl { font-weight: 700; }
+#shiftRulesCard .sr-table td.sr-c-ppl small { display: block; font-size: 10.5px; font-weight: 600; color: var(--oh-faint); }
+#shiftRulesCard .sr-table .sr-zero { color: var(--oh-faint); }
+#shiftRulesCard .sr-table.sr-noppl .sr-c-ppl { display: none; }
+/* minutes in the sheet's badge (.oh-b, org_sheet.css) */
+#shiftRulesCard .sr-table .oh-b.sr-pill { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+#shiftRulesCard .sr-table .sr-pills { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#shiftRulesCard .sr-table .sr-slash { color: var(--oh-faint); font-weight: 700; }
+/* the pinned "All shifts" row - the sheet's grey, stays under the headings */
+#shiftRulesCard .sr-table tr.sr-total td { position: sticky; top: var(--sr-headh, 52px); z-index: 4; background: var(--oh-head); font-weight: 800; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+#shiftRulesCard .sr-table tr.sr-total td.sr-c-shift { z-index: 5; }
+#shiftRulesCard .sr-table tr.sr-total td small { display: block; font-size: 10.5px; font-weight: 600; color: var(--oh-faint); }
+#shiftRulesCard .sr-table tr.sr-total .sr-mut { color: var(--oh-faint); font-weight: 700; }
+:is(html, body).dark-mode #shiftRulesCard .sr-table tr.sr-total td { border-bottom-color: rgba(255, 255, 255, .08); }
+/* 2026-11-26 fix (Jarod: "the all shifts column is not the correct color on dark mode"): the pinned row's first cell keeps the row's grey -
+   the dark frozen-column colour above outranked the row rule */
+:is(html, body).dark-mode #shiftRulesCard .sr-table tr.sr-total td.sr-c-shift { background: var(--oh-head); }

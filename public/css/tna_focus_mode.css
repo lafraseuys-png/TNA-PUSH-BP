@@ -1,0 +1,37 @@
+/* tna_focus_mode.css - Focus mode for Weekly Timesheet / Weekly Roster / Team View (js/tna_focus_mode.js)   2026-11-26
+   Switch: T&A Settings > General > Display > "Focus mode button" (focusModeButton, default OFF).
+   Everything below only matches while a screen is focused (.tfm-on / .tfm-host / .tfm-card / .tfm-back) or the button
+   itself (.tfm-btn), so a screen that is not focused looks exactly as before. */
+
+/* the button: the heading's own .btn look, icon only, the same 38px height as Data Tools */
+.tfm-btn { width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+/* Team View heading: the Traditional | Visual | Overview switch and the button sit together on the right.
+   Only where the heading is one row (Tailwind xl = 1280px+); narrower it stacks, so the switch stays put and the button goes right */
+@media (min-width: 1280px) { #page-team-view #tvViewSwitch:has(+ .tfm-btn) { margin-left: auto; } }
+@media (max-width: 1279.98px) { #page-team-view .tfm-btn { align-self: flex-end; } }
+
+/* while focused: the work area goes above the sidebar (50) and stays under the pop-ups (100) */
+body.tfm-on .main-content { z-index: 95; }
+/* the screen's slide-in leaves a transform behind, which would keep the fixed card inside the page.
+   tfm-calm stays after closing until the screen is next hidden, so the slide-in does not play again on the way out */
+.page-section.active.tfm-host { animation: none; transform: none; }
+.page-section.active.tfm-calm { animation: none; }
+
+/* the dark page behind: the same as behind a pop-up */
+/* (z 45: above the page foot card, footer.tnaf .tnaf-card = 40, and the sticky top bar = 10) */
+.tfm-back { position: fixed; inset: 0; z-index: 45; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+
+/* the screen itself: 24px from every edge, scrolls inside itself if it is taller */
+.page-section > .tfm-card { position: fixed; inset: 24px; z-index: 46; margin: 0; width: auto; max-width: none; overflow: auto; }
+/* open layouts without their own inner space (Reports, Dashboard, Payroll readiness): the card's padding and corners */
+.page-section > .tfm-card.tfm-pad { padding: 24px; border-radius: 12px; }
+/* light: solid like a pop-up (the see-through panel turned grey over the dark layer). Same value as the light pop-up glass */
+body.light-mode .page-section > .tfm-card { background-color: rgba(255, 255, 255, 0.96); }
+/* dark: solid, the dark pop-up colour (tna-ui-design: pop-ups slate #1a212c) - the glass panel let the dimmed sidebar show through */
+body.dark-mode .main-content .page-section > .tfm-card { background-color: #1a212c; }
+
+/* the lists grow to the taller window: --tfm-fit is measured by tna_focus_mode.js fit() so the whole screen fits the card
+   (one scrollbar); the calc() is only used until the first measure */
+#page-attendance .tfm-card .att-wrap.oh-tc { max-height: var(--tfm-fit, calc(100vh - 250px)); }
+#page-roster .tfm-card .rs-sheet-wrap.oh-tc { max-height: var(--tfm-fit, calc(100vh - 250px)); }
+.tfm-card #tvTraditionalPane .tv-scroll, .tfm-card #tvVisualPane .tl { max-height: var(--tfm-fit, calc(100vh - 300px)); }

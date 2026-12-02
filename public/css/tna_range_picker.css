@@ -1,0 +1,137 @@
+/* =====================================================================
+   tna_range_picker.css - THE DATE RANGE PICKER (tna-ui-design lesson 1), with js/tna_range_picker.js.
+   Ported 26 Nov 2026 from Zelri's app.css (the picker's rules) + Jarod's QUICK PICK heading (.drp-side / .drp-ph, the
+   tna_dashboard_v2.css .dv2-pop .ph style). Zelri's generic .btn / .pop / .icon-btn / .muted / .small are renamed .tdr-*,
+   and the tokens live on .tdr-wrap, so nothing here touches the page's own buttons.
+   Dark = body.dark-mode / html.dark-mode: slate pop-over #1a212c; picked days, the band and Apply stay NAVY (lesson 1).
+   ===================================================================== */
+
+/* ---- tokens (Zelri light) ---- */
+.tdr-wrap {
+    --surface: #ffffff;
+    --bg: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #5b6b80;
+    --brand: #1a4c7b;
+    --brand-ink: #ffffff;
+    --brand-soft: rgba(26, 76, 123, 0.08);
+    --brand-line: rgba(26, 76, 123, 0.22);
+    --today: #1a4c7b;
+    --preset-on: #1a4c7b;
+    --primary-bg: #1a4c7b; --primary-hover: #123a5f; --primary-ink: #ffffff;
+    --btn-bg: rgba(255, 255, 255, 0.9); --btn-line: rgba(26, 76, 123, 0.16); --btn-ink: #1a4c7b; --btn-hover: #ffffff;
+    --pop-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+    --ph: #64748b;
+}
+/* ---- QCApp dark (lesson 1: slate pop-over, navy picks - not Zelri's light-blue blocks) ---- */
+:is(body, html).dark-mode .tdr-wrap {
+    --surface: #1a212c;
+    --bg: #222a36;
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --brand: #24609c;
+    --brand-ink: #ffffff;
+    --brand-soft: rgba(36, 96, 156, 0.35);
+    --brand-line: rgba(255, 255, 255, 0.2);
+    --today: #ffffff;
+    --preset-on: #ffffff;
+    --primary-bg: #1a4c7b; --primary-hover: #24609c; --primary-ink: #ffffff;
+    --btn-bg: rgba(255, 255, 255, 0.05); --btn-line: rgba(255, 255, 255, 0.12); --btn-ink: #e2e8f0; --btn-hover: rgba(255, 255, 255, 0.1);
+    --pop-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    --ph: #94a3b8;
+}
+
+/* ---- buttons (trigger, Cancel, Apply) ---- */
+.tdr-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+    font: inherit; font-weight: 700; font-size: 0.88rem; border: 1px solid var(--btn-line); background: var(--btn-bg); color: var(--btn-ink);
+    border-radius: 9px; padding: 0.55rem 1rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+.tdr-btn:hover:not(:disabled) { background: var(--btn-hover); border-color: var(--brand-line); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); transform: translateY(-1px); }
+.tdr-btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
+.tdr-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.tdr-btn.primary { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-ink); box-shadow: 0 4px 12px rgba(26, 76, 123, 0.25); }
+.tdr-btn.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+.tdr-btn.ghost { background: transparent; box-shadow: none; border-color: transparent; }
+.tdr-btn.ghost:hover:not(:disabled) { background: var(--brand-soft); box-shadow: none; }
+.tdr-btn.small { padding: 0.32rem 0.7rem; font-size: 0.82rem; border-radius: 8px; }
+.tdr-icon-btn { background: none; border: 0; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--muted); }
+.tdr-icon-btn:hover { color: var(--text); }
+.tdr-muted { color: var(--muted); }
+.tdr-small { font-size: 0.86rem; }
+
+/* ---- pop-over (opens under its button) ---- */
+.tdr-wrap { position: relative; display: inline-flex; }
+.tdr-pop { position: absolute; top: calc(100% + 6px); z-index: 70; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--pop-shadow); }
+.tdr-pop[hidden] { display: none; }
+.tdr-pop-left { left: 0; }
+.tdr-pop-right { right: 0; }
+
+/* ---- date range picker ---- */
+.drp-trigger { display: inline-flex; align-items: center; gap: 0.55rem; text-align: left; }
+.drp-trigger-text { display: flex; flex-direction: column; line-height: 1.15; }
+.drp-trigger-sub { font-size: 0.74rem; font-weight: 400; color: var(--muted); }
+.drp-trigger-short { display: none; }   /* 28 Nov: compact mode's one line - shown by tna_compact.css only */
+.drp-icon { width: 16px; height: 16px; flex: none; background: #1a4c7b; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") no-repeat center / contain; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") no-repeat center / contain; }
+:is(body, html).dark-mode .drp-icon { background: #93c5fd; }
+.drp-pop { display: flex; width: max-content; max-width: calc(100vw - 2rem); }
+
+/* JAROD'S CHANGE: the quick ranges sit in .drp-side under a "QUICK PICK" heading */
+.drp-side { display: flex; flex-direction: column; padding: 0.6rem; border-right: 1px solid var(--border); min-width: 9.5rem; }
+.drp-ph { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--ph); padding: 4px 10px 6px; }
+.drp-presets { display: flex; flex-direction: column; gap: 2px; }
+/* 2026-11-26 a screen's own titled group under the quick ranges (setExtras - the T&A Dashboard's PAYROLL periods) */
+.drp-presets .drp-ph-x { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border, #e2e8f0); }
+
+.drp-preset { text-align: left; border: 0; background: none; padding: 0.4rem 0.6rem; border-radius: 6px; font: inherit; font-size: 0.88rem; color: var(--text); cursor: pointer; white-space: nowrap; }
+.drp-preset:hover { background: var(--bg); }
+.drp-preset.active { background: var(--brand-soft); color: var(--preset-on); font-weight: 600; }
+.drp-preset:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.drp-main { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.75rem 0.9rem; }
+.drp-cal { position: relative; }
+.drp-prev, .drp-next { position: absolute; top: 0; z-index: 1; font-size: 1.2rem; }
+.drp-prev { left: 0; }
+.drp-next { right: 0; }
+.drp-months { display: flex; gap: 1.5rem; justify-content: center; }
+.drp-month-title { text-align: center; font-weight: 600; height: 2rem; line-height: 2rem; }
+.drp-grid { border-collapse: collapse; }
+.drp-grid th { width: 2.3rem; padding: 0.2rem 0; border: 0; background: none; text-align: center; font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.drp-grid td { padding: 1px 0; border: 0; text-align: center; background: none; }
+.drp-day { width: 2.3rem; height: 2.1rem; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 0.86rem; color: var(--text); cursor: pointer; font-variant-numeric: tabular-nums; }
+.drp-day:hover { background: var(--bg); }
+.drp-day.today { font-weight: 700; color: var(--today); text-decoration: underline; text-underline-offset: 3px; }
+.drp-day.in-range, .drp-day.preview { background: var(--brand-soft); border-radius: 0; }
+.drp-day.start, .drp-day.end { background: var(--brand); color: var(--brand-ink); font-weight: 600; text-decoration: none; }
+.drp-day.start { border-radius: 6px 0 0 6px; }
+.drp-day.end { border-radius: 0 6px 6px 0; }
+.drp-day.start.end { border-radius: 6px; }
+.drp-day:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; position: relative; z-index: 1; }
+.drp-hint { margin: 0; min-height: 1.2em; flex: 1 1 auto; }
+/* 2026-11-28 maxDays / note (Team View: more than 14 days can be slow) - a second line under the hint, navy, no colour coding */
+.drp-note { display: block; margin-top: 2px; font-weight: 700; color: var(--brand); }
+:is(body, html).dark-mode .drp-note { color: #93c5fd; }
+.drp-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
+.drp-actions { display: flex; gap: 0.4rem; margin-left: auto; }
+
+/* inside the floating filter-bar card (lesson 3) the trigger sits flat like the other boxes */
+.tna-fbar .tdr-wrap .drp-trigger { background: #f1f5f9; border-color: transparent; box-shadow: none; }
+.tna-fbar .tdr-wrap .drp-trigger:hover:not(:disabled) { background: #e9eef5; border-color: transparent; box-shadow: none; transform: none; }
+:is(body, html).dark-mode .tna-fbar .tdr-wrap .drp-trigger { background: rgba(15, 23, 42, .55); border-color: transparent; }
+:is(body, html).dark-mode .tna-fbar .tdr-wrap .drp-trigger:hover:not(:disabled) { background: rgba(30, 41, 59, .85); }   /* 28 Nov: the light hover above turned the dark button pale (Team View look check) */
+
+/* ---- phones: the pop-over becomes a sheet under the top bar, one month ---- */
+@media (max-width: 760px) {
+    .tdr-pop { position: fixed; left: 0.5rem; right: 0.5rem; top: 4rem; max-height: calc(100vh - 5rem); overflow-y: auto; }
+    .drp-pop { flex-direction: column; width: auto; max-width: none; }
+    .drp-side { border-right: 0; border-bottom: 1px solid var(--border); min-width: 0; }
+    .drp-presets { flex-direction: row; overflow-x: auto; }
+    .drp-presets .drp-ph-x { margin: 0 0 0 6px; padding: 8px 10px 0; border-top: 0; border-left: 1px solid var(--border); white-space: nowrap; }   /* the screen's group in the sideways row */
+    .drp-grid th, .drp-day { width: calc((100vw - 3.5rem) / 7); }
+    .drp-day { height: 2.5rem; }
+    .drp-hint { flex: 1 1 100%; }
+    .drp-actions { flex: 1 1 100%; }
+    .drp-actions .tdr-btn { flex: 1; }
+}

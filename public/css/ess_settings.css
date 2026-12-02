@@ -1,0 +1,105 @@
+/* =====================================================================================================================
+   ess_settings.css - ESS MASTER > SETTINGS AS A POP-UP WINDOW                                                      2026-11-30
+   Jarod: "first make it a popup and follow our theme like tna settings and then compact". The T&A Settings pop-up's look
+   (js/tna_settings_popup.js styles(): 1440 x 960 window, header with title + X, 300px grouped menu with "Search settings",
+   28px section titles, white save bar, the same open / close effect), written here as a stylesheet (no injected styles).
+   Markup: ESSMaster.html #page-esssettings. Behaviour: js/ess_settings_hub.js (open / close / groups / search).
+   While open: #page-esssettings.active is a fixed backdrop over the screen you were on (that screen stays active behind it),
+   body.esp-on lifts .main-content above the sidebar.
+   ===================================================================================================================== */
+#page-esssettings, #page-esssettings :where(*:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(kbd)) { font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+body.esp-on { overflow: hidden; }
+body.esp-on .main-content { z-index: 95; }                                      /* above the sidebar (50), below body-level pop-ups */
+#page-esssettings.active { position: fixed; inset: 0; z-index: 99; display: flex; align-items: center; justify-content: center; padding: 28px; margin: 0; width: auto;
+    background: rgba(15, 23, 42, .45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: espFade .2s ease-out both; transform: none; }
+#page-esssettings > .esp-win { animation: espPop .28s cubic-bezier(.16, 1, .3, 1) both; transform-origin: 50% 40%; }
+#page-esssettings.esp-closing.active { animation: espFadeOut .17s ease-in both; pointer-events: none; }
+#page-esssettings.esp-closing > .esp-win { animation: espPopOut .17s ease-in both; }
+@keyframes espFade { from { background-color: rgba(15, 23, 42, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); } }
+@keyframes espFadeOut { to { background-color: rgba(15, 23, 42, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); } }
+@keyframes espPop { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes espPopOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes espPopFade { from { opacity: 0; } } @keyframes espPopFadeOut { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #page-esssettings > .esp-win { animation-name: espPopFade; } #page-esssettings.esp-closing > .esp-win { animation-name: espPopFadeOut; } }
+
+/* the window */
+#page-esssettings > .esp-win { position: relative; width: min(1440px, 100%); height: min(960px, 100%); margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; box-shadow: 0 30px 60px -18px rgba(15, 23, 42, .45); }
+#page-esssettings .esp-hdr { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 26px 20px 32px; border-bottom: 1px solid #e2e8f0; }
+#page-esssettings .esp-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#page-esssettings .esp-title > i { color: #1a4c7b; font-size: 18px; }
+#page-esssettings .esp-title b { display: block; font-size: 20px; font-weight: 900; color: #1a4c7b; line-height: 1.2; }
+#page-esssettings .esp-title small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: #64748b; }
+#page-esssettings .esp-close { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e2e8f0; background: #ffffff; color: #64748b; display: inline-grid; place-items: center; cursor: pointer; flex: none; }
+#page-esssettings .esp-close:hover { color: #0f172a; border-color: #cbd5e1; }
+
+/* menu | section */
+#page-esssettings .sh-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0; align-items: stretch; }
+#page-esssettings .sh-nav { position: static; overflow: auto; padding: 24px 18px 32px; background: #f7f9fb; border-right: 1px solid #e2e8f0; gap: 4px; display: flex; flex-direction: column; flex-wrap: nowrap; }
+#page-esssettings .sh-main { overflow: auto; min-width: 0; padding: 40px 56px 140px; }
+#page-esssettings .esp-tools { position: sticky; top: -24px; z-index: 3; margin: -24px -18px 12px; padding: 24px 18px 10px; background: inherit; }
+#page-esssettings .esp-search { position: relative; }
+#page-esssettings .esp-search .box { display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 10px 16px; color: #94a3b8; }
+#page-esssettings .esp-search input { flex: 1; border: 0; background: none; outline: none; min-width: 0; font-size: 13px; color: #1e293b; padding: 0; box-shadow: none; }
+#page-esssettings .esp-search kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 5px; padding: 0 5px; color: #64748b; background: #fff; }
+#page-esssettings .esp-results { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, .35); padding: 6px; max-height: 330px; overflow: auto; }
+#page-esssettings .esp-results[hidden] { display: none; }
+#page-esssettings .esp-results button { display: flex; flex-direction: column; gap: 1px; width: 100%; text-align: left; border: 0; background: none; border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 13px; color: #1e293b; }
+#page-esssettings .esp-results button:hover, #page-esssettings .esp-results button.on { background: #eaf1f8; }
+#page-esssettings .esp-results small { color: #64748b; font-size: 11.5px; }
+#page-esssettings .esp-results p { padding: 10px; color: #64748b; font-size: 12.5px; margin: 0; }
+#page-esssettings .esp-group { display: flex; align-items: center; gap: 8px; padding: 22px 12px 8px; font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: #64748b; }
+#page-esssettings .esp-tools + .esp-group { padding-top: 4px; }
+#page-esssettings .esp-n { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #cbd5e1; display: inline-grid; place-items: center; font-size: 10.5px; font-weight: 900; color: #1a4c7b; background: #ffffff; letter-spacing: 0; }
+
+/* the section: crumb, big title, plain description */
+#page-esssettings .sh-main > .sh-pane-head, #page-esssettings .sh-main > #shBody { max-width: 1040px; }
+#page-esssettings .sh-pane-head { border-bottom: 0; padding-bottom: 0; margin-bottom: 34px; }
+#page-esssettings .esp-crumb { font-size: 12.5px; font-weight: 700; color: #64748b; margin-bottom: 10px; }
+#page-esssettings .esp-crumb span { margin: 0 5px; }
+#page-esssettings .sh-pane-title { font-size: 28px; font-weight: 900; color: #1e293b; letter-spacing: -.2px; }
+#page-esssettings .sh-pane-title > i:first-child { display: none; }
+#page-esssettings .sh-pane-desc { font-size: 15px; line-height: 1.6; color: #334155; margin-top: 10px; max-width: 72ch; }
+
+/* the save bar: the T&A pop-up's white bar at the bottom of the window */
+#page-esssettings #shSaveBar { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 6; display: none; align-items: center; gap: 12px; margin: 0;
+    background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 10px 10px 16px; box-shadow: 0 18px 40px -12px rgba(15, 23, 42, .35); max-width: calc(100% - 32px); }
+#page-esssettings #shSaveBar.show { display: flex; }
+#page-esssettings #shSaveBar b { color: #0f172a; white-space: nowrap; }
+#page-esssettings #shSaveBar .fa-circle { color: #1a4c7b; }
+#page-esssettings #shSaveBar .sh-btn:not(.pri) { background: #ffffff; color: #1a4c7b; border-color: rgba(26, 76, 123, .2); }
+
+/* Approval routing (js/workflow_routing.js) inside the window: its first row (Approvers | Stand-in, the two setting chips, Sheet |
+   By approver | Board, Data Tools) has less room than on the T&A screen - it wraps here instead of squeezing the chips to "By d..." */
+#page-esssettings .wr-row.wr-row1 { flex-wrap: wrap; }
+#page-esssettings .wr-row.wr-row1 .wr-mode { flex: none; }
+
+@media (max-width: 900px) {
+    #page-esssettings.active { padding: 10px; }
+    #page-esssettings .sh-layout { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    #page-esssettings .sh-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid #e2e8f0; max-height: 34vh; }
+    #page-esssettings .esp-tools { position: static; margin: 0 0 6px; padding: 0; width: 100%; }
+    #page-esssettings .esp-group { display: none; }
+    #page-esssettings .sh-main { padding: 22px 18px 120px; }
+}
+
+/* dark mode */
+body.dark-mode #page-esssettings > .esp-win { background: rgba(30, 41, 59, .9); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-color: rgba(255, 255, 255, .08); }
+body.dark-mode #page-esssettings .esp-hdr, body.dark-mode #page-esssettings .sh-nav { border-color: rgba(255, 255, 255, .08); }
+body.dark-mode #page-esssettings .sh-nav { background: rgba(0, 0, 0, .2); }
+html:not(.tna-compact) body.dark-mode #page-esssettings .esp-tools { background: #18212f; }
+body.dark-mode #page-esssettings .esp-title b, body.dark-mode #page-esssettings .esp-title > i { color: #93c5fd; }
+body.dark-mode #page-esssettings .esp-title small { color: #94a3b8; }
+body.dark-mode #page-esssettings :is(.esp-close, .esp-search .box, .esp-n) { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .1); color: #cbd5e1; }
+body.dark-mode #page-esssettings .esp-results { background: #1e293b; border-color: rgba(255, 255, 255, .1); }
+body.dark-mode #page-esssettings :is(.esp-search input, .esp-results button) { color: #e2e8f0; }
+body.dark-mode #page-esssettings :is(.esp-results button:hover, .esp-results button.on) { background: rgba(147, 197, 253, .12); }
+body.dark-mode #page-esssettings .esp-group { color: #94a3b8; }
+body.dark-mode #page-esssettings .esp-n { color: #93c5fd; }
+body.dark-mode #page-esssettings .sh-pane-title { color: #f1f5f9; }
+body.dark-mode #page-esssettings .sh-pane-desc { color: #cbd5e1; }
+body.dark-mode #page-esssettings .esp-crumb { color: #94a3b8; }
+body.dark-mode #page-esssettings #shSaveBar { background: #1e293b; color: #e2e8f0; border-color: rgba(255, 255, 255, .12); }
+body.dark-mode #page-esssettings #shSaveBar b { color: #e2e8f0; }
+body.dark-mode #page-esssettings #shSaveBar .sh-btn:not(.pri) { background: transparent; color: #93c5fd; border-color: rgba(147, 197, 253, .3); }

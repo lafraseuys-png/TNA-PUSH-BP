@@ -67,7 +67,7 @@
     <!-- Auto-heal: v2 look (same as the Support desk). Fonts fall back to system fonts if blocked;
          if godmode-theme.css is missing the page keeps the old look. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
-    <link rel="stylesheet" href="/css/globaladmin-theme.css?v=20261124gs3">
+    <link rel="stylesheet" href="/css/globaladmin-theme.css?v=20261202sg2">
     <link rel="stylesheet" href="/css/godmode_licences.css?v=20261124b">
 </head>
 <body class="font-sans flex h-screen overflow-hidden bg-gray-900 gm-v2 theme-galaxy">
@@ -224,6 +224,8 @@
                     <div class="tn-dd-pop"><div class="tn-search"><i class="fas fa-search"></i><input type="text" placeholder="Search resellers" oninput="tnFilterOpts(this)"></div><div class="tn-opts" id="tnResOpts"></div></div></div>
                 <div class="tn-dd" id="tnDdDocs"><button type="button" class="tn-dd-btn" onclick="tnToggleDd('tnDdDocs')"><span class="tn-lab">Documents</span> <b id="tnDocLab">All</b> <i class="fas fa-chevron-down"></i></button>
                     <div class="tn-dd-pop"><div class="tn-search"><i class="fas fa-search"></i><input type="text" placeholder="Search" oninput="tnFilterOpts(this)"></div><div class="tn-opts" id="tnDocOpts"></div></div></div>
+                <div class="tn-dd" id="tnDdGrade"><button type="button" class="tn-dd-btn" onclick="tnToggleDd('tnDdGrade')"><span class="tn-lab">Grade</span> <b id="tnGradeLab">All</b> <i class="fas fa-chevron-down"></i></button>
+                    <div class="tn-dd-pop"><div class="tn-search"><i class="fas fa-search"></i><input type="text" placeholder="Search" oninput="tnFilterOpts(this)"></div><div class="tn-opts" id="tnGradeOpts"></div></div></div>
                 <span class="tn-count" id="tnCount"></span>
                 <span class="tn-sp"></span>
                 <button type="button" class="tn-btn" id="tnPaidBtn" hidden onclick="markSelectedPaid()"><i class="fas fa-check-double"></i> Mark paid <b id="tnPaidN"></b></button>
@@ -682,6 +684,7 @@
                     <button type="button" data-tp="login"><i class="fas fa-key"></i> Login &amp; licence</button>
                     <button type="button" data-tp="contacts"><i class="fas fa-address-book"></i> Key contacts <em class="tp2-dot" id="tpCntContacts"></em></button>
                     <button type="button" data-tp="modules"><i class="fas fa-th-large"></i> Modules <em class="tp2-dot" id="tpCntModules"></em></button>
+                    <button type="button" data-tp="grade"><i class="fas fa-layer-group"></i> System grade <em class="tp2-dot" id="tpCntGrade"></em></button>
                     <button type="button" data-tp="costs"><i class="fas fa-coins"></i> Costs</button>
                     <button type="button" data-tp="docs"><i class="fas fa-file-signature"></i> Documents</button>
                 </nav>
@@ -748,6 +751,17 @@
                                 </div>
                                 <button type="button" onclick="addContactRow(); tpCounts();" class="tp2-addc"><i class="fas fa-plus"></i> Add contact</button>
                             </div>
+                        </div>
+                    </section>
+
+                    <!-- System grade (2026-12-02, Jarod): what the client paid for, for the whole system. Cards drawn by globaladmin.js tpGradeDraw();
+                         the picked grade is kept in #advSystemGrade and saved with the tenant. Empty on the tenant = Enterprise. -->
+                    <section class="tp2-pane hidden" data-tp-pane="grade">
+                        <div class="tp2-sec tp2-wide">
+                            <div class="tp2-sec-h"><b>System grade</b><span>What this client paid for. It applies to the whole system, not one module.</span></div>
+                            <input type="hidden" id="advSystemGrade" value="">
+                            <div class="tp2-grades" id="tpGradeCards"></div>
+                            <p class="tp2-note hidden" id="tpGradeNote"></p>
                         </div>
                     </section>
 
@@ -1005,19 +1019,37 @@
             });
         });
     </script>
-    <script src="globaladmin.js?v=20261124gs2"></script>
-    <script src="godmode_dashboard.js?v=20261111c"></script>
+    <script src="globaladmin.js?v=20261202sg4"></script>
+    <script src="godmode_dashboard.js?v=20261125mbr"></script>
     <script src="godmode_topbar.js?v=20261124a"></script>
     <script src="godmode_settings.js?v=20261124gs2"></script>
-    <script src="godmode_licences.js?v=20261124c"></script>
-    <script src="ad_identity.js?v=20261124gs2"></script>
+    <script src="godmode_licences.js?v=20261125ph2"></script>
+    <script src="ad_identity.js?v=20261126fc"></script>
     <script src="hw_queue.js?v=20261020a"></script>
+    <!-- GA (Global Admin) modules, after the page scripts. AUTO-HEAL: each one checks its own switch and shows nothing while it is OFF. -->
+    <script src="ga_access.js?v=20261125ga"></script>
+    <script src="ga_login_pin.js?v=20261125ga"></script>
+    <script src="ga_master_contract.js?v=20261125ga"></script>
+    <script src="ga_quotes.js?v=20261127p"></script>
+    <script src="ga_sign.js?v=20261125ga"></script>
+    <script src="ga_billing.js?v=20261127p"></script>
+    <script src="ga_standby.js?v=20261125ga"></script>
+    <script src="ga_increase.js?v=20261125ga"></script>
+    <script src="ga_rates.js?v=20261125ga"></script>
+    <script src="ga_pricing.js?v=20261130b"></script>
+    <script src="ga_sso.js?v=20261125ga"></script>
+    <script src="ga_compliance.js?v=20261125ga"></script>
+    <script src="ga_legacy.js?v=20261125ga"></script>
+    <script src="ga_conversion.js?v=20261125ga"></script>
+    <script src="ga_selling.js?v=20261127p"></script>
+    <script src="ga_modules.js?v=20261125ga"></script>
+    <script src="ga_facial.js?v=20261125ga"></script>
     <!-- v2 look: theme, profile, logo, menu groups. AUTO-HEAL: safe to remove. -->
     <script src="globaladmin-ui.js"></script>
     <!-- Guided tours + What's new. AUTO-HEAL: no tour file / old server = nothing auto-starts. -->
-    <script src="tna_tour.js?v=20261123r" data-tour-page="godmode" data-tour-help-position="right-raised"></script>
+    <script src="tna_tour.js?v=20261201mt1" data-tour-page="godmode" data-tour-help-position="right-raised"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="Global Admin" data-help-anchor="#tnaTourHelpBtn"></script>
     <script src="tna_releases.js" data-release-page="godmode"></script>
     <!-- Tenant onboarding wizard. AUTO-HEAL: old server = old Deploy pop-up keeps working. -->
-    <script src="onboarding.js?v=20261111a"></script>
+    <script src="onboarding.js?v=20261202sg3"></script>

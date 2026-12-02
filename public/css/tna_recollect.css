@@ -1,0 +1,418 @@
+/* =====================================================================
+   public/css/tna_recollect.css - B4 CLOCK HEALTH TAB + RE-COLLECT (js/tna_recollect.js) and the TIME LOGS FILTER BAR    2026-11-29
+   Time Logs > "Time logs | Clock health". The Clock health tab: toolbar (Week | Month, < period >, Today, All | Problem clocks,
+   search), the grid (punches per clock per day; drag to pick days), the selection bar (the bulk strip, compact skill rule 13)
+   and the panel under the grid (check -> reason -> collect). Navy only, no !important. Dark = slate. Compact = square, 26px.
+   ===================================================================== */
+
+/* ---------- 1. the Clock health tab ---------- */
+.rcl-health { margin-top: 12px; }
+.rcl-health[hidden] { display: none; }
+.rcl-tool { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px; border-radius: 16px; background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 14px rgba(15, 23, 42, .08); }
+.rcl-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #f1f5f9; }
+.rcl-seg button { height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #475569; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.rcl-seg button:hover { color: #1a4c7b; }
+.rcl-seg button.on { background: #1a4c7b; color: #ffffff; }
+.rcl-seg button b { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 4px; padding: 0 5px; border-radius: 9px; background: #1a4c7b; color: #ffffff; font-size: 10.5px; }
+.rcl-seg button b:empty { display: none; }
+.rcl-seg button.on b { background: #ffffff; color: #1a4c7b; }
+.rcl-nav { display: inline-flex; align-items: center; gap: 2px; height: 40px; padding: 0 4px; border-radius: 10px; background: #f1f5f9; }
+.rcl-nav button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #1a4c7b; cursor: pointer; }
+.rcl-nav button:hover { background: #e2e8f0; }
+.rcl-nav span { min-width: 150px; text-align: center; font-weight: 700; font-size: 13px; color: #0f172a; font-variant-numeric: tabular-nums; }
+.rcl-tb { height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #f1f5f9; color: #1a4c7b; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.rcl-tb:hover { background: #e9eef5; }
+.rcl-q { flex: none; width: 260px; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #f1f5f9; color: #0f172a; font: inherit; font-size: 13px; }
+.rcl-q:focus { outline: none; background: #ffffff; box-shadow: 0 0 0 3px rgba(26, 76, 123, .15); }
+.rcl-sp { flex: 1; }
+.rcl-mut { color: #64748b; }
+.rcl-sm { margin: 0; font-size: 11.5px; }
+.rcl-gridbox { margin-top: 10px; max-height: calc(100vh - 390px); min-height: 180px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; }
+/* the bar + panel open above the grid: the grid gets shorter so all three stay in view */
+.rcl-panel:not([hidden]) ~ .rcl-gridbox { max-height: 240px; }
+.rcl-empty { padding: 28px 16px; text-align: center; color: #64748b; }
+.rcl-t { border-collapse: separate; border-spacing: 3px; min-width: 100%; font-size: 12px; user-select: none; -webkit-user-select: none; }
+.rcl-t thead th { position: sticky; top: 0; z-index: 2; background: #ffffff; padding: 6px 2px 4px; font-weight: 700; color: #1a4c7b; text-align: center; white-space: nowrap; box-shadow: 0 4px 8px -6px rgba(15, 23, 42, .25); }
+.rcl-t thead th b { display: block; font-size: 11px; font-weight: 800; letter-spacing: .3px; }
+.rcl-t thead th span { display: block; font-size: 10.5px; font-weight: 600; color: #64748b; }
+.rcl-t thead th.we span, .rcl-t thead th.we b { color: #94a3b8; }
+.rcl-t thead th.td { box-shadow: inset 0 -2px 0 #1a4c7b, 0 4px 8px -6px rgba(15, 23, 42, .25); }
+.rcl-t th.nm { position: sticky; left: 0; z-index: 3; background: #ffffff; text-align: left; padding: 0 10px 0 8px; width: 220px; min-width: 190px; max-width: 240px; font-weight: 600; color: #0f172a; }
+.rcl-t thead th.nm { z-index: 4; font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #1a4c7b; }
+.rcl-t tbody th.nm .nmw { display: flex; align-items: center; gap: 6px; height: 26px; max-width: 230px; }
+.rcl-t tbody th.nm .nmw span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rcl-t tbody th.nm .nmw em { flex: none; margin-left: auto; font-style: normal; font-size: 10px; font-weight: 800; color: #1a4c7b; background: #eaf1f8; border: 1px solid #c6d6e8; border-radius: 9px; padding: 0 6px; height: 17px; line-height: 15px; }
+.rcl-c { height: 26px; min-width: 52px; border-radius: 5px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; cursor: cell; border: 1px solid transparent; }
+.rcl-t.month .rcl-c { min-width: 30px; font-size: 11px; }
+.rcl-c.ok { background: #eaf1f8; color: #1a4c7b; }
+.rcl-c.zero { background: transparent; color: #64748b; border: 1px dotted #94a3b8; }
+.rcl-c.gap { background: repeating-linear-gradient(135deg, rgba(26, 76, 123, .18) 0 4px, transparent 4px 8px); border: 1px dashed #24609c; color: #0f172a; }
+.rcl-c.fut { background: transparent; border: 1px dashed #e2e8f0; cursor: default; }
+.rcl-c:not(.fut):hover { border-color: #1a4c7b; }
+.rcl-c.sel { outline: 2px solid #1a4c7b; outline-offset: -1px; box-shadow: inset 0 0 0 30px rgba(26, 76, 123, .22); color: #0f172a; }
+.rcl-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; font-size: 11px; color: #64748b; }
+.rcl-key span { display: inline-flex; align-items: center; gap: 6px; }
+.rcl-key i { width: 18px; height: 11px; border-radius: 3px; display: inline-block; }
+.rcl-key .k-ok { background: #eaf1f8; }
+.rcl-key .k-gap { background: repeating-linear-gradient(135deg, rgba(26, 76, 123, .25) 0 3px, transparent 3px 6px); border: 1px dashed #24609c; }
+.rcl-key .k-zero { border: 1px dotted #94a3b8; }
+.rcl-key .k-fut { border: 1px dashed #cbd5e1; }
+.rcl-key .rcl-hint { margin-left: auto; color: #1a4c7b; font-weight: 600; }
+.rcl-key .rcl-hint i { width: auto; height: auto; font-size: 11px; }
+
+/* the selection bar = the bulk strip (compact skill rule 13) */
+.rcl-selbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding: 6px 12px; border: 1px solid #c6d6e8; border-radius: 10px; background: #eaf1f8; }
+.rcl-selbar[hidden] { display: none; }
+.rcl-n { min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; display: inline-grid; place-items: center; border-radius: 11px; background: #1a4c7b; color: #ffffff; font-size: 11px; font-weight: 800; }
+.rcl-sl { font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #1a4c7b; }
+.rcl-what { font-size: 12.5px; font-weight: 600; color: #0f172a; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60ch; }
+.rcl-btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid #c6d6e8; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.rcl-btn:hover { border-color: #1a4c7b; }
+.rcl-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+.rcl-btn.pri:hover { background: #143f68; }
+.rcl-btn:disabled { opacity: .55; cursor: default; }
+
+/* the panel under the grid */
+.rcl-panel { display: grid; gap: 8px; margin-top: 10px; padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; box-shadow: 0 4px 14px rgba(15, 23, 42, .06); }
+.rcl-panel[hidden] { display: none; }
+.rcl-ph { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #1a4c7b; }
+.rcl-x { width: 28px; height: 28px; border: 0; border-radius: 8px; background: #f1f5f9; color: #64748b; cursor: pointer; }
+.rcl-x:hover { background: #e2e8f0; color: #0f172a; }
+.rcl-sum { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; max-width: 560px; }
+.rcl-sum > div { padding: 8px 12px; border-right: 1px solid #eef2f6; }
+.rcl-sum > div:last-child { border-right: 0; }
+.rcl-sum > div.on { background: #eaf1f8; }
+.rcl-sum small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #64748b; }
+.rcl-sum b { font-size: 18px; font-variant-numeric: tabular-nums; color: #0f172a; }
+.rcl-sum > div.on b { color: #1a4c7b; }
+.rcl-res { border: 1px solid #e2e8f0; border-radius: 10px; overflow: auto; max-height: 220px; max-width: 760px; }
+.rcl-rr { display: grid; grid-template-columns: minmax(0, 1fr) 58px 58px 66px; gap: 6px; padding: 6px 12px; border-bottom: 1px solid #eef2f6; font-size: 12.5px; font-variant-numeric: tabular-nums; align-items: center; }
+.rcl-rr:last-child { border-bottom: 0; }
+.rcl-rr.hd { position: sticky; top: 0; background: #f8fafc; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #64748b; }
+.rcl-rr .r { text-align: right; }
+.rcl-rr span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rcl-rr.miss { background: #f5f9fd; }
+.rcl-rr.miss .r:last-child { font-weight: 800; color: #1a4c7b; }
+.rcl-why { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rcl-in { height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #d5dce4; border-radius: 10px; background: #ffffff; color: #0f172a; font: inherit; font-size: 13px; }
+.rcl-why select.rcl-in, .rcl-why .tna-ss-trigger { flex: 0 1 380px; min-width: 240px; }
+.rcl-why input.rcl-in { flex: 1 1 220px; min-width: 180px; }
+.rcl-in:focus { outline: none; border-color: #1a4c7b; box-shadow: 0 0 0 2px rgba(26, 76, 123, .15); }
+.rcl-note { padding: 10px 12px; border-radius: 10px; border: 1px solid #c6d6e8; background: #eaf1f8; font-size: 12.5px; color: #334155; }
+.rcl-err { margin: 0; padding: 8px 10px; border: 1px dashed #1a4c7b; border-radius: 8px; font-size: 12px; font-weight: 600; color: #1a4c7b; }
+.rcl-err[hidden] { display: none; }
+.rcl-done { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid #c6d6e8; background: #eaf1f8; font-size: 12.5px; }
+.rcl-done > div { display: grid; gap: 2px; }
+.rcl-tick { width: 26px; height: 26px; flex: none; border-radius: 50%; background: #1a4c7b; color: #ffffff; display: grid; place-items: center; font-size: 12px; }
+
+/* ---------- dark ---------- */
+:is(html.dark-mode, body.dark-mode) :is(.rcl-tool, .rcl-gridbox, .rcl-panel) { background: #1a212c; border-color: rgba(255, 255, 255, .09); box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .35); }
+:is(html.dark-mode, body.dark-mode) :is(.rcl-seg, .rcl-nav, .rcl-tb, .rcl-q, .rcl-x) { background: rgba(15, 23, 42, .55); color: #cbd5e1; }
+:is(html.dark-mode, body.dark-mode) .rcl-seg button { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .rcl-seg button.on { background: #1a4c7b; color: #ffffff; }
+:is(html.dark-mode, body.dark-mode) :is(.rcl-nav button, .rcl-tb) { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-nav span { color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) .rcl-q { color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) :is(.rcl-t thead th, .rcl-t th.nm) { background: #1a212c; color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) .rcl-t thead th { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-t thead th span { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .rcl-t tbody th.nm .nmw em { background: rgba(147, 197, 253, .1); border-color: rgba(147, 197, 253, .25); color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-key .k-ok { background: rgba(147, 197, 253, .1); }
+:is(html.dark-mode, body.dark-mode) .rcl-c.ok { background: rgba(147, 197, 253, .1); color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-c.zero { color: #94a3b8; border-color: #64748b; }
+:is(html.dark-mode, body.dark-mode) .rcl-c.gap { background: repeating-linear-gradient(135deg, rgba(147, 197, 253, .2) 0 4px, transparent 4px 8px); border-color: #93c5fd; color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) .rcl-c.fut { border-color: rgba(255, 255, 255, .1); }
+:is(html.dark-mode, body.dark-mode) .rcl-c.sel { outline-color: #93c5fd; box-shadow: inset 0 0 0 30px rgba(147, 197, 253, .25); color: #ffffff; }
+:is(html.dark-mode, body.dark-mode) :is(.rcl-key, .rcl-mut, .rcl-sum small, .rcl-rr.hd) { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .rcl-key .rcl-hint, :is(html.dark-mode, body.dark-mode) .rcl-ph { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) :is(.rcl-selbar, .rcl-note, .rcl-done) { background: rgba(147, 197, 253, .08); border-color: rgba(147, 197, 253, .25); color: #cbd5e1; }
+:is(html.dark-mode, body.dark-mode) .rcl-sl { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-what, :is(html.dark-mode, body.dark-mode) .rcl-sum b { color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) .rcl-btn { background: #20262f; border-color: rgba(255, 255, 255, .12); color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+:is(html.dark-mode, body.dark-mode) :is(.rcl-sum, .rcl-res) { border-color: rgba(255, 255, 255, .09); }
+:is(html.dark-mode, body.dark-mode) :is(.rcl-sum > div, .rcl-rr) { border-color: rgba(255, 255, 255, .06); }
+:is(html.dark-mode, body.dark-mode) :is(.rcl-sum > div.on, .rcl-rr.miss) { background: rgba(147, 197, 253, .08); }
+:is(html.dark-mode, body.dark-mode) :is(.rcl-sum > div.on b, .rcl-rr.miss .r:last-child) { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-rr.hd { background: #20262f; }
+:is(html.dark-mode, body.dark-mode) .rcl-in { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); color: #e2e8f0; color-scheme: dark; }
+:is(html.dark-mode, body.dark-mode) .rcl-err { color: #93c5fd; border-color: #93c5fd; }
+
+/* ---------- compact (tna-compact-mode skill: the filter strip, square, 26px, the bulk strip) ---------- */
+html.tna-compact .rcl-health { margin-top: 0; }
+html.tna-compact .rcl-tool { padding: 6px 14px; gap: 6px; border-radius: 0; box-shadow: none; border-bottom: 1px solid #e2e8f0; flex-wrap: nowrap; overflow-x: auto; }
+html.tna-compact :is(.rcl-seg, .rcl-seg button, .rcl-nav, .rcl-nav button, .rcl-tb, .rcl-q, .rcl-gridbox, .rcl-c, .rcl-key i, .rcl-btn, .rcl-panel, .rcl-sum, .rcl-res, .rcl-in, .rcl-note, .rcl-err, .rcl-done, .rcl-x) { border-radius: 0; }
+html.tna-compact .rcl-seg { padding: 0; gap: 0; height: 26px; }
+html.tna-compact .rcl-seg button { height: 26px; padding: 0 10px; font-size: 12px; }
+html.tna-compact :is(.rcl-nav, .rcl-tb, .rcl-q) { height: 26px; font-size: 12px; }
+html.tna-compact .rcl-q { width: 190px; }
+html.tna-compact .rcl-nav button { width: 22px; height: 22px; }
+html.tna-compact .rcl-nav span { min-width: 130px; font-size: 12px; }
+html.tna-compact .rcl-gridbox { margin-top: 0; border-left: 0; border-right: 0; max-height: calc(100vh - 262px); }
+html.tna-compact .rcl-t { border-spacing: 2px; }
+html.tna-compact .rcl-c { height: 22px; font-size: 11px; }
+html.tna-compact .rcl-t tbody th.nm .nmw { height: 22px; font-size: 12px; }
+html.tna-compact .rcl-key { margin: 0; padding: 5px 14px; border-bottom: 1px solid #eef2f6; }
+html.tna-compact .rcl-selbar { margin: 0; padding: 4px 14px; border: 0; border-bottom: 1px solid #c6d6e8; border-radius: 0; }
+html.tna-compact :is(.rcl-btn, .rcl-in) { height: 26px; font-size: 12px; }
+html.tna-compact .rcl-btn { padding: 0 10px; gap: 6px; }
+html.tna-compact .rcl-panel { margin: 0; padding: 10px 14px; border-left: 0; border-right: 0; box-shadow: none; }
+html.tna-compact .rcl-rr { padding: 4px 10px; font-size: 12px; }
+html.tna-compact .rcl-sum b { font-size: 15px; }
+html.tna-compact.dark-mode :is(.rcl-tool, .rcl-key, .rcl-selbar), html.tna-compact body.dark-mode :is(.rcl-tool, .rcl-key, .rcl-selbar) { border-color: rgba(255, 255, 255, .08); }
+@media (max-width: 760px) { .rcl-key .rcl-hint { margin-left: 0; } .rcl-t th.nm { min-width: 140px; } .rcl-nav span { min-width: 120px; } }
+
+/* ---------- 3. Time Logs filter bar to the skill (#tlFilterRow, js/tna_logs_bar.js) ----------
+   Lesson 3 card (css/tna_filter_bar.css .tna-fbar): search first, the date range picker, the department multi-picker, then the
+   screen's own Refresh + Export buttons - all flat inside the card. Compact: the filter strip (26px boxes, square). */
+.tl-fbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.tl-fbar[hidden] { display: none; }
+.tl-fbar .tl-search { flex: none; width: 260px; height: 42px; padding: 0 12px; border-radius: 10px; font-size: 13px; }
+.tl-fbar .tl-range { flex: none; }
+.tl-fbar .tl-dept { width: 220px; height: 42px; border-radius: 10px; font-size: 13px; }
+.tl-fbar .tl-sp { flex: 1 1 0; }
+.tl-btn { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 14px; border: 0; border-radius: 10px; background: #f1f5f9; color: #1a4c7b; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.tl-btn:hover { background: #e9eef5; }
+.tl-btn.pri { background: #1a4c7b; color: #ffffff; }
+.tl-btn.pri:hover { background: #143f68; }
+:is(html.dark-mode, body.dark-mode) .tl-btn { background: rgba(15, 23, 42, .55); color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .tl-btn.pri { background: #1a4c7b; color: #ffffff; }
+html.tna-compact .tl-fbar { margin: 0; gap: 6px; flex-wrap: nowrap; }
+html.tna-compact .tl-fbar :is(.tl-search, .tl-dept, .tl-btn) { height: 26px; border-radius: 0; font-size: 12px; }
+html.tna-compact .tl-fbar .tl-search { width: 190px; }   /* = Team View's search (the compact yardstick) */
+html.tna-compact .tl-btn { padding: 0 10px; gap: 6px; }
+#tlListWrap[hidden] { display: none; }
+@media (max-width: 760px) { .tl-fbar :is(.tl-dept, .tl-search) { width: 100%; } .tl-fbar .tl-sp { display: none; } .rcl-q { width: 100%; } }
+
+/* the bar is always there (the grid never moves); idle = nothing picked yet */
+.rcl-selbar.idle { background: #f8fafc; border-color: #e2e8f0; }
+.rcl-selbar.idle .rcl-n { background: #cbd5e1; }
+:is(html.dark-mode, body.dark-mode) .rcl-selbar.idle { background: rgba(255, 255, 255, .03); border-color: rgba(255, 255, 255, .08); }
+/* the missing punches list in the panel */
+.rcl-mlist summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: #1a4c7b; padding: 2px 0 6px; }
+.rcl-mr { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) 60px 70px; gap: 6px; padding: 5px 12px; border-bottom: 1px solid #eef2f6; font-size: 12px; font-variant-numeric: tabular-nums; align-items: center; }
+.rcl-mr:last-child { border-bottom: 0; }
+.rcl-mr.hd { position: sticky; top: 0; background: #f8fafc; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #64748b; }
+.rcl-mr .r { text-align: right; }
+.rcl-mr > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(html.dark-mode, body.dark-mode) .rcl-mlist summary { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-mr { border-color: rgba(255, 255, 255, .06); }
+:is(html.dark-mode, body.dark-mode) .rcl-mr.hd { background: #20262f; color: #94a3b8; }
+html.tna-compact .rcl-mr { padding: 4px 10px; }
+
+/* Problem clocks on: the normal days grey out, only the gaps and the empty days stand out (Jarod 29 Nov) */
+.rcl-t.probs .rcl-c.ok { background: #f1f5f9; color: #b6c2d1; }
+.rcl-t.probs .rcl-c.fut { opacity: .5; }
+.rcl-t.probs .rcl-c.ok.sel { color: #0f172a; }
+:is(html.dark-mode, body.dark-mode) .rcl-t.probs .rcl-c.ok { background: rgba(255, 255, 255, .03); color: #475569; }
+
+/* ---------- 4. the result panel, compact layout (Jarod 29 Nov: "it needs to be compact") ----------
+   One slim header line (title, the three numbers as a summary strip - compact skill rule 7 -, reason, note, Collect, x), then the
+   per-day table and the missing punches side by side, full width, each scrolling inside. */
+.rcl-panel { gap: 6px; padding: 8px 12px 10px; }
+.rcl-ph { flex-wrap: wrap; gap: 8px; min-height: 36px; }
+.rcl-pt { font-size: 13px; color: #1a4c7b; white-space: nowrap; }
+.rcl-stats { display: inline-flex; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; }
+.rcl-stats > span { display: grid; padding: 3px 12px; border-right: 1px solid #eef2f6; line-height: 1.15; min-width: 76px; }
+.rcl-stats > span:last-child { border-right: 0; }
+.rcl-stats > span.on { background: #eaf1f8; }
+.rcl-stats small { font-size: 9.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #64748b; }
+.rcl-stats b { font-size: 14px; color: #0f172a; font-variant-numeric: tabular-nums; }
+.rcl-stats > span.on b { color: #1a4c7b; }
+.rcl-ph .rcl-in { height: 32px; }
+.rcl-ph .rcl-reason, .rcl-ph .tna-ss-trigger { width: 300px; flex: none; }
+.rcl-ph .rcl-notein { width: 200px; flex: none; }
+.rcl-cols { display: grid; grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr); gap: 8px; align-items: start; }
+.rcl-cols > .rcl-col:only-child { grid-column: 1 / -1; }
+.rcl-col .rcl-res { max-width: none; max-height: 190px; }
+.rcl-rr, .rcl-mr { padding: 4px 10px; font-size: 12px; }
+:is(html.dark-mode, body.dark-mode) .rcl-pt { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-stats { border-color: rgba(255, 255, 255, .09); }
+:is(html.dark-mode, body.dark-mode) .rcl-stats > span { border-color: rgba(255, 255, 255, .06); }
+:is(html.dark-mode, body.dark-mode) .rcl-stats > span.on { background: rgba(147, 197, 253, .08); }
+:is(html.dark-mode, body.dark-mode) .rcl-stats small { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .rcl-stats b { color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) .rcl-stats > span.on b { color: #93c5fd; }
+html.tna-compact .rcl-panel { padding: 6px 14px 8px; gap: 5px; }
+html.tna-compact .rcl-ph { min-height: 28px; gap: 6px; }
+html.tna-compact .rcl-stats { border-radius: 0; }
+html.tna-compact .rcl-stats > span { padding: 1px 10px; min-width: 70px; }
+html.tna-compact .rcl-stats b { font-size: 12.5px; }
+html.tna-compact .rcl-ph .rcl-in { height: 26px; }
+html.tna-compact .rcl-ph .rcl-reason, html.tna-compact .rcl-ph .tna-ss-trigger { width: 260px; height: 26px; border-radius: 0; }
+html.tna-compact .rcl-ph .rcl-notein { width: 180px; }
+html.tna-compact .rcl-col .rcl-res { max-height: 160px; }
+html.tna-compact :is(.rcl-rr, .rcl-mr) { padding: 3px 10px; font-size: 11.5px; }
+html.tna-compact :is(.rcl-rr.hd, .rcl-mr.hd) { font-size: 9.5px; color: #1a4c7b; }
+html.tna-compact .rcl-panel:not([hidden]) ~ .rcl-gridbox { max-height: 220px; }
+@media (max-width: 900px) { .rcl-cols { grid-template-columns: 1fr; } .rcl-ph .rcl-reason, .rcl-ph .tna-ss-trigger, .rcl-ph .rcl-notein { width: 100%; } }
+
+/* clock-ins with no clock-out: half filled (in, but no out) with a solid navy edge (Jarod 29 Nov: "a different look") */
+.rcl-c.noout { background: linear-gradient(135deg, #c9dbee 0 50%, #ffffff 50% 100%); border: 1px solid #1a4c7b; color: #0f172a; }
+.rcl-key .k-noout { background: linear-gradient(135deg, #c9dbee 0 50%, #ffffff 50% 100%); border: 1px solid #1a4c7b; }
+.rcl-t.probs .rcl-c.noout { opacity: 1; }
+:is(html.dark-mode, body.dark-mode) .rcl-c.noout, :is(html.dark-mode, body.dark-mode) .rcl-key .k-noout { background: linear-gradient(135deg, rgba(147, 197, 253, .35) 0 50%, transparent 50% 100%); border-color: #93c5fd; color: #e2e8f0; }
+
+/* ---------- 5. the Re-collect pop-up (#rclPop) - Jarod 29 Nov: "having a popup would be much better" ----------
+   Movable by its heading (tna_popup_drag.js data-drag-box / data-drag-handle). Normal = the Break pop-up's window; compact = the
+   shift-sheet pop-up look (grey window, white bars, square, navy - compact skill rule 14). */
+.rcl-ov { position: fixed; inset: 0; z-index: 10060; display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; background: rgba(15, 23, 42, .45); }
+.rcl-ov[hidden] { display: none; }
+.rcl-pbox { width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto 0; display: flex; flex-direction: column; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 30px 70px rgba(15, 23, 42, .22); }
+.rcl-phd { display: flex; align-items: center; gap: 10px; padding: 14px 18px 12px; border-bottom: 1px solid #f1f5f9; cursor: move; user-select: none; touch-action: none; }
+.rcl-phd h3 { margin: 0; font-size: 15px; font-weight: 800; color: #1a4c7b; white-space: nowrap; }
+.rcl-phd h3 i { margin-right: 8px; font-size: 13px; }
+.rcl-psub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: #475569; }
+.rcl-phd .rcl-x { margin-left: auto; flex: none; width: 32px; height: 32px; }
+.rcl-pbd { padding: 12px 18px; display: grid; gap: 8px; overflow-y: auto; min-height: 0; }
+.rcl-pbd .rcl-lbl { display: block; margin: 4px 0 0; font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #64748b; }
+.rcl-pbd .rcl-stats { justify-self: start; }
+.rcl-pbd .rcl-res { max-width: none; max-height: 180px; }
+.rcl-pbd .rcl-mres { max-height: 220px; }
+.rcl-pft { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 18px 14px; border-top: 1px solid #f1f5f9; }
+.rcl-pft .rcl-reason, .rcl-pft .tna-ss-trigger { width: 300px; flex: none; }
+.rcl-pft .rcl-notein { width: 220px; flex: none; }
+.rcl-pft .rcl-btn { height: 36px; }
+:is(html.dark-mode, body.dark-mode) .rcl-pbox { background: #1a212c; color: #e2e8f0; border-color: rgba(255, 255, 255, .09); box-shadow: 0 30px 70px rgba(0, 0, 0, .5); color-scheme: dark; }
+:is(html.dark-mode, body.dark-mode) :is(.rcl-phd, .rcl-pft) { border-color: rgba(255, 255, 255, .08); }
+:is(html.dark-mode, body.dark-mode) .rcl-phd h3 { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-psub, :is(html.dark-mode, body.dark-mode) .rcl-pbd .rcl-lbl { color: #94a3b8; }
+html.tna-compact .rcl-pbox { border-radius: 0; background: #f4f5f7; }
+html.tna-compact :is(.rcl-phd, .rcl-pft) { background: #ffffff; padding-top: 10px; padding-bottom: 10px; }
+html.tna-compact .rcl-phd h3 { font-size: 14px; }
+html.tna-compact .rcl-phd .rcl-x { width: 26px; height: 26px; }
+html.tna-compact .rcl-pbd { padding: 10px 16px; gap: 6px; }
+html.tna-compact .rcl-pft .rcl-btn, html.tna-compact .rcl-pft .rcl-in, html.tna-compact .rcl-pft .tna-ss-trigger { height: 26px; border-radius: 0; }
+html.tna-compact .rcl-pft .rcl-reason, html.tna-compact .rcl-pft .tna-ss-trigger { width: 260px; }
+html.tna-compact .rcl-pft .rcl-notein { width: 190px; }
+html.tna-compact.dark-mode .rcl-pbox, html.tna-compact body.dark-mode .rcl-pbox { background: #1a212c; }
+html.tna-compact.dark-mode :is(.rcl-phd, .rcl-pft), html.tna-compact body.dark-mode :is(.rcl-phd, .rcl-pft) { background: #20262f; }
+@media (max-width: 700px) { .rcl-pft :is(.rcl-reason, .tna-ss-trigger, .rcl-notein) { width: 100%; } }
+html.tna-compact.dark-mode :is(.rcl-rr.hd, .rcl-mr.hd), html.tna-compact body.dark-mode :is(.rcl-rr.hd, .rcl-mr.hd) { color: #93c5fd; }
+
+/* ---------- 6. COLOUR CODES instead of stripes (Jarod 29 Nov: "grade them by color codes instead of stripes and lines - red for no
+   clocks, orange for partial, the navy blue we have is for all of them"). The one place on the T&A screens where red / orange are used,
+   on purpose: navy = all received, orange = partial (clock-ins, no clock-out), red = no clocks (people at work, nothing came in),
+   grey = nothing came in and nobody was expected. Selection stays the navy outline. ---------- */
+.rcl-c.gap { background: #fde2e2; border: 1px solid #ef4444; color: #b91c1c; }
+.rcl-c.noout { background: #ffedd5; border: 1px solid #f59e0b; color: #b45309; }
+.rcl-c.zero { background: #f1f5f9; border: 1px solid #e2e8f0; color: #94a3b8; }
+.rcl-key .k-gap { background: #fde2e2; border: 1px solid #ef4444; }
+.rcl-key .k-noout { background: #ffedd5; border: 1px solid #f59e0b; }
+.rcl-key .k-zero { background: #f1f5f9; border: 1px solid #e2e8f0; }
+.rcl-t tbody th.nm .nmw em.e-gap { background: #fde2e2; border-color: #fca5a5; color: #b91c1c; }
+.rcl-t tbody th.nm .nmw em.e-noout { background: #ffedd5; border-color: #fdba74; color: #b45309; }
+.rcl-t tbody th.nm .nmw em.e-zero { background: #f1f5f9; border-color: #e2e8f0; color: #64748b; }
+.rcl-c.gap.sel, .rcl-c.noout.sel { box-shadow: inset 0 0 0 30px rgba(26, 76, 123, .12); }
+:is(html.dark-mode, body.dark-mode) .rcl-c.gap, :is(html.dark-mode, body.dark-mode) .rcl-key .k-gap { background: rgba(239, 68, 68, .18); border-color: #f87171; color: #fca5a5; }
+:is(html.dark-mode, body.dark-mode) .rcl-c.noout, :is(html.dark-mode, body.dark-mode) .rcl-key .k-noout { background: rgba(245, 158, 11, .18); border-color: #fbbf24; color: #fcd34d; }
+:is(html.dark-mode, body.dark-mode) .rcl-c.zero, :is(html.dark-mode, body.dark-mode) .rcl-key .k-zero { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .08); color: #64748b; }
+:is(html.dark-mode, body.dark-mode) .rcl-t tbody th.nm .nmw em.e-gap { background: rgba(239, 68, 68, .18); border-color: rgba(248, 113, 113, .5); color: #fca5a5; }
+:is(html.dark-mode, body.dark-mode) .rcl-t tbody th.nm .nmw em.e-noout { background: rgba(245, 158, 11, .18); border-color: rgba(251, 191, 36, .5); color: #fcd34d; }
+:is(html.dark-mode, body.dark-mode) .rcl-t tbody th.nm .nmw em.e-zero { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); color: #94a3b8; }
+/* the "Devices" link to Company Settings > Hardware (online / offline clocks) - Jarod 29 Nov */
+.rcl-dev { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; line-height: 40px; }
+html.tna-compact .rcl-dev { line-height: 26px; padding: 0 10px; }
+/* hovering a row outlines its cells only - the colours stay (Jarod 29 Nov) */
+.rcl-t tbody tr:hover > td.rcl-c:not(.fut) { border-color: #1a4c7b; }
+:is(html.dark-mode, body.dark-mode) .rcl-t tbody tr:hover > td.rcl-c:not(.fut) { border-color: #93c5fd; }
+/* the Device status link looks like a link button that takes you somewhere (Jarod 29 Nov): white, navy border + text, an
+   "opens in a new tab" arrow; hover fills navy */
+.rcl-tb.rcl-dev { background: #ffffff; border: 1px solid #1a4c7b; color: #1a4c7b; }
+.rcl-tb.rcl-dev:hover, .rcl-tb.rcl-dev:focus-visible { background: #1a4c7b; color: #ffffff; outline: none; }
+.rcl-dev .rcl-ext { font-size: 10px; opacity: .8; }
+:is(html.dark-mode, body.dark-mode) .rcl-tb.rcl-dev { background: transparent; border-color: #93c5fd; color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-tb.rcl-dev:hover { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+
+/* the clock column (Jarod 29 Nov: "so plain"): a dot in the clock's worst colour this period, a clock icon, the name and - when the
+   name does not say it - the department that uses it (grey), all on one line (compact skill rule 6) */
+.rcl-t tbody th.nm .nmw { gap: 7px; max-width: 260px; }
+.rcl-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #1a4c7b; box-shadow: 0 0 0 2px rgba(26, 76, 123, .15); }
+.rcl-dot.gap { background: #ef4444; box-shadow: 0 0 0 2px rgba(239, 68, 68, .2); }
+.rcl-dot.noout { background: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, .22); }
+.rcl-dot.zero { background: #cbd5e1; box-shadow: none; }
+.rcl-ci { flex: none; font-size: 11px; color: #94a3b8; }
+.rcl-cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: #0f172a; }
+.rcl-cd { flex: none; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 600; color: #64748b; }
+.rcl-cd::before { content: '· '; color: #cbd5e1; }
+.rcl-t tbody tr:hover th.nm .rcl-cn { color: #1a4c7b; }
+.rcl-t th.nm { width: 260px; max-width: 280px; }
+:is(html.dark-mode, body.dark-mode) .rcl-cn { color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) .rcl-cd, :is(html.dark-mode, body.dark-mode) .rcl-ci { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .rcl-dot.ok { background: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-t tbody tr:hover th.nm .rcl-cn { color: #93c5fd; }
+html.tna-compact .rcl-cn { font-size: 12px; }
+/* offline device marker next to the name (Jarod 29 Nov: offline devices flagged red / orange) */
+.rcl-off { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 9px; background: #fde2e2; color: #b91c1c; font-size: 10px; font-weight: 800; }
+.rcl-off i { font-size: 9px; }
+:is(html.dark-mode, body.dark-mode) .rcl-off { background: rgba(239, 68, 68, .18); color: #fca5a5; }
+html.tna-compact .rcl-off { border-radius: 0; }
+/* row hover: a navy outline (an outline is never cut by the next row) instead of a border colour */
+.rcl-t tbody tr:hover > td.rcl-c:not(.fut) { border-color: inherit; }
+.rcl-t tbody tr:hover > td.rcl-c:not(.fut):not(.sel) { outline: 1px solid #1a4c7b; outline-offset: -1px; }
+:is(html.dark-mode, body.dark-mode) .rcl-t tbody tr:hover > td.rcl-c:not(.fut):not(.sel) { outline-color: #93c5fd; }
+
+/* ---------- 7. NAVY SHADES ONLY (Jarod 29 Nov, ticked: replaces the red / orange of section 6) - one colour, stronger the worse:
+   all in = pale navy wash, partial = white with a 2px navy edge + bold navy, no clocks = solid navy with white text, nothing expected
+   = pale grey. ---------- */
+.rcl-c.gap { background: #1a4c7b; border: 1px solid #1a4c7b; color: #ffffff; }
+.rcl-c.noout { background: #ffffff; border: 1px solid #1a4c7b; box-shadow: inset 0 0 0 1px #1a4c7b; color: #1a4c7b; font-weight: 800; }
+.rcl-key .k-gap { background: #1a4c7b; border: 1px solid #1a4c7b; }
+.rcl-key .k-noout { background: #ffffff; border: 2px solid #1a4c7b; }
+.rcl-dot.gap { background: #1a4c7b; box-shadow: 0 0 0 2px rgba(26, 76, 123, .25); }
+.rcl-dot.noout { background: #ffffff; box-shadow: inset 0 0 0 2px #1a4c7b; }
+.rcl-dot.ok { background: #a9c1db; box-shadow: none; }
+.rcl-off { background: #1a4c7b; color: #ffffff; }
+.rcl-c.gap.sel, .rcl-c.noout.sel { outline: 2px solid #0f172a; outline-offset: 1px; box-shadow: inset 0 0 0 30px rgba(15, 23, 42, .18); }
+.rcl-c.noout.sel { color: #0f172a; }
+.rcl-t tbody tr:hover > td.rcl-c.gap:not(.sel) { outline-offset: 1px; }
+.rcl-t.probs .rcl-c.gap, .rcl-t.probs .rcl-c.noout { opacity: 1; }
+:is(html.dark-mode, body.dark-mode) .rcl-c.gap, :is(html.dark-mode, body.dark-mode) .rcl-key .k-gap { background: #93c5fd; border-color: #93c5fd; color: #0f172a; }
+:is(html.dark-mode, body.dark-mode) .rcl-c.noout { background: transparent; border-color: #93c5fd; box-shadow: inset 0 0 0 1px #93c5fd; color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-key .k-noout { background: transparent; border-color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-dot.gap { background: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-dot.noout { background: transparent; box-shadow: inset 0 0 0 2px #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-dot.ok { background: #3b5b7d; }
+:is(html.dark-mode, body.dark-mode) .rcl-off { background: #93c5fd; color: #0f172a; }
+
+/* the selection bar over the toolbar (Gmail-style): shown only while days are picked, same place + height, nothing moves */
+.rcl-top { position: relative; }
+.rcl-top > .rcl-selbar { position: absolute; inset: 0; margin: 0; z-index: 5; border-radius: 16px; padding: 0 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 14px rgba(15, 23, 42, .08); }
+html.tna-compact .rcl-top > .rcl-selbar { border-radius: 0; box-shadow: none; padding: 0 14px; }
+/* the bar over the toolbar must be solid - a see-through dark tint let the toolbar show through it (Jarod 29 Nov) */
+.rcl-top > .rcl-selbar { background: #eaf1f8; }
+:is(html.dark-mode, body.dark-mode) .rcl-top > .rcl-selbar { background: #1c2838; border-color: rgba(147, 197, 253, .25); }
+/* the heading's shadow fell over the first row's top edge (Jarod 29 Nov: "hiding a pinch behind the column header"): a tighter
+   shadow that stays inside the gap between the heading and the first row, and a little more room between rows */
+.rcl-t { border-spacing: 3px 4px; }
+.rcl-t thead th { box-shadow: 0 3px 3px -3px rgba(15, 23, 42, .35); }
+.rcl-t thead th.td { box-shadow: inset 0 -2px 0 #1a4c7b, 0 3px 3px -3px rgba(15, 23, 42, .35); }
+html.tna-compact .rcl-t { border-spacing: 2px 4px; }
+:is(html.dark-mode, body.dark-mode) .rcl-t thead th { box-shadow: 0 3px 3px -3px rgba(0, 0, 0, .6); }
+:is(html.dark-mode, body.dark-mode) .rcl-t thead th.td { box-shadow: inset 0 -2px 0 #93c5fd, 0 3px 3px -3px rgba(0, 0, 0, .6); }
+
+/* the pop-up can be expanded (button next to x) and resized from its bottom-right corner (Jarod 29 Nov) */
+.rcl-phb { margin-left: auto; display: inline-flex; gap: 6px; flex: none; }
+.rcl-phd .rcl-phb .rcl-x { margin-left: 0; }
+.rcl-pbox { resize: both; overflow: hidden; min-width: 520px; min-height: 320px; }
+.rcl-pbox .rcl-pbd { flex: 1 1 auto; }
+.rcl-pbox.big { width: min(1500px, calc(100vw - 32px)); height: calc(100vh - 32px); max-height: none; }
+.rcl-pbox.big .rcl-pbd .rcl-res { max-height: 32vh; }
+.rcl-pbox.big .rcl-pbd .rcl-mres { max-height: 44vh; }
+@media (max-width: 700px) { .rcl-pbox { resize: none; min-width: 0; } }
+.rcl-pbox .rcl-pbd { align-content: start; }   /* a taller window keeps the sections packed at the top (no stretched gaps) */
+
+/* 8. OFFLINE CLOCK IN THE CHECK POP-UP (2026-11-29, Jarod: "it should tell you that device is still offline and no missing punches
+   can be seen - only for the days ... it was offline"): a note at the top + an "Offline" pill on those days. Navy only. */
+.rcl-offn { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; border: 1px dashed #1a4c7b; background: #ffffff; font-size: 12.5px; color: #0f172a; }
+.rcl-offn > i { color: #1a4c7b; font-size: 15px; margin-top: 1px; }
+.rcl-offn .rcl-mut { display: block; margin-top: 2px; }
+.rcl-offn b + .rcl-mut { display: inline; }
+.rcl-rr.off { color: #64748b; }
+.rcl-offp { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 9px; border: 1px solid #94a3b8; background: #f1f5f9; color: #475569; font-size: 10.5px; font-weight: 700; }
+:is(html.dark-mode, body.dark-mode) .rcl-offn { background: transparent; border-color: #93c5fd; color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) .rcl-offn > i { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .rcl-rr.off { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .rcl-offp { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .15); color: #cbd5e1; }
+html.tna-compact :is(.rcl-offn, .rcl-offp) { border-radius: 0; }
+html.tna-compact .rcl-offn { padding: 6px 10px; font-size: 12px; }

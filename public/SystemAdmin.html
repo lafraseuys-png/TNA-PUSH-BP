@@ -67,7 +67,7 @@
     <!-- Auto-heal: v2 look (same as the Support desk). Fonts fall back to system fonts if blocked;
          if godmode-theme.css is missing the page keeps the old look. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
-    <link rel="stylesheet" href="/css/globaladmin-theme.css?v=20261124gs3">
+    <link rel="stylesheet" href="/css/globaladmin-theme.css?v=20261202sg2">
     <link rel="stylesheet" href="/css/godmode_licences.css?v=20261124b">
 </head>
 <body class="font-sans flex h-screen overflow-hidden bg-gray-900 gm-v2 theme-galaxy" data-sysadmin="1">
@@ -235,6 +235,8 @@
                     <div class="tn-dd-pop"><div class="tn-search"><i class="fas fa-search"></i><input type="text" placeholder="Search resellers" oninput="tnFilterOpts(this)"></div><div class="tn-opts" id="tnResOpts"></div></div></div>
                 <div class="tn-dd" id="tnDdDocs"><button type="button" class="tn-dd-btn" onclick="tnToggleDd('tnDdDocs')"><span class="tn-lab">Documents</span> <b id="tnDocLab">All</b> <i class="fas fa-chevron-down"></i></button>
                     <div class="tn-dd-pop"><div class="tn-search"><i class="fas fa-search"></i><input type="text" placeholder="Search" oninput="tnFilterOpts(this)"></div><div class="tn-opts" id="tnDocOpts"></div></div></div>
+                <div class="tn-dd" id="tnDdGrade"><button type="button" class="tn-dd-btn" onclick="tnToggleDd('tnDdGrade')"><span class="tn-lab">Grade</span> <b id="tnGradeLab">All</b> <i class="fas fa-chevron-down"></i></button>
+                    <div class="tn-dd-pop"><div class="tn-search"><i class="fas fa-search"></i><input type="text" placeholder="Search" oninput="tnFilterOpts(this)"></div><div class="tn-opts" id="tnGradeOpts"></div></div></div>
                 <span class="tn-count" id="tnCount"></span>
                 <span class="tn-sp"></span>
                 <button type="button" class="tn-btn" id="tnPaidBtn" hidden onclick="markSelectedPaid()"><i class="fas fa-check-double"></i> Mark paid <b id="tnPaidN"></b></button>
@@ -612,13 +614,6 @@
                     </table>
                 </div>
 
-                <!-- NEW: Manual Master Report Trigger -->
-                <div class="mt-8 pt-6 border-t border-red-900/50">
-                    <h3 class="text-lg font-bold text-gray-300 mb-2"><i class="fas fa-paper-plane text-emerald-400 mr-2"></i>Master Billing Report</h3>
-                    <p class="text-xs text-gray-400 mb-4">Instantly compile and email the full tenant billing summary to the notification emails listed above.</p>
-                    <button type="button" onclick="triggerMasterBillingReport(this)" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2 rounded transition shadow"><i class="fas fa-envelope mr-2"></i> Send Master Report Now</button>
-                </div>
-
                 <div class="mt-8 pt-6 border-t border-red-900/50">
                     <h3 class="text-lg font-bold text-gray-300 mb-2"><i class="fas fa-users-cog text-pink-400 mr-2"></i>System Users</h3>
                    <p class="text-xs text-gray-400 mb-4">Global Admin users and what each may do.  <b>System Settings</b>: opens System Admin at login and can change live tenants (no access code). <b>Deploy Tenants</b>: sees the Deploy button on quotes. Changes to what a user sees apply at their next login.</p>
@@ -952,7 +947,7 @@
                         <h4 class="text-sm font-bold text-gray-300"><i class="fas fa-magic mr-2 text-amber-400"></i>Demo activity (HR &amp; ESS dummy data)</h4>
                         <span id="demoActBadge" class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded border text-gray-400 border-gray-600 bg-gray-900">OFF</span>
                     </div>
-                    <p class="text-xs text-gray-400 mb-3">For <strong>demo companies only</strong>. Every night at 00:30 it fills a rolling week of leave requests, claims, profile changes, broadcasts, document read receipts, trips, infringements, performance notes and onboarding contracts - and deletes anything older. Once only: expense types, infringement types, HR categories, company documents, fake contact details (@example.com), an ESS login per employee (username and password = PIN), an active contract per employee and last month's payslips. Leave balances are reset to dummy values every day.</p>
+                    <p class="text-xs text-gray-400 mb-3">For <strong>demo companies only</strong>. Every night at 00:30 it fills a rolling week of leave requests, claims, profile changes, broadcasts, document read receipts, trips, infringements, performance notes and onboarding contracts - and deletes anything older. Once only: expense types, infringement types, HR categories, company documents, fake contact details (@example.com), an ESS login per employee (username and password = PIN), an active contract per employee and last month's payslips. Leave balances are reset to dummy values every day. The other modules below (Fuel, Stock, Production Pay, Employee Costs, payroll, overtime, org, schedules, map, cartoon names) keep their own history - 12 months by default - topped up every night and hour.</p>
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <label class="flex items-center gap-3 bg-gray-900 border border-gray-600 rounded p-3 cursor-pointer md:col-span-1">
                             <input type="checkbox" id="demoActEnabled" class="w-5 h-5">
@@ -987,6 +982,30 @@
                             </div>
                             <span class="block text-xs text-gray-400 mt-3 mb-2"><i class="fas fa-layer-group mr-1 text-amber-400"></i>ESS Leave</span>
                             <label class="flex items-start gap-2 cursor-pointer text-sm text-gray-200"><input type="checkbox" id="demoActLeavePolicy" class="w-4 h-4 mt-0.5"> <span><strong>Leave policy</strong> - creates and publishes "Demo Standard Leave Policy" (South African statutory-style days) and links it to every department that has no policy. Policies or links set by hand are never replaced. Balances stay the dummy values.</span></label>
+                        </div>
+                        <!-- 2026-11-26 OTHER MODULES (services/demo_modules.js) - AUTO-HEAL: hidden until the server returns these options -->
+                        <div id="demoActModBox" class="hidden md:col-span-4 bg-gray-900 border border-gray-600 rounded p-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <span class="block text-xs text-gray-400"><i class="fas fa-th-large mr-1"></i>Other modules - history filled newest first, a month at a time, older days cleaned. Only rows the demo made are ever deleted.</span>
+                                <label class="flex items-center gap-2 text-xs text-gray-400">History (months)
+                                    <input id="demoActHistory" type="number" min="1" max="24" class="w-20 p-1 border rounded bg-gray-900 text-white border-gray-600 focus:outline-none">
+                                </label>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-200">
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActModStructure" class="w-4 h-4 mt-0.5"> <span><strong>Company structure</strong> - farms with blocks (sizes + outlines), 10 departments with people spread over them, a Company &gt; Region &gt; Farm / Site tree, teams with leaders, managers and reporting lines. <strong>Moves people</strong> from the 3 big departments into the new ones (once) and <strong>turns the ESS logins of the General Manager, heads and supervisors into manager logins</strong> (Team View, Manager Inbox and approvals over their own people, web + phone). Only fills what is missing; changes made by hand are kept. Untick to put the manager logins back.</span></label>
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActModFuel" class="w-4 h-4 mt-0.5"> <span><strong>Fuel + Deliveries</strong> - demo depots, 10 vehicles, drivers, fill-ups every 2-3 days, weekly refills, delivery runs with proofs. Clients are @example.invalid with ePOD mail off.</span></label>
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActModStock" class="w-4 h-4 mt-0.5"> <span><strong>Stock + Asset Tagging</strong> - demo stores and items, GRVs, transfers, daily issues, 12 assets with services (parts from the workshop) and moves.</span></label>
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActModProduction" class="w-4 h-4 mt-0.5"> <span><strong>Production Pay</strong> - 4 demo piecework teams with monthly tasks and daily logs, Job Costing jobs - only on days people clocked, inside their clock times.</span></label>
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActModCosts" class="w-4 h-4 mt-0.5"> <span><strong>Employee Costs</strong> - cost centres, components and a cost sheet per employee. Employees with no wage get a dummy hourly wage.</span></label>
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActModPayroll" class="w-4 h-4 mt-0.5"> <span><strong>Payroll Periods</strong> - a monthly and a weekly period; past windows locked except the last finished one.</span></label>
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActModOtPre" class="w-4 h-4 mt-0.5"> <span><strong>Pre-approved overtime</strong> - switched on for the demo company, a Soft rule (flags, never blocks) and daily pre-approvals.</span></label>
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActModOrg" class="w-4 h-4 mt-0.5"> <span><strong>Org Hierarchy</strong> - levels, units, departments and teams placed (only when the company has none yet). Users are not touched.</span></label>
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActModSchedules" class="w-4 h-4 mt-0.5"> <span><strong>Report schedules</strong> - 4 T&amp;A reports + 2 reminders, all saved switched off (nothing is ever sent).</span></label>
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActMapGps" class="w-4 h-4 mt-0.5"> <span><strong>Map positions</strong> - clockings without GPS get a made-up spot across South Africa (one town per clock machine). Only empty positions, only the GPS columns.</span></label>
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActCartoon" class="w-4 h-4 mt-0.5"> <span><strong>Cartoon names + pictures</strong> - each employee gets a cartoon character and a drawn face (or your own picture in C:\Apps\QCApp\demo_avatars\&lt;name&gt;.png on the server). Untick to put the old names and photos back.</span></label>
+                                <!-- 2026-11-30 services/demo_mod_access.js -->
+                                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="demoActModAccess" class="w-4 h-4 mt-0.5"> <span><strong>Access Control</strong> - door controllers for Head Office and every store, time zones, access levels, zones and 60 days of door events from people's clock times (new events every 10 minutes). Only for demo companies licensed for Access Control. Nothing is ever sent to a device.</span></label>
+                            </div>
                         </div>
                         <div class="md:col-span-2">
                             <label for="demoActLat" class="block text-xs text-gray-400 mb-1">Demo location for trips and GPS (latitude, longitude) - a made-up place, never a client's site</label>
@@ -1344,6 +1363,7 @@
                     <button type="button" data-tp="login"><i class="fas fa-key"></i> Login &amp; licence</button>
                     <button type="button" data-tp="contacts"><i class="fas fa-address-book"></i> Key contacts <em class="tp2-dot" id="tpCntContacts"></em></button>
                     <button type="button" data-tp="modules"><i class="fas fa-th-large"></i> Modules <em class="tp2-dot" id="tpCntModules"></em></button>
+                    <button type="button" data-tp="grade"><i class="fas fa-layer-group"></i> System grade <em class="tp2-dot" id="tpCntGrade"></em></button>
                     <button type="button" data-tp="costs"><i class="fas fa-coins"></i> Costs</button>
                     <button type="button" data-tp="docs"><i class="fas fa-file-signature"></i> Documents</button>
                 </nav>
@@ -1410,6 +1430,17 @@
                                 </div>
                                 <button type="button" onclick="addContactRow(); tpCounts();" class="tp2-addc"><i class="fas fa-plus"></i> Add contact</button>
                             </div>
+                        </div>
+                    </section>
+
+                    <!-- System grade (2026-12-02, Jarod): what the client paid for, for the whole system. Cards drawn by globaladmin.js tpGradeDraw();
+                         the picked grade is kept in #advSystemGrade and saved with the tenant. Empty on the tenant = Enterprise. -->
+                    <section class="tp2-pane hidden" data-tp-pane="grade">
+                        <div class="tp2-sec tp2-wide">
+                            <div class="tp2-sec-h"><b>System grade</b><span>What this client paid for. It applies to the whole system, not one module.</span></div>
+                            <input type="hidden" id="advSystemGrade" value="">
+                            <div class="tp2-grades" id="tpGradeCards"></div>
+                            <p class="tp2-note hidden" id="tpGradeNote"></p>
                         </div>
                     </section>
 
@@ -1736,20 +1767,43 @@
             setInterval(tick, 30000);
         })();
     </script>
-    <script src="globaladmin.js?v=20261124gs2"></script>
-    <script src="godmode_dashboard.js?v=20261111c"></script>
+    <script src="globaladmin.js?v=20261202sg4"></script>
+    <script src="godmode_dashboard.js?v=20261125mbr"></script>
     <script src="godmode_topbar.js?v=20261124a"></script>
     <script src="godmode_settings.js?v=20261124gs2"></script>
-    <script src="godmode_licences.js?v=20261124c"></script>
-    <script src="ad_identity.js?v=20261124gs2"></script>
+    <script src="godmode_licences.js?v=20261125ph2"></script>
+    <script src="ad_identity.js?v=20261126fc"></script>
+    <!-- GA (Global Admin) modules, after the page scripts. AUTO-HEAL: each one checks its own switch and shows nothing while it is OFF. -->
+    <script src="ga_access.js?v=20261125ga"></script>
+    <script src="ga_login_pin.js?v=20261125ga"></script>
+    <script src="ga_master_contract.js?v=20261125ga"></script>
+    <script src="ga_admin_link.js?v=20261125ga"></script>
+    <script src="ga_resellers.js?v=20261127d"></script>
+    <script src="ga_pricebook.js?v=20261128a"></script>
+    <script src="ga_documents.js?v=20261125ga"></script>
+    <script src="ga_quotes.js?v=20261127p"></script>
+    <script src="ga_sign.js?v=20261125ga"></script>
+    <script src="ga_billing.js?v=20261127p"></script>
+    <script src="ga_ticketing.js?v=20261125ga"></script>
+    <script src="ga_standby.js?v=20261125ga"></script>
+    <script src="ga_increase.js?v=20261125ga"></script>
+    <script src="ga_rates.js?v=20261125ga"></script>
+    <script src="ga_pricing.js?v=20261130b"></script>
+    <script src="ga_sso.js?v=20261125ga"></script>
+    <script src="ga_compliance.js?v=20261125ga"></script>
+    <script src="ga_legacy.js?v=20261125ga"></script>
+    <script src="ga_conversion.js?v=20261125ga"></script>
+    <script src="ga_selling.js?v=20261127p"></script>
+    <script src="ga_modules.js?v=20261125ga"></script>
+    <script src="ga_facial.js?v=20261125ga"></script>
     <!-- Demo / Setup mode per company. AUTO-HEAL: safe to remove. -->
     <script src="demo_admin.js"></script>
     <!-- v2 look: theme, profile, logo, Branding card. AUTO-HEAL: safe to remove. -->
 <script src="globaladmin-ui.js"></script>
 <!-- Guided tours + What's new. AUTO-HEAL: no tour file / old server = nothing auto-starts. -->
-<script src="tna_tour.js?v=20261123r" data-tour-page="systemadmin" data-tour-help-position="right-raised"></script>
+<script src="tna_tour.js?v=20261201mt1" data-tour-page="systemadmin" data-tour-help-position="right-raised"></script>
 <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
 <script src="tna_help_panel.js?v=20261123r" data-help-module="System Admin" data-help-anchor="#tnaTourHelpBtn"></script>
 <script src="tna_releases.js" data-release-page="systemadmin"></script>
 <!-- Tenant onboarding wizard + billing options + user reseller links. AUTO-HEAL: safe to remove. -->
-<script src="onboarding.js?v=20261111a"></script>
+<script src="onboarding.js?v=20261202sg3"></script>

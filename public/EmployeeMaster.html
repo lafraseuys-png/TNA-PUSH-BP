@@ -5,7 +5,7 @@
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
     <script src="tna_loader.js?v=1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261113b"></script>
+    <script src="tna_session.js?v=20261201ld1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Master</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -26,9 +26,11 @@
         })();
     </script>
     <link rel="stylesheet" href="/css/styles.css?v=1.0.6">
-    <link rel="stylesheet" href="/css/em_v2.css?v=20261123dept">   <!-- 2026-11-19 new employee profile pop-up + Settings pop-up (only used when switched on) -->
-    <link rel="stylesheet" href="/css/em_job_lists.css?v=20261120d">
+    <link rel="stylesheet" href="/css/em_v2.css?v=20261129v2a">   <!-- 2026-11-19 new employee profile pop-up + Settings pop-up (only used when switched on) -->
+    <link rel="stylesheet" href="/css/em_job_lists.css?v=20261129v2b">
+    <link rel="stylesheet" href="/css/tna_file_cards.css?v=20261125fc">   <!-- 2026-11-25 Docs & History > Payslips cards with a picture of page 1 -->
     <link rel="stylesheet" href="/css/em_export.css?v=20261120b">   <!-- 2026-11-20 Custom Blank Template / Custom Data Export pop-up, new look (employeemaster.js EXPORT_GROUPS) -->   <!-- 2026-11-20 Job Title / Grade / Occupation drop-downs + Settings > Job lists (em_job_lists.js) -->
+    <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">   <!-- 2026-11-28 the shared paging footer (Team View look) under Active, Terminated, Reports, Audit -->
     <link rel="stylesheet" href="/vendor/cdnjs/font-awesome/6.4.0/css/all.min.css">
      <script src="/vendor/cdnjs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="/vendor/cdnjs/exceljs/4.3.0/exceljs.min.js"></script>
@@ -825,6 +827,11 @@
         body.dark-mode :is(.page-section > div, .em-tab-row) > button.edit-tab-btn:hover { color: #cbd5e1 !important; }
         body.dark-mode :is(.page-section > div, .em-tab-row) > button.edit-tab-btn.active { color: #60a5fa !important; }
    </style>
+    <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
+    <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css"><!-- 2026-11-28 Inter for the compact pop-ups (tna_compact.css section 35) -->
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261202es6">
+    <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
+    <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
 <body class="font-sans flex h-screen overflow-hidden">
     <script>
@@ -869,8 +876,7 @@
                 <li><a data-permission="emp_master_attributes" onclick="showSection('attributes', this)" title="Custom Attributes"><i class="fas fa-tags" style="color: #22d3ee;"></i> <span>Custom Attributes</span></a></li>
                 <li><a data-permission="emp_master_audit" onclick="showSection('audit', this)" title="Audit & History"><i class="fas fa-history" style="color: #64748b;"></i> <span>Audit & History</span></a></li>
                 <li><a data-permission="emp_master_reports" onclick="showSection('reports', this)" title="Data Reports"><i class="fas fa-file-csv" style="color: #14b8a6;"></i> <span>Data Reports</span></a></li>
-                <!-- Payroll Periods & Locking: the one place to set up pay cycles (shared with Production Pay, T&A and ESS) -->
-                <li><a data-permission="emp_master_payroll" onclick="showSection('payroll', this)" title="Payroll Periods"><i class="fas fa-calendar-check" style="color: #f59e0b;"></i> <span>Payroll Periods</span></a></li>
+                <!-- 2026-11-27 Payroll Periods & Locking REMOVED from Employee Master (Jarod). Pay cycles + locks are set up in T&A Settings > Payroll Periods. -->
                 <!-- 2026-11-19 Employee Master Settings: the sidebar gear clicks this (tna_topbar.js OWN_SETTINGS); em_settings.js opens it as a pop-up -->
                 <li><a onclick="showSection('emsettings', this)" title="Employee Master Settings"><i class="fas fa-cog" style="color: #64748b;"></i> <span>Settings</span></a></li>
             </ul>
@@ -1068,26 +1074,19 @@
                     <!-- 2026-11-20 Settings > Display "Card view": the same page of people as cards (em_display.js) -->
                     <div id="emCards" class="emx-cards" aria-label="Active personnel cards"></div>
 
-                    <!-- Sleek & Spacious Pagination -->
-                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 20px; padding: 16px 24px; background: rgba(148, 163, 184, 0.05); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; gap: 15px;">
-                        <div style="display: flex; align-items: center; gap: 20px;">
-                            <div id="activePageInfo" class="action-box-title" style="font-size: 13px; margin: 0;">Showing 0-0 of 0</div>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 700;">Rows per page:</label>
-                                <select id="activeRowsPerPage" onchange="changeRowsPerPage('active')" class="form-control" style="padding: 4px 8px; font-size: 11px; width: auto; height: auto;">
-                                    <option value="50">50</option>
-                                    <option value="100">100</option>
-                                    <option value="200">200</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div style="display: flex; gap: 12px;">
-                            <button id="activePrevBtn" onclick="changePage('active', -1)" class="btn btn-secondary" disabled>
-                                <i class="fas fa-chevron-left" style="font-size: 11px;"></i> Previous
-                            </button>
-                            <button id="activeNextBtn" onclick="changePage('active', 1)" class="btn btn-secondary" disabled>
-                                Next <i class="fas fa-chevron-right" style="font-size: 11px;"></i>
-                            </button>
+                    <!-- 2026-11-28 the shared paging footer (css/tna_pager.css + js/tna_pager.js), locked under the list's own scroll box:
+                         Showing a-b of n | Rows 20 50 100 200 | Prev / Next. The select stays (hidden) for em_display.js and the old code. -->
+                    <div class="tna-pager">
+                        <span id="activePageInfo" class="tna-pager-info">Showing 0-0 of 0</span>
+                        <div class="tna-pager-r">
+                            <select id="activeRowsPerPage" onchange="changeRowsPerPage('active')" aria-label="Rows per page" hidden>
+                                <option value="20">20</option>
+                                <option value="50" selected>50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                            </select>
+                            <button id="activePrevBtn" onclick="changePage('active', -1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button id="activeNextBtn" onclick="changePage('active', 1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
                         </div>
                     </div>
                 </div>
@@ -1181,26 +1180,19 @@
                     <!-- 2026-11-20 Settings > Display "Card view": the same page of terminated people as cards (em_display.js) -->
                     <div id="emTermCards" class="emx-cards" aria-label="Terminated records cards"></div>
 
-                    <!-- Sleek & Spacious Pagination -->
-                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 20px; padding: 16px 24px; background: rgba(148, 163, 184, 0.05); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; gap: 15px;">
-                        <div style="display: flex; align-items: center; gap: 20px;">
-                            <div id="termPageInfo" class="action-box-title" style="font-size: 13px; margin: 0;">Showing 0-0 of 0</div>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 700;">Rows per page:</label>
-                                <select id="termRowsPerPage" onchange="changeRowsPerPage('term')" class="form-control" style="padding: 4px 8px; font-size: 11px; width: auto; height: auto;">
-                                    <option value="50">50</option>
-                                    <option value="100">100</option>
-                                    <option value="200">200</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div style="display: flex; gap: 12px;">
-                            <button id="termPrevBtn" onclick="changePage('term', -1)" class="btn btn-secondary" disabled>
-                                <i class="fas fa-chevron-left" style="font-size: 11px;"></i> Previous
-                            </button>
-                            <button id="termNextBtn" onclick="changePage('term', 1)" class="btn btn-secondary" disabled>
-                                Next <i class="fas fa-chevron-right" style="font-size: 11px;"></i>
-                            </button>
+                    <!-- 2026-11-28 the shared paging footer (css/tna_pager.css + js/tna_pager.js), locked under the list's own scroll box:
+                         Showing a-b of n | Rows 20 50 100 200 | Prev / Next. The select stays (hidden) for em_display.js and the old code. -->
+                    <div class="tna-pager">
+                        <span id="termPageInfo" class="tna-pager-info">Showing 0-0 of 0</span>
+                        <div class="tna-pager-r">
+                            <select id="termRowsPerPage" onchange="changeRowsPerPage('term')" aria-label="Rows per page" hidden>
+                                <option value="20">20</option>
+                                <option value="50" selected>50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                            </select>
+                            <button id="termPrevBtn" onclick="changePage('term', -1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button id="termNextBtn" onclick="changePage('term', 1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
                         </div>
                     </div>
                 </div>
@@ -1248,7 +1240,7 @@
                             </div>
                         </div>
 
-                        <div class="glass-table-container">
+                        <div class="glass-table-container tna-pscroll">   <!-- 2026-11-28 lesson 7: own scroll box, headings pinned (css/tna_pager.css) -->
                             <table class="glass-table">
                                 <thead>
                                     <tr>
@@ -1262,6 +1254,14 @@
                                     <tr><td colspan="4" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
                                 </tbody>
                             </table>
+                        </div>
+                        <!-- 2026-11-28 tna-ui-design lesson 7: the shared paging footer (css/tna_pager.css + js/tna_pager.js), locked under the list's own scroll box -->
+                        <div class="tna-pager" id="emDeptPager" style="display: none;">
+                            <span id="emDeptInfo" class="tna-pager-info">Showing 0-0 of 0</span>
+                            <div class="tna-pager-r">
+                                <button type="button" id="emDeptPrev" onclick="emListStep('dept', -1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                                <button type="button" id="emDeptNext" onclick="emListStep('dept', 1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
+                            </div>
                         </div>
                     </div>
                 </div> 
@@ -1346,7 +1346,7 @@
                         </div>
                     </div>
 
-                    <div class="glass-table-container">
+                    <div class="glass-table-container tna-pscroll">   <!-- 2026-11-28 lesson 7: own scroll box, headings pinned (css/tna_pager.css) -->
                         <table class="glass-table">
                             <thead>
                                 <tr>
@@ -1359,6 +1359,14 @@
                                 <tr><td colspan="3" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
                             </tbody>
                         </table>
+                    </div>
+                    <!-- 2026-11-28 tna-ui-design lesson 7: the shared paging footer (css/tna_pager.css + js/tna_pager.js), locked under the list's own scroll box -->
+                    <div class="tna-pager" id="emLtPager" style="display: none;">
+                        <span id="emLtInfo" class="tna-pager-info">Showing 0-0 of 0</span>
+                        <div class="tna-pager-r">
+                            <button type="button" id="emLtPrev" onclick="emListStep('lt', -1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button type="button" id="emLtNext" onclick="emListStep('lt', 1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
+                        </div>
                     </div>
 
                 </div>
@@ -1423,7 +1431,7 @@
                             </form>
                         </div>
 
-                        <div class="glass-table-container">
+                        <div class="glass-table-container tna-pscroll">   <!-- 2026-11-28 lesson 7: own scroll box, headings pinned (css/tna_pager.css) -->
                             <table class="glass-table">
                                 <thead>
                                     <tr>
@@ -1436,6 +1444,14 @@
                                     <tr><td colspan="3" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
                                 </tbody>
                             </table>
+                        </div>
+                        <!-- 2026-11-28 tna-ui-design lesson 7: the shared paging footer (css/tna_pager.css + js/tna_pager.js), locked under the list's own scroll box -->
+                        <div class="tna-pager" id="emAttrPager" style="display: none;">
+                            <span id="emAttrInfo" class="tna-pager-info">Showing 0-0 of 0</span>
+                            <div class="tna-pager-r">
+                                <button type="button" id="emAttrPrev" onclick="emListStep('attr', -1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                                <button type="button" id="emAttrNext" onclick="emListStep('attr', 1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1544,7 +1560,7 @@
                             </div>
                         </div>
 
-                        <div class="glass-table-container" id="empReportPreviewWrap" style="max-height: 520px; overflow: auto;">
+                        <div class="glass-table-container tna-pscroll" id="empReportPreviewWrap">   <!-- 2026-11-28 own scroll box, headings pinned (css/tna_pager.css); the footer under it by em_reports.js -->
                             <table class="glass-table" id="empReportPreviewTable" style="white-space: nowrap;">
                                 <thead id="empReportPreviewHead" style="position: sticky; top: 0; z-index: 10;"></thead>
                                 <tbody id="empReportPreviewBody">
@@ -1558,11 +1574,7 @@
                 </div>
             </section>
 
-            <!-- PAYROLL PERIODS & LOCKING (drawn by payroll_periods_ui.js when opened) -->
             <section id="page-emsettings" class="page-section" aria-hidden="true"></section>   <!-- 2026-11-19 placeholder: em_settings.js shows Settings as a pop-up -->
-            <section id="page-payroll" class="page-section pb-20">
-                <div class="settings-panel" data-tna-payroll-host></div>
-            </section>
 
             <section id="page-audit" class="page-section pb-20">
                 <div class="settings-panel" style="border-top-color: #64748b;">
@@ -1598,7 +1610,7 @@
                         </div>
                     </div>
 
-                    <div class="glass-table-container" style="max-height: 500px; overflow-y: auto;">
+                    <div class="glass-table-container tna-pscroll" id="auditTableWrap">   <!-- 2026-11-28 own scroll box, headings pinned (css/tna_pager.css) -->
                         <table class="glass-table">
                             <thead style="position: sticky; top: 0; z-index: 10;">
                                 <tr>
@@ -1615,17 +1627,12 @@
                        </table>
                     </div>
                     
-                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 20px; padding: 16px 24px; background: rgba(148, 163, 184, 0.05); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; gap: 15px;">
-                        <div style="display: flex; align-items: center; gap: 20px;">
-                            <div id="auditPageInfo" class="action-box-title" style="font-size: 13px; margin: 0;">Showing 0-0 of 0</div>
-                        </div>
-                        <div style="display: flex; gap: 12px;">
-                            <button id="auditPrevBtn" onclick="changeAuditPage(-1)" class="btn btn-secondary" disabled>
-                                <i class="fas fa-chevron-left" style="font-size: 11px;"></i> Previous
-                            </button>
-                            <button id="auditNextBtn" onclick="changeAuditPage(1)" class="btn btn-secondary" disabled>
-                                Next <i class="fas fa-chevron-right" style="font-size: 11px;"></i>
-                            </button>
+                    <!-- 2026-11-28 the shared paging footer (css/tna_pager.css + js/tna_pager.js), locked under the list's own scroll box -->
+                    <div class="tna-pager">
+                        <span id="auditPageInfo" class="tna-pager-info">Showing 0-0 of 0</span>
+                        <div class="tna-pager-r">
+                            <button id="auditPrevBtn" onclick="changeAuditPage(-1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button id="auditNextBtn" onclick="changeAuditPage(1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
                         </div>
                     </div>
                 </div>
@@ -2730,6 +2737,25 @@
                     </div>
                 </div>
 
+                <!-- ⚡ 2026-11-25 PAYSLIPS of this employee + Upload payslip (PDF / photo, the month). Not part of the employee save:
+                     it uploads at once (POST /api/ess/payslips/upload - the server checks Payslips rights + scope / line manager).
+                     employeemaster.js emPsLoad / emPsUpload. Payroll's payslips can't be removed here, uploaded ones can. -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 4px;">
+                    <h4 style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin: 0;"><i class="fas fa-file-invoice-dollar" style="margin-right: 6px;"></i> Payslips</h4>
+                    <button type="button" id="emPsUpBtn" onclick="emPsToggleUpload(true)" class="btn btn-secondary" style="padding: 4px 10px; font-size: 10px;"><i class="fas fa-upload"></i> Upload payslip</button>
+                </div>
+                <div id="emPsBox" style="margin-bottom: 25px;">
+                    <div id="emPsUpRow" style="display: none; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 12px; background: rgba(148, 163, 184, 0.05); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 12px 15px;">
+                        <div class="form-group" style="margin: 0;"><label for="emPsMonth" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Month</label><input type="month" id="emPsMonth" min="2000-01" max="2100-12" placeholder="YYYY-MM" class="form-control" style="width: 170px;"></div>
+                        <div class="form-group" style="margin: 0; flex: 1; min-width: 220px;"><label for="emPsFile" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">PDF or photo (JPG / PNG), up to 10 MB</label><input type="file" id="emPsFile" accept="application/pdf,image/jpeg,image/png" class="form-control" style="font-size: 10px; padding: 6px; cursor: pointer;"></div>
+                        <button type="button" onclick="emPsToggleUpload(false)" class="btn btn-secondary" style="margin: 0; padding: 8px 14px; font-size: 11px; width: auto;">Cancel</button>
+                        <button type="button" id="emPsGo" onclick="emPsUpload()" class="btn" style="margin: 0; padding: 8px 14px; font-size: 11px; width: auto;"><i class="fas fa-upload"></i> Upload</button>
+                        <div id="emPsErr" style="display: none; flex-basis: 100%; font-size: 11px; font-weight: 700; color: #b91c1c;"></div>
+                    </div>
+                    <!-- 2026-11-25 cards with a picture of page 1 (the Contract Templates look - css/tna_file_cards.css) -->
+                    <div id="emPsBody" class="fc"><div class="fc-grid fc-small"><div class="fc-empty"><i class="fas fa-spinner fa-spin"></i>Loading payslips...</div></div></div>
+                </div>
+
                 <h4 style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 4px;"><i class="fas fa-history" style="margin-right: 6px;"></i> Audit & History Logs</h4>
                 <div class="glass-table-container" style="max-height: 200px; overflow-y: auto; margin-bottom: 10px;">
                     <table class="glass-table" style="font-size: 11px;">
@@ -2837,6 +2863,15 @@
                     <input type="text" id="createDeptCode" maxlength="50" autocomplete="off" placeholder="e.g. PACKHOUSE" class="form-control">
                     <span class="lvt-hint">Filled in from the name. Change it if your payroll uses another code.</span>
                 </div>
+                <!-- 2026-11-26 the name belongs to a DEACTIVATED department: switch it back on, or rename it "(old)" and make the new one -->
+                <div class="form-group" id="createDeptOld" style="display:none">
+                    <label>There is a deactivated department called <span id="createDeptOldName"></span></label>
+                    <div class="lvt-ticks">
+                        <label class="lvt-tick"><input type="radio" name="createDeptOldChoice" value="reactivate"><span>Switch the old one back on <small>- no new department is made</small></span></label>
+                        <label class="lvt-tick"><input type="radio" name="createDeptOldChoice" value="rename"><span>Rename the old one to "<span id="createDeptOldNew"></span>" and create the new one <small>- its people and history stay with the old one</small></span></label>
+                    </div>
+                    <span class="lvt-hint" id="createDeptOldNote"></span>
+                </div>
                 <span class="lvt-msg" id="createDeptMsg" role="alert"></span>
             </div>
 
@@ -2927,7 +2962,7 @@
 
             <div class="info-modal-footer" style="gap: 10px;">
                 <button type="button" onclick="closeDeactivateDeptModal()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                <button type="submit" id="submitDeactivateDeptBtn" class="btn" style="background: #ef4444 !important; border-color: #dc2626 !important; color: #ffffff !important; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4) !important; margin: 0; padding: 10px 20px;">Deactivate</button>
+                <button type="submit" id="submitDeactivateDeptBtn" class="btn" style="background: var(--pw-btn-c, #ef4444) !important; border-color: var(--pw-btn-c, #dc2626) !important; color: #ffffff !important; box-shadow: var(--pw-btn-sh, 0 4px 15px rgba(239, 68, 68, 0.4)) !important; margin: 0; padding: 10px 20px;">Deactivate</button>
             </div>
         </form>
     </div>
@@ -2964,7 +2999,7 @@
             
             <div class="info-modal-footer" style="gap: 10px;">
                 <button type="button" onclick="closeReactivateDeptModal()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                <button type="submit" id="submitReactivateDeptBtn" class="btn" style="background: #10b981 !important; border-color: #059669 !important; color: #ffffff !important; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4) !important; margin: 0; padding: 10px 20px;">Reactivate</button>
+                <button type="submit" id="submitReactivateDeptBtn" class="btn" style="background: var(--pw-btn-c, #10b981) !important; border-color: var(--pw-btn-c, #059669) !important; color: #ffffff !important; box-shadow: var(--pw-btn-sh, 0 4px 15px rgba(16, 185, 129, 0.4)) !important; margin: 0; padding: 10px 20px;">Reactivate</button>
             </div>
         </form>
     </div>
@@ -3144,7 +3179,7 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <button type="button" onclick="runDryRun()" class="btn" style="background: #3b82f6 !important; border-color: #2563eb !important; color: #ffffff !important; width: 100%; justify-content: center; height: 38px;">
+                                <button type="button" onclick="runDryRun()" class="btn" style="background: var(--pw-btn-c, #3b82f6) !important; border-color: var(--pw-btn-c, #2563eb) !important; color: #ffffff !important; width: 100%; justify-content: center; height: 38px;">
                                     <i class="fas fa-vial mr-2"></i> Run Validation (Dry Run)
                                 </button>
                             </div>
@@ -3193,7 +3228,7 @@
                 <button type="button" onclick="cancelWizard()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; font-weight: bold;">Cancel Import</button>
                 <div id="wizardActions" style="display: none; gap: 10px;">
                     <button type="button" onclick="backToMapping()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px;">Back to Mapping</button>
-                    <button type="button" onclick="executeImport()" class="btn" style="background: #10b981 !important; border-color: #059669 !important; color: #ffffff !important; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4) !important; margin: 0; padding: 10px 20px;">
+                    <button type="button" onclick="executeImport()" class="btn" style="background: var(--pw-btn-c, #10b981) !important; border-color: var(--pw-btn-c, #059669) !important; color: #ffffff !important; box-shadow: var(--pw-btn-sh, 0 4px 15px rgba(16, 185, 129, 0.4)) !important; margin: 0; padding: 10px 20px;">
                         <i class="fas fa-check-double mr-2"></i> Commit to Database
                     </button>
                 </div>
@@ -3614,80 +3649,80 @@
                     </div>
                     <div class="info-modal-footer" style="gap: 10px;">
                         <button type="button" onclick="closeEditTermModal()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                        <button type="submit" id="submitEditTermBtn" class="btn" style="background: #eab308 !important; border-color: #ca8a04 !important; color: #ffffff !important; box-shadow: 0 4px 15px rgba(234, 179, 8, 0.4) !important; margin: 0; padding: 10px 20px;">Update Record</button>
+                        <button type="submit" id="submitEditTermBtn" class="btn" style="background: var(--pw-btn-c, #eab308) !important; border-color: var(--pw-btn-c, #ca8a04) !important; color: #ffffff !important; box-shadow: var(--pw-btn-sh, 0 4px 15px rgba(234, 179, 8, 0.4)) !important; margin: 0; padding: 10px 20px;">Update Record</button>
                    </div>
                 </form>
             </div>
 
             <!-- Reinstate Employee Modal -->
+            <!-- 2026-11-25 (user: "make them navy"): Reinstate + Bulk Reinstate in the Terminate pop-up's look (css/em_v2.css .lvt-pop:
+                 white window, navy icon tile, title + subtitle, navy .emph-btn buttons; dark mode = the page's pop-up rule). Same ids as before. -->
             <div id="reinstateModal" class="modal-backdrop z-[70]">
-                <form id="reinstateForm" class="info-modal-content" style="width: min(95%, 400px); max-width: none;">
-                    <div class="info-modal-header" style="justify-content: space-between;">
-                        <h2 class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
-                            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 14px;">
-                                <i class="fas fa-undo"></i>
+                <form id="reinstateForm" class="info-modal-content lvt-pop" aria-labelledby="reinstateTitle">
+                    <div class="info-modal-header">
+                        <div class="lvt-head">
+                            <span class="lvt-ico"><i class="fas fa-undo"></i></span>
+                            <div>
+                                <h2 class="info-modal-title" id="reinstateTitle">Reinstate Employee</h2>
+                                <p id="reinstateEmpNameDisplay"></p>
                             </div>
-                            Reinstate Employee
-                        </h2>
-                        <button type="button" onclick="closeReinstateModal()" class="info-modal-close">
+                        </div>
+                        <button type="button" onclick="closeReinstateModal()" class="info-modal-close" aria-label="Close">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
-                    <div class="info-modal-body" style="padding: 25px; gap: 15px;">
-                        <div style="background: rgba(16, 185, 129, 0.05); border: 1px dashed rgba(16, 185, 129, 0.3); border-radius: 10px; padding: 15px; display: flex; align-items: center; gap: 15px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);">
-                            <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.15);">
-                                <i class="fas fa-user-check"></i>
-                            </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 800; margin-bottom: 4px;">Target Personnel</span>
-                                <span id="reinstateEmpNameDisplay" class="info-modal-title" style="font-size: 16px; margin: 0; line-height: 1.2;"></span>
-                            </div>
-                        </div>
+                    <div class="info-modal-body">
                         <input type="hidden" id="reinstateEmpPin">
                         <div class="form-group">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Reinstatement Date <span style="color: #10b981;">*</span></label>
+                            <label for="reinstateEmpDate">Reinstatement date <span class="lvt-req">*</span></label>
                             <input type="date" id="reinstateEmpDate" required class="form-control">
                         </div>
+                        <!-- 2026-11-25 their department was deactivated / no longer exists: where must they go (employeemaster.js reinstateDeptDraw).
+                             Same look as the Deactivate Department warning. Shown only when needed. -->
+                        <div id="reinstateDeptBox" style="display: none; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px; padding: 15px; flex-direction: column; gap: 10px;">
+                            <p id="reinstateDeptBoxText" style="font-size: 11px; color: #ef4444; font-weight: 700; margin: 0; line-height: 1.4;"></p>
+                            <div id="reinstateDeptBoxPicks" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                        </div>
+                        <span class="lvt-hint">Today = back in Active Personnel now. A later date = they come back on that day.</span>
                     </div>
-                    <div class="info-modal-footer" style="gap: 10px;">
-                        <button type="button" onclick="closeReinstateModal()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                        <button type="submit" id="submitReinstateBtn" class="btn" style="background: #10b981 !important; border-color: #059669 !important; color: #ffffff !important; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4) !important; margin: 0; padding: 10px 20px;">Reinstate</button>
+                    <div class="info-modal-footer">
+                        <button type="button" onclick="closeReinstateModal()" class="emph-btn">Cancel</button>
+                        <button type="submit" id="submitReinstateBtn" class="emph-btn pri">Reinstate</button>
                     </div>
                 </form>
             </div>
 
             <!-- Bulk Reinstate Modal -->
             <div id="bulkReinstateModal" class="modal-backdrop z-[70]">
-                <form id="bulkReinstateForm" class="info-modal-content" style="width: min(95%, 400px); max-width: none;">
-                    <div class="info-modal-header" style="justify-content: space-between;">
-                        <h2 class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
-                            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 14px;">
-                                <i class="fas fa-undo-alt"></i>
+                <form id="bulkReinstateForm" class="info-modal-content lvt-pop" aria-labelledby="bulkReinstateTitle">
+                    <div class="info-modal-header">
+                        <div class="lvt-head">
+                            <span class="lvt-ico"><i class="fas fa-undo-alt"></i></span>
+                            <div>
+                                <h2 class="info-modal-title" id="bulkReinstateTitle">Bulk Reinstate</h2>
+                                <p id="bulkReinstateCountDisplay"></p>
                             </div>
-                            Bulk Reinstate
-                        </h2>
-                        <button type="button" onclick="closeBulkReinstateModal()" class="info-modal-close">
+                        </div>
+                        <button type="button" onclick="closeBulkReinstateModal()" class="info-modal-close" aria-label="Close">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
-                    <div class="info-modal-body" style="padding: 25px; gap: 15px;">
-                        <div style="background: rgba(16, 185, 129, 0.05); border: 1px dashed rgba(16, 185, 129, 0.3); border-radius: 10px; padding: 15px; display: flex; align-items: center; gap: 15px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);">
-                            <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.15);">
-                                <i class="fas fa-users"></i>
-                            </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 800; margin-bottom: 4px;">Target Personnel</span>
-                                <span id="bulkReinstateCountDisplay" class="info-modal-title" style="font-size: 16px; margin: 0; line-height: 1.2;"></span>
-                            </div>
-                        </div>
+                    <div class="info-modal-body">
                         <div class="form-group">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Reinstatement Date <span style="color: #10b981;">*</span></label>
+                            <label for="bulkReinstateDate">Reinstatement date <span class="lvt-req">*</span></label>
                             <input type="date" id="bulkReinstateDate" required class="form-control">
                         </div>
+                        <!-- 2026-11-25 their department was deactivated / no longer exists: where must they go (employeemaster.js reinstateDeptDraw).
+                             Same look as the Deactivate Department warning. Shown only when needed. -->
+                        <div id="bulkReinstateDeptBox" style="display: none; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px; padding: 15px; flex-direction: column; gap: 10px;">
+                            <p id="bulkReinstateDeptBoxText" style="font-size: 11px; color: #ef4444; font-weight: 700; margin: 0; line-height: 1.4;"></p>
+                            <div id="bulkReinstateDeptBoxPicks" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                        </div>
+                        <span class="lvt-hint">Today = back in Active Personnel now. A later date = they come back on that day.</span>
                     </div>
-                    <div class="info-modal-footer" style="gap: 10px;">
-                        <button type="button" onclick="closeBulkReinstateModal()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                        <button type="submit" id="submitBulkReinstateBtn" class="btn" style="background: #10b981 !important; border-color: #059669 !important; color: #ffffff !important; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4) !important; margin: 0; padding: 10px 20px;">Reinstate All</button>
+                    <div class="info-modal-footer">
+                        <button type="button" onclick="closeBulkReinstateModal()" class="emph-btn">Cancel</button>
+                        <button type="submit" id="submitBulkReinstateBtn" class="emph-btn pri">Reinstate All</button>
                     </div>
                 </form>
             </div>
@@ -4139,7 +4174,7 @@
 
             <div class="info-modal-footer" style="gap: 10px;">
                 <button type="button" onclick="closeSageSyncModal()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px;">Cancel</button>
-                <button type="button" id="executeSageSyncBtn" onclick="executeSageSync()" class="btn" style="background: #10b981 !important; border-color: #059669 !important; color: #ffffff !important; margin: 0; padding: 10px 20px;" disabled>
+                <button type="button" id="executeSageSyncBtn" onclick="executeSageSync()" class="btn" style="background: var(--pw-btn-c, #10b981) !important; border-color: var(--pw-btn-c, #059669) !important; color: #ffffff !important; margin: 0; padding: 10px 20px;" disabled>
                     <i class="fas fa-check-double mr-2"></i> Approve & Execute Sync
                 </button>
             </div>
@@ -4201,7 +4236,7 @@
 
             <div class="info-modal-footer" style="gap: 10px;">
                 <button type="button" onclick="closeHardwareSyncModal()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px;">Cancel</button>
-                <button type="button" id="executeHardwareSyncBtn" onclick="executeHardwareSync()" class="btn" style="background: #10b981 !important; border-color: #059669 !important; color: #ffffff !important; margin: 0; padding: 10px 20px;" disabled>
+                <button type="button" id="executeHardwareSyncBtn" onclick="executeHardwareSync()" class="btn" style="background: var(--pw-btn-c, #10b981) !important; border-color: var(--pw-btn-c, #059669) !important; color: #ffffff !important; margin: 0; padding: 10px 20px;" disabled>
                     <i class="fas fa-check-double mr-2"></i> Confirm & Execute
                 </button>
             </div>
@@ -4210,7 +4245,7 @@
 
     <script>
         // IFRAME DETECTION: Instantly add a CSS class if this page is embedded
-        if (window.self !== window.top) {
+        if (window.self !== window.top && !window.tnaInWorkspace) {   // 2026-12-01 a module tab (compact tabs page) is not "embedded"
             document.documentElement.classList.add('is-embedded');
         }
     </script>
@@ -4230,16 +4265,20 @@
      <script src="theme.js?v=20261106a"></script>
      <!-- Report preview column sorting (shared with TNA Reports). Safe to remove: headers just stop sorting. -->
     <script src="report_sort.js"></script>
-    <script src="employeemaster.js?v=20261124nt"></script>
+    <script src="tna_file_cards.js?v=20261125fc"></script>
+    <script src="tna_pager.js?v=20261129rc2"></script>   <!-- 2026-11-28 the shared paging footer (window.TnaPager). AUTO-HEAL: safe to remove = the old footers -->
+    <script src="employeemaster.js?v=20261202es2"></script>
+    <!-- GA licence banner (AUTO-HEAL: shows nothing unless GA licence enforcement is ON) -->
+    <script src="ga_licence.js?v=20261125ga"></script>
      <!-- Contacts/addresses rows, Scheduled End Date, Date Engaged, full Create save. AUTO-HEAL: safe to remove. -->
      <script src="employee_profile_fields.js?v=20261123dept"></script>
-    <script src="em_settings.js?v=20261120disp2"></script>   <!-- 2026-11-19 Employee Master Settings pop-up (switches, Display, Job lists) -->
-    <script src="em_display.js?v=20261123r"></script>   <!-- 2026-11-20 Settings > Display switches on the lists (photo, compact, pinned, tiles, cards, ...). AUTO-HEAL: safe to remove = the plain lists -->
+    <script src="em_settings.js?v=20261202sg2"></script>   <!-- 2026-11-19 Employee Master Settings pop-up (switches, Display, Job lists) -->
+    <script src="em_display.js?v=20261128pg1"></script>   <!-- 2026-11-20 Settings > Display switches on the lists (photo, compact, pinned, tiles, cards, ...). AUTO-HEAL: safe to remove = the plain lists -->
     <script src="em_job_lists.js?v=20261120g"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
-    <script src="em_quick_add.js?v=20261120a"></script>   <!-- 2026-11-20 right-click / "+ New ..." quick add on the profile (department, job title ...). AUTO-HEAL: safe to remove -->
+    <script src="em_quick_add.js?v=20261126dd1"></script>   <!-- 2026-11-20 right-click / "+ New ..." quick add on the profile (department, job title ...). AUTO-HEAL: safe to remove -->
 
 
-    <script src="em_profile_v2.js?v=20261123dept"></script>   <!-- 2026-11-19 the new employee profile pop-up - only when Settings has it ON -->
+    <script src="em_profile_v2.js?v=20261201sc"></script>   <!-- 2026-11-19 the new employee profile pop-up - only when Settings has it ON -->
     <!-- ⚡ Columns (choose, order, drag), sort, a search under every heading, Export This View - the Farmers & Distribution
          column logic on Active and Terminated (new files). AUTO-HEAL: remove these three lines and the lists are as before. -->
     <script src="contractors_header_search.js?v=20261006a"></script>
@@ -4248,16 +4287,16 @@
     <!-- ⚡ The screen tabs inside the card, as in Farmers & Distribution (new file). AUTO-HEAL: safe to remove. -->
     <script src="em_tabs_in_card.js?v=20261006a"></script>
     <!-- ⚡ Reports: one bar (Report dropdown, Filters, Columns, Refresh, Export) + your columns per report (new file). AUTO-HEAL: safe to remove. -->
-    <script src="em_reports.js?v=20261006b"></script>
+    <script src="em_reports.js?v=20261201rf2"></script>
     <!-- ⚡ Custom Attributes in our style: Search + Filters + Data Tools + Add, Edit / Deactivate / Reactivate (new file). AUTO-HEAL: safe to remove. -->
-    <script src="em_attributes.js?v=20261006b"></script>
-     <!-- Payroll Periods & Locking screen. AUTO-HEAL: safe to remove (the screen then stays empty). -->
-     <script src="payroll_periods_ui.js"></script>
+    <script src="em_attributes.js?v=20261129v2b"></script>
+    <!-- 2026-11-29 sidebar groups like Team View (People / Setup / Reports) - the T&A file, GROUPS_EM. AUTO-HEAL: safe to remove (flat list comes back). -->
+    <script src="tna_sidebar_groups.js?v=20261130ux1"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-      <script src="tna_topbar.js?v=88"></script>
+      <script src="tna_topbar.js?v=20261202es1"></script>
 
     <!-- Guided tours + What's new (content in /tours/employeemaster_tours.json). AUTO-HEAL: safe to remove. -->
-    <script src="tna_tour.js?v=20261123r" data-tour-page="employeemaster" data-tour-help-position="right-raised"></script>
+    <script src="tna_tour.js?v=20261201mt1" data-tour-page="employeemaster" data-tour-help-position="right-raised"></script>
     <!-- ⚡ Help as a side panel with a search, opened from a "?" in the top bar. Now the shared tna_help_panel.js (same panel,
          same ids); em_help_panel.js was archived on 2026-11-13 (C:\Apps\_archive\2026-11-13\public\js, also in git history) - copy it back if ever needed. AUTO-HEAL: safe to remove. -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="Employee Master" data-help-placeholder="What do you want to do? e.g. terminate, import" data-help-examples="employee, terminate, import"></script>

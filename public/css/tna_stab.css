@@ -1,0 +1,35 @@
+/* tna_stab.css - THE TAB ROW with one sliding navy line (shared)                                        2026-11-26
+   Moved here unchanged from Settings.html's inline <style> (Settings > Connectivity tabs, 24 Nov) so Settings and the T&A
+   work tabs (js/tna_work_tabs.js, Jarod 26 Nov: "supposed to look like this one from Connectivity") use ONE copy.
+   Markup: <div class="stab"> <button class="stab-b [on]"><i class="fas ..."></i>Label</button> ... <span class="stab-ink"></span></div>
+   The line is placed by the page's script (settings.js apiTabInk / tna_work_tabs.js ink) - same flow both places. */
+/* 2026-11-24 Connectivity tabs (user: "a highlighted blue line under the tab you are in, animated when switching so it feels
+   interactive"): ONE navy line slides and stretches to the open tab (settings.js switchApiCategory / apiTabInk), the label fades
+   to navy, a faint line previews the tab under the mouse, and the opened tab glides in from the side the line moved to. */
+.stab { position: relative; display: flex; flex-wrap: wrap; gap: 2px 26px; border-bottom: 1px solid #cbd5e1; }
+.stab-b { position: relative; display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 10px 2px 13px; font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #64748b; cursor: pointer; transition: color .25s ease; }
+.stab-b i { font-size: 12px; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+.stab-b:hover { color: #1a4c7b; }
+.stab-b:hover i { transform: translateY(-1px); }
+.stab-b.on { color: #1a4c7b; }
+.stab-b.on i { transform: scale(1.15); }
+.stab-b:active i { transform: scale(.9); }
+.stab-b:focus:not(:focus-visible) { outline: none; }
+.stab-b:focus-visible { outline: 2px solid rgba(26, 76, 123, .35); outline-offset: 2px; border-radius: 4px; }
+.stab-b::after { content: ''; position: absolute; left: 50%; right: 50%; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: rgba(26, 76, 123, .18); transition: left .25s ease, right .25s ease; }
+.stab-b:not(.on):hover::after { left: 0; right: 0; }
+.stab-ink { position: absolute; left: 0; top: 0; width: 0; height: 3px; border-radius: 3px 3px 0 0; background: #1a4c7b; box-shadow: 0 1px 8px rgba(26, 76, 123, .35); pointer-events: none; transition: transform .32s cubic-bezier(.65, .05, .25, 1), width .32s cubic-bezier(.65, .05, .25, 1); }
+.stab.no-anim .stab-ink { transition: none; }
+body.dark-mode .stab { border-bottom-color: #374151; }
+body.dark-mode .stab-b { color: #94a3b8; }
+body.dark-mode .stab-b:hover, body.dark-mode .stab-b.on { color: #93c5fd; }
+body.dark-mode .stab-b::after { background: rgba(147, 197, 253, .2); }
+body.dark-mode .stab-ink { background: #60a5fa; box-shadow: 0 1px 10px rgba(96, 165, 250, .45); }
+@keyframes stabInR { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@keyframes stabInL { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+.stab-in-r { animation: stabInR .4s cubic-bezier(.16, 1, .3, 1) both; }
+.stab-in-l { animation: stabInL .4s cubic-bezier(.16, 1, .3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+    .stab-ink, .stab-b, .stab-b i, .stab-b::after { transition: none; }
+    .stab-in-r, .stab-in-l { animation: none; }
+}

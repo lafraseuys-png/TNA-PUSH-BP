@@ -1,0 +1,87 @@
+/* 2026-11-26 THE FILTER BAR - one shared look (tna-ui-design lesson 3), first used on Settings > User Access.
+   Jarod: "I want this to be how our filters button look but the button is in navy blue and the icon is in white", then
+   "a little dropdown icon next to filter so we know its a dropdown and its animated when we click on it ... and then wrap search
+   bar columns and filter in another card that is also floating".
+
+   1) .tna-fbar - the floating card around the search box, Columns and Filters. Inside it the search box and the other buttons sit
+      FLAT on a light grey fill (no shadows of their own - no shadow on a shadow); the card is what floats.
+   2) .tna-filters-btn - navy button, white sliders icon, white "Filters", the number of filters on in a round white badge with a
+      navy number (hidden at 0), a small white arrow that flips while its pop-up is open, and a small press when clicked.
+      No soft shadow on the button (Jarod: a shadow made the corners look "sharp / rounded").
+   Markup:
+     <div class="tna-fbar"> ...search box... ...Columns...
+       <button type="button" class="tna-filters-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Filters">
+         <i class="fas fa-sliders" aria-hidden="true"></i><span class="tna-filters-lbl">Filters</span><span class="tna-filters-n" hidden></span><i class="fas fa-chevron-down tna-filters-caret" aria-hidden="true"></i>
+       </button>
+     </div>
+   Count:  badge.textContent = n; badge.hidden = !n;  aria-label "Filters, n on".
+   Arrow:  follows aria-expanded on the button (org_sheet.js ddPlace / ddClose set it for its pop-ups).
+   New screens use it; old screens change when Jarod asks. */
+
+/* ---------- 1. the floating card ---------- */
+.tna-fbar {
+    padding: 10px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 14px rgba(15, 23, 42, .08);
+}
+/* the boxes inside sit flat: theme .form-control boxes and plain search / text / date inputs and selects (Devices toolbars) */
+.tna-fbar :is(.form-control, input[type="text"], input[type="search"], input[type="date"], select) { background-color: #f1f5f9; border-color: transparent; box-shadow: none; }
+.tna-fbar :is(.form-control, input[type="text"], input[type="search"], input[type="date"], select):hover { background-color: #e9eef5; border-color: transparent; }
+.tna-fbar :is(.form-control, input[type="text"], input[type="search"], input[type="date"], select):focus, .tna-fbar :is(.form-control, input[type="text"], input[type="search"], input[type="date"], select):focus-visible { background-color: #fff; border-color: transparent; box-shadow: 0 0 0 3px rgba(26, 76, 123, .15); }
+body.dark-mode .tna-fbar, html.dark-mode .tna-fbar { background: rgba(30, 41, 59, .9); box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .35); }
+:is(body, html).dark-mode .tna-fbar :is(.form-control, input[type="text"], input[type="search"], input[type="date"], select) { background-color: rgba(15, 23, 42, .55); border-color: transparent; box-shadow: none; }
+:is(body, html).dark-mode .tna-fbar :is(.form-control, input[type="text"], input[type="search"], input[type="date"], select):hover { background-color: rgba(15, 23, 42, .8); }
+:is(body, html).dark-mode .tna-fbar :is(.form-control, input[type="text"], input[type="search"], input[type="date"], select):focus, :is(body, html).dark-mode .tna-fbar :is(.form-control, input[type="text"], input[type="search"], input[type="date"], select):focus-visible { background-color: rgba(15, 23, 42, .8); border-color: transparent; box-shadow: 0 0 0 3px rgba(59, 130, 246, .2); }
+
+/* ---------- 2. the Filters button ---------- */
+.tna-filters-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;   /* = the .form-control search box beside it */
+    padding: 0 14px;
+    border: 1px solid #1a4c7b;
+    border-radius: 10px;
+    background: #1a4c7b;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color .15s, border-color .15s, transform .12s;
+}
+.tna-filters-btn:hover { background: #143f68; border-color: #143f68; }   /* darker, as the pop-up Apply button (.emdp-ok:hover) */
+.tna-filters-btn:active { transform: scale(.96); }   /* the small press */
+.tna-filters-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(26, 76, 123, .25); }
+/* i.xxx: one step stronger than pages' ".main-content .fas { navy }" (Settings.html), so the icons stay white */
+.tna-filters-btn i.fa-sliders { color: #fff; font-size: 14px; }
+.tna-filters-btn i.tna-filters-caret { color: #fff; font-size: 10px; margin-left: 2px; transition: transform .2s ease; }
+.tna-filters-btn[aria-expanded="true"] i.tna-filters-caret { transform: rotate(180deg); }
+.tna-filters-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #fff;
+    color: #1a4c7b;
+    font-size: 11px;
+    font-weight: 800;
+}
+.tna-filters-n[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .tna-filters-btn, .tna-filters-btn i.tna-filters-caret { transition: none; } .tna-filters-btn:active { transform: none; } }
+/* dark mode: the button stays navy (as picked days do in the date range picker) */
+
+/* ---------- 3. screens whose boxes are not .form-control (their own pills) ---------- */
+/* Settings > Login Setup > AD Integration > Users (js/ad_identity.js .adu-tools; the pop-up is js/login_setup_popup.js #lspWin) */
+.adu-tools.tna-fbar { margin-bottom: 12px; }
+.tna-fbar .adu-find, .tna-fbar .adu-fbtn { background: #f1f5f9; border-color: transparent; }
+.tna-fbar .adu-fbtn:hover, .tna-fbar .adu-fbtn.on { background: #e9eef5; border-color: transparent; }
+.adu-tools.tna-fbar .tna-filters-btn { height: 38px; }   /* = this bar's 38px pills */
+:is(html, body).dark-mode .tna-fbar :is(.adu-find, .adu-fbtn),
+:is(html, body).dark-mode #lspWin .tna-fbar :is(.adu-find, .adu-fbtn) { background: rgba(15, 23, 42, .55); border-color: transparent; }

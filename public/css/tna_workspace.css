@@ -1,0 +1,79 @@
+/* =====================================================================================================================
+   MODULE TABS - the tabs page (workspace.html + js/tna_workspace.js)                                  2026-12-01 (Jarod)
+   "what if we put these different modules screens above the header ... they go into like a resource saving mode while the
+   user is on another screen and the system always remembers the modules the user leaves open". Compact view only.
+   Look = VS Code editor tabs (tna-compact-mode rule 5): no navy line, hover lights the whole tab, the open tab joins the
+   module's own thin top bar (#f6f7f9 / dark #151b24). Mockup: mockups/ModuleTabs_mockup.html.
+   ===================================================================================================================== */
+:root {
+    --mt-row: #e7eaee; --mt-tab: #e7eaee; --mt-hover: #dde2e8; --mt-on: #f6f7f9; --mt-line: #d9dee5;
+    --mt-text: #475569; --mt-text-on: #0f172a; --mt-muted: #94a3b8; --mt-acc: #1a4c7b; --mt-page: #fff;
+}
+html.dark-mode {
+    --mt-row: #0f141b; --mt-tab: #0f141b; --mt-hover: #1b2330; --mt-on: #151b24; --mt-line: rgba(255, 255, 255, .08);
+    --mt-text: #94a3b8; --mt-text-on: #e2e8f0; --mt-muted: #64748b; --mt-acc: #93c5fd; --mt-page: #1a212c;
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--mt-page); }
+body { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+
+/* ---- the row (only with 2 or more modules open) ---- */
+#mtRow { position: fixed; left: 0; right: 0; top: 0; height: 30px; display: none; align-items: stretch; background: var(--mt-row);
+         border-bottom: 1px solid var(--mt-line); box-sizing: border-box; z-index: 3; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; user-select: none; }
+#mtRow::-webkit-scrollbar { display: none; }
+html.mt-row-on #mtRow { display: flex; }
+.mt-tab { position: relative; flex: 0 1 200px; min-width: 120px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; margin-bottom: -1px;
+          background: var(--mt-tab); color: var(--mt-text); font-size: 12.5px; cursor: pointer; border-right: 1px solid var(--mt-line); box-sizing: border-box;
+          transition: background .12s, color .12s; }
+.mt-tab:hover { background: var(--mt-hover); }
+.mt-tab.on { background: var(--mt-on); color: var(--mt-text-on); font-weight: 600; border-bottom: 1px solid var(--mt-on); }
+.mt-tab:focus-visible { outline: 2px solid var(--mt-acc); outline-offset: -2px; }
+.mt-ic { width: 14px; text-align: center; font-size: 12px; color: var(--mt-acc); flex: none; }
+.mt-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the end slot keeps its own 18px (the x never collides); asleep = a moon there until hover, then the x */
+.mt-end { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 4px; font-size: 11px; color: var(--mt-muted); }
+.mt-end .x, .mt-end .moon { display: none; }
+.mt-end .moon { font-size: 10px; }
+.mt-tab.on .mt-end .x, .mt-tab:hover .mt-end .x { display: block; }
+.mt-tab.sleep:not(.on):not(:hover) .mt-end .moon { display: block; }
+.mt-end:hover { background: rgba(15, 23, 42, .08); color: var(--mt-text-on); }
+html.dark-mode .mt-end:hover { background: rgba(255, 255, 255, .1); }
+/* asleep = soft; unloaded = fainter */
+.mt-tab.sleep:not(.on) .mt-name { color: var(--mt-muted); }
+.mt-tab.sleep:not(.on) .mt-ic { opacity: .6; }
+.mt-tab.gone:not(.on) .mt-ic, .mt-tab.gone:not(.on) .mt-name { opacity: .6; }
+.mt-tab.loading .mt-ic { animation: mtPulse 1s ease-in-out infinite; }
+@keyframes mtPulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .mt-tab.loading .mt-ic { animation: none; } .mt-tab { transition: none; } }
+
+#mtTip { position: fixed; z-index: 9; display: none; max-width: 260px; background: #0f172a; color: #e2e8f0; font-size: 11.5px; line-height: 1.45; padding: 6px 9px;
+         box-shadow: 0 10px 24px -8px rgba(15, 23, 42, .5); pointer-events: none; }
+#mtTip b { color: #fff; }
+
+/* ---- the module frames ---- */
+#mtFrames { position: fixed; left: 0; right: 0; bottom: 0; top: 0; }
+html.mt-row-on #mtFrames { top: 30px; }
+#mtFrames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: var(--mt-page); }
+#mtFrames iframe.on { display: block; }
+
+/* ---- the tabs page's own pop-up (closing a tab with unsaved work, session timed out) - compact pop-up look (tna-compact-mode rule 14):
+        light grey window, white header / body / footer bars, square corners, 30px buttons, the main one solid navy ---- */
+.mt-ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(15, 23, 42, .45); padding: 16px; }
+.mt-win { width: min(420px, 100%); background: #f4f5f7; border: 1px solid #e2e8f0; box-shadow: 0 30px 60px -18px rgba(15, 23, 42, .45); font-family: Inter, system-ui, 'Segoe UI', Arial, sans-serif; }
+.mt-hd, .mt-bd, .mt-ft { background: #fff; border: 1px solid #e5e5e5; margin: 10px 10px 0; }
+.mt-hd { display: flex; align-items: center; gap: 9px; padding: 9px 12px; font-size: 14px; color: #1e293b; }
+.mt-hd b { font-weight: 800; }
+.mt-hd i { color: #1a4c7b; font-size: 13px; }
+.mt-bd { padding: 12px 14px; font-size: 12.5px; line-height: 1.55; color: #334155; }
+.mt-ft { margin: 10px; padding: 8px 10px; display: flex; justify-content: flex-end; gap: 8px; }
+.mt-btn { height: 30px; padding: 0 14px; font: 600 12px Inter, system-ui, 'Segoe UI', Arial, sans-serif; color: #1a4c7b; background: #fff; border: 1px solid #d6dbe1; cursor: pointer; }
+.mt-btn:hover { background: #f1f5f9; }
+.mt-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+.mt-btn.pri:hover { background: #153e65; }
+.mt-btn:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+html.dark-mode .mt-win { background: #151b24; border-color: rgba(255, 255, 255, .1); }
+html.dark-mode .mt-hd, html.dark-mode .mt-bd, html.dark-mode .mt-ft { background: #1a212c; border-color: rgba(255, 255, 255, .1); }
+html.dark-mode .mt-hd { color: #e2e8f0; }
+html.dark-mode .mt-hd i { color: #93c5fd; }
+html.dark-mode .mt-bd { color: #cbd5e1; }
+html.dark-mode .mt-btn { background: #20262f; border-color: rgba(255, 255, 255, .14); color: #93c5fd; }
+html.dark-mode .mt-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }

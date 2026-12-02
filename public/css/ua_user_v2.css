@@ -20,7 +20,8 @@ body.dark-mode .uv2-try { background: rgba(30, 41, 59, .9); color: #93c5fd; box-
 
 /* ---------- the window ---------- */
 :is(#createUserModal, #editModal).uav2 { padding: 12px; }
-:is(#createUserModal, #editModal).uav2 > form { width: min(1320px, 94vw); height: min(900px, 92vh); max-width: none; max-height: none; min-width: 0; resize: none; display: flex; flex-direction: column;
+/* 2026-11-26 user: "make the popup for editing and creating a user bigger" - nearly full screen (ticked) */
+:is(#createUserModal, #editModal).uav2 > form { width: min(1560px, calc(100vw - 32px)); height: 94vh; max-width: none; max-height: none; min-width: 0; resize: none; display: flex; flex-direction: column;
     background: var(--uv2-bg); color: var(--uv2-tx); border-radius: 18px; box-shadow: var(--uv2-sh); overflow: hidden; padding: 0; font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
 body.dark-mode :is(#createUserModal, #editModal).uav2 > form { border: 1px solid var(--uv2-ln); }
 :is(#createUserModal, #editModal).uav2 > form > .info-modal-header,
@@ -31,7 +32,9 @@ body.dark-mode :is(#createUserModal, #editModal).uav2 > form { border: 1px solid
 :is(#createUserModal, #editModal).uav2 #editModules { display: none; }
 
 /* header card: who + actions */
-:is(#createUserModal, #editModal).uav2 .uv2-top { display: flex; align-items: center; gap: 18px; padding: 16px 26px; border-bottom: 1px solid var(--uv2-ln); background: var(--uv2-bg); }
+/* name | search (centred, like em_v2.css .ep2-top) | buttons; the side columns stay equal while the buttons fit, so the search sits in the middle */
+:is(#createUserModal, #editModal).uav2 .uv2-top { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(240px, 480px) minmax(max-content, 1fr); align-items: center; gap: 18px; padding: 16px 26px;
+    border-bottom: 1px solid var(--uv2-ln); background: var(--uv2-bg); }
 :is(#createUserModal, #editModal).uav2 .uv2-who { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
 :is(#createUserModal, #editModal).uav2 .uv2-who > div { min-width: 0; }
 :is(#createUserModal, #editModal).uav2 .uv2-hide { display: none; }
@@ -47,7 +50,47 @@ body.dark-mode :is(#createUserModal, #editModal).uav2 > form { border: 1px solid
 :is(#createUserModal, #editModal).uav2 .uv2-chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--uv2-ac-soft); color: var(--uv2-ac);
     font-size: 11px; font-weight: 800; white-space: nowrap; }
 :is(#createUserModal, #editModal).uav2 .uv2-chip.off { background: var(--uv2-err-soft); color: var(--uv2-err); }
-:is(#createUserModal, #editModal).uav2 .uv2-acts { display: flex; align-items: center; gap: 10px; flex: none; }
+:is(#createUserModal, #editModal).uav2 .uv2-acts { display: flex; align-items: center; gap: 10px; flex: none; justify-self: end; }
+/* 2026-11-26 header search "Search for a setting..." (ua_user_v2.js fs*) - the Employee profile's field search look (em_v2.css .ep2-tsearch) */
+:is(#createUserModal, #editModal).uav2 .uv2-fs { position: relative; width: 100%; min-width: 0; }
+/* the old pop-up's drag-to-resize grip (Settings.html modal resize): the new look sizes itself */
+:is(#createUserModal, #editModal).uav2 > form > .mr-grip { display: none; }
+body.dark-mode :is(#createUserModal, #editModal).uav2 .uv2-pick { scrollbar-color: rgba(255, 255, 255, .18) transparent; }
+/* Create has two save buttons, so its line fills up sooner: the search moves under name + buttons below 1400px */
+@media (max-width: 1400px) {
+    #createUserModal.uav2 .uv2-top { grid-template-columns: minmax(0, 1fr) auto; }
+    #createUserModal.uav2 .uv2-fs { grid-column: 1 / -1; grid-row: 2; }
+}
+/* not enough room for name + search + buttons on one line: the search gets its own line under them */
+@media (max-width: 1180px) {
+    :is(#createUserModal, #editModal).uav2 .uv2-top { grid-template-columns: minmax(0, 1fr) auto; }
+    :is(#createUserModal, #editModal).uav2 .uv2-fs { grid-column: 1 / -1; grid-row: 2; }
+}
+:is(#createUserModal, #editModal).uav2 .uv2-fs > i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--uv2-mt); font-size: 14px; pointer-events: none; }
+:is(#createUserModal, #editModal).uav2 .uv2-fs-in { width: 100%; height: 44px; box-sizing: border-box; margin: 0; border-radius: 10px; border: 1px solid var(--uv2-ln); background: var(--uv2-bg);
+    padding: 0 70px 0 40px; font-size: 14px; font-family: inherit; color: var(--uv2-tx); box-shadow: none; outline: none; transition: border-color .15s, box-shadow .15s; }
+:is(#createUserModal, #editModal).uav2 .uv2-fs-in:hover { border-color: #cbd5e1; }
+:is(#createUserModal, #editModal).uav2 .uv2-fs-in:focus { border-color: #1a4c7b; box-shadow: 0 0 0 3px var(--uv2-hover); }
+body.dark-mode :is(#createUserModal, #editModal).uav2 .uv2-fs-in:hover { border-color: rgba(255, 255, 255, .18); }
+body.dark-mode :is(#createUserModal, #editModal).uav2 .uv2-fs-in:focus { border-color: #5b8fc7; }
+:is(#createUserModal, #editModal).uav2 .uv2-fs-in::placeholder { color: var(--uv2-mt); }
+:is(#createUserModal, #editModal).uav2 .uv2-fs-in::-webkit-search-cancel-button { display: none; }
+:is(#createUserModal, #editModal).uav2 .uv2-fs-kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: 700; color: var(--uv2-mt);
+    border: 1px solid var(--uv2-ln); border-radius: 6px; padding: 3px 6px; white-space: nowrap; pointer-events: none; }
+:is(#createUserModal, #editModal).uav2 .uv2-fs-list { max-height: min(420px, 60vh); }
+:is(#createUserModal, #editModal).uav2 .uv2-fs-row > div { flex: 1; min-width: 0; }
+:is(#createUserModal, #editModal).uav2 .uv2-fs-row b, :is(#createUserModal, #editModal).uav2 .uv2-fs-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#createUserModal, #editModal).uav2 .uv2-fs-row mark { background: var(--uv2-ac-soft); color: var(--uv2-ac); border-radius: 3px; padding: 0 1px; }
+:is(#createUserModal, #editModal).uav2 .uv2-fs-tag { flex: none; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: var(--uv2-ac); background: var(--uv2-ac-soft); padding: 3px 7px; border-radius: 6px; }
+/* what was picked: a soft navy glow that fades in and out (the Employee profile's .efs-hit / .efs-hit-ctl) */
+:is(#createUserModal, #editModal).uav2 .uv2-hit { animation: uv2HitSoft 2.4s ease; border-radius: 10px; }
+:is(#createUserModal, #editModal).uav2 .uv2-hit-ctl { animation: uv2HitCtl 2.4s ease; }
+body.dark-mode :is(#createUserModal, #editModal).uav2 .uv2-hit { animation-name: uv2HitSoftDark; }
+body.dark-mode :is(#createUserModal, #editModal).uav2 .uv2-hit-ctl { animation-name: uv2HitCtlDark; }
+@keyframes uv2HitCtl { 12%, 62% { border-color: rgba(26, 76, 123, .45); background-color: rgba(26, 76, 123, .05); box-shadow: 0 0 0 4px rgba(26, 76, 123, .12); } }
+@keyframes uv2HitSoft { 12%, 62% { background-color: rgba(26, 76, 123, .07); box-shadow: 0 0 0 6px rgba(26, 76, 123, .07); } }
+@keyframes uv2HitCtlDark { 12%, 62% { border-color: rgba(147, 197, 253, .55); background-color: rgba(147, 197, 253, .07); box-shadow: 0 0 0 4px rgba(147, 197, 253, .16); } }
+@keyframes uv2HitSoftDark { 12%, 62% { background-color: rgba(147, 197, 253, .10); box-shadow: 0 0 0 6px rgba(147, 197, 253, .10); } }
 :is(#createUserModal, #editModal).uav2 .uv2-btn { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--uv2-ln); background: var(--uv2-bg);
     color: var(--uv2-tx2); font-weight: 800; font-size: 13px; line-height: 1; font-family: inherit; cursor: pointer; white-space: nowrap; transition: background .15s, box-shadow .15s; }
 :is(#createUserModal, #editModal).uav2 .uv2-btn:hover { background: var(--uv2-hover); }
@@ -112,9 +155,6 @@ body.dark-mode :is(#createUserModal, #editModal).uav2 :is(.uv2-switches, .uv2-ti
 :is(#createUserModal, #editModal).uav2 .uv2-ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; max-height: none; overflow: visible; padding: 0; border: 0;
     background: transparent; box-shadow: none; }
 :is(#createUserModal, #editModal).uav2 .uv2-ticks > :not(label) { grid-column: 1 / -1; }
-:is(#createUserModal, #editModal).uav2 #scopeTreesWrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; min-height: 0; }
-:is(#createUserModal, #editModal).uav2 #scopeTreesWrapper label.block { color: var(--uv2-tx); font-size: 12px; }
-:is(#createUserModal, #editModal).uav2 #scopeTreesWrapper > div > div { background: var(--uv2-bg); border-color: var(--uv2-card-ln); box-shadow: none; max-height: 420px; }
 
 /* checks as you type */
 :is(#createUserModal, #editModal).uav2 .uv2-msg { margin-top: 6px; font-size: 12px; font-weight: 700; line-height: 1.4; display: flex; gap: 6px; align-items: flex-start; }
@@ -197,6 +237,61 @@ body.dark-mode :is(#createUserModal, #editModal).uav2 .uv2-seg { background: rgb
     box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 14px rgba(15, 23, 42, .08); }
 :is(#createUserModal, #editModal).uav2 .uv2-q input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--uv2-tx); font-weight: 600; font-size: 13px; line-height: 1; font-family: inherit; }
 
+/* Data scope: the departments list, the full height (2026-11-26; areas removed the same day) - fold / unfold, part ticks, "3 of 5", quick buttons.
+   26 Nov correction (user): "remember we need to use our blue navy colors, you got other colors here that I do not like seeing" -
+   icons navy / slate, the Deactivated label a calm navy-grey pill (no red, yellow or green). */
+:is(#createUserModal, #editModal).uav2 .uv2-scnote:empty { display: none; }
+:is(#createUserModal, #editModal).uav2 .uv2-scw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }   /* departments only (areas removed 26 Nov) */
+:is(#createUserModal, #editModal).uav2 .uv2-scl { min-width: 0; border: 1px solid var(--uv2-card-ln); border-radius: 12px; background: var(--uv2-bg); }
+:is(#createUserModal, #editModal).uav2 .uv2-scl-h { position: sticky; top: -22px; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--uv2-ln); border-radius: 12px 12px 0 0; background: var(--uv2-bg); }
+:is(#createUserModal, #editModal).uav2 .uv2-scl-h > b { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--uv2-tx); }
+:is(#createUserModal, #editModal).uav2 .uv2-scl-h > b i { color: var(--uv2-ac); }
+:is(#createUserModal, #editModal).uav2 .uv2-scl-n { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--uv2-mt); }
+:is(#createUserModal, #editModal).uav2 .uv2-scl-tools { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-tb { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--uv2-ln); border-radius: 8px; background: var(--uv2-bg);
+    color: var(--uv2-tx2); font-weight: 700; font-size: 12px; line-height: 1; font-family: inherit; cursor: pointer; transition: background .15s, border-color .15s; }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-tb i { color: var(--uv2-ac); font-size: 11px; }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-tb:hover:not(:disabled) { background: var(--uv2-hover); }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-tb.on { border-color: var(--uv2-ac); background: var(--uv2-ac-soft); color: var(--uv2-ac); }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-tb:disabled { opacity: .45; cursor: default; }
+:is(#createUserModal, #editModal).uav2 .uv2-scl-b { padding: 6px 8px 10px; }
+:is(#createUserModal, #editModal).uav2 .uv2-scl.is-locked .uv2-scl-b { opacity: .5; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr { display: flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 8px 0 0; border-radius: 8px; }
+/* depth = data-d (no styles written by the script) */
+:is(#createUserModal, #editModal).uav2 .uv2-scr[data-d="1"] { padding-left: 22px; }  :is(#createUserModal, #editModal).uav2 .uv2-scr[data-d="2"] { padding-left: 44px; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr[data-d="3"] { padding-left: 66px; }  :is(#createUserModal, #editModal).uav2 .uv2-scr[data-d="4"] { padding-left: 88px; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr[data-d="5"] { padding-left: 110px; } :is(#createUserModal, #editModal).uav2 .uv2-scr[data-d="6"] { padding-left: 132px; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr[data-d="7"] { padding-left: 154px; } :is(#createUserModal, #editModal).uav2 .uv2-scr:is([data-d="8"], [data-d="9"], [data-d="10"], [data-d="11"], [data-d="12"]) { padding-left: 176px; }
+/* the Org Hierarchy structure: unit rows a touch bolder, group headings ("Not in a unit yet", "Deactivated"), "From <unit>" */
+:is(#createUserModal, #editModal).uav2 .uv2-scr.is-unit > label { font-weight: 800; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr.is-grp { margin-top: 6px; }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-grp { flex: 1; min-width: 0; padding: 6px 0; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--uv2-mt); }
+:is(#createUserModal, #editModal).uav2 .uv2-scr.is-from > label { cursor: default; }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-from { flex: none; font-size: 11px; font-weight: 700; color: var(--uv2-mt); white-space: nowrap; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr > label .hl-tv-lv { flex: none; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr:hover { background: var(--uv2-hover); }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-chev { flex: none; width: 24px; height: 24px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent;
+    color: var(--uv2-mt); font-size: 11px; cursor: pointer; }
+:is(#createUserModal, #editModal).uav2 button.uv2-sc-chev:hover:not(:disabled) { background: var(--uv2-hover); color: var(--uv2-ac); }
+:is(#createUserModal, #editModal).uav2 button.uv2-sc-chev:disabled { cursor: default; opacity: .5; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr > label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 0; font-size: 13px; font-weight: 600; color: var(--uv2-tx);
+    cursor: pointer; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr input.uv2-scc { accent-color: #1a4c7b; width: 16px; height: 16px; margin: 0; flex: none; cursor: pointer; }
+body.dark-mode :is(#createUserModal, #editModal).uav2 .uv2-scr input.uv2-scc { accent-color: #5b8fc7; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr input.uv2-scc:disabled { cursor: default; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr > label > i { flex: none; width: 14px; text-align: center; font-size: 11px; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr :is(.uv2-sc-fold, .uv2-sc-u) { color: var(--uv2-ac); }
+:is(#createUserModal, #editModal).uav2 .uv2-scr .uv2-sc-leaf { color: var(--uv2-mt); }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#createUserModal, #editModal).uav2 .uv2-scr.is-off .uv2-sc-nm { color: #94a3b8; font-style: italic; }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-code { flex: none; font-size: 10.5px; font-weight: 700; color: var(--uv2-mt); }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-badge { flex: none; padding: 2px 8px; border: 1px solid var(--uv2-ln); border-radius: 999px; background: var(--uv2-bg2); color: var(--uv2-mt); font-size: 10.5px;
+    font-weight: 700; line-height: 1.3; }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-cnt { flex: none; margin-left: auto; padding: 2px 8px; border-radius: 999px; background: var(--uv2-bg2); color: var(--uv2-mt); font-size: 11px; font-weight: 700; white-space: nowrap; }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-cnt.on { background: var(--uv2-ac-soft); color: var(--uv2-ac); }
+:is(#createUserModal, #editModal).uav2 .uv2-sc-empty { padding: 22px 12px; text-align: center; color: var(--uv2-mt); font-size: 12.5px; }
+
 /* review before saving */
 .uv2-rev { position: fixed; inset: 0; z-index: 4000; display: grid; place-items: center; padding: 16px; background: rgba(15, 23, 42, .45); backdrop-filter: blur(3px); font-family: 'Nunito', system-ui, 'Segoe UI', sans-serif; }
 .uv2-rev-box { width: min(620px, 100%); max-height: min(720px, 90vh); display: flex; flex-direction: column; background: #fff; color: #0f172a; border-radius: 16px; box-shadow: 0 30px 90px rgba(15, 23, 42, .4); overflow: hidden; }
@@ -222,12 +317,16 @@ body.dark-mode .uv2-rev-ft button:not(.uv2-pri) { background: #151b24; color: #c
 @media (max-width: 860px) {
     :is(#createUserModal, #editModal).uav2 { padding: 0; }
     :is(#createUserModal, #editModal).uav2 > form { width: 100vw; height: 100vh; border-radius: 0; }
-    :is(#createUserModal, #editModal).uav2 .uv2-top { flex-wrap: wrap; padding: 12px 14px; }
+    :is(#createUserModal, #editModal).uav2 .uv2-top { grid-template-columns: minmax(0, 1fr); padding: 12px 14px; }
+    :is(#createUserModal, #editModal).uav2 .uv2-acts { justify-self: start; flex-wrap: wrap; }
+    :is(#createUserModal, #editModal).uav2 .uv2-fs { grid-column: 1; grid-row: 3; }
+    :is(#createUserModal, #editModal).uav2 .uv2-fs-kbd { display: none; }
     :is(#createUserModal, #editModal).uav2 > form > .info-modal-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
     :is(#createUserModal, #editModal).uav2 .uv2-nav { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--uv2-ln); padding: 8px; }
     :is(#createUserModal, #editModal).uav2 .uv2-nav button { width: auto; white-space: nowrap; }
     :is(#createUserModal, #editModal).uav2 .uv2-hint { display: none; }
     :is(#createUserModal, #editModal).uav2 .uv2-scroll { grid-row: 2; grid-column: 1; padding: 14px; }
-    :is(#createUserModal, #editModal).uav2 :is(.uv2-sec, .uv2-sec-g, .uv2-ov, .uv2-sees, #scopeTreesWrapper) { grid-template-columns: minmax(0, 1fr); }
+    :is(#createUserModal, #editModal).uav2 :is(.uv2-sec, .uv2-sec-g, .uv2-ov, .uv2-sees, .uv2-scw) { grid-template-columns: minmax(0, 1fr); }
     :is(#createUserModal, #editModal).uav2 .uv2-lv-row { flex-wrap: wrap; }
+    :is(#createUserModal, #editModal).uav2 .uv2-scl-h { top: -14px; }   /* matches the 14px .uv2-scroll padding here */
 }

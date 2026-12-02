@@ -1,0 +1,124 @@
+/* =====================================================================
+   tna_recalc_v2.css - "Recalculate the affected days?" pop-up, T&A VERSION 2 only                    2026-11-30
+   Jarod 30 Nov: "the recalculate the affected days popups is so backed and ugly and buggy and on compact mode it looks
+   horrible". Ticked: the Create shift sheet look (css/tna_shift_sheet.css) with the SAME layout (Changed / Days / People /
+   Approved), Days = the shared date range picker, replace with no switch, V2 only (V1 = the date icon fix only).
+   The pop-up is drawn by window.tnaRecalcPrompt in js/tna_shift_wizard.js; it adds .rc-v2 to #rcBack when this file is on the
+   page (+ js/tna_range_picker.js). Its own base styles are injected by that script - everything here is scoped to #rcBack.rc-v2
+   so it wins without !important. Navy only (Jarod 4 Nov: no red buttons); real error text keeps its red.
+   Corners: rounded in normal mode, square in compact mode (tna-compact-mode rule 14).
+   ===================================================================== */
+
+/* ---------- colours (the script's --sw-* tokens, set to the sheet's) ---------- */
+#rcBack.rc-v2 {
+    --sw-surface: #ffffff; --sw-sunk: #f7f7f7; --sw-fg: #1e293b; --sw-text: #334155; --sw-muted: #64748b; --sw-line: #e5e5e5;
+    --sw-co: #1a4c7b; --sw-co-soft: rgba(26, 76, 123, .08); --sw-accent: #1a4c7b; --sw-accent-soft: rgba(26, 76, 123, .08);
+    --sw-ok: #1a4c7b; --sw-ok-soft: rgba(26, 76, 123, .08);
+    --rc2-win: #f4f5f7; --rc2-rowline: #efefef; --rc2-lab: #fafafa; --rc2-btnline: #d6dbe1; --rc2-navy: #1a4c7b; --rc2-navy-hover: #133a5e;
+    background: rgba(15, 23, 42, .45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+:is(html, body).dark-mode #rcBack.rc-v2 {
+    --sw-surface: #1a212c; --sw-sunk: #20262f; --sw-fg: #e2e8f0; --sw-text: #cbd5e1; --sw-muted: #94a3b8; --sw-line: rgba(255, 255, 255, .1);
+    --sw-co: #93c5fd; --sw-co-soft: rgba(147, 197, 253, .1); --sw-accent: #93c5fd; --sw-accent-soft: rgba(147, 197, 253, .1);
+    --sw-ok: #93c5fd; --sw-ok-soft: rgba(147, 197, 253, .1);
+    --rc2-win: #151b24; --rc2-rowline: rgba(255, 255, 255, .07); --rc2-lab: #151b24; --rc2-btnline: rgba(255, 255, 255, .14); --rc2-navy: #1a4c7b; --rc2-navy-hover: #24609c;
+}
+
+/* ---------- the window: grey, header + footer as white bars, the body a white box that scrolls ---------- */
+#rcBack.rc-v2 .rc-modal { width: min(680px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; overflow: hidden;
+    background: var(--rc2-win); border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 30px 60px -18px rgba(15, 23, 42, .45);
+    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; font-size: 13px; line-height: 1.45; color: var(--sw-fg); }
+#rcBack.rc-v2 .rc-modal :is(button, input, select) { font-family: inherit; }
+:is(html, body).dark-mode #rcBack.rc-v2 .rc-modal { background: var(--rc2-win); border-color: rgba(255, 255, 255, .1); }
+
+#rcBack.rc-v2 .rc-h { flex: none; align-items: center; gap: 10px; margin: 14px 14px 0; padding: 10px 12px 10px 14px;
+    background: var(--sw-surface); border: 1px solid var(--sw-line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .04); }
+#rcBack.rc-v2 .rc-ic { width: 30px; height: 30px; border-radius: 8px; font-size: 13px; background: var(--sw-co-soft); color: var(--sw-co); }
+#rcBack.rc-v2 .rc-h h3 { font-size: 14px; font-weight: 800; color: var(--sw-fg); line-height: 1.3; }
+#rcBack.rc-v2 .rc-h p { margin: 1px 0 0; font-size: 12px; font-weight: 500; color: var(--sw-muted); }
+#rcBack.rc-v2 .rc-src { font-size: 9.5px; padding: 1px 7px; color: var(--sw-co); background: var(--sw-co-soft); }
+#rcBack.rc-v2 .rc-x { width: 28px; height: 28px; font-size: 13px; border-radius: 7px; border: 1px solid var(--rc2-btnline); background: var(--sw-surface); color: var(--sw-muted); }
+#rcBack.rc-v2 .rc-x:hover { color: var(--sw-fg); border-color: #94a3b8; }
+
+#rcBack.rc-v2 .rc-b { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 12px 14px 0; padding: 14px; gap: 12px;
+    background: var(--sw-surface); border: 1px solid var(--sw-line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .04); }
+#rcBack.rc-v2 .rc-b:has(.rc-form) { padding: 0; gap: 0; }
+
+#rcBack.rc-v2 .rc-f { flex: none; margin: 12px 14px 14px; padding: 8px 10px 8px 14px; background: var(--sw-surface);
+    border: 1px solid var(--sw-line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .04); }
+#rcBack.rc-v2 .rc-sum, #rcBack.rc-v2 .rc-f small { font-size: 12px; color: var(--sw-muted); }
+#rcBack.rc-v2 .rc-btn { height: 32px; padding: 0 14px; border-radius: 7px; border: 1px solid var(--rc2-btnline); background: var(--sw-surface); color: var(--sw-fg); font-size: 12px; font-weight: 600; }
+#rcBack.rc-v2 .rc-btn:hover:not(:disabled) { border-color: #94a3b8; }
+#rcBack.rc-v2 .rc-btn:is(.primary, .danger) { background: var(--rc2-navy); border-color: var(--rc2-navy); color: #ffffff; }
+#rcBack.rc-v2 .rc-btn:is(.primary, .danger):hover:not(:disabled) { background: var(--rc2-navy-hover); border-color: var(--rc2-navy-hover); }
+#rcBack.rc-v2 .rc-btn:disabled { opacity: .5; }
+:is(html, body).dark-mode #rcBack.rc-v2 .rc-btn { background: #20262f; color: #e2e8f0; }
+:is(html, body).dark-mode #rcBack.rc-v2 .rc-btn:is(.primary, .danger) { background: var(--rc2-navy); color: #ffffff; }
+
+/* ---------- "What will happen": the sheet's grey heading strip ---------- */
+#rcBack.rc-v2 .rc-what { gap: 10px; padding: 10px 14px; border-radius: 0; background: var(--sw-sunk); border-bottom: 1px solid var(--rc2-rowline); font-size: 12.5px; line-height: 1.5; }
+#rcBack.rc-v2 .rc-what > i { color: var(--sw-co); margin-top: 2px; }
+#rcBack.rc-v2 .rc-what > div > b { font-size: 10.5px; color: var(--sw-muted); letter-spacing: .06em; }
+
+/* ---------- the rows: label cell | value cell, thin lines, like the shift sheet ---------- */
+#rcBack.rc-v2 .rc-form { grid-template-columns: 104px minmax(0, 1fr); gap: 0; align-items: stretch; }
+#rcBack.rc-v2 .rc-form > * { min-width: 0; padding: 10px 14px; border-bottom: 1px solid var(--rc2-rowline); }
+#rcBack.rc-v2 .rc-form > :nth-last-child(-n+2) { border-bottom: 0; }
+#rcBack.rc-v2 .rc-lab { padding: 14px 12px; background: var(--rc2-lab); border-right: 1px solid var(--rc2-rowline); color: var(--sw-muted); font-size: 10.5px; letter-spacing: .06em; }
+
+#rcBack.rc-v2 .rc-chg { background: transparent; border-radius: 0; gap: 4px 12px; font-size: 12.5px; }
+#rcBack.rc-v2 .rc-chg .old, #rcBack.rc-v2 .rc-chg .new { font-family: inherit; font-size: 12px; }
+#rcBack.rc-v2 .rc-chg .new { color: var(--sw-fg); }
+
+#rcBack.rc-v2 .rc-dates { gap: 8px; }
+#rcBack.rc-v2 .rc-hint { margin-top: 5px; font-size: 11.5px; }
+#rcBack.rc-v2 .rc-hint .bad, #rcBack.rc-v2 .rc-what .bad { color: #dc2626; }
+:is(html, body).dark-mode #rcBack.rc-v2 :is(.rc-hint, .rc-what) .bad { color: #f87171; }
+
+#rcBack.rc-v2 .rc-opts { gap: 5px; }
+#rcBack.rc-v2 .rc-opt { gap: 9px; padding: 7px 11px; border-radius: 8px; border-color: var(--sw-line); background: var(--sw-surface); }
+#rcBack.rc-v2 .rc-opt:hover { border-color: #94a3b8; }
+#rcBack.rc-v2 .rc-opt[aria-checked="true"] { border-color: var(--rc2-navy); background: rgba(26, 76, 123, .05); }
+:is(html, body).dark-mode #rcBack.rc-v2 .rc-opt[aria-checked="true"] { border-color: rgba(147, 197, 253, .55); background: rgba(147, 197, 253, .06); }
+#rcBack.rc-v2 .rc-opt b { font-size: 13px; }
+#rcBack.rc-v2 .rc-opt small { font-size: 11.5px; }
+#rcBack.rc-v2 .rc-opt em { font-size: 9px; padding: 0 6px; }
+#rcBack.rc-v2 .rc-list { margin-top: 6px; border-radius: 8px; max-height: 170px; }
+#rcBack.rc-v2 .rc-li { padding: 7px 11px; font-size: 12.5px; }
+
+#rcBack.rc-v2 .rc-danger { padding: 0; border: 0; border-radius: 0; background: transparent; align-items: center; gap: 9px; }
+#rcBack.rc-v2 .rc-danger input { margin: 0; accent-color: var(--rc2-navy); width: 15px; height: 15px; }
+#rcBack.rc-v2 .rc-danger.on { background: transparent; }
+#rcBack.rc-v2 .rc-danger.on small { color: var(--sw-co); }
+#rcBack.rc-v2 .rc-confirm { margin: 0 14px 12px; border-color: var(--rc2-navy); background: var(--sw-co-soft); border-radius: 8px; }
+:is(html, body).dark-mode #rcBack.rc-v2 .rc-confirm { border-color: rgba(147, 197, 253, .55); }
+#rcBack.rc-v2 .rc-b:has(.rc-form) > .rc-note { margin: 0 14px 12px; }
+#rcBack.rc-v2 .rc-note { font-size: 12.5px; border-radius: 8px; }
+
+/* ---------- running / finished ---------- */
+#rcBack.rc-v2 .rc-bar { height: 8px; }
+#rcBack.rc-v2 .rc-bar i { background: var(--rc2-navy); }
+:is(html, body).dark-mode #rcBack.rc-v2 .rc-bar i { background: #2d65a0; }
+#rcBack.rc-v2 .rc-days span { font-family: inherit; border-radius: 6px; }
+#rcBack.rc-v2 .rc-res div { border-radius: 8px; }
+
+@media (max-width: 560px) {
+    #rcBack.rc-v2 .rc-form { grid-template-columns: 1fr; }
+    #rcBack.rc-v2 .rc-lab { padding: 10px 14px 0; border-right: 0; border-bottom: 0; background: transparent; }
+    #rcBack.rc-v2 .rc-h, #rcBack.rc-v2 .rc-b { margin-left: 8px; margin-right: 8px; }
+    #rcBack.rc-v2 .rc-f { margin: 8px; }
+}
+
+/* ---------- COMPACT MODE: the shift sheet in compact (rule 14) - square corners, 10px gaps, 30px buttons ---------- */
+html.tna-compact #rcBack.rc-v2 :is(.rc-modal, .rc-h, .rc-b, .rc-f, .rc-ic, .rc-x, .rc-btn, .rc-opt, .rc-list, .rc-confirm, .rc-note, .rc-src, .rc-opt em, .rc-bar, .rc-bar i, .rc-days span, .rc-res div) { border-radius: 0; }
+html.tna-compact #rcBack.rc-v2 .rc-modal { width: min(640px, 100%); }
+html.tna-compact #rcBack.rc-v2 .rc-h { margin: 10px 10px 0; padding: 8px 10px 8px 14px; }
+html.tna-compact #rcBack.rc-v2 .rc-ic { width: 26px; height: 26px; font-size: 12px; }
+html.tna-compact #rcBack.rc-v2 .rc-b { margin: 10px 10px 0; }
+html.tna-compact #rcBack.rc-v2 .rc-f { margin: 10px; padding: 8px 10px; }
+html.tna-compact #rcBack.rc-v2 .rc-btn { height: 30px; }
+html.tna-compact #rcBack.rc-v2 .rc-form > * { padding: 8px 12px; }
+html.tna-compact #rcBack.rc-v2 .rc-lab { padding: 12px 12px; }
+html.tna-compact #rcBack.rc-v2 .rc-what { padding: 8px 12px; }
+html.tna-compact #rcBack.rc-v2 .rc-opt { padding: 6px 10px; }
+html.tna-compact:is(.dark-mode) #rcBack.rc-v2 :is(.rc-h, .rc-b, .rc-f), html.tna-compact body.dark-mode #rcBack.rc-v2 :is(.rc-h, .rc-b, .rc-f) { box-shadow: none; }

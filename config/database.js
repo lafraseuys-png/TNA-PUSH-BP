@@ -108,6 +108,16 @@ async function connectMaster() {
 }
 
 async function getTenantConnection(dbName) {
+    // DORMANT TENANT (TNA Admin took it off this node - logic_ga_dormant.js keeps global.tnaDormant, Jarod 28 Nov 2026): its
+    // database is kept on the SQL server but nothing on this node may open it - screens, phones, POS, jobs, devices alike.
+    // A connection that was already open is closed. AUTO-HEAL: no list = nothing is dormant.
+    const asked = String(dbName || '').trim();
+    if (global.tnaDormant && global.tnaDormant.size && asked && global.tnaDormant.has(asked.toLowerCase())) {
+        Object.keys(tenantPools).filter(k => k.toLowerCase() === asked.toLowerCase()).forEach(k => { closeTenantPool(k); });
+        const e = new Error(`Database ${asked} belongs to a dormant tenant (taken off this node by TNA Admin).`);
+        e.code = 'TNA_TENANT_DORMANT';
+        throw e;
+    }
     // DEMO / SETUP MODE (AUTO-HEAL): a request in a demo session gets the tenant's sandbox copy
     // instead of its live database. Any other request, or any other database, is unchanged.
     const demo = demoContext.getStore();

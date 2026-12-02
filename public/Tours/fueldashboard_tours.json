@@ -38,7 +38,7 @@
         "#sidebarNav [onclick*=\"showSection('stats'\"]"
       ],
       "title": "Dashboard",
-      "text": "Fuel used, costs, efficiency and tank levels at a glance, with a map of where fuel was dispensed.",
+      "text": "Fuel used, cost, the diesel rebate litres and tank levels for any period, with a <b>Map</b> tab of your farms and where each fill-up took place.",
       "placement": "right"
     },
     {
@@ -114,15 +114,6 @@
       "placement": "right"
     },
     {
-      "id": "fu-nav-management",
-      "target": [
-        "#sidebarNav [onclick*=\"showSection('management'\"]"
-      ],
-      "title": "Management",
-      "text": "Farms and units, fuel activities, farming departments, trip activities, clients, sub-contractors, fuel prices and delivery setup.",
-      "placement": "right"
-    },
-    {
       "id": "fu-nav-reports",
       "target": [
         "#sidebarNav [onclick*=\"showSection('reports'\"]"
@@ -137,7 +128,7 @@
         "#sidebarNav [onclick*=\"showSection('settings'\"]"
       ],
       "title": "Settings",
-      "text": "What the mobile app must capture, how efficiency is shown, and delivery rules.",
+      "text": "Every list and rule in one window: farms and units, activities, departments, prices, sub-contractors, trip activities, clients, delivery lists, what the app must capture, efficiency display and delivery rules.",
       "placement": "right"
     },
     {
@@ -221,6 +212,58 @@
     }
   ],
   "sections": [
+    {
+      "key": "fueldashboard.dashboard",
+      "title": "Fuel Dashboard",
+      "trigger": "#page-stats.active #fdbHero .cd-lv",
+      "steps": [
+        {
+          "id": "fud2-period",
+          "target": [
+            "#fdbGrp"
+          ],
+          "title": "Which period",
+          "text": "Pick a quick range or two days on the calendar. The arrows step a whole period back or forward. The chip next to it chooses what to compare with.",
+          "placement": "bottom"
+        },
+        {
+          "id": "fud2-today",
+          "target": [
+            "#fdbHero"
+          ],
+          "title": "Today",
+          "text": "Today's fill-ups and litres. <b>Your to-do</b>: unusual fills with a typed reason, tanks running low, vehicles due a service and licences expiring. Click one to open its screen.",
+          "placement": "bottom"
+        },
+        {
+          "id": "fud2-kpis",
+          "target": [
+            "#fdbKpis"
+          ],
+          "title": "This period",
+          "text": "Litres, fill-ups, cost, vehicles fuelled and the litres that may claim the diesel rebate, each against the compare period. Click one to show it on the chart.",
+          "placement": "bottom"
+        },
+        {
+          "id": "fud2-chart",
+          "target": [
+            "#fdbTrend"
+          ],
+          "title": "Per day",
+          "text": "The chosen figure day by day: this period in navy, the compare period dashed in grey before it.",
+          "placement": "top"
+        },
+        {
+          "id": "fud2-map",
+          "target": [
+            "#fdbHead [data-tab=\"map\"]"
+          ],
+          "title": "Map",
+          "text": "Your farms and units, and a pin where each fill-up was taken (from the phone photo GPS). A white pin with <b>!</b> was taken outside the farm it was booked to.",
+          "placement": "left"
+        }
+      ]
+    },
     {
       "key": "fueldashboard.vehicles",
       "title": "Vehicles",
@@ -386,106 +429,45 @@
       ]
     },
     {
-      "key": "fueldashboard.management",
-      "title": "Management",
-      "trigger": "#page-management.active",
-      "steps": [
-        {
-          "id": "fum-tabs",
-          "target": [
-            "#page-management button[onclick*=\"showMgmt('farms'\"]"
-          ],
-          "title": "Your lists",
-          "text": "Farms and units, fuel activities, farming departments, trip activities, delivery clients, sub-contractors, fuel prices and delivery setup.",
-          "placement": "bottom",
-          "climb": 1
-        },
-        {
-          "id": "fum-farms",
-          "target": [
-            "#newFarmName"
-          ],
-          "title": "Farms and field units",
-          "text": "The same farms and units as Production Pay: add them with their map location.",
-          "placement": "bottom",
-          "climb": 2,
-          "before": [
-            {
-              "click": "#page-management button[onclick*=\"showMgmt('farms'\"]"
-            }
-          ]
-        },
-        {
-          "id": "fum-activities",
-          "target": [
-            "#newActivityName"
-          ],
-          "title": "Fuel activities",
-          "text": "What fuel is used for, such as Ploughing or Spraying. Tick <b>rebate</b> for activities that qualify for the diesel rebate.",
-          "placement": "bottom",
-          "climb": 2,
-          "before": [
-            {
-              "click": "#page-management button[onclick*=\"showMgmt('activities'\"]"
-            }
-          ]
-        },
-        {
-          "id": "fum-pricing",
-          "target": [
-            "#newPriceType"
-          ],
-          "title": "Fuel Pricing",
-          "text": "The price per litre from a date. A price can be entered for an earlier date too; costs from that date use it.",
-          "placement": "bottom",
-          "climb": 2,
-          "before": [
-            {
-              "click": "#page-management button[onclick*=\"showMgmt('pricing'\"]"
-            }
-          ],
-          "after": [
-            {
-              "click": "#page-management button[onclick*=\"showMgmt('farms'\"]"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "key": "fueldashboard.settings",
       "title": "Settings",
-      "trigger": "#page-settings.active",
+      "trigger": "#page-settings.fs-open",
       "steps": [
         {
-          "id": "fus-module",
+          "id": "fus2-menu",
           "target": [
-            "#settingFuelOdoMandatory"
+            "#page-settings .pps-nav"
           ],
-          "title": "What the app must capture",
-          "text": "Whether the odometer and a photo are required when fuel is issued, whether farming departments show, and the default road type. Each switch saves straight away.",
-          "placement": "bottom",
-          "climb": 2
+          "title": "Everything in one window",
+          "text": "Farms, fill-ups, vehicles, trips and deliveries, and reports. Click a section on the left. A small phone means it changes what the phone app does. A switch or box saves the moment you change it; the farm and activity sheets wait for <b>Save</b>.",
+          "placement": "right"
         },
         {
-          "id": "fus-eff",
+          "id": "fus2-search",
           "target": [
-            "#settingEffKm"
+            "#fsSearch"
           ],
-          "title": "How efficiency is shown",
-          "text": "Kilometres per litre or litres per kilometre, and litres per hour or hours per litre.",
-          "placement": "bottom",
-          "climb": 1
+          "title": "Search",
+          "text": "Type a word (odometer, rebate, ePOD) or press <b>/</b> to jump straight to the setting.",
+          "placement": "right"
         },
         {
-          "id": "fus-delivery-2",
+          "id": "fus2-farms",
           "target": [
-            "#settingDeliveryPodMandatory"
+            ".pps-nav-btn[data-pane=\"farms\"]"
           ],
-          "title": "Deliveries",
-          "text": "What drivers must capture on a delivery (photo, proof, signatures), when the electronic proof of delivery is emailed, whether its photos go on the PDF, and whether the office still gets a copy when a client has opted out.",
-          "placement": "top",
-          "climb": 2
+          "title": "Farms & Units",
+          "text": "One sheet: each farm with its units under it. Type or paste rows, draw the outline on the satellite map, then <b>Save</b>. Production Pay uses the same list.",
+          "placement": "right"
+        },
+        {
+          "id": "fus2-acts",
+          "target": [
+            ".pps-nav-btn[data-pane=\"activities\"]"
+          ],
+          "title": "Activities",
+          "text": "What fuel is used for, and whether each can claim the SARS diesel rebate. Same sheet: type, check the marked rows, <b>Save</b>.",
+          "placement": "right"
         }
       ]
     },

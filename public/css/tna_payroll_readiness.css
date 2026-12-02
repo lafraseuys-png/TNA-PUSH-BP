@@ -1,0 +1,248 @@
+/* =====================================================================
+   css/tna_payroll_readiness.css - Payroll readiness (2026-11-26)
+   Behaviour: js/tna_payroll_readiness.js. Server: routes/payrollReadiness.js.
+   Look = Settings > Payroll Periods (css/tna_payroll_periods.css: --pp-* tokens, .pp-cycbtn, .dp-btn / .dp-tag from
+   tna_departments.css). Navy only, no colour coding: Ready / Warnings / Blocked differ by icon + text, not by colour.
+   Parts: #prPage (T&A sidebar page), .pr-strip (line in the Payroll Periods current-period card), #prDrawer (the rows
+   behind a count), #prAskModal (send gate pop-up, drags by its heading - js/tna_popup_drag.js), .pr-dd (period drop-down).
+   No !important.
+   ===================================================================== */
+
+/* ---------- the page ---------- */
+/* the card = the T&A theme's card (class bg-gray-800 rounded shadow-lg, like #payrollCard) - only spacing + text colour here */
+#prPage .pr-card { padding: 22px 24px; color: var(--pp-text); }
+/* one row on top: period + status on the left, the buttons on the right (no title - the sidebar names the screen) */
+#prPage .pr-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 14px; }
+#prPage .pr-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+#prPage .pr-actions [hidden] { display: none; }
+#prPage .pr-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; min-width: 0; }
+#prPage .pr-range[hidden] { display: none; }
+#prPage .pr-sum { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+#prPage .pr-note { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--pp-chipline);
+    background: var(--pp-chip); color: var(--pp-text); font-size: 12.5px; line-height: 1.5; }
+#prPage .pr-note[hidden] { display: none; }
+#prPage .pr-note > i { margin-top: 2px; color: var(--pp-navy); }
+#prPage .pr-note a, #prPage .pr-empty a { color: var(--pp-navy); font-weight: 800; text-decoration: underline; cursor: pointer; }
+#prPage .pr-foot { margin-top: 10px; font-size: 11.5px; color: var(--pp-muted); }
+
+/* the sheet: 2026-11-26 Jarod "the columns don't match our theme" -> ticked the Excel sheet look of User Access / Org Hierarchy.
+   Markup = the theme's sheet (glass-table-container oh-tc + glass-table oh-table, tna_shell.css + org_sheet.css, as Workflow
+   Routing on this page); here only: row numbers, frozen department column, light grid lines, the pinned "All departments" row,
+   and the oh- tokens org_sheet.css keeps for its own screens. */
+#prPage { --oh-navy: #1a4c7b; --oh-head: #f1f1f1; --oh-grp: rgba(226, 232, 240, .55); --oh-badge: #e2e8f0; --oh-badge-t: #1a4c7b; --oh-mut: #64748b; --oh-faint: #94a3b8; --oh-hover: rgba(26, 76, 123, .05); --oh-text: #1e293b; --oh-grid: rgba(0, 0, 0, .06); }
+:is(html, body).dark-mode #prPage { --oh-head: #11151c; --oh-grp: rgba(51, 65, 85, .45); --oh-badge: #374151; --oh-badge-t: #93c5fd; --oh-mut: #94a3b8; --oh-faint: #64748b; --oh-hover: rgba(255, 255, 255, .04); --oh-text: #e2e8f0; --oh-grid: rgba(255, 255, 255, .05); }
+#prPage .pr-wrap.oh-tc { min-height: 0; max-height: calc(100vh - 330px); }
+#prPage .pr-table.oh-table { min-width: 900px; table-layout: auto; border-collapse: separate; border-spacing: 0; }
+#prPage .pr-table th, #prPage .pr-table td { padding: 10px 12px; border-right: 1px solid var(--oh-grid); }
+#prPage .pr-table th:last-child, #prPage .pr-table td:last-child { border-right: 0; }
+#prPage .pr-table th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
+#prPage .pr-table th small { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--oh-faint); }
+#prPage .pr-table th.pr-th-soon { opacity: .6; }
+#prPage .pr-table .pr-n { text-align: center; font-variant-numeric: tabular-nums; }
+#prPage .pr-table td.pr-n { color: var(--oh-text); }
+#prPage .pr-table td { color: var(--oh-text); }
+/* row numbers + the frozen department column (it stays put when the check columns scroll sideways) */
+#prPage .pr-table .pr-rn { width: 40px; text-align: center; color: var(--oh-faint); font-size: 11px; font-weight: 700; }
+#prPage .pr-table th.pr-rn, #prPage .pr-table td.pr-rn { position: sticky; left: 0; z-index: 3; }
+#prPage .pr-table th.pr-dept, #prPage .pr-table td.pr-dept { position: sticky; left: 40px; z-index: 3; min-width: 170px; font-weight: 700; }
+#prPage .pr-table thead th.pr-rn, #prPage .pr-table thead th.pr-dept { z-index: 7; }
+#prPage .pr-table td.pr-rn, #prPage .pr-table td.pr-dept { background: var(--pp-card); }
+:is(html, body).dark-mode #prPage .pr-table td.pr-rn, :is(html, body).dark-mode #prPage .pr-table td.pr-dept { background: #1a212c; }
+#prPage .pr-table tbody tr:hover td { background-color: var(--oh-hover); }
+/* the pinned "All departments" row - the sheet's group-row tint, stays under the headings */
+#prPage .pr-table tr.pr-total td { position: sticky; top: var(--pr-headh, 46px); z-index: 4; background: var(--oh-head); font-weight: 800; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+#prPage .pr-table tr.pr-total td.pr-rn, #prPage .pr-table tr.pr-total td.pr-dept { z-index: 5; }
+:is(html, body).dark-mode #prPage .pr-table tr.pr-total td { border-bottom-color: rgba(255, 255, 255, .08); }
+#prPage .pr-empty { padding: 26px 12px; text-align: center; color: var(--pp-muted); }
+#prPage .pr-mut, #payrollCard .pr-strip .pr-mut, #prDrawer .pr-mut, #prAskModal .pr-mut { color: var(--pp-muted); }
+#prPage .pr-zero { opacity: .7; }
+#prPage .pr-soon { color: var(--oh-faint); cursor: help; }
+
+/* a count = the User Access badge (.oh-b) as a button that opens the list */
+#prPage .pr-cnt.oh-b { min-width: 40px; justify-content: center; border: 0; font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color .15s ease, color .15s ease; }
+#prPage .pr-cnt.oh-b:hover, #prPage .pr-cnt.oh-b:focus-visible { background: #1a4c7b; color: #ffffff; outline: none; }
+
+/* status pill (Payroll Periods line + send gate): soft navy tint, told apart by icon + words */
+:is(#prPage, #payrollCard) .pr-st { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+    border: 1px solid var(--pp-chipline); color: var(--pp-navy); background: transparent; }
+:is(#prPage, #payrollCard) .pr-st.ready, :is(#prPage, #payrollCard) .pr-st.blocked { background: var(--pp-chip); }
+
+/* Pending transactions column: the same badge, "N pending"; Ready = faded with a tick */
+#prPage .pr-pend.oh-b { font-size: 11px; }
+#prPage .pr-pend b { font-weight: 900; margin-right: 2px; }
+#prPage .pr-pend-ok { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+
+/* ---------- the summary card on top: "Summary hero + strip" (ticked) ----------
+   One panel: approved-% ring + big pending number, then the T&A Dashboard KPI strip look (numbers side by side, thin
+   dividers, label / value / small line; hover = soft navy) in two groups. */
+#prPage .pr-cards:empty { display: none; }
+#prPage .pr-cards { margin-bottom: 16px; }
+#prPage .pr-hero { border: 1px solid var(--pp-line); border-radius: 14px; background: var(--pp-card); overflow: hidden; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06); }
+:is(html, body).dark-mode #prPage .pr-hero { background: rgba(255, 255, 255, .03); box-shadow: none; }
+#prPage .pr-hero-top { display: flex; align-items: center; gap: 18px; padding: 16px 20px; border-bottom: 1px solid var(--pp-line); background: linear-gradient(120deg, var(--pp-chip) 0%, transparent 60%); }
+#prPage .pr-ring { width: 72px; height: 72px; flex: none; }
+#prPage .pr-ring-bg { fill: none; stroke: #d5e0ec; stroke-width: 7; }
+:is(html, body).dark-mode #prPage .pr-ring-bg { stroke: rgba(147, 197, 253, .18); }
+#prPage .pr-ring-fg { fill: none; stroke: #1a4c7b; stroke-width: 7; stroke-linecap: round; }
+:is(html, body).dark-mode #prPage .pr-ring-fg { stroke: #93c5fd; }
+#prPage .pr-ring text { font-family: inherit; font-size: 15px; font-weight: 900; fill: var(--pp-text); }
+#prPage .pr-hero-txt { min-width: 0; }
+#prPage .pr-hero-k { font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--pp-navy); }
+#prPage .pr-hero-n { display: block; margin: 2px 0; padding: 0; border: 0; background: none; font: inherit; font-size: 30px; font-weight: 900; line-height: 1.1; letter-spacing: -.5px; color: var(--pp-text); font-variant-numeric: tabular-nums; cursor: pointer; text-align: left; }
+#prPage button.pr-hero-n:hover { color: var(--pp-navy); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+#prPage .pr-hero-n.ok { font-size: 20px; cursor: default; color: var(--pp-navy); }
+#prPage .pr-hero-s { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--pp-muted); }
+#prPage .pr-strip2 { display: flex; flex-wrap: wrap; }
+#prPage .pr-sg { flex: 1 1 auto; min-width: 0; }
+#prPage .pr-sg + .pr-sg { border-left: 1px solid var(--pp-line); }
+#prPage .pr-sg-h { padding: 10px 16px 0; font-size: 10px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--pp-muted); }
+#prPage .pr-sg-r { display: flex; }
+#prPage .pr-kpi { flex: 1 1 0; min-width: 96px; display: flex; flex-direction: column; gap: 2px; padding: 8px 16px 14px; border: 0; border-right: 1px solid var(--pp-line); background: transparent;
+    color: var(--pp-text); text-align: left; font: inherit; }
+#prPage .pr-kpi:last-child { border-right: 0; }
+#prPage button.pr-kpi { cursor: pointer; transition: background-color .15s ease; }
+#prPage button.pr-kpi:hover, #prPage button.pr-kpi:focus-visible { background: var(--pp-chip); outline: none; }
+#prPage .pr-kl { font-size: 11.5px; font-weight: 700; color: var(--pp-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#prPage .pr-kv { font-size: 22px; font-weight: 900; line-height: 1.15; color: var(--pp-text); font-variant-numeric: tabular-nums; }
+#prPage button.pr-kpi .pr-kv { color: var(--pp-navy); }
+#prPage .pr-ks { font-size: 10.5px; color: var(--pp-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#prPage .pr-kpi.zero .pr-kv { color: var(--oh-faint); }
+@media (max-width: 1200px) { #prPage .pr-sg { flex-basis: 100%; } #prPage .pr-sg + .pr-sg { border-left: 0; border-top: 1px solid var(--pp-line); } }
+@media (max-width: 760px) { #prPage .pr-sg-r { flex-wrap: wrap; } #prPage .pr-kpi { flex-basis: 50%; border-bottom: 1px solid var(--pp-line); } }
+
+/* ---------- the line in the Payroll Periods current-period card ---------- */
+#payrollCard .pr-strip { flex-basis: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding-top: 14px; border-top: 1px solid var(--pp-line); font-size: 12.5px; }
+#payrollCard .pr-strip:empty { display: none; }
+#payrollCard .pr-strip .pr-k { font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--pp-muted); margin-right: 2px; }
+#payrollCard .pr-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--pp-chipline); background: var(--pp-card);
+    color: var(--pp-navy); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+#payrollCard .pr-chip span { font-weight: 600; color: var(--pp-text); }
+#payrollCard .pr-chip:hover { background: var(--pp-chip); }
+:is(html, body).dark-mode #payrollCard .pr-chip { background: rgba(255, 255, 255, .04); }
+#payrollCard .pr-link { margin-left: auto; color: var(--pp-navy); font-weight: 800; cursor: pointer; white-space: nowrap; }
+#payrollCard .pr-link:hover { text-decoration: underline; }
+#payrollCard .pr-link i { font-size: 10px; margin-left: 3px; }
+
+/* ---------- period drop-down (shares .emdp.pp-dd) ---------- */
+.emdp.pr-dd { width: 330px; }
+.emdp.pr-dd .emdp-list { max-height: min(60vh, 420px); overflow: auto; }
+.emdp.pr-dd .pr-dd-g { padding: 10px 10px 4px; font-size: 10px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: #64748b; }
+.emdp.pr-dd .dp-tag { font-style: normal; }
+body.dark-mode .emdp.pr-dd .pr-dd-g { color: #94a3b8; }
+
+/* ---------- the list pop-up (2026-11-26: centred, was a side panel - same look) ----------
+   z-index 95: above the page, below Team View's person/day pop-up (.modal-backdrop 100) that Fix opens, and the send gate (110). */
+#prDrawer { position: fixed; inset: 0; z-index: 95; display: none; align-items: center; justify-content: center; padding: 24px; }
+#prDrawer.open { display: flex; }
+#prDrawer .pr-dr-dim { position: absolute; inset: 0; background: rgba(15, 23, 42, .45); }
+#prDrawer .pr-dr { position: relative; width: min(980px, calc(100vw - 32px)); height: min(760px, calc(100vh - 48px)); display: flex; flex-direction: column;
+    background: var(--pp-card); color: var(--pp-text); border: 1px solid var(--pp-line); border-radius: 18px; box-shadow: 0 24px 60px -12px rgba(15, 23, 42, .35); }
+#prDrawer .pr-dr.tna-moving { box-shadow: 0 30px 60px -12px rgba(0, 0, 0, .35); }
+:is(html, body).dark-mode #prDrawer .pr-dr { background: #1a212c; border-color: rgba(255, 255, 255, .09); }
+#prDrawer .pr-dr-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 4px; cursor: move; user-select: none; touch-action: none; }
+#prDrawer .pr-dr-k { font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--pp-navy); }
+#prDrawer h3 { margin: 4px 0 0; font-size: 18px; font-weight: 800; color: var(--pp-text); }
+#prDrawer .pr-dr-sub { padding: 0 22px 12px; font-size: 12.5px; color: var(--pp-muted); }
+#prDrawer .pr-dr-b { flex: 1; min-height: 0; overflow: auto; margin: 0 12px; padding: 0 0 16px; border-top: 1px solid var(--pp-line); }
+#prDrawer .pr-empty { padding: 30px 12px; text-align: center; color: var(--pp-muted); font-size: 13px; }
+#prDrawer .pr-done i { color: var(--pp-navy); margin-right: 6px; }
+
+/* the floating filter bar (lesson 3, css/tna_filter_bar.css): search | dates | Filters ... Days / By person */
+#prDrawer .pr-fbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 16px 12px; }
+:is(html, body).dark-mode #prDrawer .pr-fbar { background: rgba(30, 41, 59, .9); box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .35); }
+#prDrawer .pr-srch { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 10px; background: #f1f5f9; color: #94a3b8; flex: 1 1 240px; min-width: 200px; max-width: 340px; cursor: text; }
+#prDrawer .pr-srch:hover { background: #e9eef5; }
+#prDrawer .pr-srch:focus-within { background: #ffffff; box-shadow: 0 0 0 3px rgba(26, 76, 123, .15); }
+#prDrawer .pr-srch input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: var(--pp-text); font: inherit; font-size: 13px; box-shadow: none; }
+:is(html, body).dark-mode #prDrawer .pr-srch { background: rgba(15, 23, 42, .55); }
+:is(html, body).dark-mode #prDrawer .pr-srch:focus-within { background: rgba(15, 23, 42, .8); }
+#prDrawer .pr-dates[hidden] { display: none; }
+#prDrawer .pr-grow { flex: 1; }
+/* Days | By person - flat inside the card, the chosen one a soft navy fill */
+#prDrawer .pr-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #f1f5f9; }
+:is(html, body).dark-mode #prDrawer .pr-seg { background: rgba(15, 23, 42, .55); }
+#prDrawer .pr-seg button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--pp-muted); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+#prDrawer .pr-seg button[aria-pressed="true"] { background: var(--pp-card); color: var(--pp-navy); box-shadow: 0 1px 2px rgba(15, 23, 42, .08); }
+:is(html, body).dark-mode #prDrawer .pr-seg button[aria-pressed="true"] { background: #1a4c7b; color: #ffffff; }
+
+/* the Filters pop-over: department (searchable list) + day of the week */
+#prDrawer .pr-fw { position: relative; }
+#prDrawer .pr-fpop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 60; width: 340px; max-width: calc(100vw - 40px); padding: 12px 14px; border-radius: 16px;
+    background: var(--pp-card); color: var(--pp-text); border: 1px solid var(--pp-line); box-shadow: 0 24px 50px rgba(15, 23, 42, .2); }
+#prDrawer .pr-fpop[hidden], #prDrawer .pr-fsec[hidden] { display: none; }
+:is(html, body).dark-mode #prDrawer .pr-fpop { background: #1a212c; border-color: rgba(255, 255, 255, .09); }
+#prDrawer .pr-fsec + .pr-fsec { margin-top: 12px; }
+#prDrawer .pr-fh { padding: 2px 2px 8px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pp-muted); }
+#prDrawer .pr-srch-sm { height: 36px; max-width: none; margin-bottom: 6px; }
+#prDrawer .pr-flist { max-height: 200px; overflow: auto; }
+#prDrawer .pr-flist .emdp-all span { min-width: 0; }
+#prDrawer .pr-fc { font-style: normal; margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--pp-muted); }
+#prDrawer .pr-fnone { padding: 8px 10px; font-size: 12px; color: var(--pp-muted); }
+#prDrawer .pr-dows { display: flex; flex-wrap: wrap; gap: 6px; }
+#prDrawer .pr-dow { min-width: 42px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--pp-line); background: transparent; color: var(--pp-text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+#prDrawer .pr-dow:hover { background: var(--pp-soft); }
+#prDrawer .pr-dow.on { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+#prDrawer .pr-ffoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--pp-line); }
+
+/* the list */
+#prDrawer .pr-dt { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+#prDrawer .pr-dt th { position: sticky; top: 0; z-index: 1; background: var(--pp-card); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--pp-line); }
+:is(html, body).dark-mode #prDrawer .pr-dt th { background: #1a212c; }
+#prDrawer .pr-sort { display: inline-flex; align-items: center; gap: 6px; padding: 2px 0; border: 0; background: transparent; color: var(--pp-muted); font: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; }
+#prDrawer .pr-sort i { font-size: 9px; opacity: .45; }
+#prDrawer .pr-sort.on { color: var(--pp-navy); }
+#prDrawer .pr-sort.on i { opacity: 1; }
+#prDrawer .pr-dt td { padding: 9px 10px; border-bottom: 1px solid var(--pp-line); vertical-align: middle; }
+#prDrawer .pr-dt td b { display: block; font-weight: 700; }
+#prDrawer .pr-dt td small { display: block; font-size: 11px; color: var(--pp-muted); }
+#prDrawer .pr-dt .pr-dt-d { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#prDrawer .pr-dt .pr-dt-d b { display: inline; }
+#prDrawer .pr-dt .pr-dt-a { text-align: right; white-space: nowrap; }
+#prDrawer .pr-dt tbody tr:hover td { background: var(--pp-soft); }
+/* By person: a folding row per person, their days under it */
+#prDrawer .pr-prow { cursor: pointer; }
+#prDrawer .pr-prow .pr-car { width: 12px; margin-right: 6px; color: var(--pp-muted); }
+#prDrawer .pr-prow.open td { background: var(--pp-chip); }
+#prDrawer .pr-crow td { background: var(--pp-soft); }
+#prDrawer .pr-crow .pr-ind { padding-left: 32px; }
+#prDrawer .pr-more { margin: 12px 10px 0; font-size: 12px; color: var(--pp-muted); }
+/* 2026-11-26 Approve next to Fix + tick boxes for bulk approve (Off days, Complete) */
+#prDrawer .pr-dt .pr-dt-a .dp-btn + .dp-btn { margin-left: 6px; }
+#prDrawer .pr-dt .pr-ckc { width: 34px; padding-right: 0; text-align: center; }
+#prDrawer .pr-ck { width: 16px; height: 16px; margin: 0; accent-color: #1a4c7b; cursor: pointer; vertical-align: middle; }
+:is(html, body).dark-mode #prDrawer .pr-ck { accent-color: #93c5fd; }
+#prDrawer .pr-dt tr.pr-picked td { background: var(--pp-chip); }
+#prDrawer .pr-also { display: inline-block; margin-right: 8px; font-size: 11.5px; font-weight: 700; color: var(--pp-muted); vertical-align: middle; cursor: help; border-bottom: 1px dotted currentColor; }
+#prDrawer .pr-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 16px 10px; padding: 8px 10px 8px 14px; border-radius: 12px; background: var(--pp-chip); border: 1px solid var(--pp-chipline); font-size: 12.5px; color: var(--pp-navy); }
+#prDrawer .pr-bulk[hidden] { display: none; }
+#prDrawer .pr-bulk b { font-weight: 900; }
+
+@media (max-width: 760px) {
+    #prDrawer { padding: 8px; }
+    #prDrawer .pr-dr { height: calc(100vh - 16px); }
+    #prDrawer .pr-srch { max-width: none; }
+}
+
+/* close buttons (drawer + pop-up) */
+:is(#prDrawer, #prAskModal) .pr-x { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 0; background: transparent; color: var(--pp-muted); cursor: pointer; font-size: 15px; }
+:is(#prDrawer, #prAskModal) .pr-x:hover { background: var(--pp-soft); color: var(--pp-text); }
+
+/* ---------- the send gate pop-up (body-level .modal-backdrop, above the drawer) ---------- */
+#prAskModal { z-index: 110; }
+#prAskModal .pr-box { width: min(460px, calc(100vw - 32px)); background: var(--pp-card); color: var(--pp-text); border-radius: 16px; border: 1px solid var(--pp-line);
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, .3); }
+:is(html, body).dark-mode #prAskModal .pr-box { background: #1a212c; border-color: rgba(255, 255, 255, .09); }
+#prAskModal .pr-box-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px 8px; }
+#prAskModal .pr-box-h h3 { margin: 0; font-size: 16px; font-weight: 800; color: var(--pp-text); }
+#prAskModal .pr-box-b { padding: 0 18px 6px; font-size: 13px; line-height: 1.5; }
+#prAskModal .pr-box-b p { margin: 6px 0; }
+#prAskModal .pr-ask-list { margin: 6px 0 10px; padding: 0; list-style: none; display: grid; gap: 4px; }
+#prAskModal .pr-ask-list li { padding: 6px 10px; border-radius: 9px; background: var(--pp-chip); }
+#prAskModal .pr-ask-list b { color: var(--pp-navy); margin-right: 4px; }
+#prAskModal .pr-box-f { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 18px 16px; }
+#prAskModal .pr-grow { flex: 1; }
+
+@media (max-width: 760px) {
+    #prPage .pr-card { padding: 16px; }
+    #prPage .pr-sum { margin-left: 0; }
+}

@@ -5,7 +5,7 @@
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
     <script src="tna_loader.js?v=1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261113b"></script>
+    <script src="tna_session.js?v=20261201ld1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <title>Launchpad</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -488,23 +488,6 @@
         .module-card:hover span::after {
             opacity: 1;
             transform: translateX(0);
-        }
-
-        /* Footer */
-        .footer {
-            position: fixed;
-            bottom: 20px;
-            width: 100%;
-            text-align: center;
-            font-size: 10px; 
-            font-weight: bold;
-            color: #555555; 
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .footer-highlight {
-            color: #4CAF50; 
         }
 
         /* --- Profile Modal Styles --- */
@@ -1095,7 +1078,6 @@
         body.dark-mode .dropdown-item { color: #e2e8f0; }
         body.dark-mode .dropdown-item i { color: #cbd5e1; }
         body.dark-mode .dropdown-item:hover, body.dark-mode .dropdown-divider { background-color: rgba(255, 255, 255, 0.08); }
-        body.dark-mode .footer { color: #64748b; }
         body.dark-mode .modal-content { background: rgba(30, 41, 59, 0.65); border-color: rgba(255, 255, 255, 0.08); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); }
         body.dark-mode .modal-header h2 { color: #cbd5e1; }
         body.dark-mode .modal-form-group label { color: #94a3b8; }
@@ -1123,7 +1105,7 @@
 
         /* Responsive */
         @media (max-width: 950px) { .module-grid { grid-template-columns: repeat(2, 1fr); } .search-wrapper { width: 300px; } }
-        @media (max-width: 650px) { .navbar { flex-direction: column; gap: 20px; padding: 20px; } .search-wrapper { width: 100%; } .module-grid { grid-template-columns: 1fr; } .main-content { padding: 20px 5vw; } .footer { position: static; padding: 20px; } }
+        @media (max-width: 650px) { .navbar { flex-direction: column; gap: 20px; padding: 20px; } .search-wrapper { width: 100%; } .module-grid { grid-template-columns: 1fr; } .main-content { padding: 20px 5vw; } }
 
         /* ⚡ Background: the original picture again (background.png, dark mode black.png) with its blur and grey tint - the
               .background-container rules at the top of this style sheet. Below: the solid cards and controls that float on
@@ -1145,11 +1127,20 @@
         /* --- AUTO HEAL: JS VISIBILITY HELPERS --- */
         .hidden { display: none !important; }
     </style>
+    <!-- 2026-11-29 COMPACT MODE on the Launchpad (option E, Jarod): profile menu > View: Compact, per user. Its own look (css/lp_compact.css) and
+         layout (js/lp_compact.js); js/tna_topbar.js compactMode switches it. Last in <head>: the class goes on before the page paints. -->
+    <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
+    <link rel="stylesheet" href="/css/tna_select_search.css?v=20261126b"><!-- shared searchable drop-down (select[data-tna-search]) - the compact Launchpad's pop-ups -->
+    <link rel="stylesheet" href="/css/lp_compact.css?v=20261201sp2">
+    <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
+    <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
 <body>
 
     <!-- Background Image Layer -->
     <div class="background-container"></div>
+    <!-- 2026-11-29 the compact Launchpad (option E) - filled by js/lp_compact.js while compact is on; the normal page below is hidden then -->
+    <div id="lpc" hidden></div>
     
     <!-- System Updates Panel & Trigger -->
     <div class="update-tab" data-tour="lp-notifications" onclick="toggleUpdatePanel()" title="System Updates">
@@ -1330,11 +1321,8 @@
         </div>
     </main>
     
-    <!-- Footer -->
-    <footer class="footer">
-        THIS SOFTWARE IS UNDER LICENSE AND DEVELOPED BY <span class="footer-highlight">TNA AFRICA "2026"</span> | <a href="https://www.tnaafrica.co.za" target="_blank" style="color:inherit; text-decoration:none;">WWW.TNAAFRICA.CO.ZA</a><br>
-        <button type="button" data-tour="lp-popia" onclick="openPapiaModal()" style="background:none; border:none; color:#4CAF50; cursor:pointer; font-size:9px; margin-top:5px; text-transform:uppercase; font-weight:bold;">READ PAPIA / POPIA ACT</button>
-    </footer>
+    <!-- 2026-11-26 the page footer is drawn here by js/tna_footer.js (one shared footer, loaded by tna_topbar.js) -->
+    <footer data-tna-footer data-tour-popia="lp-popia"></footer>
 
     
     <!-- New Profile Edit Modal -->
@@ -1448,13 +1436,19 @@
     </script>
 
     <script src="theme.js?v=20261106a"></script>
-    <script src="launchpad.js?v=20261123r"></script>
+    <script src="launchpad.js?v=20261201mt2"></script>
     <script src="logo_scale.js?v=20261102d"></script>
+    <!-- GA licence banner + central sign-in switcher bar (AUTO-HEAL: each shows nothing while its switch is OFF) -->
+    <script src="ga_licence.js?v=20261125ga"></script>
+    <script src="ga_sso_switcher.js?v=20261125ga"></script>
 
     <!-- UI Interaction Scripts (Injected AFTER launchpad.js to Auto-Heal interactions) -->
     <script>
         // --- 1. Module Loader Engine ---
         function loadModule(targetUrl) {
+            // 2026-12-01 MODULE TABS (compact): inside the tabs page a tile opens the module as a tab next to the Launchpad
+            //   a module without a compact view (HR, Production Pay ...) opens in a browser tab of its own, as from the module switcher
+            try { if (window.tnaInWorkspace && window.parent.tnaWorkspace) { if (window.parent.tnaWorkspace.open(targetUrl) || window.open(targetUrl, '_blank')) return; } } catch (e) { }
             // Same loading screen as every page (tna_loader.js): shown instantly here and carried
             // straight on by the next page - one seamless loader instead of two.
             // AUTO-HEAL: falls back to the old dots animation if tna_loader.js is not loaded.
@@ -1648,9 +1642,8 @@
                 ['drivers',      'Drivers',        'fa-id-card',         null, 'drivers licences operators'],
                 ['depots',       'Fuel Depots',    'fa-oil-can',         null, 'depots tanks bowsers sites'],
                 ['inventory',    'Fuel Inventory', 'fa-boxes-stacked',   null, 'inventory stock tanks levels issue'],
-                ['management',   'Fuel Management','fa-sliders-h',       null, 'management fuel admin'],
                 ['reports',      'Fuel Reports',   'fa-chart-line',      null, 'fuel reports intel accountant sars export'],
-                ['settings',     'Fuel Settings',  'fa-cogs',            null, 'fuel settings configuration']
+                ['settings',     'Fuel Settings',  'fa-cogs',            null, 'fuel settings configuration farms units activities rebate prices pricing sub-contractors clients trip activities delivery lists management']   // 2026-11-30 Management lives in Settings now
             ]),
             // ESS actions: 4th column is the ESS permission ('leave' / 'claim'), not a role key
             lpScr('ESS', 'ess_dashboard.html?open=', [
@@ -2365,16 +2358,21 @@
 
     <!-- Guided page tour + What's new (steps in /tours/launchpad.json). AUTO-HEAL: safe to remove. -->
     <!-- My Profile screen (shared with the top bar on the modules). AUTO-HEAL: remove it and the old pop-up is back. -->
-    <script src="tna_profile.js?v=20261117cdn"></script>
+    <script src="tna_profile.js?v=20261202es1"></script>
     <!-- Notifications bell + help "?" in the top bar, next to the profile. AUTO-HEAL: safe to remove. -->
     <script src="lp_topbar_icons.js?v=20261026a"></script>
     <!-- 2026-11-09: the shared top bar (search, inbox, help, profile) on the Launchpad too - its old search / bell / profile are hidden by it -->
-    <script src="tna_topbar.js?v=88"></script>
-    <script src="tna_tour.js?v=20261123r" data-tour-page="launchpad"></script>
+    <!-- 2026-11-29 the compact Launchpad (option E); before tna_topbar.js, whose compact switch calls it. AUTO-HEAL: safe to remove = no compact Launchpad -->
+    <script src="tna_select_search.js?v=20261126rn1"></script>
+    <script src="lp_compact.js?v=20261130cl1"></script>
+    <script src="tna_topbar.js?v=20261202es1"></script>
+    <script src="tna_tour.js?v=20261201mt1" data-tour-page="launchpad"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="Home" data-help-anchor="#tnaTourHelpBtn"></script>
     <!-- Support Ticket popup: right module name, new look (2026-11-15), your name/email + My tickets pass. AUTO-HEAL: safe to remove. -->
     <script src="tna_support_polish.js?v=20261115a"></script>
+    <!-- What's new notes for this page (AUTO-HEAL: shows nothing unless a note lists "launchpad") -->
+    <script src="tna_releases.js" data-release-page="launchpad"></script>
 
 </body>
 </html>

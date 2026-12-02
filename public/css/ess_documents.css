@@ -119,6 +119,9 @@ td.ed-empty.ed-err, td.ed-empty.ed-err i { color: #b91c1c; }
 .ed-mini { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #64748b; }
 .ed-mini em { font-style: normal; color: #b91c1c; }
 .ed-hint { font-size: 11px; color: #64748b; }
+/* 2026-11-25 a message inside a pop-up (Upload payslip: wrong file, already uploaded for that month) */
+.ed-formerr { padding: 9px 12px; border-radius: 10px; background: #fef2f2; color: #b91c1c; font-size: 12.5px; font-weight: 700; }
+.ed-formerr[hidden] { display: none; }
 .ed-box .form-control { width: 100%; box-sizing: border-box; }
 .ed-box input.form-control, .ed-box select.form-control { height: 38px; padding-top: 0; padding-bottom: 0; }
 .ed-box textarea.form-control { resize: vertical; min-height: 84px; }
@@ -192,6 +195,7 @@ td.ed-empty.ed-err, td.ed-empty.ed-err i { color: #b91c1c; }
 :is(html, body).dark-mode .ed-hd h3 { color: #93c5fd; }
 :is(html, body).dark-mode .ed-hd p, :is(html, body).dark-mode .ed-mini, :is(html, body).dark-mode .ed-hint, :is(html, body).dark-mode .ed-file { color: #94a3b8; }
 :is(html, body).dark-mode .ed-mini em { color: #fca5a5; }
+:is(html, body).dark-mode .ed-formerr { background: rgba(185, 28, 28, .15); color: #fca5a5; }
 :is(html, body).dark-mode .ed-x { background: #0f172a; color: #94a3b8; }
 :is(html, body).dark-mode .ed-x:hover { background: #273449; color: #f1f5f9; }
 :is(html, body).dark-mode .ed-well { background: rgba(15, 23, 42, .45); border-color: #334155; }
@@ -218,3 +222,187 @@ td.ed-empty.ed-err, td.ed-empty.ed-err i { color: #b91c1c; }
     .ed-row { flex-direction: column; }
     .ed-row > .ed-narrow { flex: 1 1 auto; }
 }
+
+/* ---------- 2026-11-26 Timesheet sign-off tab (js/ess_tsign.js) ----------
+   Page tabs Documents | Timesheet sign-off, the filter card (css/tna_filter_bar.css .tna-fbar, lesson 3), the Send pop-up's
+   tick list and the View pop-up's totals + days. Everything else is the Document Center's own classes above. */
+#page-documents > .settings-panel > .ed-tabsrow.ed-pagetabs { padding: 0; margin-top: 16px; }
+#docPaneTsign .ts-fbar { margin: 16px 0 4px; }
+#docPaneTsign { padding-bottom: 120px; }   /* look check 26 Nov: room for the Dates pop-over (475px) to scroll clear of the pinned page footer on a short list */
+:is(#docPaneTsign, #tsSendModal) .tdr-pop { scroll-margin-bottom: 84px; }   /* the picker's scrollIntoView stops above the floating footer card */
+.ts-fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ts-fbar .ts-q { flex: 0 1 280px; min-width: 180px; max-width: 300px; }   /* 1 Dec Jarod: "the search bar should never be so long" */
+.ts-fbar .ts-dept { flex: 0 1 240px; min-width: 180px; }
+.ts-fbar .ts-range { flex: 0 0 auto; }
+.ts-fbar-sm { padding: 8px; }
+#docPaneTsign .ed-tabsrow.ts-stabs { padding: 12px 0 0; margin-bottom: 12px; }
+#page-documents #docPaneTsign .ts-stabs .ed-count, .ts-pickhead .ed-count { padding-top: 0; font-size: 12px; font-weight: 600; color: #64748b; }
+:is(html, body).dark-mode .ts-pickhead .ed-count { color: #94a3b8; }
+.ts-stcell { min-width: 180px; max-width: 280px; }
+.ts-sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: #64748b; max-width: 280px; white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }   /* look check 26 Nov: one long line pushed the Action column off at 1366 */
+td.ed-r .ts-sub { margin-left: auto; }
+.ed-stat.ts-queried { color: #1a4c7b; }
+.ts-issue { font-weight: 700; color: #1a4c7b; }
+.ts-nw { white-space: nowrap; }
+.ts-pickhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 2px 4px; }
+.ts-all { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #1a4c7b; cursor: pointer; }
+.ts-all input, .ts-pick input { width: 16px; height: 16px; accent-color: #1a4c7b; }
+.ts-picklist { max-height: 300px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
+.ts-pick { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid #f1f5f9; font-size: 13px; cursor: pointer; }
+.ts-pick:first-child { border-top: 0; }
+.ts-pick:hover { background: rgba(26, 76, 123, .05); }
+.ts-pick b { font-weight: 700; color: #0f172a; }
+.ts-pick span { margin-left: auto; font-size: 11.5px; color: #64748b; }
+.ed-box.ts-viewbox { width: min(1060px, calc(100vw - 32px)); }
+.ts-info { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 12.5px; }
+.ts-info > div { display: flex; gap: 12px; }
+.ts-info span { flex: 0 0 64px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #64748b; padding-top: 2px; }
+.ts-info b { font-weight: 600; color: #0f172a; }
+.ts-tots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.ts-tot { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(26, 76, 123, .18); background: rgba(26, 76, 123, .04); }
+.ts-tot span { display: block; font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #64748b; }
+.ts-tot b { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; color: #1a4c7b; }
+.ts-days { max-height: 46vh; }
+:is(html, body).dark-mode .ts-sub, :is(html, body).dark-mode .ts-pick span, :is(html, body).dark-mode .ts-info span, :is(html, body).dark-mode .ts-tot span { color: #94a3b8; }
+:is(html, body).dark-mode .ed-stat.ts-queried, :is(html, body).dark-mode .ts-issue, :is(html, body).dark-mode .ts-all, :is(html, body).dark-mode .ts-tot b { color: #93c5fd; }
+:is(html, body).dark-mode .ts-picklist { border-color: #334155; }
+:is(html, body).dark-mode .ts-pick { border-top-color: #273449; }
+:is(html, body).dark-mode .ts-pick b, :is(html, body).dark-mode .ts-info b { color: #e2e8f0; }
+:is(html, body).dark-mode .ts-pick:hover { background: rgba(59, 130, 246, .1); }
+:is(html, body).dark-mode .ts-info { background: rgba(15, 23, 42, .45); border-color: #334155; }
+:is(html, body).dark-mode .ts-tot { background: rgba(59, 130, 246, .08); border-color: rgba(59, 130, 246, .25); }
+@media (max-width: 760px) {
+    .ts-tots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ts-fbar .ts-q, .ts-fbar .ts-dept { flex: 1 1 100%; }
+}
+
+/* 2026-11-26 Jarod: "we really need to make this screen bigger where we send the signoffs". The Send pop-up is wide and tall,
+   the people list takes the spare height (it scrolls by itself), and the box no longer cuts off the Dates calendar
+   (overflow visible on the box + body: the calendar may hang over the pop-up's edge instead of scrolling inside it). */
+#tsSendModal > .ed-box { width: min(1120px, calc(100vw - 32px)); height: min(880px, calc(100vh - 32px)); max-height: none; overflow: visible; }
+#tsSendModal .ed-sb { overflow: visible; min-height: 0; }
+#tsSendModal .ed-sb > .ed-f:nth-of-type(2) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#tsSendModal .ts-picklist { flex: 1 1 auto; min-height: 160px; max-height: none; }
+#tsSendModal .ts-pick { padding: 10px 14px; }
+#tsSendModal .tdr-pop { z-index: 80; }
+
+/* ---------- 2026-11-26 Filters pop-up (js/ess_doc_filters.js) + the Documents / Track toolbars in the floating card ----------
+   Jarod: "those waiting queried agreed all should be in a filter" + "update the document tab to match our theme". Button =
+   css/tna_filter_bar.css .tna-filters-btn (lesson 3); the pop-up copies Payroll readiness's filter pop-over; dark = slate #1a212c. */
+.ts-fbar .ts-count, .ed-trackbar .ts-count { margin-left: auto; padding-top: 0; font-size: 12px; font-weight: 600; color: #64748b; white-space: nowrap; }
+#page-documents .ts-fbar .ts-count { padding-top: 0; }
+.ed-docbar { margin: 16px 0 14px; }
+.ed-docbar .ts-q { flex: 0 1 300px; max-width: 320px; }   /* never a long search bar (Jarod 1 Dec) */
+.ts-fbar .ts-q .form-control { width: 100%; box-sizing: border-box; }   /* the search box fills its share of the card (it stayed ~200px) */
+.ed-fwrap { position: relative; flex: 0 0 auto; }
+.ed-fpop { position: absolute; top: calc(100% + 8px); z-index: 75; width: 320px; max-width: calc(100vw - 40px); padding: 0 14px 12px; border-radius: 16px; text-align: left;
+    background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; box-shadow: 0 24px 50px rgba(15, 23, 42, .2); }
+.ed-fpop[hidden] { display: none; }
+/* look check 26 Nov: open on document.body, fixed under the button (js place()); never taller than the window - the sections
+   scroll, the heading + Clear filters | Done stay */
+.ed-fpop.ed-fpop-fixed { position: fixed; z-index: 1200; display: flex; flex-direction: column; overflow: hidden; }
+.ed-fpop.ed-fpop-fixed[hidden] { display: none; }
+.ed-fpop-fixed .ed-fbody { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.ed-fpop-fixed .ed-fhd, .ed-fpop-fixed .ed-ffoot { flex: 0 0 auto; }
+/* the check only shows on a ticked box (dark mode painted it on every box) */
+.ed-fbox i { opacity: 0; }
+.ed-fopt.on .ed-fbox i { opacity: 1; }
+.ed-fpop-right { right: 0; }
+.ed-fpop-left { left: 0; }
+.ed-fhd { display: flex; align-items: center; justify-content: space-between; margin: 0 -14px 10px; padding: 10px 10px 8px 14px; border-bottom: 1px solid #f1f5f9; cursor: move; user-select: none; touch-action: none; }
+.ed-fhd span { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #1a4c7b; }
+.ed-fx { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: #64748b; cursor: pointer; }
+.ed-fx:hover { background: #f1f5f9; color: #0f172a; }
+.ed-fsec + .ed-fsec { margin-top: 12px; }
+.ed-fh { padding: 2px 2px 6px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
+.ed-fh em { font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; color: #94a3b8; margin-left: 4px; }
+.ed-fsrch { margin-bottom: 6px; }
+.ed-fsrch .form-control { height: 34px; font-size: 12.5px; }
+.ed-flist { display: flex; flex-direction: column; gap: 2px; }
+.ed-flist-long { max-height: 220px; overflow: auto; }
+.ed-fopt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 9px; background: transparent; color: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+.ed-fopt:hover { background: rgba(26, 76, 123, .06); }
+.ed-fopt.on { background: rgba(26, 76, 123, .09); color: #1a4c7b; }
+.ed-fbox { flex: 0 0 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #cbd5e1; border-radius: 5px; background: #fff; color: transparent; font-size: 10px; }
+.ed-fopt.on .ed-fbox { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+.ed-flbl { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-fn { min-width: 22px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(26, 76, 123, .1); color: #1a4c7b; text-align: center; }
+.ed-ffoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1f5f9; }
+.ed-ffoot .ed-btn, .ed-ffoot .ed-go { height: 34px; display: inline-flex; align-items: center; gap: 6px; }
+.ed-trackbar { flex-wrap: wrap; }
+.ed-trackbar .ed-tabs[hidden] { display: none; }
+:is(html, body).dark-mode .ed-fpop { background: #1a212c; color: #e2e8f0; border-color: rgba(255, 255, 255, .09); box-shadow: 0 24px 50px rgba(0, 0, 0, .5); }
+:is(html, body).dark-mode .ed-fhd, :is(html, body).dark-mode .ed-ffoot { border-color: rgba(255, 255, 255, .08); }
+:is(html, body).dark-mode .ed-fhd span, :is(html, body).dark-mode .ed-fopt.on, :is(html, body).dark-mode .ed-fn { color: #93c5fd; }
+:is(html, body).dark-mode .ed-fx:hover, :is(html, body).dark-mode .ed-fopt:hover { background: #222a36; color: #f1f5f9; }
+:is(html, body).dark-mode .ed-fopt.on { background: rgba(59, 130, 246, .14); }
+:is(html, body).dark-mode .ed-fbox { background: transparent; border-color: #475569; }
+:is(html, body).dark-mode .ed-fopt.on .ed-fbox { background: #24609c; border-color: #24609c; }
+:is(html, body).dark-mode .ed-fn { background: rgba(59, 130, 246, .18); }
+:is(html, body).dark-mode .ts-count { color: #94a3b8; }
+
+/* ---------- 2026-11-26 Upload document pop-up, newer look (two columns, "Who gets it" buttons, PDF drop zone) ---------- */
+.ed-box.ed-upbox { width: min(940px, calc(100vw - 32px)); }
+.ed-upbox .ed-hd { cursor: move; user-select: none; touch-action: none; }
+.ed-upgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ed-upgrid > input[type="hidden"] { display: none; }
+.ed-upcol { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ed-who { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ed-whoopt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 12px; background: #fff; color: #0f172a; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+.ed-whoopt i { color: #1a4c7b; font-size: 14px; margin-bottom: 4px; }
+.ed-whoopt b { font-size: 12.5px; font-weight: 800; }
+.ed-whoopt span { font-size: 11px; color: #64748b; }
+.ed-whoopt:hover { border-color: rgba(26, 76, 123, .45); }
+.ed-whoopt.on { border-color: #1a4c7b; background: rgba(26, 76, 123, .06); box-shadow: inset 0 0 0 1px #1a4c7b; }
+.ed-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 120px; padding: 16px; border: 1.5px dashed #cbd5e1; border-radius: 14px; background: #f8fafc; text-align: center; transition: border-color .15s, background .15s; }
+.ed-drop:hover, .ed-drop:focus-within { border-color: #1a4c7b; background: rgba(26, 76, 123, .04); }
+.ed-drop.has { border-style: solid; border-color: #1a4c7b; }
+.ed-drop i { font-size: 26px; color: #1a4c7b; }
+.ed-drop b { font-size: 13px; font-weight: 800; color: #0f172a; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-drop span { font-size: 11.5px; color: #64748b; }
+.ed-drop > input.ed-file { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+:is(html, body).dark-mode .ed-whoopt { background: rgba(15, 23, 42, .45); border-color: #334155; color: #e2e8f0; }
+:is(html, body).dark-mode .ed-whoopt i { color: #93c5fd; }
+:is(html, body).dark-mode .ed-whoopt span, :is(html, body).dark-mode .ed-drop span { color: #94a3b8; }
+:is(html, body).dark-mode .ed-whoopt.on { border-color: #3b82f6; background: rgba(59, 130, 246, .12); box-shadow: inset 0 0 0 1px #3b82f6; }
+:is(html, body).dark-mode .ed-drop { background: rgba(15, 23, 42, .45); border-color: #475569; }
+:is(html, body).dark-mode .ed-drop.has, :is(html, body).dark-mode .ed-drop:hover { border-color: #3b82f6; }
+:is(html, body).dark-mode .ed-drop i { color: #93c5fd; }
+:is(html, body).dark-mode .ed-drop b { color: #e2e8f0; }
+@media (max-width: 760px) { .ed-upgrid { grid-template-columns: minmax(0, 1fr); } .ed-who { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- 2026-11-26 Upload pop-up, tidied (Jarod ticked "Two columns, tidied" + "PDF preview") ----------
+   Three numbered cards (1 Details | 2 Who gets it | 3 PDF), sized to the content, a summary line left of the buttons. */
+.ed-upbox .ed-sb { padding-bottom: 16px; }
+.ed-upcard { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff; }
+.ed-upcard.ed-well { background: #f8fafc; }
+.ed-uph { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #1a4c7b; }
+.ed-uph em { font-style: normal; color: #b91c1c; }
+.ed-upn { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #1a4c7b; color: #fff; font-size: 11px; letter-spacing: 0; }
+.ed-drop-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ed-drop-empty[hidden], .ed-drop-file[hidden] { display: none; }
+.ed-drop.has { min-height: 0; padding: 12px; align-items: stretch; }
+.ed-drop-file { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; }
+.ed-thumb { flex: 0 0 90px; width: 90px; height: 116px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .08); }
+.ed-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ed-drop .ed-thumb i { font-size: 30px; }
+.ed-drop-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ed-drop .ed-drop-meta b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-drop .ed-drop-meta span { font-size: 12px; }
+.ed-drop .ed-drop-again { color: #1a4c7b; font-weight: 700; }
+.ed-drop-rm { position: relative; z-index: 2; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 34px; }   /* over the file input, so it removes instead of opening the picker */
+.ed-upft { align-items: center; }
+.ed-upsum { margin-right: auto; min-width: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #1a4c7b; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ed-upsum span { font-weight: 600; color: #64748b; overflow: hidden; text-overflow: ellipsis; }
+.ed-upsum:empty { display: none; }
+:is(html, body).dark-mode .ed-upcard { background: rgba(15, 23, 42, .35); border-color: #334155; }
+:is(html, body).dark-mode .ed-upcard.ed-well { background: rgba(15, 23, 42, .55); }
+:is(html, body).dark-mode .ed-uph, :is(html, body).dark-mode .ed-upsum, :is(html, body).dark-mode .ed-drop .ed-drop-again { color: #93c5fd; }
+:is(html, body).dark-mode .ed-uph em { color: #fca5a5; }
+:is(html, body).dark-mode .ed-upn { background: #24609c; }
+:is(html, body).dark-mode .ed-thumb { background: #0f172a; border-color: #334155; }
+:is(html, body).dark-mode .ed-upsum span { color: #94a3b8; }
+@media (max-width: 760px) { .ed-upsum { flex: 1 1 100%; } .ed-upft { flex-wrap: wrap; } }
+.ed-drop .ed-drop-rm i { font-size: 12px; color: inherit; margin: 0; }   /* the drop zone's big PDF icon size must not reach the Remove button */
+.ed-upgrid { align-items: stretch; }
+.ed-upcol > .ed-upcard:only-child { flex: 1 1 auto; }   /* Details card as tall as the right column */

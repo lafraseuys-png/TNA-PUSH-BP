@@ -1,0 +1,245 @@
+/* =====================================================================
+   ess_locate.css - ESS Master > LOCATE EMPLOYEES + MOBILE REQUESTS in the T&A look                                  2026-12-01
+   Jarod: "fix the locate employees screen I want it to work I want it to have our theme and be modern" + "remember to apply
+   our skill ... also apply our skills to the mobile requests screen".
+   Shared parts (never copied here): filter card = css/tna_filter_bar.css + ess_documents.css .ts-fbar; dates =
+   tna_range_picker.css; departments = tna_dept_multi.css; paging footer = tna_pager.css; Locate button = ess_documents.css .ed-go.
+   This file: the heading row, the map + People panel, the trail replay bar, the list tables, the department heading rows.
+   Compact mode: css/tna_compact.css section 43i. Navy only. Dark = body.dark-mode / html.dark-mode.
+   ===================================================================== */
+
+/* ---------- heading row (both screens) ---------- */
+:is(#page-locate, #page-requests) .elo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(148, 163, 184, .2); }
+:is(#page-locate, #page-requests) .elo-title { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; font-weight: 700; color: #334155; }
+:is(#page-locate, #page-requests) .elo-title > i { color: #1a4c7b; }
+:is(#page-locate, #page-requests) .elo-sub { font-size: 12px; font-weight: 600; color: #64748b; }
+:is(#page-locate, #page-requests) .elo-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+:is(#page-locate, #page-requests) .elo-bar { margin: 14px 0; }
+#page-locate .elo-bar .ts-dept { flex: 0 1 210px; min-width: 160px; }
+:is(#page-locate, #page-requests) .elo-bar .tna-md-btn { height: 38px; box-sizing: border-box; }   /* same height as the other boxes in the card */
+/* Jarod 1 Dec: "the search bar should never be so long" - a capped box, the rest of the card stays free */
+:is(#page-locate, #page-requests) .elo-bar .ts-q { flex: 0 1 280px; min-width: 160px; max-width: 300px; }
+#page-locate .elo-bar #eloGo { margin-left: auto; }   /* Locate at the end of the card */
+
+/* Latest | Trail = the Team View view switch */
+.elo-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #f1f5f9; }
+.elo-seg button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #64748b; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.elo-seg button:hover { color: #0f172a; }
+.elo-seg button.on { background: #ffffff; color: #1a4c7b; box-shadow: 0 1px 4px rgba(15, 23, 42, .12); }
+.elo-seg button i { font-size: 11.5px; }
+
+/* Live switch */
+.elo-live { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #334155; cursor: pointer; user-select: none; }
+.elo-live input { position: absolute; opacity: 0; pointer-events: none; }
+.elo-sw { position: relative; width: 34px; height: 20px; border-radius: 999px; background: #cbd5e1; transition: background-color .15s; }
+.elo-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, .25); transition: transform .15s; }
+.elo-live input:checked + .elo-sw { background: #1a4c7b; }
+.elo-live input:checked + .elo-sw::after { transform: translateX(14px); }
+.elo-live input:focus-visible + .elo-sw { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+.elo-live em { font-style: normal; font-size: 11px; font-weight: 600; color: #64748b; }
+
+/* white outline button (Export) */
+.elo-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid rgba(26, 76, 123, .25); background: #ffffff; color: #1a4c7b; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.elo-btn:hover { background: rgba(26, 76, 123, .06); }
+.elo-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---------- Locate: filter card extras ---------- */
+.elo-time { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; color: #64748b; }
+.elo-time i { color: #1a4c7b; font-size: 13px; }
+.elo-time input.form-control { width: 96px; height: 38px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
+.elo-q { position: relative; }
+.elo-pick { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; right: 0; max-height: 280px; overflow-y: auto; padding: 4px; border-radius: 12px;
+    background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 18px 40px rgba(15, 23, 42, .18); }
+.elo-pick.hidden { display: none; }
+.elo-pick-i { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; font-size: 12.5px; color: #0f172a; }
+.elo-pick-i:hover, .elo-pick-i.on { background: rgba(26, 76, 123, .07); }
+.elo-pick-i b { font-weight: 700; }
+.elo-pick-i span { margin-left: auto; font-size: 11px; font-weight: 600; color: #64748b; }
+.elo-pick-none { padding: 10px 12px; font-size: 12px; color: #64748b; }
+
+/* ---------- Locate: map + People panel ---------- */
+#page-locate .elo-panel { padding-bottom: 18px; }
+.elo-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; height: max(400px, calc(100vh - 420px)); }   /* map + panel end above the floating page footer */
+.elo-mapwrap { position: relative; min-width: 0; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; background: #eef2f6; }
+.elo-map { position: absolute; inset: 0; z-index: 1; }
+.elo-maptype { position: absolute; z-index: 500; top: 12px; right: 12px; display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #ffffff; box-shadow: 0 2px 10px rgba(15, 23, 42, .18); }
+.elo-maptype button { height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: #64748b; font-size: 12px; font-weight: 700; cursor: pointer; }
+.elo-maptype button.on { background: #1a4c7b; color: #ffffff; }
+.elo-msg { position: absolute; z-index: 450; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 12px;
+    background: rgba(255, 255, 255, .94); box-shadow: 0 8px 24px rgba(15, 23, 42, .16); font-size: 13px; font-weight: 700; color: #334155; pointer-events: none; text-align: center; }
+.elo-msg i { color: #1a4c7b; font-size: 16px; }
+.elo-msg[hidden] { display: none; }
+
+/* trail replay bar - over the bottom of the map */
+.elo-replay { position: absolute; z-index: 500; left: 12px; right: 12px; bottom: 26px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px;
+    background: rgba(255, 255, 255, .96); box-shadow: 0 6px 20px rgba(15, 23, 42, .18); }
+.elo-replay[hidden] { display: none; }
+.elo-play { flex: none; width: 34px; height: 34px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: #1a4c7b; color: #ffffff; cursor: pointer; font-size: 12px; }
+.elo-play:hover { background: #15406a; }
+.elo-rmid { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.elo-rtop { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; }
+.elo-rtop b { font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.elo-rtop span { font-weight: 700; color: #1a4c7b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.elo-rmid input[type=range] { width: 100%; accent-color: #1a4c7b; margin: 0; }
+.elo-rcount { flex: none; font-size: 11px; font-weight: 700; color: #64748b; font-variant-numeric: tabular-nums; }
+
+/* map pins (Leaflet divIcons) - navy only */
+.elo-pin { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #1a4c7b; color: #ffffff; border: 2px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .35); font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
+.elo-pin.many { background: #ffffff; color: #1a4c7b; border: 2px solid #1a4c7b; font-size: 12px; }
+.elo-pin.on { box-shadow: 0 0 0 4px rgba(26, 76, 123, .3), 0 2px 8px rgba(15, 23, 42, .35); }
+.elo-dot { width: 10px; height: 10px; border-radius: 50%; background: #ffffff; border: 2px solid #1a4c7b; box-sizing: border-box; }
+.elo-end { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #1a4c7b; color: #ffffff; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, .35); font-size: 9px; font-weight: 800; }
+.elo-end.start { background: #ffffff; color: #1a4c7b; border-color: #1a4c7b; }
+.elo-clk { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 999px; background: #1a4c7b; color: #ffffff; border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .35); font-size: 9.5px; font-weight: 800; white-space: nowrap; box-sizing: border-box; }   /* a phone clock-in / clock-out on a trail */
+.elo-clk i { font-size: 9px; }
+.elo-me { width: 18px; height: 18px; border-radius: 50%; background: #1a4c7b; border: 3px solid #ffffff; box-shadow: 0 0 0 5px rgba(26, 76, 123, .28), 0 2px 6px rgba(15, 23, 42, .35); }
+.elo-pop { font-size: 12.5px; color: #0f172a; min-width: 170px; }
+.elo-pop b { display: block; font-weight: 800; }
+.elo-pop span { display: block; font-size: 11.5px; color: #64748b; margin-top: 2px; }
+.elo-pop ul { margin: 6px 0 0; padding: 0; list-style: none; max-height: 160px; overflow-y: auto; }
+.elo-pop li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-top: 1px solid #f1f5f9; }
+.elo-pop a { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #1a4c7b; }
+
+/* the side panel */
+.elo-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; border: 1px solid #e2e8f0; background: rgba(255, 255, 255, .7); overflow: hidden; }
+.elo-tabs { flex: none; display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+.elo-tab { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; border: 0; border-radius: 9px; background: transparent; color: #64748b; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.elo-tab:hover { color: #0f172a; }
+.elo-tab.on { background: #ffffff; color: #1a4c7b; box-shadow: 0 1px 4px rgba(15, 23, 42, .1); }
+.elo-n { min-width: 22px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(26, 76, 123, .1); color: #1a4c7b; text-align: center; }
+.elo-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.elo-pane[hidden] { display: none; }
+.elo-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.elo-none { padding: 26px 16px; text-align: center; font-size: 12.5px; color: #64748b; }
+
+/* People list: department heading rows (lesson 6) + one row per person */
+.elo-grp { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 14px; border: 0; border-bottom: 1px solid rgba(26, 76, 123, .12);
+    background: #eef3f8; color: #1a4c7b; font-size: 12.5px; text-align: left; cursor: pointer; }
+.elo-grp b { font-weight: 800; }
+.elo-grp b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.elo-grp span { flex: none; white-space: nowrap; font-size: 11px; font-weight: 700; color: #64748b; background: rgba(26, 76, 123, .08); padding: 2px 8px; border-radius: 999px; }
+.elo-grp i { font-size: 11px; transition: transform .15s; }
+.elo-grp[aria-expanded="false"] i { transform: rotate(-90deg); }
+.elo-grp:focus-visible { outline: 2px solid #1a4c7b; outline-offset: -2px; }
+.elo-person { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 14px; border: 0; border-bottom: 1px solid #f1f5f9; background: none; text-align: left; cursor: pointer; }
+.elo-person:hover { background: rgba(26, 76, 123, .05); }
+.elo-person.on { background: rgba(26, 76, 123, .1); box-shadow: inset 3px 0 0 #1a4c7b; }
+.elo-person[hidden] { display: none; }
+.elo-av { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: rgba(26, 76, 123, .1); color: #1a4c7b; font-size: 11.5px; font-weight: 800; }
+.elo-pm { flex: 1 1 auto; min-width: 0; }
+.elo-pm b { display: block; font-size: 13px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.elo-pm span { display: block; margin-top: 1px; font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.elo-pr { flex: none; text-align: right; }
+.elo-pr b { display: block; font-size: 12px; font-weight: 800; color: #1a4c7b; font-variant-numeric: tabular-nums; }
+.elo-pr span { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 600; color: #64748b; }
+
+/* ---------- list tables (Pings + Mobile Requests): pinned navy headings (lesson 7) ---------- */
+.elo-pscroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.elo-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+.elo-tbl > thead th { position: sticky; top: 0; z-index: 3; background: #f8fafc; color: #1a4c7b; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    text-align: left; padding: 10px 12px; white-space: nowrap; box-shadow: inset 0 -1px 0 rgba(148, 163, 184, .35); }
+.elo-tbl > tbody > tr > td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; }
+.elo-tbl > tbody > tr:not(.elo-grow):hover > td { background: rgba(26, 76, 123, .04); }
+.elo-tbl .elo-c { text-align: center; }
+.elo-tbl .elo-r { text-align: right; }
+.elo-tbl td.elo-none { padding: 26px 16px; }
+.elo-tbl td.elo-none i { display: block; margin-bottom: 8px; font-size: 22px; color: #1a4c7b; }
+.elo-tm { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.elo-tm b { display: block; font-weight: 700; color: #0f172a; }
+.elo-tm span { display: block; font-size: 11px; color: #64748b; }
+.elo-who b { display: block; font-weight: 700; color: #0f172a; }
+.elo-who span { display: block; font-size: 11px; color: #64748b; }
+.elo-ico { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 8px; border: 1px solid rgba(26, 76, 123, .2); background: #ffffff; color: #1a4c7b; cursor: pointer; font-size: 12px; text-decoration: none; }
+.elo-ico:hover { background: rgba(26, 76, 123, .06); }
+.elo-ico + .elo-ico { margin-left: 4px; }
+#eloPaneTrips .tna-pager { flex: none; padding: 8px 10px; gap: 8px; }
+#eloPaneTrips .tna-pager-info { font-size: 10.5px; }
+.elo-tab i { font-size: 11px; }
+
+/* department heading rows inside a table (Mobile Requests, lesson 6 - Employee Master look) */
+.elo-tbl tr.elo-grow > td { padding: 0; background: rgba(26, 76, 123, .05); border-bottom: 1px solid rgba(26, 76, 123, .12); }
+.elo-tbl tr.elo-grow .elo-grp { position: static; background: transparent; border: 0; width: auto; }
+
+/* ---------- Mobile Requests ---------- */
+#page-requests .lr-panel { padding-bottom: 0; }
+#page-requests .lr-pscroll { min-height: 220px; border: 1px solid #e2e8f0; border-bottom: 0; border-radius: 14px 14px 0 0; background: rgba(255, 255, 255, .6); }
+#page-requests .lr-pscroll + .tna-pager { border: 1px solid #e2e8f0; border-radius: 0 0 14px 14px; background: rgba(255, 255, 255, .6); margin-bottom: 18px; }
+#page-requests .elo-tbl > tbody > tr > td { vertical-align: top; }
+#page-requests .elo-tbl > :is(thead, tbody) > tr > :is(th, td) { padding-left: 8px; padding-right: 8px; }   /* every column fits at 1366 with the sidebar open */
+#page-requests .elo-tbl > :is(thead, tbody) > tr > :is(th, td):first-child { padding-left: 14px; }
+#page-requests .lr-chk { width: 40px; text-align: center; }
+#page-requests .elo-tbl input[type=checkbox] { width: 16px; height: 16px; accent-color: #1a4c7b; cursor: pointer; }
+#page-requests .lr-date { white-space: nowrap; font-variant-numeric: tabular-nums; color: #334155; font-weight: 600; }
+#page-requests .lr-pin { white-space: nowrap; font-variant-numeric: tabular-nums; color: #64748b; font-weight: 600; }
+#page-requests .lr-name { white-space: nowrap; }
+#page-requests .lr-name b { display: block; font-weight: 700; color: #0f172a; }
+#page-requests .lr-name span { display: block; margin-top: 1px; font-size: 11px; font-weight: 600; color: #64748b; font-variant-numeric: tabular-nums; }
+#page-requests .lr-det { min-width: 180px; max-width: 210px; white-space: normal; overflow-wrap: anywhere; font-size: 12px; line-height: 1.5; color: #475569; }
+#page-requests .lr-det .lr-k { font-weight: 700; color: #1a4c7b; }
+#page-requests .lr-det .lr-note { display: block; font-size: 11px; font-style: italic; color: #64748b; }
+#page-requests .lr-lvl { white-space: nowrap; font-weight: 700; color: #1a4c7b; }
+#page-requests .lr-acts { white-space: nowrap; text-align: right; }
+.lr-b { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(26, 76, 123, .22); background: #ffffff; color: #1a4c7b;
+    font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.lr-b:hover { background: rgba(26, 76, 123, .06); }
+.lr-b.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+.lr-b.pri:hover { background: #15406a; }
+.lr-b + .lr-b { margin-left: 6px; }
+.lr-b i { font-size: 11px; }
+.lr-att { margin-top: 6px; }
+
+/* ---------- phones / narrow ---------- */
+@media (max-width: 1100px) {
+    .elo-body { grid-template-columns: 1fr; height: auto; }
+    .elo-mapwrap { height: 60vh; min-height: 360px; }
+    .elo-side { height: 480px; }
+}
+@media (max-width: 760px) {
+    .elo-time, .elo-q { flex: 1 1 100%; }
+    .elo-time input.form-control { flex: 1 1 0; width: auto; }
+}
+
+/* ---------- dark mode ---------- */
+:is(html, body).dark-mode :is(#page-locate, #page-requests) .elo-head { border-bottom-color: rgba(255, 255, 255, .1); }
+:is(html, body).dark-mode :is(#page-locate, #page-requests) .elo-title { color: #e2e8f0; }
+:is(html, body).dark-mode :is(#page-locate, #page-requests) .elo-title > i { color: #93c5fd; }
+:is(html, body).dark-mode :is(.elo-sub, .elo-live em, .elo-rcount, .elo-none, .elo-pm span, .elo-pr span, .elo-tm span, .elo-who span, .elo-pick-i span, .elo-time) { color: #94a3b8; }
+:is(html, body).dark-mode .elo-seg { background: #1e293b; }
+:is(html, body).dark-mode .elo-seg button { color: #94a3b8; }
+:is(html, body).dark-mode .elo-seg button.on, :is(html, body).dark-mode .elo-tab.on { background: #334155; color: #93c5fd; box-shadow: none; }
+:is(html, body).dark-mode .elo-live { color: #e2e8f0; }
+:is(html, body).dark-mode .elo-sw { background: #475569; }
+:is(html, body).dark-mode .elo-live input:checked + .elo-sw { background: #24609c; }
+:is(html, body).dark-mode :is(.elo-btn, .elo-ico, .lr-b:not(.pri)) { background: #1e293b; border-color: rgba(147, 197, 253, .25); color: #93c5fd; }
+:is(html, body).dark-mode :is(.elo-btn, .elo-ico, .lr-b:not(.pri)):hover { background: #273449; }
+:is(html, body).dark-mode .lr-b.pri { background: #24609c; border-color: #24609c; }
+:is(html, body).dark-mode .elo-time i { color: #93c5fd; }
+:is(html, body).dark-mode .elo-pick { background: #1a212c; border-color: rgba(255, 255, 255, .09); }
+:is(html, body).dark-mode .elo-pick-i { color: #e2e8f0; }
+:is(html, body).dark-mode .elo-pick-i:hover, :is(html, body).dark-mode .elo-pick-i.on { background: #222a36; }
+:is(html, body).dark-mode .elo-mapwrap, :is(html, body).dark-mode .elo-side { border-color: #334155; }
+:is(html, body).dark-mode .elo-side { background: rgba(15, 23, 42, .5); }
+:is(html, body).dark-mode .elo-tabs { background: #1e293b; border-bottom-color: #334155; }
+:is(html, body).dark-mode .elo-tab { color: #94a3b8; }
+:is(html, body).dark-mode :is(.elo-n, .elo-av) { background: rgba(147, 197, 253, .14); color: #93c5fd; }
+:is(html, body).dark-mode :is(.elo-maptype, .elo-msg, .elo-replay) { background: rgba(26, 33, 44, .95); color: #e2e8f0; }
+:is(html, body).dark-mode .elo-maptype button { color: #94a3b8; }
+:is(html, body).dark-mode .elo-maptype button.on { background: #24609c; color: #ffffff; }
+:is(html, body).dark-mode :is(.elo-msg i, .elo-rtop span, .elo-pr b, .elo-grp, .lr-det .lr-k, .lr-lvl) { color: #93c5fd; }
+:is(html, body).dark-mode .elo-rtop b, :is(html, body).dark-mode .elo-pm b, :is(html, body).dark-mode .elo-tm b, :is(html, body).dark-mode .elo-who b,
+:is(html, body).dark-mode #page-requests :is(.lr-name b, .lr-date) { color: #e2e8f0; }
+:is(html, body).dark-mode #page-requests .lr-name span { color: #94a3b8; }
+:is(html, body).dark-mode .elo-grp { background: #1b2635; border-bottom-color: rgba(147, 197, 253, .12); }
+:is(html, body).dark-mode .elo-grp span { background: rgba(147, 197, 253, .12); color: #cbd5e1; }
+:is(html, body).dark-mode .elo-person { border-bottom-color: #273449; }
+:is(html, body).dark-mode .elo-person:hover { background: rgba(147, 197, 253, .06); }
+:is(html, body).dark-mode .elo-person.on { background: rgba(147, 197, 253, .1); box-shadow: inset 3px 0 0 #93c5fd; }
+:is(html, body).dark-mode .elo-tbl > thead th { background: #1e293b; color: #93c5fd; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .08); }
+:is(html, body).dark-mode .elo-tbl > tbody > tr > td { border-bottom-color: #273449; color: #cbd5e1; }
+:is(html, body).dark-mode .elo-tbl tr.elo-grow > td { background: rgba(147, 197, 253, .06); border-bottom-color: rgba(147, 197, 253, .12); }
+:is(html, body).dark-mode .elo-tbl tr.elo-grow .elo-grp { background: transparent; }
+:is(html, body).dark-mode #page-requests :is(.lr-pscroll, .lr-pscroll + .tna-pager) { background: rgba(15, 23, 42, .45); border-color: #334155; }
+:is(html, body).dark-mode #page-requests .lr-det { color: #cbd5e1; }
+:is(html, body).dark-mode .elo-pscroll { color-scheme: dark; }

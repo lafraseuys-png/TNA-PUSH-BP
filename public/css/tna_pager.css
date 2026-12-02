@@ -1,0 +1,54 @@
+/* =====================================================================
+   tna_pager.css - THE PAGING FOOTER (js/tna_pager.js)                                               2026-11-28
+   Jarod: paging everywhere like Team View, footer locked under the list. Linked on tna_dashboard.html, EmployeeMaster.html
+   and Settings.html. Navy only; no !important (these are its own classes).
+     .tna-pscroll   the list's own scroll box (Team View's .tv-scroll: max-height 72vh, headings pinned)
+     .tna-pager     the footer under it: info left | Rows choice + Prev / Next right
+   ===================================================================== */
+.tna-pscroll { overflow: auto; max-height: var(--tna-pfit, 72vh); position: relative; }   /* --tna-pfit = fitted to the window by tna_pager.js */
+.tna-pscroll > table > thead > tr > th { position: sticky; top: 0; z-index: 3; background-color: #f8fafc; box-shadow: inset 0 -1px 0 rgba(148, 163, 184, .35); color: #1a4c7b; }   /* 2026-11-28 headings navy (tna-ui-design lesson 7) */
+/* 2026-11-28 two heading rows (the titles + the search row under them, contractors_header_search.js): the whole heading block is pinned,
+   so the search row stays UNDER the titles (each cell at top 0 put both rows on the same spot - the search row covered the titles) */
+.tna-pscroll > table > thead:has(> tr + tr) { position: sticky; top: 0; z-index: 3; }
+.tna-pscroll > table > thead:has(> tr + tr) > tr > th { position: static; }
+
+.tna-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0; padding: 8px 12px; border-top: 1px solid #e2e8f0; background: transparent; }
+.tna-pager[hidden] { display: none; }
+.tna-pager-info { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #64748b; white-space: nowrap; }
+.tna-pager-info b, .tna-pager-info span { color: #1a4c7b; font-weight: 800; }
+.tna-pager > div, .tna-pager-r { display: flex; align-items: center; gap: 6px; }
+.tna-pager-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(26, 76, 123, .2); background: #fff; color: #1a4c7b; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background-color .12s; }
+.tna-pager-btn:hover:not(:disabled) { background: rgba(26, 76, 123, .06); }
+.tna-pager-btn:disabled { opacity: .45; cursor: not-allowed; }
+.tna-pager-btn i { font-size: 10px; }
+.tna-pager-note { font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; }   /* a short note after the Showing text (Employee Master report) */
+
+.tna-pager-size { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; padding-right: 10px; border-right: 1px solid #e2e8f0; }
+.tna-pager-lbl { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; margin-right: 4px; }
+.tna-pager-size button { height: 26px; min-width: 34px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #64748b; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.tna-pager-size button:hover { color: #1a4c7b; background: rgba(26, 76, 123, .06); }
+.tna-pager-size button.on { color: #fff; background: #1a4c7b; border-color: #1a4c7b; }
+
+/* dark mode */
+:is(html.dark-mode, body.dark-mode) .tna-pscroll > table > thead > tr > th { background-color: #1e293b; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .08); color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .tna-pscroll { color-scheme: dark; }
+:is(html.dark-mode, body.dark-mode) .tna-pager { border-top-color: #2d3748; }
+:is(html.dark-mode, body.dark-mode) .tna-pager-info { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .tna-pager-info b, :is(html.dark-mode, body.dark-mode) .tna-pager-info span { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .tna-pager-btn { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+:is(html.dark-mode, body.dark-mode) .tna-pager-btn:hover:not(:disabled) { background: #273449; }
+:is(html.dark-mode, body.dark-mode) .tna-pager-size { border-right-color: #334155; }
+:is(html.dark-mode, body.dark-mode) .tna-pager-size button { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .tna-pager-size button:hover { color: #bfdbfe; background: rgba(147, 197, 253, .08); }
+:is(html.dark-mode, body.dark-mode) .tna-pager-size button.on { color: #0f172a; background: #93c5fd; border-color: #93c5fd; }
+
+/* compact mode (css/tna_compact.css look): a slim footer, 24px buttons */
+html.tna-compact .tna-pager { padding: 4px 72px 4px 14px; }   /* right: room for the round Support button (bottom-right of the window) so Next is never under it */
+html.tna-compact .tna-pager-btn { height: 24px; padding: 0 10px; font-size: 11.5px; border-radius: 6px; }
+html.tna-compact .tna-pager-size button { height: 22px; min-width: 30px; font-size: 11px; }
+
+/* phone */
+@media (max-width: 640px) {
+    .tna-pager { padding: 8px; }
+    .tna-pager-lbl { display: none; }
+}

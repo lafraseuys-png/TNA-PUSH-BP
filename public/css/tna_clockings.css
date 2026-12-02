@@ -186,3 +186,81 @@
 :is(html.dark-mode, body.dark-mode) .ck-undo { background: #0f172a; border-color: rgba(147, 197, 253, .3); color: #bfdbfe; }
 @keyframes ckFlashDark { 0%, 35% { background: rgba(147, 197, 253, .2); } 100% { background: rgba(147, 197, 253, .06); } }
 :is(html.dark-mode, body.dark-mode) .ck-row.flash td { animation-name: ckFlashDark; }
+
+/* ---------- Reason pop-up (2026-11-28, Hungry Lion B2) ----------
+   Jarod: punch changes, unlocking an approved day and day times / breaks / OT need a reason before they are saved; the reason
+   is kept with the change in Company Settings > Audit Trail. Opened by window.TnaSaveReason (js/tna_dashboard.js). Same box as
+   the Timesheet pop-up (ck-box / ck-hd / ck-x / ck-go), smaller, above it. Classes ck-rsn*. */
+#tnaReasonModal { z-index: 10080; }   /* above the Dashboard Fix pop-up (#dv2Act 3100) and the Visual tab's pop-ups / busy layer (up to 10070) */
+.ck-box.ck-rsn { width: min(460px, calc(100vw - 32px)); }
+.ck-rsn-sub { margin: 4px 0 0; font-size: 13px; font-weight: 500; color: #64748b; }
+.ck-rsn-opts { display: grid; gap: 8px; }
+.ck-rsn-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; color: #0f172a; }
+.ck-rsn-opt:hover { border-color: rgba(26, 76, 123, .45); }
+.ck-rsn-opt input { accent-color: #1a4c7b; width: 16px; height: 16px; margin: 0; }
+.ck-rsn-opt:has(input:checked) { border-color: #1a4c7b; background: rgba(26, 76, 123, .06); color: #1a4c7b; }
+.ck-rsn-note { width: 100%; box-sizing: border-box; margin-top: 12px; min-height: 64px; resize: vertical; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; font: inherit; font-size: 14px; color: #0f172a; background: #ffffff; }
+.ck-rsn-note:focus { outline: none; border-color: #1a4c7b; box-shadow: 0 0 0 3px rgba(26, 76, 123, .12); }
+.ck-rsn-err { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #1a4c7b; }
+.ck-rsn-err[hidden] { display: none; }
+.ck-rsn-ft { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 26px 20px; border-top: 1px solid #f1f5f9; }
+.ck-rsn-ft .btn { padding: 8px 16px; }
+:is(html.dark-mode, body.dark-mode) .ck-rsn-sub { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .ck-rsn-opt { border-color: #334155; color: #e2e8f0; }
+:is(html.dark-mode, body.dark-mode) .ck-rsn-opt:has(input:checked) { border-color: #93c5fd; background: rgba(147, 197, 253, .1); color: #bfdbfe; }
+:is(html.dark-mode, body.dark-mode) .ck-rsn-opt input { accent-color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .ck-rsn-note { background: #0f172a; border-color: #334155; color: #e2e8f0; color-scheme: dark; }
+:is(html.dark-mode, body.dark-mode) .ck-rsn-err { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .ck-rsn-ft { border-color: #334155; }
+
+/* ---------- Resolve Overtime pop-up (2026-11-28) ----------
+   Jarod: "modernize the resolve overtime popup its a bit outdated". T&A version 2 (#otActionModal in tna_dashboard.html), V1 keeps the
+   old markup. The Timesheet pop-up's box (ck-box / ck-hd / ck-x / ck-go), 480px; the four choices = the Reason pop-up's option rows
+   (ck-rsn-opt) with a line under the title; Partial hours + IN / OUT open inside their card. Navy only. Classes ck-otr*. */
+.ck-box.ck-otr { width: min(480px, calc(100vw - 32px)); }
+.ck-otr-ctx { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.ck-otr-ctx:empty { display: none; }
+.ck-otr-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 12.5px; font-weight: 500; }
+.ck-otr-chip i { font-size: 11px; color: #64748b; }
+.ck-otr-chip b { font-weight: 700; color: #0f172a; }
+.ck-otr-chip.ck-otr-req { background: rgba(26, 76, 123, .08); color: #1a4c7b; }
+.ck-otr-chip.ck-otr-req :is(i, b) { color: #1a4c7b; }
+.ck-otr-opts { display: grid; gap: 8px; }
+.ck-otr-opt { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+.ck-otr-opt:hover { border-color: rgba(26, 76, 123, .45); }
+.ck-otr-opt > input { accent-color: #1a4c7b; width: 16px; height: 16px; margin: 2px 0 0; flex-shrink: 0; }
+.ck-otr-opt:has(> input:checked) { border-color: #1a4c7b; background: rgba(26, 76, 123, .05); box-shadow: inset 0 0 0 1px #1a4c7b; }
+.ck-otr-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.ck-otr-txt > b { font-size: 14px; font-weight: 700; color: #0f172a; }
+.ck-otr-opt:has(> input:checked) .ck-otr-txt > b { color: #1a4c7b; }
+.ck-otr-txt > small { font-size: 12.5px; color: #64748b; line-height: 1.4; }
+.ck-otr-more { display: block; margin-top: 10px; }
+.ck-otr-more.hidden { display: none; }
+.ck-otr-hrs { display: flex; align-items: center; gap: 10px; }
+.ck-otr-hrs input, .ck-otr-times input { height: 36px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #0f172a; font: inherit; font-size: 14px; font-weight: 600; }
+.ck-otr-hrs input { width: 130px; }
+.ck-otr-hrs input:focus, .ck-otr-times input:focus { outline: none; border-color: #1a4c7b; box-shadow: 0 0 0 3px rgba(26, 76, 123, .12); }
+.ck-otr-hrs em, .ck-otr-times em { font-style: normal; font-size: 12.5px; color: #64748b; }
+.ck-otr-note { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: #1a4c7b; }
+.ck-otr-note.hidden { display: none; }
+.ck-otr-times:not(.hidden) { display: flex; gap: 10px; }
+.ck-otr-times > span { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.ck-otr-times > span > em { font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+.ck-otr-times input { width: 100%; box-sizing: border-box; }
+.ck-otr-ft { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 26px 20px; border-top: 1px solid #f1f5f9; }
+.ck-otr-ft .btn { padding: 8px 16px; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-chip { background: #0f172a; color: #cbd5e1; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-chip :is(i) { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-chip b { color: #f1f5f9; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-chip.ck-otr-req { background: rgba(147, 197, 253, .12); color: #bfdbfe; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-chip.ck-otr-req :is(i, b) { color: #bfdbfe; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-opt { border-color: #334155; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-opt:hover { border-color: rgba(147, 197, 253, .45); }
+:is(html.dark-mode, body.dark-mode) .ck-otr-opt > input { accent-color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-opt:has(> input:checked) { border-color: #93c5fd; background: rgba(147, 197, 253, .08); box-shadow: inset 0 0 0 1px #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-txt > b { color: #f1f5f9; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-opt:has(> input:checked) .ck-otr-txt > b { color: #bfdbfe; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-txt > small, :is(html.dark-mode, body.dark-mode) :is(.ck-otr-hrs, .ck-otr-times) em { color: #94a3b8; }
+:is(html.dark-mode, body.dark-mode) :is(.ck-otr-hrs, .ck-otr-times) input { background: #0f172a; border-color: #334155; color: #e2e8f0; color-scheme: dark; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-note { color: #93c5fd; }
+:is(html.dark-mode, body.dark-mode) .ck-otr-ft { border-color: #334155; }

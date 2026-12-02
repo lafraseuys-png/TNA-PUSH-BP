@@ -5,9 +5,9 @@
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
     <script src="tna_loader.js?v=1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261113b"></script>
+    <script src="tna_session.js?v=20261201ld1"></script>
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
-    <script src="tna_demo.js?v=20261020a"></script>
+    <script src="tna_demo.js?v=20261201mt1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contractors &amp; Distribution</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -287,8 +287,14 @@
            (stickBar) on every screen. This page's own copy was removed: it used "top: 0" and watched .main-content, but
            on this page the BODY scrolls, so the bar slid up 40px before stopping and never turned frosted. */
     </style>
+    <!-- 2026-11-29 COMPACT MODE on F&D too (Jarod: "1:1 ... of what you did on the tna module"): profile menu > View: Normal | Compact, per user (the same switch as T&A).
+         The look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. AUTO-HEAL: remove these 3 lines = Normal only. -->
+    <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261202es6">
+    <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
+    <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
-<body>
+<body class="fd-page"><!-- 2026-11-29 fd-page: css/tna_compact.css scopes its Farmers & Distribution rules to it (compact only) -->
     <div class="background-container"></div>
 
     <aside class="sidebar" id="mainSidebar">
@@ -1610,7 +1616,7 @@
                 </div>
             </div>
 
-                       <div id="distCycleModal" class="modal-backdrop" style="z-index: 160;">
+                <!-- 2026-11-29 this pop-up's <style> moved out in front of it (was its first child): compact mode reads the window as the first child (css/tna_compact.css section 35) -->
                 <!-- Cycle pop-up, simplified: details at the top, then 3 tabs (Every Contract / By Product / Summary),
                      an (i) help icon on every heading. AUTO-HEAL: every id used by contractors.js is unchanged. -->
                 <style>
@@ -1627,6 +1633,7 @@
                     @media (max-width: 700px) { #distCycleModal .dc-row { grid-template-columns: 1fr; } }
                     #distCycleModal .dc-example { font-size: 11px; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 6px; padding: 6px 10px; }
                 </style>
+                       <div id="distCycleModal" class="modal-backdrop" style="z-index: 160;">
                 <div class="modal-panel flex flex-col" style="width: 95%; max-width: 900px; height: 85vh; padding: 0; background: #ffffff; border-radius: 12px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e5e7eb; overflow: hidden;">
 
                     <div class="modal-header flex justify-between items-center flex-shrink-0" style="padding: 20px 30px; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
@@ -1789,7 +1796,7 @@
             <!-- ADD ITEM (for every contract) pop-up - opens on top of the cycle pop-up.
                  AUTO-HEAL: keeps the ORIGINAL ids (distProductCategoryFilter, distProductSearch, distProductSelect,
                  distMathType, distBaseQty) so filterDistCycleProducts() and addDistCycleProduct() work unchanged. -->
-            <div id="dcAddItemModal" class="modal-backdrop" style="z-index: 175;">
+                <!-- 2026-11-29 this pop-up's <style> moved out in front of it (was its first child): compact mode reads the window as the first child (css/tna_compact.css section 35) -->
                 <style>
                     #dcAddItemModal .dc-label { display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; color: #334155; }
                     #dcAddItemModal .dc-info { display: inline-flex; position: relative; margin-left: 6px; color: #94a3b8; cursor: help; font-size: 12px; font-weight: normal; outline: none; }
@@ -1798,6 +1805,7 @@
                     #dcAddItemModal .dc-info:hover .dc-tip, #dcAddItemModal .dc-info:focus .dc-tip { display: block; }
                     #dcAddItemModal .dc-example { font-size: 11px; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 6px; padding: 6px 10px; }
                 </style>
+            <div id="dcAddItemModal" class="modal-backdrop" style="z-index: 175;">
                 <div class="modal-panel flex flex-col" style="width: 95%; max-width: 560px; padding: 0; background: #ffffff; border-radius: 12px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e5e7eb; overflow: visible;">
                     <div class="modal-header flex justify-between items-center flex-shrink-0" style="padding: 18px 25px; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0; border-radius: 12px 12px 0 0;">
                         <h3 class="font-bold" style="font-size: 18px; color: #1a4c7b; margin: 0;"><i class="fas fa-box-open mr-2"></i> Add Item for Every Contract</h3>
@@ -5221,7 +5229,7 @@
         <!-- ⚡ Modern pop-ups (the Employee Master look): SweetAlert2 + alert / tnaAsk / tnaAskText. AUTO-HEAL: if the CDN cannot load, the browser's own pop-ups. -->
         <script src="/vendor/npm/sweetalert2@11.26.25/default.js"></script>
         <script src="contractors_modern_popups.js?v=20261117cdn"></script>
-        <script src="contractors.js?v=20261118a"></script>
+        <script src="contractors.js?v=20261201ls1"></script>
         <script src="stock_item_rule.js?v=20261118a"></script>
         <script src="report_unsubs.js?v=20261031a"></script>
         <!-- ⚡ 2026-10-18 Farmers Master: the import wizard (Data Tools > Import Excel Data). AUTO-HEAL: safe to remove - the old Import screen opens. -->
@@ -5229,11 +5237,11 @@
         <!-- ⚡ One look for Excel exports (the Reports style: logo, navy headings). AUTO-HEAL: safe to remove - exports go back to plain files. -->
         <script src="tna_styled_export.js?v=20261117cdn"></script>
         <!-- Contractors screen/action permissions guard. Must load after contractors.js. -->
-            <script src="contractor_perms.js?v=20261118a"></script>
+            <script src="contractor_perms.js?v=20261129fd1"></script>
         <!-- Shared resize grip for every pop-up (tna_modal_resize.js). Safe to remove. -->
        <script src="tna_modal_resize.js?v=20261026b"></script>
        <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-        <script src="tna_topbar.js?v=89"></script>
+        <script src="tna_topbar.js?v=20261202es1"></script>
       <!-- Employee Master button & tab look (navy glass, red kept for danger). Safe to remove. -->
         <script src="tna_em_buttons.js?v=20261104a"></script>
        <!-- One "Dates" field (drag or click from/to) for every ...DateFrom / ...DateTo pair. Safe to remove. -->
@@ -5321,7 +5329,7 @@
         <!-- ⚡ 2026-11-04 Distribution Master > Final Distributions Approval: upload the client file, compare per farmer, approve final figures (full admins). AUTO-HEAL: safe to remove. -->
         <script src="contractors_final_dist.js?v=20261126a"></script>
         <!-- ⚡ 2026-11-06 (user) icon buttons show their name at once on hover, the same dark pop-up as Time & Attendance (remove this line = the browser's own late grey tooltip, as before) -->
-        <script src="tna_quick_tips.js?v=20261030c"></script>
+        <script src="tna_quick_tips.js?v=20261127a"></script>
         <!-- ⚡ Dashboard: Approved Farmers = farmers with an approved contract + the "Farmers vs Approved" card (new file). AUTO-HEAL: safe to remove. -->
         <script src="contractors_dash_approval.js?v=20261006a"></script>
         <!-- 2026-11-10 Dashboard in the T&A look: Overview | Map | Approvals (the old dashboard). Switch: Settings > General.
@@ -5378,7 +5386,7 @@
         <!-- ⚡ 2026-11-10 no screen title / description at the top of a screen (the lit sidebar item shows it). AUTO-HEAL: safe to remove. -->
         <script src="contractors_no_titles.js?v=20261110c"></script>
         <!-- ⚡ 2026-11-10 every list: headings stay at the top while scrolling (own scroll area, browser-pinned, solid colours). AUTO-HEAL: safe to remove. -->
-        <script src="contractors_sticky_heads.js?v=20261123a"></script>
+        <script src="contractors_sticky_heads.js?v=20261129fd1"></script>
         <!-- ⚡ 2026-10-18 Add / Edit Farmer: one organised form with a side menu + changes summary on Save. AUTO-HEAL: safe to remove - the old tabbed form shows. -->
         <script src="contractors_profile_form.js?v=20261019c"></script>
         <script src="contractors_navy_badges.js?v=20261019b"></script>
@@ -5387,9 +5395,9 @@
         <!-- ⚡ 2026-11-05 Work tabs: drag a sidebar screen, an inner tab or a report (grip beside the Reports dropdown) above the card to pin it as a tab; saved per user. Always on. AUTO-HEAL: safe to remove. -->
         <!-- ⚡ 2026-11-05 Screen speed: screens show at once + loading bar + placeholder rows; saving buttons show a spinner and ignore a 2nd click. Two switches in Settings > General (on when nothing saved). AUTO-HEAL: safe to remove. -->
         <script src="contractors_progressive.js?v=20261106a"></script>
-        <script src="contractors_work_tabs.js?v=20261105d"></script>
+        <script src="contractors_work_tabs.js?v=20261130cg5"></script>
 
-        <script src="tna_tour.js?v=20261123r" data-tour-page="contractors" data-tour-help-position="right-raised"></script>
+        <script src="tna_tour.js?v=20261201mt1" data-tour-page="contractors" data-tour-help-position="right-raised"></script>
         <!-- ⚡ Farmers & Distribution: "What's new" notes from releases.json (pages: "contractors"). AUTO-HEAL: safe to remove. -->
         <script src="tna_releases.js" data-release-page="contractors"></script>
         <!-- ⚡ Help as a side panel with a search, opened from a "?" in the top bar next to your name (same as Employee Master). The round "?"

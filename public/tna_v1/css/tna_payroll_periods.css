@@ -1,0 +1,538 @@
+/* =====================================================================
+   css/tna_payroll_periods.css - T&A Settings > Payroll Periods & Locking (2026-11-15)
+   Markup: #payrollCard, #ppNewModal, #ppAskModal in tna_dashboard.html.
+   Behaviour: "PAYROLL PERIODS & LOCKS" in tna_dashboard.js.
+   Look = Settings > Departments (css/tna_departments.css): white cards, light pinned table headings, navy only, no red.
+   Buttons and tags reuse .dp-btn / .dp-tag from tna_departments.css (loaded on the same page).
+   The two pop-ups are .modal-backdrop boxes on <body> (above the Settings pop-up), in the Resolve pop-up's look.
+   No !important: the Settings pop-up's own rules for inputs and table headings still apply on top.
+   ===================================================================== */
+
+#payrollCard, #ppNewModal, #ppAskModal { --pp-navy: #1a4c7b; --pp-text: #1e293b; --pp-muted: #64748b; --pp-line: #e2e8f0; --pp-soft: #f8fafc; --pp-chip: #eaf1f8; --pp-chipline: #c6d6e8; --pp-card: #ffffff; }
+:is(html, body).dark-mode :is(#payrollCard, #ppNewModal, #ppAskModal) { --pp-navy: #93c5fd; --pp-text: #e2e8f0; --pp-muted: #94a3b8; --pp-line: rgba(255, 255, 255, .1); --pp-soft: rgba(0, 0, 0, .25); --pp-chip: rgba(147, 197, 253, .12); --pp-chipline: rgba(147, 197, 253, .3); --pp-card: #1e293b; }
+
+/* ---------- head: (title hidden by the Settings pop-up) + New cycle on the right ---------- */
+#payrollCard .pp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+#payrollCard .pp-head h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--pp-navy); }
+
+/* ---------- warning strip: people on no cycle ---------- */
+#payrollCard .pp-warn { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--pp-chipline);
+    background: var(--pp-chip); color: var(--pp-text); font-size: 12.5px; line-height: 1.5; }
+#payrollCard .pp-warn[hidden] { display: none; }
+#payrollCard .pp-warn > i { margin-top: 2px; color: var(--pp-navy); }
+#payrollCard .pp-warn b { font-weight: 800; }
+#payrollCard .pp-warn a, #payrollCard .pp-chead a { color: var(--pp-navy); font-weight: 800; text-decoration: underline; cursor: pointer; }
+
+/* ---------- 2026-11-24 NEW LOOK (user: "modernize the payroll period screen"): one bar on top (the cycle drop-down + its rule),
+   the current period as a card with its two buttons, every other period in a sheet grouped per year (older years folded).
+   Replaces the 15 Nov two columns (cycle cards left | periods right). Navy only, no navy borders, no colour coding. ---------- */
+#payrollCard .pp-lbl { margin: 0 0 8px; font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--pp-muted); }
+#payrollCard .pp-lbl small { margin-left: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+#payrollCard .pp-lbl-gap { margin-top: 22px; }
+#payrollCard #ppEarlier[hidden], #payrollCard #ppOtherBox[hidden] { display: none; }
+#payrollCard em.dp-tag { font-style: normal; }
+#payrollCard .pp-dot { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: var(--pp-muted); opacity: .6; margin: 0 2px; vertical-align: middle; }
+#payrollCard .pp-mut { color: var(--pp-muted); }
+#payrollCard .pp-none { padding: 12px 16px; border: 1px dashed var(--pp-line); border-radius: 12px; color: var(--pp-muted); font-size: 12.5px; }
+
+/* the bar: cycle drop-down button + the chosen cycle's rule and links */
+#payrollCard .pp-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 16px; }
+#payrollCard .pp-cycbtn { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--pp-line); background: var(--pp-card);
+    color: var(--pp-text); font: inherit; font-size: 13px; cursor: pointer; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); transition: background-color .15s ease, box-shadow .15s ease; }
+#payrollCard .pp-cycbtn:hover { box-shadow: 0 3px 12px rgba(15, 23, 42, .08); }
+#payrollCard .pp-cycbtn:focus-visible { outline: 2px solid var(--pp-navy); outline-offset: 2px; }
+#payrollCard .pp-cycbtn > i:first-child { color: var(--pp-navy); }
+#payrollCard .pp-cyck { font-size: 10px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--pp-muted); }
+#payrollCard .pp-cycbtn b { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#payrollCard .pp-cycn { font-size: 11.5px; color: var(--pp-muted); white-space: nowrap; }
+#payrollCard .pp-cycv { font-size: 11px; color: var(--pp-muted); margin-left: 2px; }
+:is(html, body).dark-mode #payrollCard .pp-cycbtn { background: rgba(255, 255, 255, .04); box-shadow: none; }
+#payrollCard .pp-chead { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--pp-muted); }
+#payrollCard .pp-chead b { color: var(--pp-text); font-weight: 800; }
+#payrollCard .pp-chead:empty { display: none; }
+
+/* the current period card */
+#payrollCard .pp-cur { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; margin-bottom: 20px; padding: 18px 22px;
+    border-radius: 16px; border: 1px solid var(--pp-line); background: linear-gradient(120deg, var(--pp-chip) 0%, var(--pp-card) 55%); box-shadow: 0 2px 12px rgba(15, 23, 42, .05); }
+#payrollCard .pp-cur[hidden] { display: none; }
+:is(html, body).dark-mode #payrollCard .pp-cur { background: linear-gradient(120deg, rgba(147, 197, 253, .1) 0%, rgba(255, 255, 255, .03) 55%); box-shadow: none; }
+#payrollCard .pp-cur-l { min-width: 0; }
+#payrollCard .pp-cur-k { display: flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--pp-navy); }
+#payrollCard .pp-cur-k i { font-size: 7px; }
+#payrollCard .pp-cur-d { margin-top: 5px; font-size: 21px; font-weight: 800; letter-spacing: -.2px; color: var(--pp-text); font-variant-numeric: tabular-nums; }
+#payrollCard .pp-cur-m { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12.5px; color: var(--pp-muted); }
+#payrollCard .pp-cur-s { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
+#payrollCard .pp-cur-r { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+#payrollCard .pp-cur-r .dp-btn { padding: 9px 16px; font-size: 13px; }
+
+/* PaySpace sent status + who locked (in the card and the sheet) */
+#payrollCard .pp-ps { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--pp-text); white-space: nowrap; }
+#payrollCard .pp-ps > i { color: var(--pp-navy); font-size: 11px; }
+#payrollCard .pp-ps.none { color: var(--pp-muted); font-weight: 600; }
+#payrollCard .pp-ps.none > i { color: var(--pp-muted); opacity: .7; }
+#payrollCard .pp-ps em { font-style: normal; font-weight: 600; color: var(--pp-muted); }
+#payrollCard .pp-ps-by { font-size: 11.5px; color: var(--pp-muted); margin-left: -10px; }
+#payrollCard .pp-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+#payrollCard .pp-who b { display: block; font-size: 12.5px; font-weight: 700; color: var(--pp-text); white-space: nowrap; }
+#payrollCard .pp-who small { display: block; font-size: 11px; color: var(--pp-muted); white-space: nowrap; }
+#payrollCard .pp-who.off b { color: var(--pp-muted); font-weight: 600; }
+#payrollCard .pp-av { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pp-chip); color: var(--pp-navy); font-size: 10px; font-weight: 800; letter-spacing: .3px; }
+#payrollCard .pp-who.off .pp-av { background: transparent; box-shadow: inset 0 0 0 1px var(--pp-line); color: var(--pp-muted); }
+
+/* ---------- the periods sheet: own scroll box, headings pinned ---------- */
+#payrollCard .pp-wrap { background: var(--pp-card); border: 1px solid var(--pp-line); border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, .05); max-height: 52vh; overflow: auto; }
+:is(html, body).dark-mode #payrollCard .pp-wrap { background: rgba(255, 255, 255, .04); box-shadow: none; }
+#payrollCard .pp-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+#payrollCard .pp-table thead th { position: sticky; top: 0; z-index: 2; background: #f8fafc; color: #64748b; font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase;
+    text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--pp-line); white-space: nowrap; }
+#payrollCard .pp-table th[hidden], #payrollCard .pp-table td[hidden] { display: none; }
+/* same trick as Departments: the Settings pop-up forces heading colours with !important in dark mode - a solid inset shadow wins without one */
+:is(html, body).dark-mode #payrollCard .pp-table thead th { background: #172133; color: #94a3b8; box-shadow: inset 0 0 0 9999px #172133, inset 0 -1px 0 rgba(255, 255, 255, .1); border-bottom-width: 0; }
+#payrollCard .pp-table td { --pp-row: #f1f5f9; padding: 10px 14px; border-bottom: 0; box-shadow: inset 0 -1px 0 var(--pp-row); color: var(--pp-text); vertical-align: middle; }
+:is(html, body).dark-mode #payrollCard .pp-table td { --pp-row: rgba(255, 255, 255, .06); }
+#payrollCard .pp-table tbody tr:last-child td { box-shadow: none; }
+#payrollCard .pp-table tbody tr:not(.pp-yr):hover td { background: rgba(26, 76, 123, .03); }
+:is(html, body).dark-mode #payrollCard .pp-table tbody tr:not(.pp-yr):hover td { background: rgba(147, 197, 253, .04); }
+#payrollCard .pp-table .pp-c-act { width: 1%; text-align: right; white-space: nowrap; }
+#payrollCard .pp-table td.pp-c-act .dp-btn { padding: 6px 12px; }
+#payrollCard .pp-per b { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#payrollCard .pp-per small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--pp-muted); }
+#payrollCard .pp-empty { padding: 26px 16px; text-align: center; color: var(--pp-muted); font-size: 13px; }
+#payrollCard .pp-empty a { color: var(--pp-navy); font-weight: 800; text-decoration: underline; cursor: pointer; }
+
+/* year rows: fold / unfold a year */
+#payrollCard .pp-table tr.pp-yr td { padding: 0; background: var(--pp-soft); }
+#payrollCard .pp-yrb { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 14px; border: 0; background: transparent; color: var(--pp-text); font: inherit;
+    font-size: 12px; font-weight: 900; letter-spacing: .4px; text-align: left; cursor: pointer; }
+#payrollCard .pp-yrb i { width: 10px; color: var(--pp-navy); }
+#payrollCard .pp-yrb span { font-weight: 600; letter-spacing: 0; color: var(--pp-muted); }
+#payrollCard .pp-yrb:hover { color: var(--pp-navy); }
+#payrollCard .pp-yrb:focus-visible { outline: 2px solid var(--pp-navy); outline-offset: -2px; }
+
+/* row buttons: shown on hover / keyboard focus; the ... menu is always there (touch screens use it) */
+#payrollCard .pp-hov { display: inline-flex; gap: 6px; vertical-align: middle; opacity: 0; transition: opacity .12s ease; }
+#payrollCard tr:hover .pp-hov, #payrollCard tr:focus-within .pp-hov { opacity: 1; }
+@media (hover: none) { #payrollCard .pp-hov { display: none; } }
+#payrollCard .pp-more { width: 30px; height: 30px; margin-left: 6px; border-radius: 8px; border: 0; background: transparent; color: var(--pp-muted); cursor: pointer; vertical-align: middle; }
+#payrollCard .pp-more:hover, #payrollCard .pp-more:focus-visible { background: var(--pp-chip); color: var(--pp-navy); outline: none; }
+.emdp.pp-dd { width: 280px; }
+.emdp.pp-dd .emdp-list { margin-top: 0; }
+
+#payrollCard tr.pp-flash td { animation: ppFlash 1.8s ease-out; }
+#payrollCard .pp-cur.pp-flash { animation: ppFlashCard 1.8s ease-out; }
+@keyframes ppFlash { 0%, 60% { background: rgba(26, 76, 123, .1); } 100% { background: transparent; } }
+@keyframes ppFlashCard { 0%, 60% { box-shadow: 0 0 0 4px rgba(26, 76, 123, .12); } 100% { box-shadow: 0 2px 12px rgba(15, 23, 42, .05); } }
+@media (prefers-reduced-motion: reduce) { #payrollCard tr.pp-flash td, #payrollCard .pp-cur.pp-flash { animation: none; } }
+
+/* status: navy chip when locked, plain outline when open (no colour coding) */
+.pp-st { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .3px; white-space: nowrap;
+    border: 1px solid var(--pp-chipline, #c6d6e8); color: var(--pp-muted, #64748b); background: transparent; }
+.pp-st.locked { background: var(--pp-navy, #1a4c7b); border-color: var(--pp-navy, #1a4c7b); color: #ffffff; }
+:is(html, body).dark-mode .pp-st.locked { color: #0b1220; }
+
+/* ---------- the two pop-ups (New cycle, Lock / Unlock) ---------- */
+.pp-box { position: relative; width: min(500px, calc(100vw - 32px)); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--pp-card); color: var(--pp-text); border: 1px solid var(--pp-line); border-radius: 16px; box-shadow: 0 30px 70px -20px rgba(15, 23, 42, .45); }
+#ppAskModal .pp-box { width: min(440px, calc(100vw - 32px)); }
+.pp-box form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.pp-box-hd { display: flex; align-items: flex-start; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid var(--pp-line); }
+.pp-box-hd h3 { flex: 1; margin: 0; font-size: 16px; font-weight: 800; color: var(--pp-navy); }
+.pp-box-hd h3 i { margin-right: 6px; }
+.pp-x { width: 32px; height: 32px; flex: none; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--pp-muted); cursor: pointer; }
+.pp-x:hover { border-color: var(--pp-line); color: var(--pp-navy); }
+.pp-box-bd { padding: 16px 22px 6px; overflow: auto; display: flex; flex-direction: column; gap: 14px; font-size: 13px; line-height: 1.5; }
+.pp-box-ft { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px 20px; }
+.pp-box-ft .dp-btn { padding: 9px 16px; font-size: 13px; }
+
+/* form fields */
+.pp-f { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.pp-f > span { font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--pp-muted); }
+.pp-f input[type="text"], .pp-f input[type="number"], .pp-f input[type="date"] { box-sizing: border-box; width: 100%; min-height: 38px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+    background: var(--pp-card); color: var(--pp-text); font-size: 13px; outline: none; }
+.pp-f input:focus { border-color: var(--pp-navy); box-shadow: 0 0 0 3px rgba(26, 76, 123, .12); }
+:is(html, body).dark-mode .pp-f input { background: rgba(15, 23, 42, .6); border-color: rgba(255, 255, 255, .1); color-scheme: dark; }
+.pp-f.pp-f-sm input { width: 110px; text-align: center; }
+.pp-row { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.pp-row.hidden, .pp-cfg.hidden { display: none; }
+.pp-cfg { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--pp-line); border-radius: 12px; background: var(--pp-soft); }
+.pp-note { font-size: 12px; color: var(--pp-muted); padding-bottom: 9px; }
+
+/* one-choice button rows (instead of short drop-downs) */
+.pp-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid var(--pp-line); border-radius: 11px; background: var(--pp-card); align-self: flex-start; }
+.pp-seg button, .pp-seg label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--pp-muted);
+    font-size: 12.5px; font-weight: 800; cursor: pointer; margin: 0; }
+.pp-seg button:hover, .pp-seg label:hover { color: var(--pp-navy); }
+.pp-seg button.on, .pp-seg label:has(input:checked) { background: #1a4c7b; color: #ffffff; }
+.pp-seg input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.pp-seg label:has(input:focus-visible), .pp-seg button:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 1px; }
+:is(html, body).dark-mode .pp-seg button.on, :is(html, body).dark-mode .pp-seg label:has(input:checked) { background: #93c5fd; color: #0b1220; }
+.pp-days { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.pp-days button { min-width: 44px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: var(--pp-card); color: var(--pp-muted); font-size: 12px; font-weight: 800; cursor: pointer; }
+.pp-days button:hover { border-color: #1a4c7b; color: #1a4c7b; }
+.pp-days button.on { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+:is(html, body).dark-mode .pp-days button { border-color: rgba(255, 255, 255, .14); }
+:is(html, body).dark-mode .pp-days button.on { background: #93c5fd; border-color: #93c5fd; color: #0b1220; }
+
+/* preview of the periods a new cycle makes */
+.pp-prev ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--pp-line); border-radius: 12px; overflow: hidden; }
+.pp-prev li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.pp-prev li + li { border-top: 1px solid var(--pp-line); }
+.pp-prev li small { color: var(--pp-muted); }
+.pp-prev .pp-lbl { margin: 0 0 6px; font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--pp-muted); }
+
+/* the lock pop-up's text */
+.pp-ask-per { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--pp-line); background: var(--pp-soft); }
+.pp-ask-per b { display: block; font-size: 14px; font-weight: 800; }
+.pp-ask-per span { font-size: 12px; color: var(--pp-muted); }
+.pp-box-bd p { margin: 0; }
+.pp-msg { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--pp-chipline); background: var(--pp-chip); color: var(--pp-text); font-size: 12.5px; font-weight: 700; }
+.pp-msg[hidden] { display: none; }
+
+@media (max-width: 860px) {
+    #payrollCard .pp-table .pp-c-by { display: none; }
+    #payrollCard .pp-cur { padding: 16px; }
+}
+
+/* =====================================================================
+   SEND TO PAYSPACE (2026-11-17). NEW LOOK 2026-11-24 from public/mockups/PaySpaceSend_mockup_v2.html - replaces the
+   19 Nov look, no switch (user: "amazing beyond words"). The "PaySpace" button on a period row opens #psSendModal
+   (payspace_send.js): side menu (Hours | Leave balances | Leave applications | History + "Where it goes"), slim top bar,
+   "Check before you send", one filter bar, the people as an Excel sheet (the Legacy Systems PaySpace sheet look: row
+   numbers, frozen name column, pinned headings and TOTAL row, comment corners), Review receipt.
+   Window = the Employee profile v2 pop-up; dark mode = its slate. Navy only: what goes is navy, the rest grey / outline.
+   No !important. No phone layout (user 24 Nov) - narrower windows only get a narrower side menu.
+   ===================================================================== */
+#psSendModal, .ps-tipbox {
+    --ps-navy: #1a4c7b; --ps-navy-d: #133a5e; --ps-ac: #1a4c7b; --ps-soft: rgba(26, 76, 123, .08); --ps-tint: rgba(26, 76, 123, .05);
+    --ps-win: #ffffff; --ps-side: #f7f9fb; --ps-card: #ffffff; --ps-ln: #e2e8f0; --ps-tx: #0f172a; --ps-tx2: #334155; --ps-mt: #64748b; --ps-ft: #94a3b8;
+    --ps-on: #c6d6e8; --ps-hover: rgba(26, 76, 123, .045); --ps-shadow: 0 30px 90px rgba(15, 23, 42, .4);
+    --ps-head: #f7f7f7; --ps-htext: #475569; --ps-line: #efefef; --ps-line-s: #e5e5e5; --ps-rnbg: #fafafa; --ps-grpbg: #f7f7f7; --ps-cell: #ffffff;
+    --ps-badge: #e2e8f0; --ps-badge-tx: #1a4c7b; --ps-segbg: #eef2f6; --ps-segtx: #475569; --ps-field: #ffffff;
+}
+:is(html, body).dark-mode #psSendModal {
+    --ps-ac: #93c5fd; --ps-soft: rgba(147, 197, 253, .12); --ps-tint: rgba(147, 197, 253, .06);
+    --ps-win: #1a212c; --ps-side: #151b24; --ps-card: #20262f; --ps-ln: rgba(255, 255, 255, .08); --ps-tx: #f1f5f9; --ps-tx2: #cbd5e1; --ps-mt: #94a3b8; --ps-ft: #64748b;
+    --ps-on: rgba(255, 255, 255, .14); --ps-hover: rgba(148, 163, 184, .07); --ps-shadow: 0 30px 90px rgba(0, 0, 0, .6);
+    --ps-head: #11151c; --ps-htext: #cbd5e1; --ps-line: rgba(255, 255, 255, .05); --ps-line-s: rgba(255, 255, 255, .08); --ps-rnbg: #171d26; --ps-grpbg: #171d26; --ps-cell: #1a212c;
+    --ps-badge: #374151; --ps-badge-tx: #93c5fd; --ps-segbg: #11151c; --ps-segtx: #cbd5e1; --ps-field: rgba(255, 255, 255, .05);
+    color-scheme: dark;
+}
+#psSendModal { padding: 12px; }
+#psSendModal button, #psSendModal input { font-family: inherit; }
+#psSendModal .ps-sp { flex: 1; }
+#psSendModal .ps-mt { color: var(--ps-mt); }
+#psSendModal .ps-ft { color: var(--ps-ft); }
+#psSendModal .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* buttons: the app's .dp-btn (tna_departments.css) in three sizes */
+#psSendModal .dp-btn.ps-big { height: 44px; padding: 0 20px; font-size: 14px; border-radius: 11px; }
+#psSendModal .dp-btn.ps-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; flex: none; }
+#psSendModal .dp-btn.ps-icon { width: 38px; height: 38px; padding: 0; justify-content: center; color: var(--ps-mt); border-radius: 10px; flex: none; }
+#psSendModal .dp-btn.ps-icon.ps-ac { color: var(--ps-ac); }
+#psSendModal .dp-btn[disabled] { opacity: .45; cursor: not-allowed; }
+#psSendModal .ps-lnk { border: 0; background: none; padding: 2px 4px; color: var(--ps-ac); font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- window: side menu | main ---------- */
+#psSendModal .ps-win { container: pswin / inline-size; position: relative; width: min(1480px, calc(100vw - 24px)); height: min(940px, calc(100vh - 24px)); border-radius: 18px;
+    background: var(--ps-win); color: var(--ps-tx); box-shadow: var(--ps-shadow); overflow: hidden; text-align: left;
+    font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; font-size: 13px; line-height: 1.4; }
+:is(html, body).dark-mode #psSendModal .ps-win { border: 1px solid var(--ps-ln); }
+#psSendModal .ps-wrap { display: grid; grid-template-columns: 268px minmax(0, 1fr); height: 100%; }
+
+/* side menu */
+#psSendModal .ps-side { display: flex; flex-direction: column; min-height: 0; overflow: auto; padding: 18px 14px 14px; background: var(--ps-side); border-right: 1px solid var(--ps-ln); }
+#psSendModal .ps-me { display: flex; align-items: center; gap: 12px; padding: 2px 6px 12px; }
+#psSendModal .ps-me-ic { width: 46px; height: 46px; flex: none; border-radius: 13px; display: grid; place-items: center; background: var(--ps-navy); color: #fff; font-size: 18px; box-shadow: 0 0 0 4px var(--ps-soft); }
+#psSendModal .ps-me-who { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+#psSendModal .ps-me-who b { font-size: 15.5px; font-weight: 900; color: var(--ps-ac); line-height: 1.2; }
+#psSendModal .ps-me-who > span { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ps-mt); }
+#psSendModal .ps-env { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px; border-radius: 4px; background: var(--ps-navy); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: .5px; }
+#psSendModal .ps-env.ps-test { background: transparent; border: 1px dashed var(--ps-ft); color: var(--ps-mt); }
+#psSendModal .ps-env i { font-size: 6px; }
+#psSendModal .ps-nav { display: flex; flex-direction: column; gap: 2px; }
+#psSendModal .ps-nav-l { padding: 12px 12px 6px; font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--ps-ft); }
+#psSendModal .ps-nav button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ps-tx2);
+    font-size: 13.5px; font-weight: 700; text-align: left; cursor: pointer; white-space: nowrap; }
+#psSendModal .ps-nav button i { width: 18px; text-align: center; color: var(--ps-ac); }
+#psSendModal .ps-nav button:hover { background: var(--ps-hover); }
+#psSendModal .ps-nav button.on { background: var(--ps-card); border-color: var(--ps-on); box-shadow: 0 2px 10px rgba(15, 23, 42, .06); color: var(--ps-ac); font-weight: 800; }
+:is(html, body).dark-mode #psSendModal .ps-nav button.on { background: rgba(255, 255, 255, .08); color: #fff; }
+#psSendModal .ps-nav em { margin-left: auto; min-width: 22px; height: 20px; padding: 0 7px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--ps-badge); color: var(--ps-badge-tx); font-size: 11px; font-weight: 800; font-style: normal; font-variant-numeric: tabular-nums; }
+#psSendModal .ps-nav button.on em { background: var(--ps-navy); color: #fff; }
+#psSendModal .ps-nav em.ps-ring, #psSendModal .ps-nav button.on em.ps-ring { background: transparent; border: 1px dashed var(--ps-ac); color: var(--ps-ac); }
+#psSendModal .ps-nav em:empty { display: none; }
+
+/* where it goes: T&A period -> PaySpace company -> run */
+#psSendModal .ps-route { margin-top: auto; padding: 14px 14px 12px; border: 1px solid var(--ps-ln); border-radius: 14px; background: var(--ps-card); }
+#psSendModal .ps-route-l { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--ps-ft); }
+#psSendModal .ps-tip-i { color: var(--ps-ft); font-size: 12px; cursor: help; outline: none; letter-spacing: 0; text-transform: none; }
+#psSendModal .ps-tip-i:hover, #psSendModal .ps-tip-i:focus-visible { color: var(--ps-ac); }
+#psSendModal .ps-stop { position: relative; padding: 0 0 14px 24px; }
+#psSendModal .ps-stop::before { content: ''; position: absolute; left: 3px; top: 3px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--ps-ac); background: var(--ps-card); }
+#psSendModal .ps-stop::after { content: ''; position: absolute; left: 8px; top: 17px; bottom: 2px; width: 2px; border-radius: 2px; background: var(--ps-ln); }
+#psSendModal .ps-stop:last-child, #psSendModal .ps-stop:has(+ .ps-stop[hidden]) { padding-bottom: 0; }
+#psSendModal .ps-stop:last-child::after, #psSendModal .ps-stop:has(+ .ps-stop[hidden])::after { display: none; }
+#psSendModal .ps-stop > label { display: block; margin: 0 0 4px; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--ps-mt); }
+#psSendModal .ps-stop > b, #psSendModal .ps-co1 { display: block; font-size: 13.5px; font-weight: 800; color: var(--ps-tx); }
+#psSendModal .ps-stop > small, #psSendModal .ps-co1s { display: block; font-size: 11.5px; color: var(--ps-mt); font-weight: 600; }
+#psSendModal .ps-cos { display: flex; flex-direction: column; gap: 5px; }
+#psSendModal .ps-co { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--ps-ln); background: var(--ps-card); color: var(--ps-tx2);
+    font-size: 12.5px; font-weight: 800; text-align: left; cursor: pointer; }
+#psSendModal .ps-co:hover { background: var(--ps-hover); }   /* 24 Nov (user: "no borders navy colour"): hover tints, the border stays grey */
+#psSendModal .ps-rad { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 2px solid var(--ps-ft); }
+#psSendModal .ps-co.on { background: var(--ps-soft); color: var(--ps-tx); }   /* the picked company: soft tint + the radio dot, no navy border / bar */
+#psSendModal .ps-co.on .ps-rad { border-color: var(--ps-ac); background: radial-gradient(circle, var(--ps-ac) 0 3px, transparent 3.5px); }
+#psSendModal .ps-co small { display: block; font-size: 11px; font-weight: 600; color: var(--ps-mt); }
+#psSendModal .ps-dd { position: relative; }
+#psSendModal .ps-dd-b { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 1px solid var(--ps-ln); border-radius: 9px; background: var(--ps-field); color: var(--ps-tx); text-align: left; cursor: pointer; }
+#psSendModal .ps-dd-b:hover:not(:disabled), #psSendModal .ps-dd.open .ps-dd-b { border-color: var(--ps-ac); }
+#psSendModal .ps-dd-b:disabled { cursor: default; opacity: 1; }
+#psSendModal .ps-dd-b.ps-one { padding: 0; border-color: transparent; background: transparent; }
+#psSendModal .ps-dd-b.ps-one > i { display: none; }
+#psSendModal .ps-dd-b > span { flex: 1; min-width: 0; }
+#psSendModal .ps-dd-b b { display: block; font-size: 13px; font-weight: 800; }
+#psSendModal .ps-dd-b small { display: block; font-size: 11px; color: var(--ps-mt); font-weight: 600; }
+#psSendModal .ps-dd-b > i { color: var(--ps-mt); font-size: 11px; }
+#psSendModal .ps-dd-p { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 30; padding: 8px; border: 1px solid var(--ps-ln); border-radius: 12px; background: var(--ps-card); box-shadow: 0 18px 40px rgba(15, 23, 42, .18); }
+#psSendModal .ps-dd-s { position: relative; margin-bottom: 6px; }
+#psSendModal .ps-dd-s i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--ps-mt); font-size: 12px; }
+#psSendModal .ps-dd-s input { width: 100%; height: 34px; padding: 0 10px 0 30px; border: 1px solid var(--ps-ln); border-radius: 8px; background: var(--ps-field); color: var(--ps-tx); font-size: 12.5px; outline: none; box-shadow: none; }
+#psSendModal .ps-dd-s input:focus { border-color: var(--ps-ac); }
+#psSendModal .ps-dd-o { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 9px; border: 0; border-radius: 8px; background: none; color: var(--ps-tx2); text-align: left; cursor: pointer; font-size: 12.5px; font-weight: 700; }
+#psSendModal .ps-dd-o:hover { background: var(--ps-hover); }
+#psSendModal .ps-dd-o.on { color: var(--ps-ac); font-weight: 800; }
+#psSendModal .ps-dd-o small { margin-left: auto; color: var(--ps-mt); font-weight: 600; font-size: 11px; }
+#psSendModal .ps-dd-o .fa-check { width: 12px; color: var(--ps-ac); visibility: hidden; }
+#psSendModal .ps-dd-o.on .fa-check { visibility: visible; }
+#psSendModal .ps-dd-none { padding: 8px; color: var(--ps-mt); font-size: 12px; }
+
+/* main column: top bar + body */
+#psSendModal .ps-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#psSendModal .ps-top { display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 22px; border-bottom: 1px solid var(--ps-ln); flex: none; }
+#psSendModal .ps-tsearch { position: relative; flex: 0 1 440px; min-width: 0; }
+#psSendModal .ps-tsearch > i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ps-mt); font-size: 13px; pointer-events: none; }
+#psSendModal .ps-tsearch input { width: 100%; height: 44px; margin: 0; padding: 0 70px 0 40px; border: 1px solid var(--ps-ln); border-radius: 10px; background: var(--ps-field); color: var(--ps-tx); font-size: 14px; outline: none; box-shadow: none; }
+#psSendModal .ps-tsearch input:hover { border-color: #cbd5e1; }
+#psSendModal .ps-tsearch input:focus { border-color: var(--ps-ac); box-shadow: 0 0 0 3px var(--ps-hover); }
+#psSendModal .ps-tsearch input::placeholder { color: var(--ps-mt); }
+#psSendModal .ps-tsearch kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); padding: 3px 6px; border: 1px solid var(--ps-ln); border-radius: 6px; font-family: inherit; font-size: 11px; font-weight: 700; color: var(--ps-mt); background: transparent; pointer-events: none; }
+#psSendModal .ps-tot { text-align: right; line-height: 1.2; min-width: 0; }
+#psSendModal .ps-tot b { display: block; font-size: 21px; font-weight: 900; color: var(--ps-ac); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#psSendModal .ps-tot span { display: block; font-size: 12px; font-weight: 700; color: var(--ps-mt); white-space: nowrap; }
+#psSendModal .ps-tot span.ps-why { color: var(--ps-tx); }
+#psSendModal .ps-tot span i { color: var(--ps-ac); margin-right: 4px; }
+#psSendModal .ps-tsep { width: 1px; height: 30px; background: var(--ps-ln); flex: none; }
+#psSendModal .ps-bd { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 22px 18px; }
+#psSendModal .ps-busy { padding: 70px 16px; text-align: center; color: var(--ps-mt); font-size: 13.5px; }
+#psSendModal .ps-msg { display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--ps-on); background: var(--ps-soft); color: var(--ps-tx); font-size: 12.5px; font-weight: 700; line-height: 1.45; text-align: left; }
+#psSendModal .ps-msg > i { margin-top: 2px; color: var(--ps-ac); }
+#psSendModal .ps-msg ul { margin: 4px 0 0 18px; padding: 0; font-weight: 600; }
+
+/* check before you send */
+/* at most ~4 lines high (scrolls inside) so the sheet always keeps its room */
+#psSendModal .ps-ck { flex: none; max-height: min(30vh, 262px); overflow: auto; border: 1px solid var(--ps-line-s); border-radius: 12px; background: var(--ps-card); }
+#psSendModal .ps-ck-hd { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 8px 0 14px; background: var(--ps-card); border-radius: 12px 12px 0 0; }
+#psSendModal .ps-ck-hi { color: var(--ps-ac); }
+#psSendModal .ps-ck-hd h4 { margin: 0; font-size: 13px; font-weight: 800; color: var(--ps-tx); }
+#psSendModal .ps-ck-meta { font-size: 12px; font-weight: 700; color: var(--ps-mt); }
+#psSendModal .ps-ck-meta.has { padding: 1px 8px; border-radius: 999px; background: var(--ps-navy); color: #fff; font-size: 11px; }
+#psSendModal .ps-ck-fold { width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--ps-mt); cursor: pointer; }
+#psSendModal .ps-ck-fold:hover { background: var(--ps-hover); color: var(--ps-ac); }
+#psSendModal .ps-ck-row { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 6px 10px 6px 14px; border-top: 1px solid var(--ps-line); }
+#psSendModal .ps-ck.fold .ps-ck-row { display: none; }
+#psSendModal .ps-ck-ic { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--ps-soft); color: var(--ps-ac); font-size: 12px; }
+#psSendModal .ps-ck-row.strong .ps-ck-ic, #psSendModal .ps-ck-row.ok .ps-ck-ic { background: var(--ps-navy); color: #fff; }
+#psSendModal .ps-ck-tx { flex: 1; min-width: 0; font-size: 13px; color: var(--ps-tx2); line-height: 1.45; overflow-wrap: anywhere; }   /* 24 Nov: long notes wrap (was one line, cut off - a PaySpace error could not be read) */
+#psSendModal .ps-ck-tx b { font-weight: 800; color: var(--ps-tx); }
+#psSendModal .ps-ck-row.note .ps-ck-tx { color: var(--ps-mt); }
+#psSendModal .ps-ck-row.note .ps-ck-ic { background: transparent; color: var(--ps-ft); }
+
+/* the filter bar (Org Hierarchy segment look) */
+#psSendModal .ps-tools { flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#psSendModal .ps-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--ps-segbg); gap: 3px; flex: none; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+#psSendModal .ps-seg button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font-size: 12.5px; font-weight: 700; color: var(--ps-segtx); cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 7px; }
+#psSendModal .ps-seg button:hover { color: var(--ps-ac); }
+#psSendModal .ps-seg button.on { background: var(--ps-navy); color: #fff; box-shadow: 0 2px 8px rgba(26, 76, 123, .25); }
+#psSendModal .ps-c { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--ps-card); color: var(--ps-ac); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 18px; text-align: center; }
+#psSendModal .ps-seg button.on .ps-c { background: rgba(255, 255, 255, .2); color: #fff; }
+#psSendModal .ps-mk { width: 6px; height: 6px; border-radius: 50%; background: var(--ps-ac); margin-left: -3px; }
+#psSendModal .ps-seg button.on .ps-mk { background: #fff; }
+#psSendModal .ps-only { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 4px 0 11px; border-radius: 999px; border: 1px solid var(--ps-ac); color: var(--ps-tx2); font-size: 12px; font-weight: 700; }
+#psSendModal .ps-only b { color: var(--ps-ac); }
+#psSendModal .ps-only button { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--ps-soft); color: var(--ps-ac); cursor: pointer; font-size: 10px; }
+
+/* ---------- the sheet ---------- */
+#psSendModal .ps-grid-w { container-type: inline-size; flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--ps-line-s); border-radius: 10px; background: var(--ps-cell); }
+#psSendModal .ps-grid { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; font-size: 13px; color: var(--ps-tx); }
+#psSendModal .ps-grid > * > tr > th, #psSendModal .ps-grid > * > tr > td { height: 46px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--ps-line); border-right: 1px solid var(--ps-line); white-space: nowrap;
+    vertical-align: middle; background-color: var(--ps-cell); color: var(--ps-tx); text-align: left; box-shadow: none; }
+#psSendModal .ps-grid > * > tr > :last-child { border-right: 0; }
+#psSendModal .ps-grid > thead th { position: sticky; top: 0; z-index: 3; height: 44px; background-color: var(--ps-head); color: var(--ps-htext); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+    border-bottom-color: rgba(0, 0, 0, .08); }
+:is(html, body).dark-mode #psSendModal .ps-grid > thead th { border-bottom-color: rgba(255, 255, 255, .08); }
+#psSendModal .ps-grid > thead th b { font-weight: 700; }
+#psSendModal .ps-grid > thead th.ps-code, #psSendModal .ps-grid > thead th.ps-num { padding: 0 10px; text-align: right; line-height: 1.2; }
+#psSendModal .ps-grid th.ps-code small, #psSendModal .ps-grid th.ps-num small { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ps-ft); }
+#psSendModal .ps-grid th.ps-code.gone b { text-decoration: line-through; }
+#psSendModal .ps-grid > * > tr > .ps-rn { position: sticky; left: 0; z-index: 2; width: 40px; min-width: 40px; padding: 0 4px; background-color: var(--ps-rnbg); color: var(--ps-ft); font-size: 11px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+#psSendModal .ps-grid > * > tr > .ps-who { position: sticky; left: 40px; z-index: 2; box-shadow: inset -1px 0 0 var(--ps-line-s); }
+#psSendModal .ps-grid > thead > tr > :is(.ps-rn, .ps-who) { z-index: 5; background-color: var(--ps-head); }
+#psSendModal .ps-grid > tfoot td { position: sticky; bottom: 0; z-index: 3; height: 50px; background-color: var(--ps-head); border-top: 1px solid var(--ps-line-s); border-bottom: 0; font-weight: 800; }
+#psSendModal .ps-grid > tfoot > tr > :is(.ps-rn, .ps-who) { z-index: 5; background-color: var(--ps-head); }
+#psSendModal .ps-grid > tfoot td.ps-v b { color: var(--ps-ac); }
+#psSendModal .ps-grid > tfoot .ps-who b { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--ps-htext); }
+#psSendModal .ps-grid > tfoot .ps-who small { display: block; font-size: 11.5px; font-weight: 600; color: var(--ps-mt); }
+#psSendModal .ps-grid tr.ps-r { cursor: pointer; }
+#psSendModal .ps-grid tr.ps-r:hover > td { background-image: linear-gradient(var(--ps-hover), var(--ps-hover)); }
+#psSendModal .ps-grid tr.ps-r.open > td { background-image: linear-gradient(var(--ps-tint), var(--ps-tint)); border-bottom-color: transparent; }
+#psSendModal .ps-grid tr.ps-r:focus-visible { outline: 2px solid var(--ps-ac); outline-offset: -2px; }
+#psSendModal .ps-who-in { display: flex; align-items: center; gap: 10px; width: 232px; overflow: hidden; }
+#psSendModal .ps-chev { width: 12px; flex: none; color: var(--ps-ft); font-size: 11px; transition: transform .15s; }
+#psSendModal tr.open .ps-chev { transform: rotate(90deg); color: var(--ps-ac); }
+#psSendModal .ps-who-in > div { min-width: 0; }
+#psSendModal .ps-who-in b { display: block; font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
+#psSendModal .ps-who-in small { display: block; font-size: 11.5px; color: var(--ps-mt); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+#psSendModal .ps-grid > tbody > tr > td.ps-v, #psSendModal .ps-grid > tfoot > tr > td.ps-v { min-width: 58px; padding: 0 10px; text-align: right; font-variant-numeric: tabular-nums; line-height: 1.25; }
+#psSendModal .ps-grid td.ps-v b { font-weight: 800; color: var(--ps-ac); }
+#psSendModal .ps-grid td.ps-v.ps-done span, #psSendModal .ps-grid td.ps-v.ps-gone s { color: var(--ps-ft); }
+#psSendModal .ps-grid td.ps-v small { display: block; font-size: 10.5px; font-weight: 700; color: var(--ps-ft); line-height: 1.1; }
+#psSendModal .ps-grid td.ps-tv b { font-size: 13.5px; }
+#psSendModal .ps-grid > tbody > tr > td.ps-vnote { color: var(--ps-mt); font-size: 12px; font-style: italic; background-color: var(--ps-rnbg); white-space: normal; }
+#psSendModal .ps-grid td.ps-vnote i { margin-right: 6px; color: var(--ps-ft); font-style: normal; }
+/* Excel comment corner = a cell to look at; the tip says why */
+#psSendModal .ps-grid td.ps-cm, #psSendModal .ps-grid th.ps-code.gone { position: relative; }
+#psSendModal .ps-grid > thead th.ps-code.gone { position: sticky; }
+#psSendModal .ps-grid td.ps-cm::after, #psSendModal .ps-grid th.ps-code.gone::after { content: ''; position: absolute; top: 0; right: 0; border-style: solid; border-width: 0 9px 9px 0; border-color: transparent var(--ps-ac) transparent transparent; }
+/* status badges (the PaySpace sheet badges): soft navy = goes, outline = look first, dashed = not sent, grey = nothing to do */
+#psSendModal .ps-b { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 4px; background: var(--ps-badge); color: var(--ps-badge-tx); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; line-height: 1.3; }
+#psSendModal .ps-b.on { background: var(--ps-soft); color: var(--ps-ac); box-shadow: inset 0 0 0 1px var(--ps-on); }
+#psSendModal .ps-b.chk { padding: 2px 8px; background: transparent; border: 1px solid var(--ps-ac); color: var(--ps-ac); }
+#psSendModal .ps-b.miss { padding: 2px 8px; background: transparent; border: 1px dashed var(--ps-ft); color: var(--ps-mt); }
+#psSendModal .ps-b.mute { padding: 3px 0; background: transparent; color: var(--ps-mt); }
+#psSendModal .ps-b i { font-size: 9px; }
+#psSendModal .ps-grid > tbody > tr > td.ps-st { min-width: 128px; }
+#psSendModal .ps-st small { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--ps-mt); }
+/* department group rows */
+#psSendModal .ps-grid > tbody > tr.ps-grp > td { height: 34px; background-color: var(--ps-grpbg); color: var(--ps-htext); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+#psSendModal .ps-grp-in { position: sticky; left: 52px; display: inline-flex; gap: 8px; align-items: center; }
+#psSendModal .ps-grp-in i { color: var(--ps-ac); }
+#psSendModal .ps-grp-in em { font-style: normal; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ps-mt); }
+/* a row opened inside the sheet */
+#psSendModal .ps-grid > tbody > tr.ps-det > td, #psSendModal .ps-grid > tbody > tr.ps-pend > td { height: auto; padding: 0 0 14px; white-space: normal; background-image: linear-gradient(var(--ps-tint), var(--ps-tint)); }
+#psSendModal .ps-det-in { position: sticky; left: 52px; width: min(980px, calc(100cqw - 80px)); border: 1px solid var(--ps-line-s); border-radius: 10px; background: var(--ps-cell); overflow: hidden; }
+#psSendModal .ps-mini { width: 100%; margin: 0; border-collapse: collapse; font-size: 12.5px; color: var(--ps-tx); }
+#psSendModal .ps-mini th { height: 34px; padding: 0 12px; background: var(--ps-head); color: var(--ps-htext); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; text-align: left; border: 0; border-bottom: 1px solid var(--ps-line-s); box-shadow: none; position: static; }
+#psSendModal .ps-mini th.n { text-align: right; }
+#psSendModal .ps-mini td { height: 36px; padding: 4px 12px; border: 0; border-bottom: 1px solid var(--ps-line); color: var(--ps-tx); background: transparent; }
+#psSendModal .ps-mini tbody tr:last-child td { border-bottom: 0; }
+#psSendModal .ps-mini td b { font-weight: 800; }
+#psSendModal .ps-mini td small { display: block; color: var(--ps-mt); font-size: 11.5px; }
+#psSendModal .ps-mini tfoot td { background: var(--ps-head); font-weight: 800; border-top: 1px solid var(--ps-line-s); border-bottom: 0; }
+#psSendModal .ps-det-warn { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-top: 1px solid var(--ps-line-s); background: var(--ps-soft); font-size: 12.5px; color: var(--ps-tx2); }
+#psSendModal .ps-det-warn i { margin-top: 2px; color: var(--ps-ac); }
+#psSendModal .ps-det-notes { display: flex; flex-direction: column; gap: 4px; padding: 9px 12px; border-top: 1px solid var(--ps-line); color: var(--ps-mt); font-size: 12px; }
+#psSendModal .ps-det-in > .ps-det-notes:first-child { border-top: 0; }
+#psSendModal .ps-det-notes i { margin-right: 7px; color: var(--ps-ac); }
+#psSendModal .ps-empty { padding: 60px 20px; text-align: center; color: var(--ps-mt); }
+#psSendModal .ps-empty b { display: block; margin-bottom: 4px; color: var(--ps-tx); font-size: 15px; font-weight: 800; }
+#psSendModal .ps-bigic { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 16px; background: var(--ps-soft); color: var(--ps-ac); font-size: 22px; }
+
+/* leave applications: the day strip */
+#psSendModal .ps-grid > thead th.ps-strip-h { min-width: 520px; width: 100%; padding: 4px 10px; text-transform: none; letter-spacing: 0; }
+#psSendModal :is(.ps-mon, .ps-days, .ps-track) { display: grid; grid-template-columns: repeat(var(--nd), minmax(0, 1fr)); }
+#psSendModal .ps-mon span { padding-left: 3px; border-left: 2px solid var(--ps-on); font-size: 10.5px; font-weight: 900; color: var(--ps-ac); text-transform: uppercase; letter-spacing: .5px; line-height: 15px; overflow: hidden; white-space: nowrap; }
+#psSendModal .ps-days span { font-size: 9.5px; font-weight: 700; color: var(--ps-mt); text-align: center; line-height: 18px; }
+#psSendModal .ps-days span.we { color: var(--ps-ft); font-weight: 600; }
+#psSendModal .ps-grid > tbody > tr > td.ps-strip { padding: 0 10px; }
+#psSendModal .ps-track { position: relative; height: 30px; }
+#psSendModal .ps-track > i { border-left: 1px dotted var(--ps-line-s); }
+#psSendModal .ps-track > i.we { background: var(--ps-rnbg); }
+#psSendModal .ps-blk { position: absolute; top: 4px; height: 22px; display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 2px; overflow: hidden; white-space: nowrap;
+    border-radius: 6px; background: var(--ps-navy); color: #fff; font-size: 10.5px; font-weight: 800; box-shadow: 0 1px 2px rgba(15, 23, 42, .15); }
+#psSendModal .ps-blk em { font-style: normal; overflow: hidden; text-overflow: clip; }
+#psSendModal .ps-blk i { font-size: 9px; }
+#psSendModal .ps-blk.done { background: var(--ps-soft); color: var(--ps-ac); box-shadow: inset 0 0 0 1px var(--ps-on); }
+#psSendModal .ps-blk.cancel { background: transparent; color: var(--ps-ac); border: 1.5px dashed var(--ps-ac); box-shadow: none; }
+#psSendModal .ps-blk.cancel em { text-decoration: line-through; }
+#psSendModal .ps-blk.check { background: var(--ps-cell); color: var(--ps-ac); border: 1.5px solid var(--ps-ac); box-shadow: none; }
+/* part of a day: half filled */
+#psSendModal .ps-blk.half { background: linear-gradient(90deg, var(--ps-navy) 50%, var(--ps-soft) 50%); box-shadow: inset 0 0 0 1px var(--ps-navy); }
+#psSendModal .ps-leg { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; font-weight: 700; color: var(--ps-mt); }
+#psSendModal .ps-leg span { display: inline-flex; align-items: center; gap: 6px; }
+#psSendModal .ps-leg i { display: inline-block; width: 16px; height: 10px; border-radius: 3px; background: var(--ps-navy); }
+#psSendModal .ps-leg i.done { background: var(--ps-soft); box-shadow: inset 0 0 0 1px var(--ps-on); }
+#psSendModal .ps-leg i.cancel { background: transparent; border: 1.5px dashed var(--ps-ac); }
+#psSendModal .ps-leg i.check { background: transparent; border: 1.5px solid var(--ps-ac); }
+
+/* history: the "to check" box under a send */
+#psSendModal .ps-pend-in { position: sticky; left: 52px; width: min(980px, calc(100cqw - 80px)); display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--ps-ac); border-radius: 10px; background: var(--ps-cell); }
+#psSendModal .ps-pend-in > i { margin-top: 3px; color: var(--ps-ac); }
+#psSendModal .ps-pend-tx { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.45; color: var(--ps-tx2); }
+#psSendModal .ps-pend-tx b { color: var(--ps-tx); }
+#psSendModal .ps-pend-list { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
+#psSendModal .ps-pend-list label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-size: 12px; }
+#psSendModal .ps-pend-list input, #psSendModal .ps-rv-ok input { accent-color: #1a4c7b; }
+#psSendModal .ps-pend-ac { display: flex; flex-direction: column; gap: 6px; flex: none; }
+
+/* ---------- Review & send: a receipt over the window ---------- */
+#psSendModal .ps-sheet-bg { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, .45); }
+#psSendModal .ps-sheet { width: min(620px, 100%); max-height: 100%; overflow: auto; border-radius: 16px; background: var(--ps-win); color: var(--ps-tx); border: 1px solid var(--ps-ln); box-shadow: 0 30px 70px -20px rgba(15, 23, 42, .55); }
+#psSendModal .ps-rv-hd { display: flex; align-items: flex-start; gap: 14px; padding: 22px 22px 6px; }
+#psSendModal .ps-rv-hd .ps-me-ic { width: 42px; height: 42px; font-size: 16px; }
+#psSendModal .ps-kick { font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--ps-mt); }
+#psSendModal .ps-sheet h3 { margin: 3px 0 0; font-size: 22px; font-weight: 900; color: var(--ps-ac); line-height: 1.2; }
+#psSendModal .ps-rv-bd { display: flex; flex-direction: column; gap: 12px; padding: 12px 22px 6px; font-size: 13px; }
+#psSendModal .ps-rv-bd.ps-pad { padding-bottom: 24px; }
+#psSendModal .ps-rv-route { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr) 30px minmax(0, 1fr); align-items: center; padding: 10px 12px; border: 1px solid var(--ps-line-s); border-radius: 12px; background: var(--ps-side); }
+#psSendModal .ps-rv-route > i { color: var(--ps-ft); font-size: 11px; text-align: center; }
+#psSendModal .ps-rv-f { min-width: 0; }
+#psSendModal .ps-rv-f label { display: block; margin: 0; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--ps-mt); }
+#psSendModal .ps-rv-f b { display: block; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#psSendModal .ps-rv-f small { display: block; font-size: 11px; color: var(--ps-mt); font-weight: 600; }
+#psSendModal .ps-sheet .ps-mini { border: 1px solid var(--ps-line-s); border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+#psSendModal .ps-rv-note { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--ps-mt); }
+#psSendModal .ps-rv-note i { margin-top: 2px; color: var(--ps-ac); }
+#psSendModal .ps-rv-ok { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--ps-ac); background: var(--ps-soft); font-size: 12.5px; font-weight: 600; line-height: 1.45; cursor: pointer; color: var(--ps-tx); }
+#psSendModal .ps-rv-ok input { width: 15px; height: 15px; margin-top: 2px; flex: none; }
+#psSendModal .ps-rv-ft { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px 20px; }
+#psSendModal .ps-rv-ft.ps-center { justify-content: center; }
+#psSendModal .ps-rv-ft .dp-btn { height: 38px; padding: 0 16px; font-size: 13px; border-radius: 10px; }
+#psSendModal .ps-prog { height: 8px; overflow: hidden; border-radius: 99px; background: var(--ps-soft); }
+#psSendModal .ps-prog div { width: 35%; height: 100%; border-radius: 99px; background: var(--ps-navy); animation: psProg 1.1s ease-in-out infinite; }
+@keyframes psProg { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+#psSendModal .ps-done { align-items: center; padding-top: 26px; text-align: center; }
+#psSendModal .ps-done-ic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: var(--ps-navy); color: #fff; font-size: 26px; box-shadow: 0 0 0 6px var(--ps-soft); }
+#psSendModal .ps-done h3 { margin: 10px 0 0; font-size: 21px; }
+#psSendModal .ps-done .ps-msg { align-self: stretch; }
+
+/* tip box: one on <body> (like .pss-tipbox), text only */
+.ps-tipbox { position: fixed; z-index: 3000; max-width: 340px; padding: 9px 12px; border-radius: 8px; background: #0f172a; color: #f1f5f9; border: 1px solid rgba(255, 255, 255, .08); font-family: 'Nunito', system-ui, sans-serif;
+    font-size: 12px; line-height: 1.5; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); pointer-events: none; opacity: 0; transform: translateY(3px); transition: opacity .12s, transform .12s; }
+.ps-tipbox.on { opacity: 1; transform: none; }
+
+/* narrower windows: a narrower side menu (no phone layout - user 24 Nov) */
+@container pswin (max-width: 1400px) {
+    #psSendModal .ps-wrap { grid-template-columns: 236px minmax(0, 1fr); }
+    #psSendModal .ps-bd { padding: 14px 18px 16px; }
+    #psSendModal .ps-top { padding-left: 18px; }
+}
+@container pswin (max-width: 1180px) {
+    #psSendModal .ps-tsearch kbd { display: none; }
+    #psSendModal .ps-tsearch { flex-basis: 300px; }
+}
+/* last: anything hidden stays hidden */
+#psSendModal [hidden] { display: none; }
+
+/* 2026-11-24 Hours filters: the status filters add up to Everyone; Fixed salary (a pay basis) sits after this divider */
+.ps-segsep { display: inline-block; width: 1px; height: 22px; background: #cbd5e1; margin: 0 6px; align-self: center; flex: none; }
+body.dark-mode .ps-segsep { background: #475569; }
+
+/* 2026-11-27 copied from today's css/tna_payroll_periods.css: the SHARED js/payspace_send.js (current in both T&A versions) writes these */
+/* 2026-11-26 one "Send to payroll" pop-up for every payroll system: the provider as a small tag by the heading; .ps-off = this
+   company cannot send yet (not set up / Sage coming soon / no payroll system) - only the reason shows */
+#psSendModal .ps-prov { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: var(--ps-soft); border: 1px solid var(--ps-on); color: var(--ps-ac); font-size: 10.5px; font-weight: 800; vertical-align: 2px; }
+#psSendModal .ps-prov[hidden] { display: none; }
+#psSendModal.ps-off :is(.ps-nav, .ps-route, .ps-tsearch, .ps-tot, #psGo, .ps-tsep, [data-ps-refresh]) { display: none; }
+#psSendModal .ps-off-box { max-width: 560px; margin: 40px auto 0; }

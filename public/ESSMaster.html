@@ -5,10 +5,10 @@
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
     <script src="tna_loader.js?v=1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261113b"></script>
+    <script src="tna_session.js?v=20261201ld1"></script>
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <!-- 2026-10-31: was included twice - harmless in QC, but the obfuscated production copy throws "already been declared" on the second load -->
-    <script src="tna_demo.js?v=20261020a"></script>
+    <script src="tna_demo.js?v=20261201mt1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ESS Master</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -232,15 +232,9 @@
             background: currentColor;
             opacity: 0.85;
         }
-        .req-tag.leave     { background: rgba(139, 92, 246, 0.10); color: #6d28d9; border-color: rgba(139, 92, 246, 0.22); }
-        .req-tag.ot        { background: rgba(245, 158, 11, 0.11); color: #b45309; border-color: rgba(245, 158, 11, 0.24); }
-        .req-tag.cancel    { background: rgba(249, 115, 22, 0.11); color: #c2410c; border-color: rgba(249, 115, 22, 0.24); }
-        .req-tag.exception { background: rgba(244, 63, 94, 0.10);  color: #be123c; border-color: rgba(244, 63, 94, 0.22); }
-
-        body.dark-mode .req-tag.leave     { background: rgba(167, 139, 250, 0.14); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.28); }
-        body.dark-mode .req-tag.ot        { background: rgba(251, 191, 36, 0.14);  color: #fcd34d; border-color: rgba(251, 191, 36, 0.28); }
-        body.dark-mode .req-tag.cancel    { background: rgba(251, 146, 60, 0.14);  color: #fdba74; border-color: rgba(251, 146, 60, 0.28); }
-        body.dark-mode .req-tag.exception { background: rgba(251, 113, 133, 0.14); color: #fda4af; border-color: rgba(251, 113, 133, 0.28); }
+        /* 2026-12-01 (Jarod: "fix the colors on ess ... to our navy blue"): every request type is TNA navy - pale navy pill, the type is in the words */
+        .req-tag.leave, .req-tag.ot, .req-tag.cancel, .req-tag.exception { background: rgba(26, 76, 123, 0.08); color: #1a4c7b; border-color: rgba(26, 76, 123, 0.22); }
+        body.dark-mode .req-tag.leave, body.dark-mode .req-tag.ot, body.dark-mode .req-tag.cancel, body.dark-mode .req-tag.exception { background: rgba(147, 197, 253, 0.10); color: #93c5fd; border-color: rgba(147, 197, 253, 0.26); }
 
         .bal-chip {
             display: inline-flex;
@@ -252,13 +246,14 @@
         }
         .bal-chip .bal-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }
         .bal-chip .bal-value { font-weight: 800; }
-        .bal-chip.pos  { background: rgba(16, 185, 129, 0.11); color: #047857; }
-        .bal-chip.zero { background: rgba(245, 158, 11, 0.13); color: #b45309; }
-        .bal-chip.neg  { background: rgba(244, 63, 94, 0.13);  color: #be123c; }
+        /* 2026-12-01 navy shades (Jarod's pick): pale navy = has days, navy outline = 0 days, solid navy = negative */
+        .bal-chip.pos  { background: rgba(26, 76, 123, 0.08); color: #1a4c7b; }
+        .bal-chip.zero { background: transparent; color: #1a4c7b; box-shadow: inset 0 0 0 1px rgba(26, 76, 123, 0.55); }
+        .bal-chip.neg  { background: #1a4c7b; color: #ffffff; }
 
-        body.dark-mode .bal-chip.pos  { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; }
-        body.dark-mode .bal-chip.zero { background: rgba(251, 191, 36, 0.14);  color: #fcd34d; }
-        body.dark-mode .bal-chip.neg  { background: rgba(251, 113, 133, 0.14); color: #fda4af; }
+        body.dark-mode .bal-chip.pos  { background: rgba(147, 197, 253, 0.10); color: #93c5fd; }
+        body.dark-mode .bal-chip.zero { background: transparent; color: #93c5fd; box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.55); }
+        body.dark-mode .bal-chip.neg  { background: #3b6ea5; color: #ffffff; }
 
         .req-note { display: block; margin-top: 4px; font-size: 10px; font-style: italic; opacity: 0.75; }
         .modal-backdrop.active > form, 
@@ -275,7 +270,7 @@
         }
         .info-modal-header { padding: 20px 25px; border-bottom: 1px solid rgba(0, 0, 0, 0.08); background: rgba(0, 0, 0, 0.02); display: flex; justify-content: space-between; align-items: center; gap: 15px; }
         .info-modal-close { background: rgba(0, 0, 0, 0.05); border: 1px solid rgba(0, 0, 0, 0.1); color: #64748b; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; font-size: 16px; }
-        .info-modal-close:hover { background: #ef4444; border-color: #dc2626; color: #fff; transform: scale(1.05); }
+        .info-modal-close:hover { background: #1a4c7b; border-color: #163f66; color: #fff; transform: scale(1.05); }
         .info-modal-title { font-size: 18px; font-weight: 800; color: #1a4c7b; margin: 0; letter-spacing: 0.5px; display: flex; align-items: center; }
         .info-modal-body { padding: 25px; display: flex; flex-direction: column; gap: 20px; flex: 1; }
         .info-modal-text { font-size: 14px; color: #475569; line-height: 1.6; margin: 0; }
@@ -454,6 +449,9 @@
             border-color: rgba(26, 76, 123, 0.3); box-shadow: 0 2px 10px rgba(26, 76, 123, 0.1); 
         }
         body.dark-mode .edit-tab-btn:hover { color: #cbd5e1; }
+        /* 2026-11-30 Reports: a negative balance = bold navy (was red) */
+        #page-reports #reportPreviewTable tbody td.rp-neg { color: #1a4c7b; font-weight: 800; }
+        body.dark-mode #page-reports #reportPreviewTable tbody td.rp-neg { color: #93c5fd; }
         body.dark-mode .edit-tab-btn.active { 
             background: rgba(96, 165, 250, 0.15); color: #60a5fa; 
             border-color: rgba(96, 165, 250, 0.4);
@@ -461,12 +459,37 @@
     </style>
     <!-- 2026-11-18 Document Center + Global Broadcasts in the T&A look (copied from css/tna_violations.css). After the style block
          above so its .glass-table rules do not outrank the screen's own (same weight, later wins). -->
-    <link rel="stylesheet" href="/css/ess_documents.css?v=20261118a">
+    <link rel="stylesheet" href="/css/ess_documents.css?v=20261201sb1">
+    <!-- 2026-11-26 Timesheet sign-off tab: the shared filter card (lesson 3), date range picker (lesson 1), movable pop-ups (lesson 4) -->
+    <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261126h">
+    <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
+    <!-- 2026-11-30 the Dashboard in the T&A dashboard look: the T&A dashboard's own stylesheet + the department picker + ESS-only lines -->
+    <link rel="stylesheet" href="/css/tna_dashboard_v2.css?v=20261130fb1">
+    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261126md2">
+    <link rel="stylesheet" href="/css/ess_dashboard_v2.css?v=20261130ed5">
+    <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
+    <!-- 2026-11-30 Reports in the T&A report screen look: the T&A Reports styles, searchable drop-downs, paging footer (all shared, not copied) -->
+    <link rel="stylesheet" href="/css/tna_reports.css?v=20261128l7b">
+    <link rel="stylesheet" href="/css/tna_select_search.css?v=20261126b">
+    <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
+    <!-- 2026-11-30 Settings as a pop-up window in the T&A Settings pop-up look (js/ess_settings_hub.js) + its font -->
+    <link rel="stylesheet" href="/vendor/fonts/nunito.css">
+    <link rel="stylesheet" href="/css/ess_settings.css?v=20261130sp2">
     <!-- 2026-11-24 Settings > Approval routing = the shared Workflow Routing screen (js/workflow_routing.js): the Org Hierarchy look + its own styles -->
-    <link rel="stylesheet" href="/css/org_sheet.css?v=20261124u5">
+    <link rel="stylesheet" href="/css/org_sheet.css?v=20261126fb4">
     <link rel="stylesheet" href="/css/workflow_routing.css?v=20261124wr8">
+    <!-- 2026-12-01 Locate Employees + Mobile Requests in the T&A look (lessons 1, 3, 5, 6, 7) -->
+    <link rel="stylesheet" href="/css/ess_locate.css?v=20261201ck1">
+    <!-- 2026-11-30 COMPACT MODE on ESS Master too (Jarod: "build a compact view for ess master like the tna modules compact view"): profile menu >
+         View: Normal | Compact, per user (the same switch as T&A / Employee Master / F&D). The look + the class before the page paints.
+         js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. AUTO-HEAL: remove these 3 lines = Normal only. -->
+    <link rel="stylesheet" href="/css/tna_work_tabs.css?v=20261130cg5"><!-- 2026-11-30 compact work tabs (js/tna_work_tabs.js) -->
+    <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261202es6">
+    <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
+    <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
-<body class="font-sans">
+<body class="font-sans ess-page"><!-- 2026-11-30 ess-page: css/tna_compact.css scopes its ESS Master rules to it (compact only) -->
 
     <div class="background-container"></div>
 
@@ -506,43 +529,54 @@
                      deep links, dashboard buttons and reports still click them and land on the matching tab.
                      Shown when the role can view at least one Leave tab (Settings > Roles > ESS Master > Leave screen tabs). -->
                 <button onclick="showSection('leavehub', this)" class="sidebar-item" title="Leave" style="display: none;">
-                    <i class="fas fa-umbrella-beach text-indigo-500"></i> <span>Leave</span>
+                    <i class="fas fa-umbrella-beach text-blue-500"></i> <span>Leave</span>
                 </button>
                 <button data-permission="ess_leave_transactions" onclick="showSection('leavetrans', this)" class="sidebar-item" data-lh-old="1" style="display: none;" title="Leave Transactions">
-                    <i class="fas fa-calendar-times text-purple-500"></i> <span>Leave Transactions</span>
+                    <i class="fas fa-calendar-times text-blue-500"></i> <span>Leave Transactions</span>
                 </button>
+                <!-- ⚡ 2026-11-30 HR Module is no longer shown inside ESS Master (open HR from the Launchpad / its own tile).
+                     The button is kept here, switched off; the section (#page-hrmodule) and ess_master.js are unchanged.
+                     AUTO-HEAL: ESSMaster.html?section=hrmodule finds no visible button and opens Overview; the tour step is skipped.
+                     To bring it back, put this button back in the menu:
                 <button data-permission="ess_hr_module" onclick="showSection('hrmodule', this)" class="sidebar-item" title="HR Module">
                     <i class="fas fa-briefcase"></i> <span>HR Module</span>
                 </button>
+                -->
                                 <button data-permission="ess_leave_policies" onclick="showSection('leavepolicies', this)" class="sidebar-item" data-lh-old="1" style="display: none;" title="Leave Types">
                     <i class="fas fa-calendar-check"></i> <span>Leave Types</span>
                 </button>
                 <button data-permission="ess_leave_policies" onclick="showSection('leavepolicyengine', this)" class="sidebar-item" data-lh-old="1" style="display: none;" title="Leave Policies">
-                    <i class="fas fa-layer-group text-sky-500"></i> <span>Leave Policies</span>
+                    <i class="fas fa-layer-group text-blue-500"></i> <span>Leave Policies</span>
                 </button>
                 <button data-permission="ess_leave_policies" onclick="showSection('leavelinkage', this)" class="sidebar-item" data-lh-old="1" style="display: none;" title="Pack Linkage">
-                    <i class="fas fa-link text-sky-500"></i> <span>Pack Linkage</span>
+                    <i class="fas fa-link text-blue-500"></i> <span>Pack Linkage</span>
                 </button>
                 <button data-permission="ess_leave_policies" onclick="showSection('bulkleave', this)" class="sidebar-item" data-lh-old="1" style="display: none;" title="Bulk Leave">
-                    <i class="fas fa-users text-sky-500"></i> <span>Bulk Leave</span>
+                    <i class="fas fa-users text-blue-500"></i> <span>Bulk Leave</span>
                 </button>
                 <button data-permission="ess_leave_policies" onclick="showSection('leaveimport', this)" class="sidebar-item" data-lh-old="1" style="display: none;" title="Leave Take-On">
-                    <i class="fas fa-file-import text-sky-500"></i> <span>Leave Take-On</span>
+                    <i class="fas fa-file-import text-blue-500"></i> <span>Leave Take-On</span>
                 </button>
                 <button data-permission="ess_expense_policies" onclick="showSection('claimsregister', this)" class="sidebar-item" title="Claims">
-                    <i class="fas fa-receipt text-pink-500"></i> <span>Claims</span>
+                    <i class="fas fa-receipt text-blue-500"></i> <span>Claims</span>
                 </button>
+                <!-- ⚡ 2026-11-30 Payroll is no longer shown inside ESS Master (payroll periods + locks live in T&A Settings > Payroll Periods).
+                     The button is kept here, switched off; the section (#page-payroll) and ess_master.js are unchanged.
+                     AUTO-HEAL: ESSMaster.html?section=payroll finds no visible button and opens Overview; the tour step is skipped;
+                     Global Settings "Open Payroll" finds no button and does nothing.
+                     To bring it back, put this button back in the menu:
                 <button data-permission="ess_leave_policies" onclick="showSection('payroll', this)" class="sidebar-item" title="Payroll">
-                    <i class="fas fa-money-check-alt text-emerald-500"></i> <span>Payroll</span>
+                    <i class="fas fa-money-check-alt text-blue-500"></i> <span>Payroll</span>
                 </button>
+                -->
                 <button data-permission="ess_leave_policies" onclick="showSection('leavedash', this)" class="sidebar-item" data-lh-old="1" style="display: none;" title="Leave Dashboard">
-                    <i class="fas fa-tachometer-alt text-indigo-500"></i> <span>Leave Dashboard</span>
+                    <i class="fas fa-tachometer-alt text-blue-500"></i> <span>Leave Dashboard</span>
                 </button>
                 <button data-permission="ess_leave_policies" onclick="showSection('leavecalendar', this)" class="sidebar-item" data-lh-old="1" style="display: none;" title="Leave Calendar">
-                    <i class="fas fa-calendar-alt text-indigo-500"></i> <span>Leave Calendar</span>
+                    <i class="fas fa-calendar-alt text-blue-500"></i> <span>Leave Calendar</span>
                 </button>
                 <button data-permission="ess_leave_policies" onclick="showSection('reports', this)" class="sidebar-item" title="Reports">
-                    <i class="fas fa-chart-bar text-indigo-500"></i> <span>Reports</span>
+                    <i class="fas fa-chart-bar text-blue-500"></i> <span>Reports</span>
                 </button>
                 <!-- ⚡ Expense Policies is now Claims > Claim Types (ess_claims.js) - the same ExpenseTypes table and the same types.
                      The button is kept here, switched off; #page-expensepolicies and its code are unchanged.
@@ -553,7 +587,7 @@
                 -->
 
                 <button data-permission="ess_payslips" onclick="showSection('payslips', this)" class="sidebar-item" title="Payslips">
-                    <i class="fas fa-file-invoice-dollar text-yellow-500"></i> <span>Payslips</span>
+                    <i class="fas fa-file-invoice-dollar text-blue-500"></i> <span>Payslips</span>
                 </button>
                 <button data-permission="ess_documents" onclick="showSection('documents', this)" class="sidebar-item" title="Document Center">
                     <i class="fas fa-folder-open"></i> <span>Document Center</span>
@@ -561,11 +595,15 @@
                 <button data-permission="ess_broadcasts" onclick="showSection('broadcasts', this)" class="sidebar-item" title="Global Broadcasts">
                     <i class="fas fa-bullhorn text-blue-400"></i> <span>Global Broadcasts</span>
                 </button>
+                <!-- 2026-12-01 Live Trip Logs is merged into Trip View (Jarod ticked "Merge into Trip View"): its trips are Trip View's Trips tab and
+                     View Route opens the trip there. The button is kept here, switched off; #page-trips and its code are unchanged.
+                     To bring it back, put this button back in the menu:
                 <button data-permission="ess_triplogs" onclick="showSection('trips', this)" class="sidebar-item" title="Live Trip Logs">
                     <i class="fas fa-route"></i> <span>Live Trip Logs</span>
                 </button>
-                <button data-permission="ess_locate" onclick="showSection('locate', this)" class="sidebar-item" title="Locate Employees">
-                    <i class="fas fa-map-marker-alt text-green-400"></i> <span>Locate Employees</span>
+                -->
+                <button data-permission="ess_locate|ess_triplogs" onclick="showSection('locate', this)" class="sidebar-item" title="Trip View">
+                    <i class="fas fa-map-marker-alt text-blue-400"></i> <span>Trip View</span>
                 </button>
                 
                 <div style="height: 1px; background: rgba(148, 163, 184, 0.2); margin: 10px; border-radius: 2px;"></div>
@@ -614,7 +652,7 @@
                 <h1 class="page-title" id="sectionTitle">Dashboard</h1>
             </div>
             <div class="flex items-center gap-4">
-                <span id="tenantDisplay" class="text-xs font-bold text-orange-400 bg-orange-900/30 px-3 py-1 rounded border border-orange-700/50 hidden md:block"></span>
+                <span id="tenantDisplay" class="text-xs font-bold text-blue-400 bg-blue-900/30 px-3 py-1 rounded border border-blue-700 hidden md:block"></span>
             </div>
         </div>
 
@@ -636,7 +674,7 @@
             </section>
 
             <section id="page-leavepolicies" class="page-section">
-                <div class="settings-panel" style="border-top-color: #eab308;">
+                <div class="settings-panel" style="border-top-color: #1a4c7b;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-calendar-check theme-icon-sync mr-2"></i> Leave Types
@@ -670,7 +708,7 @@
 
                 <!-- ======================= LIST VIEW ======================= -->
                 <div id="lpListView">
-                    <div class="settings-panel" style="border-top-color: #0ea5e9;">
+                    <div class="settings-panel" style="border-top-color: #1a4c7b;">
                         <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                             <div>
                                 <i class="fas fa-layer-group theme-icon-sync mr-2"></i> Leave Policies
@@ -715,7 +753,7 @@
 
                 <!-- ======================= DETAIL VIEW ======================= -->
                 <div id="lpDetailView" style="display: none;">
-                    <div class="settings-panel" style="border-top-color: #0ea5e9;">
+                    <div class="settings-panel" style="border-top-color: #1a4c7b;">
                         <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                             <div style="display: flex; align-items: center; gap: 12px;">
                                 <button onclick="backToPolicyList()" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; margin: 0;"><i class="fas fa-arrow-left" style="margin: 0;"></i></button>
@@ -727,8 +765,8 @@
                             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                                 <button id="lpBtnNewVersion" onclick="openNewVersionModal()" class="btn btn-secondary" style="margin: 0; padding: 8px 14px; font-size: 12px;"><i class="fas fa-calendar-plus mr-1"></i> Change From Date...</button>
                                 <button id="lpBtnSave" onclick="saveLeavePolicyDraft()" class="btn" style="margin: 0; padding: 8px 14px; font-size: 12px;"><i class="fas fa-save mr-1"></i> Save Draft</button>
-                                <button id="lpBtnPublish" onclick="publishLeavePolicyVersion()" class="btn" style="margin: 0; padding: 8px 14px; font-size: 12px; background: #16a34a !important; border-color: #15803d !important; color: #fff !important;"><i class="fas fa-check-double mr-1"></i> Publish</button>
-                                <button id="lpBtnDiscard" onclick="discardLeavePolicyDraft()" class="btn btn-secondary" style="margin: 0; padding: 8px 14px; font-size: 12px; color: #ef4444 !important;"><i class="fas fa-trash mr-1"></i> Discard</button>
+                                <button id="lpBtnPublish" onclick="publishLeavePolicyVersion()" class="btn" style="margin: 0; padding: 8px 14px; font-size: 12px; background: #1a4c7b !important; border-color: #163f66 !important; color: #fff !important;"><i class="fas fa-check-double mr-1"></i> Publish</button>
+                                <button id="lpBtnDiscard" onclick="discardLeavePolicyDraft()" class="btn btn-secondary" style="margin: 0; padding: 8px 14px; font-size: 12px; color: var(--tnb-navy-fg, #1a4c7b) !important;"><i class="fas fa-trash mr-1"></i> Discard</button>
                             </div>
                         </div>
 
@@ -771,7 +809,7 @@
             </section>
 
             <section id="page-leavelinkage" class="page-section">
-                <div class="settings-panel" style="border-top-color: #0ea5e9;">
+                <div class="settings-panel" style="border-top-color: #1a4c7b;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-link theme-icon-sync mr-2"></i> Pack Linkage
@@ -800,7 +838,7 @@
                         <table class="glass-table" style="min-width: 900px;">
                             <thead>
                                 <tr>
-                                    <th style="width: 40px;"><input type="checkbox" id="llCheckAll" onchange="llToggleAll()" style="width: 14px; height: 14px; accent-color: #0ea5e9;"></th>
+                                    <th style="width: 40px;"><input type="checkbox" id="llCheckAll" onchange="llToggleAll()" style="width: 14px; height: 14px; accent-color: #1a4c7b;"></th>
                                     <th>Department</th>
                                     <th style="text-align: center;">Staff</th>
                                     <th>Current Pack</th>
@@ -817,7 +855,7 @@
                     <p id="llSelectedCount" style="font-size: 11px; color: #64748b; margin-top: 10px;">No departments selected.</p>
                 </div>
 
-                <div id="llPreviewPanel" class="settings-panel" style="border-top-color: #16a34a; display: none; margin-top: 20px;">
+                <div id="llPreviewPanel" class="settings-panel" style="border-top-color: #1a4c7b; display: none; margin-top: 20px;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-clipboard-check theme-icon-sync mr-2"></i> Preview
@@ -826,7 +864,7 @@
                         <button onclick="llClosePreview()" class="btn btn-secondary" style="margin: 0; padding: 6px 12px; font-size: 12px;"><i class="fas fa-times" style="margin: 0;"></i></button>
                     </div>
 
-                    <div id="llPreviewWarning" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(245, 158, 11, 0.1); color: #b45309;"></div>
+                    <div id="llPreviewWarning" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(26, 76, 123, 0.1); color: #1a4c7b;"></div>
                     <div id="llPreviewTotals" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;"></div>
 
                     <div class="glass-table-container" style="max-height: 320px; overflow: auto;">
@@ -844,9 +882,9 @@
                         </table>
                     </div>
 
-                    <div style="margin-top: 16px; padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05);">
+                    <div style="margin-top: 16px; padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(26, 76, 123, 0.3); background: rgba(26, 76, 123, 0.05);">
                         <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
-                            <input type="checkbox" id="llReplaceOverrides" style="width: 15px; height: 15px; accent-color: #ef4444; margin-top: 2px;">
+                            <input type="checkbox" id="llReplaceOverrides" style="width: 15px; height: 15px; accent-color: #1a4c7b; margin-top: 2px;">
                             <span style="font-size: 11px;">
                                 <strong style="color: #ef4444;">Also replace personal packs and employee overrides.</strong>
                                 <span style="display: block; color: #64748b; margin-top: 3px;">Leave this unticked to keep individual arrangements intact. Ticking it end-dates every personal pack and field override in the selected departments, the day before this link starts.</span>
@@ -861,13 +899,13 @@
 
                     <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
                         <button onclick="llClosePreview()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                        <button onclick="llApply()" id="llApplyBtn" class="btn" style="margin: 0; padding: 10px 20px; background: #16a34a !important; border-color: #15803d !important; color: #fff !important;"><i class="fas fa-check-double mr-1"></i> Apply Linkage</button>
+                        <button onclick="llApply()" id="llApplyBtn" class="btn" style="margin: 0; padding: 10px 20px; background: #1a4c7b !important; border-color: #163f66 !important; color: #fff !important;"><i class="fas fa-check-double mr-1"></i> Apply Linkage</button>
                     </div>
                 </div>
             </section>
 
             <section id="page-bulkleave" class="page-section">
-                <div class="settings-panel" style="border-top-color: #0ea5e9;">
+                <div class="settings-panel" style="border-top-color: #1a4c7b;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-users theme-icon-sync mr-2"></i> Bulk Leave
@@ -910,7 +948,7 @@
                         <table class="glass-table" style="min-width: 640px;">
                             <thead>
                                 <tr>
-                                    <th style="width: 40px;"><input type="checkbox" id="blCheckAll" onchange="blToggleAll()" style="width: 14px; height: 14px; accent-color: #0ea5e9;"></th>
+                                    <th style="width: 40px;"><input type="checkbox" id="blCheckAll" onchange="blToggleAll()" style="width: 14px; height: 14px; accent-color: #1a4c7b;"></th>
                                     <th>Employee</th>
                                     <th>Number</th>
                                     <th>Unit</th>
@@ -925,7 +963,7 @@
                     <p id="blSelectedCount" style="font-size: 11px; color: #64748b; margin-top: 10px;">Nobody selected.</p>
                 </div>
 
-                <div id="blPreviewPanel" class="settings-panel" style="border-top-color: #16a34a; display: none; margin-top: 20px;">
+                <div id="blPreviewPanel" class="settings-panel" style="border-top-color: #1a4c7b; display: none; margin-top: 20px;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-clipboard-check theme-icon-sync mr-2"></i> Who Can Go
@@ -938,13 +976,13 @@
 
                     <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start;">
                         <div style="flex: 1 1 340px;">
-                            <h4 style="font-size: 11px; font-weight: 700; color: #16a34a; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Going Ahead</h4>
+                            <h4 style="font-size: 11px; font-weight: 700; color: #1a4c7b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Going Ahead</h4>
                             <div class="glass-table-container" style="max-height: 300px; overflow: auto;">
                                 <table class="glass-table"><thead><tr><th>Employee</th><th style="text-align:center;">Days</th><th style="text-align:center;">Balance After</th></tr></thead><tbody id="blOkBody"></tbody></table>
                             </div>
                         </div>
                         <div style="flex: 1 1 340px;">
-                            <h4 style="font-size: 11px; font-weight: 700; color: #ef4444; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Left Out</h4>
+                            <h4 style="font-size: 11px; font-weight: 700; color: var(--tnb-navy-fg, #1a4c7b); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Left Out</h4>
                             <div class="glass-table-container" style="max-height: 300px; overflow: auto;">
                                 <table class="glass-table"><thead><tr><th>Employee</th><th>Why</th></tr></thead><tbody id="blBlockedBody"></tbody></table>
                             </div>
@@ -953,13 +991,13 @@
 
                     <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
                         <button onclick="blClosePreview()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                        <button onclick="blApply()" id="blApplyBtn" class="btn" style="margin: 0; padding: 10px 20px; background: #16a34a !important; border-color: #15803d !important; color: #fff !important;"><i class="fas fa-check-double mr-1"></i> Submit Requests</button>
+                        <button onclick="blApply()" id="blApplyBtn" class="btn" style="margin: 0; padding: 10px 20px; background: #1a4c7b !important; border-color: #163f66 !important; color: #fff !important;"><i class="fas fa-check-double mr-1"></i> Submit Requests</button>
                     </div>
                 </div>
             </section>
 
             <section id="page-leaveimport" class="page-section">
-                <div class="settings-panel" style="border-top-color: #0ea5e9;">
+                <div class="settings-panel" style="border-top-color: #1a4c7b;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-file-import theme-icon-sync mr-2"></i> Leave Take-On
@@ -993,7 +1031,7 @@
                     </p>
                 </div>
 
-                <div id="liResultPanel" class="settings-panel" style="border-top-color: #16a34a; display: none; margin-top: 20px;">
+                <div id="liResultPanel" class="settings-panel" style="border-top-color: #1a4c7b; display: none; margin-top: 20px;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-clipboard-check theme-icon-sync mr-2"></i> File Check
@@ -1006,14 +1044,14 @@
 
                     <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start;">
                         <div style="flex: 1 1 340px;">
-                            <h4 style="font-size: 11px; font-weight: 700; color: #16a34a; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Will Load</h4>
+                            <h4 style="font-size: 11px; font-weight: 700; color: #1a4c7b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Will Load</h4>
                             <div class="glass-table-container" style="max-height: 320px; overflow: auto;">
                                 <table class="glass-table"><thead><tr><th>Row</th><th>Employee</th><th>Leave Type</th><th style="text-align:right;">Value</th></tr></thead><tbody id="liValidBody"></tbody></table>
                             </div>
                         </div>
                         <div style="flex: 1 1 340px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                                <h4 style="font-size: 11px; font-weight: 700; color: #ef4444; text-transform: uppercase; letter-spacing: 1px; margin: 0;">Rejected</h4>
+                                <h4 style="font-size: 11px; font-weight: 700; color: var(--tnb-navy-fg, #1a4c7b); text-transform: uppercase; letter-spacing: 1px; margin: 0;">Rejected</h4>
                                 <button id="liErrBtn" onclick="liDownloadErrors()" class="btn btn-secondary" style="margin: 0; padding: 5px 10px; font-size: 11px; display: none;"><i class="fas fa-download mr-1"></i> Error File</button>
                             </div>
                             <div class="glass-table-container" style="max-height: 320px; overflow: auto;">
@@ -1024,7 +1062,7 @@
 
                     <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
                         <button onclick="liCloseResult()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                        <button onclick="liCommit()" id="liCommitBtn" class="btn" style="margin: 0; padding: 10px 20px; background: #16a34a !important; border-color: #15803d !important; color: #fff !important;"><i class="fas fa-check-double mr-1"></i> Load Clean Rows</button>
+                        <button onclick="liCommit()" id="liCommitBtn" class="btn" style="margin: 0; padding: 10px 20px; background: #1a4c7b !important; border-color: #163f66 !important; color: #fff !important;"><i class="fas fa-check-double mr-1"></i> Load Clean Rows</button>
                     </div>
                 </div>
 
@@ -1042,7 +1080,7 @@
             </section>
 
             <section id="page-claimsregister" class="page-section">
-                <div class="settings-panel" style="border-top-color: #ec4899;">
+                <div class="settings-panel" style="border-top-color: #1a4c7b;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-receipt theme-icon-sync mr-2"></i> Claims Register
@@ -1114,7 +1152,7 @@
                     <p id="crNote" style="font-size: 10px; color: #64748b; margin-top: 8px;">&nbsp;</p>
                 </div>
 
-                <div id="crSitePanel" class="settings-panel" style="border-top-color: #ec4899; display: none; margin-top: 20px;">
+                <div id="crSitePanel" class="settings-panel" style="border-top-color: #1a4c7b; display: none; margin-top: 20px;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-store theme-icon-sync mr-2"></i> Claims By Site
@@ -1139,7 +1177,7 @@
 
                 <!-- ===================== PERIODS ===================== -->
                 <div id="pyPeriodsTab">
-                    <div class="settings-panel" style="border-top-color: #10b981;">
+                    <div class="settings-panel" style="border-top-color: #1a4c7b;">
                         <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                             <div>
                                 <i class="fas fa-calendar-alt theme-icon-sync mr-2"></i> Payroll Periods
@@ -1147,14 +1185,14 @@
                             </div>
                             <button onclick="pyOpenPeriodModal()" class="btn"><i class="fas fa-plus mr-1"></i> New Period</button>
                         </div>
-                        <div id="pyUnassignedWarn" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(245,158,11,0.1); color: #b45309;"></div>
+                        <div id="pyUnassignedWarn" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(26, 76, 123,0.1); color: #1a4c7b;"></div>
                         <div id="pyPeriodList" style="display: flex; flex-direction: column; gap: 14px;"></div>
                     </div>
                 </div>
 
                 <!-- ===================== SEND ===================== -->
                 <div id="pySendTab" style="display: none;">
-                    <div class="settings-panel" style="border-top-color: #10b981;">
+                    <div class="settings-panel" style="border-top-color: #1a4c7b;">
                         <div class="panel-header" style="border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                             <div>
                                 <i class="fas fa-paper-plane theme-icon-sync mr-2"></i> Send To Payroll
@@ -1174,7 +1212,7 @@
                             <button onclick="pySendPreview()" class="btn" style="margin: 0; padding: 10px 18px;"><i class="fas fa-eye mr-1"></i> What Would Send</button>
                         </div>
 
-                        <div id="pySendWarn" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(245,158,11,0.1); color: #b45309;"></div>
+                        <div id="pySendWarn" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(26, 76, 123,0.1); color: #1a4c7b;"></div>
                         <div id="pySendTotals" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;"></div>
 
                         <div id="pySendDetail" style="display: none;">
@@ -1193,7 +1231,7 @@
                                 </div>
                             </div>
                             <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
-                                <button onclick="pySendCommit()" id="pySendBtn" class="btn" style="margin: 0; padding: 10px 20px; background: #16a34a !important; border-color: #15803d !important; color: #fff !important;"><i class="fas fa-paper-plane mr-1"></i> Mark As Sent</button>
+                                <button onclick="pySendCommit()" id="pySendBtn" class="btn" style="margin: 0; padding: 10px 20px; background: #1a4c7b !important; border-color: #163f66 !important; color: #fff !important;"><i class="fas fa-paper-plane mr-1"></i> Mark As Sent</button>
                             </div>
                         </div>
                     </div>
@@ -1212,48 +1250,53 @@
                 </div>
             </section>
 
-            <section id="page-reports" class="page-section">
-                <div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap;">
-
-                    <div class="settings-panel" style="border-top-color: #6366f1; flex: 0 0 320px; min-width: 280px;">
-                        <div class="panel-header" style="border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 16px;">
-                            <div>
-                                <i class="fas fa-chart-bar theme-icon-sync mr-2"></i> Reports
-                                <p id="rpCount" style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">&nbsp;</p>
-                            </div>
+            <!-- 2026-11-30 Reports in the T&A "new report screen" look (Jarod: "make the report screen in ess master like the report screen in
+                 other modules like tna module"). Same ids/classes as tna_dashboard.html's Reports card, so css/tna_reports.css (+ tna_filter_bar,
+                 tna_select_search, tna_pager, tna_range_picker) styles it - no copy of those rules here. Always on, no switch.
+                 One bar: Report (searchable, grouped) | Date range (lesson 1) | Unit | Leave type | Generate | Export (Excel, PDF);
+                 the boxes a report does not use are hidden. Table: pinned headings, a search under each column, paging footer (lesson 7).
+                 Behaviour: js/ess_master.js "REPORTS". The server (logic_leavereports.js) is unchanged. -->
+            <section id="page-reports" class="page-section trl-new">
+                <div id="reportGeneratorContent" class="flex flex-col gap-6">
+                    <div id="trlPanel" class="settings-panel">
+                        <div class="panel-header">
+                            <div><i class="fas fa-chart-bar"></i> Reports</div>
+                            <div class="trl-hr"><span id="rpCount" style="font-size: 12px; font-weight: 600; color: #64748b;">&nbsp;</span></div>
                         </div>
-                        <input type="text" id="rpSearch" class="form-control w-full" placeholder="Find a report..." oninput="rpRenderMenu()" style="margin-bottom: 12px;">
-                        <div id="rpMenu" style="display: flex; flex-direction: column; gap: 6px; max-height: 620px; overflow-y: auto;"></div>
-                    </div>
-
-                    <div style="flex: 1 1 560px; min-width: 480px;">
-                        <div id="rpEmpty" class="settings-panel" style="border-top-color: #6366f1;">
-                            <p style="font-size: 12px; color: #64748b; text-align: center; padding: 40px 20px;">
-                                <i class="fas fa-arrow-left mr-2"></i> Pick a report on the left.
-                            </p>
-                        </div>
-
-                        <div id="rpPanel" class="settings-panel" style="border-top-color: #6366f1; display: none;">
-                            <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 18px;">
-                                <div>
-                                    <span id="rpTitle" style="font-weight: 700;"></span>
-                                    <p id="rpAnswers" style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">&nbsp;</p>
-                                    <p id="rpAudience" style="font-size: 10px; color: #64748b; margin-top: 2px; font-weight: normal; text-transform: uppercase; letter-spacing: 1px;">&nbsp;</p>
+                        <div id="trlRoot">
+                            <div class="trl-bar tna-fbar" id="trlBar">
+                                <div id="trlRepBox"><label class="trl-lbl" for="rpReport">Report</label><select id="rpReport" onchange="rpPicked()" class="form-control" aria-label="Report" data-tna-search></select></div>
+                                <div class="trl-f" id="rpDatesBox"><label class="block">Date range</label><div class="trl-rangenew" id="rpRange"></div></div>
+                                <div class="trl-f" id="rpDeptBox"><label class="block" for="rpDept">Unit</label><select id="rpDept" class="form-control" aria-label="Unit" data-tna-search><option value="">All units</option></select></div>
+                                <div class="trl-f" id="rpTypeBox"><label class="block" for="rpType">Leave type</label><select id="rpType" class="form-control" aria-label="Leave type" data-tna-search><option value="">All leave types</option></select></div>
+                                <div id="trlGenBox"><button type="button" id="rpGenBtn" onclick="rpRun(true)" class="text-white px-6 py-1.5 rounded text-xs font-bold transition h-8 trp-gen"><i class="fas fa-sync mr-1"></i> Generate</button></div>
+                                <div class="trl-dd">
+                                    <button type="button" class="btn btn-secondary trl-btn" id="trlExportBtn" title="Download the report on screen"><i class="fas fa-file-export"></i> Export <i class="fas fa-chevron-down"></i></button>
+                                    <div class="trl-menu" id="trlExportMenu">
+                                        <button type="button" onclick="rpExport()" class="trl-xl"><i class="fas fa-file-excel"></i> Excel</button>
+                                        <button type="button" onclick="rpExportPdf()" id="rpPdfBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+                                    </div>
                                 </div>
-                                <button onclick="rpExport()" id="rpExportBtn" class="btn" style="margin: 0; padding: 8px 14px; font-size: 12px;"><i class="fas fa-file-excel mr-1"></i> Download</button>
                             </div>
-
-                            <div id="rpFilters" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px;"></div>
-
-                            <div id="rpNote" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(148,163,184,0.1); color: #64748b;"></div>
-
-                            <div class="glass-table-container" style="max-height: 560px; overflow: auto;">
-                                <table class="glass-table" id="rpTable">
-                                    <thead id="rpHead"></thead>
-                                    <tbody id="rpBody"></tbody>
-                                </table>
+                            <div id="trpDesc" class="trp-desc"></div>
+                            <div id="rpNote" style="display: none; padding: 10px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; background: rgba(148,163,184,0.1); color: #64748b;"></div>
+                            <div class="trl-table-box flex flex-col">
+                                <div class="w-full overflow-x-auto overflow-y-auto relative trl-scroll tna-pscroll">
+                                    <table class="w-full text-left text-sm border-collapse whitespace-nowrap min-w-full" id="reportPreviewTable">
+                                        <thead id="rpHead" class="uppercase text-[10px] font-bold"></thead>
+                                        <tbody id="rpBody" class="text-xs">
+                                        <tr><td class="p-8 text-center trl-empty"><span class="trl-empty-new"><span class="trl-empty-ic"><i class="fas fa-chart-bar" aria-hidden="true"></i></span><b>Pick a report and press Generate</b><small>Choose the report, the dates and a unit above - the report shows here.</small></span></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="tna-pager" id="rpPager" hidden>
+                                    <span id="rpPageInfo" class="tna-pager-info">Showing 0-0 of 0</span>
+                                    <div class="tna-pager-r">
+                                        <button type="button" id="rpBtnPrev" onclick="rpPage(-1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                                        <button type="button" id="rpBtnNext" onclick="rpPage(1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
+                                    </div>
+                                </div>
                             </div>
-                            <p id="rpFooter" style="font-size: 10px; color: #64748b; margin-top: 8px;">&nbsp;</p>
                         </div>
                     </div>
                 </div>
@@ -1264,7 +1307,7 @@
                     <button id="dbTabUnit" onclick="dbSwitch('unit')" class="btn" style="margin: 0; padding: 8px 16px; font-size: 12px;"><i class="fas fa-store mr-1"></i> Unit Manager</button>
                     <button id="dbTabHr" onclick="dbSwitch('hr')" class="btn btn-secondary" style="margin: 0; padding: 8px 16px; font-size: 12px;"><i class="fas fa-building mr-1"></i> HR &amp; Operations</button>
                     <div style="flex: 1;"></div>
-                    <select id="dbDept" class="form-control" style="width: auto; min-width: 200px;" onchange="dbLoadUnit()"><option value="">All my units</option></select>
+                    <select id="dbDept" class="form-control" style="width: auto; min-width: 200px;" onchange="dbLoadUnit()" data-tna-search><option value="">All my units</option></select>
                 </div>
 
                 <!-- ==================== UNIT MANAGER ==================== -->
@@ -1272,14 +1315,14 @@
                     <div id="dbUnitTiles" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;"></div>
 
                     <div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start;">
-                        <div class="settings-panel" style="border-top-color: #6366f1; flex: 1 1 320px;">
+                        <div class="settings-panel" style="border-top-color: #1a4c7b; flex: 1 1 320px;">
                             <div class="panel-header" style="border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 12px; margin-bottom: 14px;">
                                 <div><i class="fas fa-user-clock theme-icon-sync mr-2"></i> Off Today</div>
                             </div>
                             <div id="dbOffToday" style="max-height: 260px; overflow-y: auto;"></div>
                         </div>
 
-                        <div class="settings-panel" style="border-top-color: #6366f1; flex: 1 1 380px;">
+                        <div class="settings-panel" style="border-top-color: #1a4c7b; flex: 1 1 380px;">
                             <div class="panel-header" style="border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 12px; margin-bottom: 14px;">
                                 <div><i class="fas fa-calendar-week theme-icon-sync mr-2"></i> Next Two Weeks
                                     <p style="font-size: 11px; color: #64748b; margin-top: 3px; font-weight: normal;">Amber marks a day the site is already thin.</p>
@@ -1288,14 +1331,14 @@
                             <div id="dbByDay" style="max-height: 260px; overflow-y: auto;"></div>
                         </div>
 
-                        <div class="settings-panel" style="border-top-color: #ef4444; flex: 1 1 320px;">
+                        <div class="settings-panel" style="border-top-color: #1a4c7b; flex: 1 1 320px;">
                             <div class="panel-header" style="border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 12px; margin-bottom: 14px;">
                                 <div><i class="fas fa-exclamation-triangle theme-icon-sync mr-2"></i> Negative Or At Zero</div>
                             </div>
                             <div id="dbNegatives" style="max-height: 260px; overflow-y: auto;"></div>
                         </div>
 
-                        <div class="settings-panel" style="border-top-color: #f59e0b; flex: 1 1 380px;">
+                        <div class="settings-panel" style="border-top-color: #1a4c7b; flex: 1 1 380px;">
                             <div class="panel-header" style="border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 12px; margin-bottom: 14px;">
                                 <div><i class="fas fa-notes-medical theme-icon-sync mr-2"></i> Sick Pattern, Last 8 Weeks
                                     <p style="font-size: 11px; color: #64748b; margin-top: 3px; font-weight: normal;">Dates and counts only. Occasions, not days, is the signal.</p>
@@ -1304,7 +1347,7 @@
                             <div id="dbSick" style="max-height: 260px; overflow-y: auto;"></div>
                         </div>
 
-                        <div class="settings-panel" style="border-top-color: #0ea5e9; flex: 1 1 320px;">
+                        <div class="settings-panel" style="border-top-color: #1a4c7b; flex: 1 1 320px;">
                             <div class="panel-header" style="border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 12px; margin-bottom: 14px;">
                                 <div><i class="fas fa-suitcase theme-icon-sync mr-2"></i> Still Holding Annual Leave</div>
                             </div>
@@ -1312,7 +1355,7 @@
                         </div>
                     </div>
 
-                    <div class="settings-panel" style="border-top-color: #16a34a; margin-top: 18px;">
+                    <div class="settings-panel" style="border-top-color: #1a4c7b; margin-top: 18px;">
                         <div class="panel-header" style="border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 12px; margin-bottom: 14px;">
                             <div><i class="fas fa-bolt theme-icon-sync mr-2"></i> Do Something</div>
                         </div>
@@ -1329,7 +1372,7 @@
                 <div id="dbHrTab" style="display: none;">
                     <div id="dbHrTiles" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;"></div>
 
-                    <div class="settings-panel" style="border-top-color: #6366f1;">
+                    <div class="settings-panel" style="border-top-color: #1a4c7b;">
                         <div class="panel-header" style="border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 12px; margin-bottom: 14px;">
                             <div><i class="fas fa-balance-scale theme-icon-sync mr-2"></i> Taken Against Earned, By Site
                                 <p style="font-size: 11px; color: #64748b; margin-top: 3px; font-weight: normal;">A site using very little of what it earns is building a liability.</p>
@@ -1346,7 +1389,7 @@
             </section>
 
             <section id="page-leavecalendar" class="page-section">
-                <div class="settings-panel" style="border-top-color: #6366f1;">
+                <div class="settings-panel" style="border-top-color: #1a4c7b;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
                         <div>
                             <i class="fas fa-calendar-alt theme-icon-sync mr-2"></i> Leave Calendar
@@ -1394,7 +1437,7 @@
             </section>
 
            <section id="page-expensepolicies" class="page-section">
-                <div class="settings-panel" style="border-top-color: #ec4899;">
+                <div class="settings-panel" style="border-top-color: #1a4c7b;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-receipt theme-icon-sync mr-2"></i> Expense & Claim Policies
@@ -1427,15 +1470,17 @@
 
             <!-- PAYSLIPS (the sidebar item existed but this screen was missing - clicking it broke the page) -->
             <section id="page-payslips" class="page-section">
-                <div class="settings-panel" style="border-top-color: #eab308;">
+                <div class="settings-panel" style="border-top-color: #1a4c7b;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-file-invoice-dollar theme-icon-sync mr-2"></i> Payslips
                             <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">Payslips published to employees' self-service. View or download any of them.</p>
                         </div>
+                        <!-- 2026-11-25 upload a payslip for an employee (Payslips rights + the person in your scope) - ess_master.js openPayslipUploadModal -->
+                        <button type="button" onclick="openPayslipUploadModal()" class="btn" title="Upload a payslip (PDF or photo) for one employee - it shows in their self-service under Payslips"><i class="fas fa-upload"></i> Upload payslip</button>
                     </div>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
-                        <input type="text" id="adminPayslipSearch" oninput="renderAdminPayslips()" placeholder="Search name or PIN..." class="form-control" style="flex: 1; min-width: 220px;">
+                        <input type="text" id="adminPayslipSearch" oninput="renderAdminPayslips()" placeholder="Search name or PIN..." class="form-control" style="flex: 0 1 280px; min-width: 200px; max-width: 300px;"><!-- 1 Dec: never a long search bar -->
                         <select id="adminPayslipDeptFilter" onchange="renderAdminPayslips()" class="form-control" style="width: 240px;">
                             <option value="">All Departments</option>
                         </select>
@@ -1467,29 +1512,69 @@
                     <div class="ed-head">
                         <h3 class="ed-title"><i class="fas fa-folder-open theme-icon-sync"></i> Document Center</h3>
                         <div class="ed-acts">
-                            <button type="button" onclick="openDocumentUploadModal()" class="btn" title="A policy, procedure or notice for everyone, one department or one person to read and acknowledge">
+                            <button type="button" id="docUploadBtn" onclick="openDocumentUploadModal()" class="btn" title="A policy, procedure or notice for everyone, one department or one person to read and acknowledge">
                                 <i class="fas fa-upload"></i> Upload document
+                            </button>
+                            <button type="button" id="tsSendBtn" onclick="EssTsign.openSend()" class="btn" title="Ask people to check their hours for a date range and sign them" hidden>
+                                <i class="fas fa-paper-plane"></i> Send for sign-off
                             </button>
                         </div>
                     </div>
 
-                    <div class="ed-bar">
-                        <div class="ed-fld ed-fld-search">
-                            <label for="adminDocSearch" class="ed-lbl">Search documents</label>
-                            <div class="ed-search">
+                    <!-- 2026-11-26 TIMESHEET SIGN-OFF tab (js/ess_tsign.js, routes/timesheetSignoff.js). The tabs row shows only while
+                         ESS Master > Settings > General > Timesheet sign-off is on; with it off the Document Center is exactly as before. -->
+                    <div class="ed-tabsrow ed-pagetabs" id="docTabsRow" hidden>
+                        <div class="ed-tabs" role="tablist">
+                            <button type="button" class="ed-tab on" data-doc-tab="docs" role="tab">Documents</button>
+                            <button type="button" class="ed-tab" data-doc-tab="tsign" role="tab">Timesheet sign-off <span id="tsTabN" class="ed-n" hidden>0</span></button>
+                        </div>
+                    </div>
+
+                    <div id="docPaneTsign" hidden>
+                        <div class="tna-fbar ts-fbar">
+                            <div class="ed-search ts-q">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                                <input type="search" id="adminDocSearch" oninput="renderAdminDocuments()" placeholder="Title, description or audience..." class="form-control" autocomplete="off" spellcheck="false">
+                                <input type="search" id="tsSearch" placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search people">
                             </div>
+                            <div id="tsRangeHost" class="ts-range"></div>
+                            <!-- 2026-11-26 Jarod: "those waiting queried agreed all should be in a filter" - Status + Department live in the
+                                 Filters pop-up (js/ess_doc_filters.js, lesson 3). The count sits at the end of the card. -->
+                            <div id="tsFilterHost" class="ts-fhost"></div>
+                            <span id="tsCount" class="ed-count ts-count"></span>
                         </div>
-                        <div class="ed-fld ed-fld-tag">
-                            <label for="adminTagFilter" class="ed-lbl">Tag</label>
-                            <select id="adminTagFilter" data-search onchange="renderAdminDocuments()" class="form-control">
-                                <option value="">All Tags</option>
-                            </select>
+                        <div class="glass-table-container ed-scroll">
+                            <table class="glass-table ed-table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Department</th>
+                                        <th>Dates</th>
+                                        <th>Status</th>
+                                        <th>Sent</th>
+                                        <th class="ed-r">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tsBody">
+                                    <tr><td colspan="6" class="ed-empty"><i class="fas fa-spinner fa-spin"></i>Loading...</td></tr>
+                                </tbody>
+                            </table>
                         </div>
-                        <div class="ed-bar-r">
-                            <span id="adminDocCount" class="ed-count"></span>
+                    </div>
+
+                    <div id="docPaneDocs">
+                    <!-- 2026-11-26 Jarod: "update the document tab to match our theme" - the floating filter card (lesson 3): search | Filters (Tag)
+                         | count. #adminDocSearch / #adminTagFilter / #adminDocCount keep their ids (tours, ess_master.js); the Tag drop-down is
+                         hidden and set by the Filters pop-up (js/ess_doc_filters.js). -->
+                    <div class="tna-fbar ts-fbar ed-docbar">
+                        <div class="ed-search ts-q">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                            <input type="search" id="adminDocSearch" oninput="renderAdminDocuments()" placeholder="Title, description or audience..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search documents">
                         </div>
+                        <div id="docFilterHost" class="ts-fhost"></div>
+                        <span id="adminDocCount" class="ed-count ts-count"></span>
+                        <select id="adminTagFilter" onchange="renderAdminDocuments()" class="form-control hidden" aria-hidden="true" tabindex="-1">
+                            <option value="">All Tags</option>
+                        </select>
                     </div>
 
                     <div class="glass-table-container ed-scroll">
@@ -1507,6 +1592,7 @@
                                 <tr><td colspan="5" class="ed-empty"><i class="fas fa-spinner fa-spin"></i>Loading documents...</td></tr>
                             </tbody>
                         </table>
+                    </div>
                     </div>
                 </div>
             </section>
@@ -1575,7 +1661,7 @@
             </section>
 
             <section id="page-trips" class="page-section">
-                <div class="settings-panel" style="border-top-color: #6366f1;">
+                <div class="settings-panel" style="border-top-color: #1a4c7b;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
                             <i class="fas fa-route theme-icon-sync mr-2"></i> Live Trip Logs & Routes
@@ -1616,78 +1702,117 @@
                 </div>
             </section>
 
+           <!-- 2026-12-01 LOCATE EMPLOYEES - Jarod: "fix the locate employees screen I want it to work I want it to have our theme and be
+                modern". Ticked: map + people panel, Map / Satellite, trail replay slider, live auto-refresh (60 s), Export to Excel, fix live.
+                Lessons: date range picker (1), filter card (3), department picker (5), department groups in the People list (6), pinned
+                headings + paging footer on the Pings list (7). Look: css/ess_locate.css. Behaviour: js/ess_master.js "LOCATE EMPLOYEES".
+                Same server route as before (GET /api/ess/geo-logs/admin) - no restart. Old ids kept (locStartDate/locEndDate hidden, ...). -->
            <section id="page-locate" class="page-section">
-                <div class="settings-panel flex flex-col min-h-[85vh]" style="border-top-color: #10b981; padding: 0; overflow: hidden;">
-                    <div class="panel-header flex-shrink-0" style="padding: 20px 25px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); margin-bottom: 0;">
-                        <div>
-                            <i class="fas fa-map-marker-alt theme-icon-sync mr-2"></i> Locate Workforce
-                            <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">View latest employee locations or historical movement trails.</p>
+                <div class="settings-panel elo-panel">
+                    <div class="elo-head">
+                        <h3 class="elo-title"><i class="fas fa-map-marker-alt theme-icon-sync"></i> Trip View</h3>
+                        <div class="elo-acts">
+                            <div class="elo-seg" role="group" aria-label="Map view">
+                                <button type="button" class="on" data-elo-view="latest" title="Where everyone was last seen"><i class="fas fa-location-dot"></i> Latest</button>
+                                <button type="button" data-elo-view="trail" title="One person's route - pick a person in the list"><i class="fas fa-route"></i> Trail</button>
+                            </div>
+                            <label class="elo-live" title="Live positions: the map refreshes every 60 seconds while this screen is open. Phones send a position about every 20 minutes, and a trip shows when it ends (live trips in action = a later phone app change).">
+                                <input type="checkbox" id="eloLive"><span class="elo-sw" aria-hidden="true"></span> Live <em id="eloLiveTxt"></em>
+                            </label>
+                            <button type="button" class="elo-btn" id="eloExport" title="Download the pings shown as Excel"><i class="fas fa-file-excel"></i> Export</button>
                         </div>
                     </div>
 
-                  <div class="flex-shrink-0" style="display: flex; gap: 15px; flex-wrap: wrap; padding: 15px 25px; background: rgba(148, 163, 184, 0.05); border-bottom: 1px solid rgba(148, 163, 184, 0.2); align-items: flex-end;">
-                        <div class="form-group" style="width: 130px; margin-bottom: 0;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Start Date</label>
-                            <input type="date" id="locStartDate" class="form-control w-full flatpickr-custom-alt-input">
+                    <div class="tna-fbar ts-fbar elo-bar">
+                        <div class="ed-search ts-q elo-q">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                            <input type="search" id="locEmpSearch" placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search people">
+                            <input type="hidden" id="locEmpPin">
+                            <div id="locEmpDropdown" class="elo-pick hidden" role="listbox"></div>
                         </div>
-                        <div class="form-group" style="width: 130px; margin-bottom: 0;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">End Date</label>
-                            <input type="date" id="locEndDate" class="form-control w-full flatpickr-custom-alt-input">
-                        </div>
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Time Window (Optional)</label>
-                            <div style="display: flex; align-items: center; gap: 5px;">
-                                <input type="time" id="locStartTime" class="form-control" style="width: 100px;">
-                                <span style="color: #94a3b8;">-</span>
-                                <input type="time" id="locEndTime" class="form-control" style="width: 100px;">
-                            </div>
-                        </div>
-                        <div class="form-group" style="width: 150px; margin-bottom: 0;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Department</label>
-                            <select id="locDeptFilter" class="form-control w-full">
-                                <option value="">All Depts</option>
+                        <div id="eloRangeHost" class="ts-range"></div>
+                        <div class="ts-dept">
+                            <select id="locDeptFilter" data-tna-multi class="form-control" aria-label="Departments">
+                                <option value="">All departments</option>
                             </select>
                         </div>
-                        <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0; position: relative;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;" title="Select a single employee and single date to view breadcrumb trails">Employee (For Breadcrumbs)</label>
-                            <input type="text" id="locEmpSearch" oninput="filterLocEmp()" onfocus="showLocEmpDropdown()" placeholder="Search Name or PIN..." class="form-control w-full">
-                            <input type="hidden" id="locEmpPin">
-                            <div id="locEmpDropdown" class="profile-dropdown-menu" style="top: 100%; left: 0; width: 100%; max-height: 250px; overflow-y: auto; margin-top: 5px; bottom: auto; padding: 0;"></div>
-                        </div>
-                        <button onclick="loadGeoLogs()" class="btn">
-                            <i class="fas fa-search mr-1"></i> Locate
-                        </button>
+                        <button type="button" class="ed-go" id="eloGo" onclick="loadGeoLogs()"><i class="fas fa-search"></i> Locate</button>
+                        <input type="hidden" id="locStartDate"><input type="hidden" id="locEndDate">
+                        <input type="hidden" id="locStartTime"><input type="hidden" id="locEndTime"><!-- 1 Dec: the time boxes were removed (Jarod); kept empty so old code reads "no time window" -->
                     </div>
 
-                    <div class="flex-1 w-full relative z-10" id="locateLeafletMapContainer" style="min-height: 450px;"></div>
-                    
-                    <div class="flex-shrink-0 h-64 flex flex-col" style="border-top: 1px solid rgba(148, 163, 184, 0.2);">
-                        <div style="padding: 10px 25px; background: rgba(148, 163, 184, 0.05); border-bottom: 1px solid rgba(148, 163, 184, 0.2); font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
-                            <span style="color: #64748b;"><i class="fas fa-list mr-2"></i>Location Ping History</span>
-                            <span id="locPingCount" style="color: #10b981;">0 Pings</span>
+                    <div class="elo-body">
+                        <div class="elo-mapwrap">
+                            <div id="locateLeafletMapContainer" class="elo-map"></div>
+                            <div class="elo-maptype" role="group" aria-label="Map type">
+                                <button type="button" class="on" data-elo-tiles="map">Map</button>
+                                <button type="button" data-elo-tiles="sat">Satellite</button>
+                            </div>
+                            <div class="elo-msg" id="eloMapMsg"><i class="fas fa-map-location-dot"></i><span>Pick the dates and press Locate.</span></div>
+                            <div class="elo-replay" id="eloReplay" hidden>
+                                <button type="button" id="eloPlay" class="elo-play" aria-label="Play the route"><i class="fas fa-play"></i></button>
+                                <div class="elo-rmid">
+                                    <div class="elo-rtop"><b id="eloReplayWho"></b><span id="eloReplayTime"></span></div>
+                                    <input type="range" id="eloSlider" min="0" max="0" value="0" aria-label="Route position">
+                                </div>
+                                <span class="elo-rcount" id="eloReplayCount"></span>
+                            </div>
                         </div>
-                        <div class="glass-table-container flex-1 overflow-auto" style="border-radius: 0; border: none; box-shadow: none;">
-                            <table class="glass-table">
-                                <thead style="position: sticky; top: 0; z-index: 10;">
-                                    <tr>
-                                        <th>Date & Time</th>
-                                        <th>Employee</th>
-                                        <th>Department</th>
-                                        <th>Coordinates</th>
-                                        <th style="text-align: right;">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="locPingTableBody">
-                                    <tr><td colspan="5" style="text-align: center; color: #64748b; padding: 20px;">Run a search to view ping history...</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
+
+                        <aside class="elo-side">
+                            <!-- 1 Dec (Jarod ticked "Trips | People tabs"): Trips = the trip logs for the dates (was the Live Trip Logs screen,
+                                 now merged here); People = latest positions. The Pings list is gone - Export still gives every ping. -->
+                            <div class="elo-tabs" role="tablist">
+                                <button type="button" class="elo-tab on" data-elo-tab="trips" data-permission="ess_triplogs" role="tab"><i class="fas fa-route"></i> Trips <span class="elo-n" id="eloTripsN">0</span></button>
+                                <button type="button" class="elo-tab" data-elo-tab="people" data-permission="ess_locate" role="tab"><i class="fas fa-users"></i> People <span class="elo-n" id="eloPeopleN">0</span></button>
+                            </div>
+                            <div class="elo-pane" id="eloPaneTrips">
+                                <div class="elo-list" id="eloTrips"><div class="elo-none">No trips loaded yet.</div></div>
+                                <div class="tna-pager" hidden>
+                                    <span class="tna-pager-info" id="eloPgInfo"></span>
+                                    <div class="tna-pager-r">
+                                        <button type="button" class="tna-pager-btn" id="eloPgPrev"><i class="fas fa-chevron-left"></i> Prev</button>
+                                        <button type="button" class="tna-pager-btn" id="eloPgNext">Next <i class="fas fa-chevron-right"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="elo-pane" id="eloPanePeople" hidden>
+                                <div class="elo-list" id="eloPeople"><div class="elo-none">No pings loaded yet.</div></div>
+                            </div>
+                            <span id="locPingCount" hidden>0</span>
+                        </aside>
                     </div>
                 </div>
             </section>
 
             <section id="page-dashboard" class="page-section active">
-                <div class="settings-panel" style="border-top-color: #3b82f6;">
+                <!-- ⚡ 2026-11-30 THE DASHBOARD in the T&A dashboard look (Jarod: "a new dashboard for ESS Master like the T&A module's").
+                     Frame here; content + behaviour: js/ess_dashboard_v2.js; look: css/tna_dashboard_v2.css (the T&A dashboard's own
+                     classes) + css/ess_dashboard_v2.css. AUTO-HEAL: server not restarted / no access -> the old dashboard (#esdOld,
+                     ess_overview.js) shows instead. -->
+                <div id="dv2">
+                    <div id="dv2Head">
+                        <div class="dh-group" role="group" aria-label="Period">
+                            <button type="button" class="dh-arrow" data-step="-1" title="Previous period" aria-label="Previous period"><i class="fas fa-chevron-left"></i></button>
+                            <span id="esdPick"></span>
+                            <button type="button" class="dh-arrow" data-step="1" id="esdNext" title="Next period" aria-label="Next period"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                        <select id="esdDept" class="dh-btn" data-tna-multi data-tna-multi-keep1 aria-label="Departments"><option value="">All departments</option></select>
+                        <button type="button" class="dh-cmp" id="esdCmp" aria-haspopup="dialog"><span id="esdCmpL">vs …</span><i class="fas fa-chevron-down dh-caret"></i></button>
+                    </div>
+                    <div class="dv-sec">Today <small>· live</small></div>
+                    <div class="dv-hero" id="esdHero"></div>
+                    <div class="dv-sec">This period <small id="esdSecP"></small></div>
+                    <div id="esdMsg"></div>
+                    <div class="dv-card dv-kpis esd-kpis" id="esdKpis"></div>
+                    <div class="dv-card dv-pd" id="esdPerDay"></div>
+                    <div class="dv-sec">Leave ahead</div>
+                    <div class="dv-card" id="esdOff"></div>
+                    <div class="dv-sec">Balances</div>
+                    <div class="dv-grid2"><div class="dv-card" id="esdBal"></div><div class="dv-card" id="esdHigh"></div></div>
+                </div>
+                <!-- the old dashboard (ess_overview.js builds into it) - only shown by the fall-back above -->
+                <div class="settings-panel" id="esdOld" hidden style="border-top-color: #3b82f6;">
                     <div class="panel-header" style="margin-bottom: 20px;">
                         <div><i class="fas fa-tachometer-alt theme-icon-sync mr-2"></i> Dashboard</div>
                     </div>
@@ -1700,84 +1825,68 @@
                 </div>
             </section>
 
+            <!-- 2026-12-01 MOBILE REQUESTS in the T&A look - Jarod: "also apply our skills to the mobile requests screen".
+                 Lessons: date range picker (1, writes the hidden wfStartDate / wfEndDate), filter card (3), department picker (5,
+                 several departments), department heading rows + Department hidden (6), pinned headings + locked paging footer (7).
+                 Look: css/ess_locate.css (#page-requests). Behaviour + server calls unchanged (js/ess_master.js renderWorkflowInbox). -->
             <section id="page-requests" class="page-section">
-                <div class="settings-panel" style="border-top-color: #3b82f6;">
-                    <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
-                        <div>
-                            <i class="fas fa-inbox theme-icon-sync mr-2"></i> Mobile Requests (Pending Approvals)
-                            <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">Approve or reject leave, overtime, and profile updates.</p>
+                <div class="settings-panel lr-panel">
+                    <div class="elo-head">
+                        <h3 class="elo-title"><i class="fas fa-inbox theme-icon-sync"></i> Mobile Requests</h3>
+                        <div class="elo-acts">
+                            <button type="button" onclick="bulkWorkflowAction('APPROVE')" class="ed-go"><i class="fas fa-check-double"></i> Bulk Approve</button>
                         </div>
-                        <button onclick="bulkWorkflowAction('APPROVE')" class="btn">
-                            <i class="fas fa-check-double mr-1"></i> Bulk Approve
-                        </button>
                     </div>
 
-                    <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; align-items: flex-end; background: rgba(148, 163, 184, 0.05); padding: 15px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2);">
-                        <div class="form-group" style="width: 140px; margin-bottom: 0;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Start Date</label>
-                            <div style="position: relative;">
-                                <input type="date" id="wfStartDate" class="form-control w-full flatpickr-custom-alt-input" style="padding-right: 32px;" placeholder="YYYY-MM-DD">
-                                <i class="fas fa-calendar-alt" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none;"></i>
-                            </div>
+                    <div class="tna-fbar ts-fbar elo-bar">
+                        <div class="ed-search ts-q">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                            <input type="search" id="wfSearch" oninput="currentWfPage = 1; renderWorkflowInbox()" placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search employee">
                         </div>
-                        <div class="form-group" style="width: 140px; margin-bottom: 0;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">End Date</label>
-                            <div style="position: relative;">
-                                <input type="date" id="wfEndDate" class="form-control w-full flatpickr-custom-alt-input" style="padding-right: 32px;" placeholder="YYYY-MM-DD">
-                                <i class="fas fa-calendar-alt" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none;"></i>
-                            </div>
-                        </div>
-                        <div class="form-group" style="width: 180px; margin-bottom: 0;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Department</label>
-                            <select id="wfDeptFilter" onchange="filterWorkflowInbox()" class="form-control w-full">
-                                <option value="">-- Select Department --</option>
+                        <div id="wfRangeHost" class="ts-range"></div>
+                        <div class="ts-dept">
+                            <select id="wfDeptFilter" data-tna-multi onchange="currentWfPage = 1; renderWorkflowInbox()" class="form-control" aria-label="Departments">
+                                <option value="">All Departments</option>
                             </select>
                         </div>
-                        <div class="form-group" style="flex: 1; min-width: 200px; margin-bottom: 0;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Search Employee</label>
-                            <input type="text" id="wfSearch" oninput="filterWorkflowInbox()" placeholder="Search Name or PIN..." class="form-control w-full">
-                        </div>
-                        <button onclick="filterWorkflowInbox()" class="btn">
-                            <i class="fas fa-filter mr-1"></i> Filter
-                        </button>
+                        <span id="wfCount" class="ed-count ts-count"></span>
+                        <input type="hidden" id="wfStartDate"><input type="hidden" id="wfEndDate">
                     </div>
 
-                    <div class="glass-table-container">
-                        <table class="glass-table">
+                    <div class="tna-pscroll lr-pscroll" data-no-sticky-heads>
+                        <table class="elo-tbl lr-tbl">
                             <thead>
                                 <tr>
-                                    <th style="width: 40px; text-align: center;"><input type="checkbox" id="selectAllWf" onchange="toggleSelectAllWf(this)" style="width: 16px; height: 16px; accent-color: #3b82f6; cursor: pointer;"></th>
+                                    <th class="lr-chk"><input type="checkbox" id="selectAllWf" onchange="toggleSelectAllWf(this)" aria-label="Select all"></th>
                                     <th>Date</th>
-                                    <th>PIN</th>
                                     <th>Employee</th>
                                     <th>Request</th>
                                     <th>Leave Type / Detail</th>
-                                    <th style="text-align: center;">Balance</th>
-                                    <th style="text-align: center;">Current Level</th>
-                                    <th style="text-align: right;">Actions</th>
+                                    <th class="elo-c">Balance</th>
+                                    <th class="elo-c">Level</th>
+                                    <th class="elo-r">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="workflowBody">
-                                                               <tr><td colspan="9" style="text-align: center; color: #64748b; padding: 20px;">Loading inbox...</td></tr>
+                                <tr><td colspan="8" class="elo-none">Loading inbox...</td></tr>
                             </tbody>
                         </table>
                     </div>
-
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; background: rgba(148, 163, 184, 0.05); padding: 10px 15px; border-radius: 8px;">
-                        <span id="wfPageInfo" style="font-size: 11px; font-weight: bold; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">Showing 0 of 0</span>
-                       <div style="display: flex; gap: 8px;">
-                            <button id="wfBtnPrev" onclick="changeWfPage(-1)" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" disabled><i class="fas fa-chevron-left mr-1"></i> Prev</button>
-                            <button id="wfBtnNext" onclick="changeWfPage(1)" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" disabled>Next <i class="fas fa-chevron-right ml-1"></i></button>
+                    <div class="tna-pager">
+                        <span class="tna-pager-info" id="wfPageInfo">Showing 0 of 0</span>
+                        <div class="tna-pager-r">
+                            <button type="button" id="wfBtnPrev" onclick="changeWfPage(-1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button type="button" id="wfBtnNext" onclick="changeWfPage(1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
                         </div>
                     </div>
                 </div>
             </section>
 
             <section id="page-leavetrans" class="page-section">
-                <div class="settings-panel" style="border-top-color: #a855f7;">
+                <div class="settings-panel" style="border-top-color: #1a4c7b;">
                     <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <div>
-                            <i class="fas fa-calendar-times theme-icon-sync mr-2" style="color: #a855f7 !important;"></i> Official Leave Transactions
+                            <i class="fas fa-calendar-times theme-icon-sync mr-2" style="color: #1a4c7b !important;"></i> Official Leave Transactions
                             <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">View and manage approved leave. Canceling a record here refunds the balance and updates Sage 300.</p>
                         </div>
                     </div>
@@ -1803,11 +1912,11 @@
                                 <option value="">-- Select Department --</option>
                             </select>
                         </div>
-                        <div class="form-group" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+                        <div class="form-group" style="flex: 0 1 280px; min-width: 200px; max-width: 300px; margin-bottom: 0;"><!-- 1 Dec: never a long search bar -->
                             <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Search Employee</label>
                             <input type="text" id="ltSearch" oninput="filterLeaveTransactions()" placeholder="Search Name or PIN..." class="form-control w-full">
                         </div>
-                        <button onclick="filterLeaveTransactions()" class="btn" style="background: #a855f7 !important; border-color: #9333ea !important; color: #ffffff !important;">
+                        <button onclick="filterLeaveTransactions()" class="btn" style="background: var(--pw-btn-c, #1a4c7b) !important; border-color: var(--pw-btn-c, #9333ea) !important; color: #ffffff !important;">
                             <i class="fas fa-filter mr-1"></i> Filter
                         </button>
                     </div>
@@ -1841,11 +1950,13 @@
             </section>
 
             <!-- ⚡ SETTINGS SCREEN (ess_settings_hub.js): the existing settings forms are moved into #shMain when their section opens. -->
+            <!-- 2026-11-30 Settings opens as a POP-UP WINDOW over the screen you were on (Jarod: "first make it a popup and follow our theme like
+                 tna settings"). Look: css/ess_settings.css (the T&A Settings pop-up's sizes and colours). Behaviour: js/ess_settings_hub.js. -->
             <section id="page-esssettings" class="page-section">
-                <div class="settings-panel" id="shRoot">
-                    <div class="sh-head">
-                        <h2><i class="fas fa-cog"></i> Settings</h2>
-                        <p>How ESS works for your company: employees, emails, approvals, payroll, leave and claims.</p>
+                <div class="esp-win" id="shRoot" role="dialog" aria-modal="true" aria-labelledby="espTitle">
+                    <div class="esp-hdr">
+                        <div class="esp-title"><i class="fas fa-cog" aria-hidden="true"></i><div><b id="espTitle">ESS Settings</b><small>How ESS works for your company: employees, emails, approvals, payroll, leave and claims.</small></div></div>
+                        <button type="button" class="esp-close" id="shClose" title="Close (Esc)" aria-label="Close"><i class="fas fa-times"></i></button>
                     </div>
                     <div class="sh-layout">
                         <nav class="sh-nav" id="shNav" aria-label="Settings sections"></nav>
@@ -1888,7 +1999,7 @@
                         </div>
 
                         <div style="background: rgba(148, 163, 184, 0.05); padding: 20px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2);">
-                            <h4 style="font-size: 12px; font-weight: bold; color: #f8fafc; text-transform: uppercase; margin-bottom: 15px; border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 8px;"><i class="fas fa-moon mr-2 text-purple-400"></i> Do Not Disturb (DND) Window</h4>
+                            <h4 style="font-size: 12px; font-weight: bold; color: #f8fafc; text-transform: uppercase; margin-bottom: 15px; border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 8px;"><i class="fas fa-moon mr-2 text-blue-400"></i> Do Not Disturb (DND) Window</h4>
                             <p style="font-size: 11px; color: #64748b; margin-bottom: 15px;">Mails generated during this window will be queued and sent when the period ends.</p>
                             
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -1912,7 +2023,7 @@
                             <button type="submit" class="btn">
                                 <i class="fas fa-save mr-1"></i> Save Mailer Rules
                             </button>
-                            <span id="essNotificationSuccess" class="text-green-400 text-xs font-bold hidden"><i class="fas fa-check-circle mr-1"></i> Rules Updated Successfully!</span>
+                            <span id="essNotificationSuccess" class="text-blue-400 text-xs font-bold hidden"><i class="fas fa-check-circle mr-1"></i> Rules Updated Successfully!</span>
                         </div>
                     </form>
                 </div>
@@ -1962,12 +2073,22 @@
                                 </label>
                             </div>
 
+                            <!-- 2026-11-26: timesheet sign-off (routes/timesheetSignoff.js, js/ess_tsign.js); off unless switched on -->
+                            <div style="background: rgba(148, 163, 184, 0.05); padding: 20px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2);">
+                                <label style="display: block; font-size: 11px; font-weight: bold; color: #1a4c7b; text-transform: uppercase; margin-bottom: 5px;"><i class="fas fa-file-signature mr-1"></i> Timesheet Sign-off</label>
+                                <p style="font-size: 11px; color: #64748b; margin-bottom: 10px;">Send people their hours for a date range to sign (Document Center > Timesheet sign-off). They agree or query on the phone; supervisors can sign for workers without a phone with a face scan (phone tile "Timesheet sign-off").</p>
+                                <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: inherit;">
+                                    <input type="checkbox" id="essTimesheetSignoff" style="width: 16px; height: 16px; accent-color: #3b82f6;">
+                                    Use timesheet sign-off
+                                </label>
+                            </div>
+
                             <div class="flex justify-start">
                                 <button type="submit" class="btn">
                                     <i class="fas fa-save mr-1"></i> Save Configuration
                                 </button>
                             </div>
-                            <p id="essGlobalSuccess" class="text-green-400 text-sm font-bold hidden mt-2"><i class="fas fa-check-circle mr-1"></i> Settings saved successfully!</p>
+                            <p id="essGlobalSuccess" class="text-blue-400 text-sm font-bold hidden mt-2"><i class="fas fa-check-circle mr-1"></i> Settings saved successfully!</p>
                         </form>
                     </div>
                 </div>
@@ -1994,7 +2115,7 @@
                                     <div id="wfDeptDropdown" class="profile-dropdown-menu" style="display: none; top: 100%; left: 0; width: 100%; max-height: 250px; overflow-y: auto; margin-top: 5px; bottom: auto; padding: 0; z-index: 99999; flex-direction: column;"></div>
                                 </div>
                                 <div class="form-group" style="margin-bottom: 0; padding: 0; position: relative;">
-                                    <label style="font-size: 10px; font-weight: bold; text-transform: uppercase; color: #ec4899;">OR Target Employee (Overrides Node Default)</label>
+                                    <label style="font-size: 10px; font-weight: bold; text-transform: uppercase; color: #1a4c7b;">OR Target Employee (Overrides Node Default)</label>
                                     <div style="position: relative;">
                                         <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 11px;"></i>
                                         <input type="text" id="wfEmpSearch" oninput="filterWfEmp()" onfocus="showWfEmpDropdown()" placeholder="Search Employee Name or PIN..." class="form-control w-full" style="padding-left: 36px; cursor: text;">
@@ -2176,12 +2297,12 @@
                     <div><label class="block text-[10px] font-bold text-gray-400 mb-1">RFID Card Number</label><input type="text" id="editEmpCardNo" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
                     <div><label class="block text-[10px] font-bold text-gray-400 mb-1">Passport Number</label><input type="text" id="editEmpPassportNumber" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
                     <div><label class="block text-[10px] font-bold text-gray-400 mb-1">Passport Country</label><input type="text" id="editEmpPassportCountry" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
-                    <div><label class="block text-[10px] font-bold text-orange-400 mb-1">Passport Expiry</label><input type="date" id="editEmpPassportExpiry" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-orange-500"></div>
-                    <div><label class="block text-[10px] font-bold text-orange-400 mb-1">Work Permit Expiry</label><input type="date" id="editEmpWorkPermitExpiry" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-orange-500"></div>
+                    <div><label class="block text-[10px] font-bold text-blue-400 mb-1">Passport Expiry</label><input type="date" id="editEmpPassportExpiry" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
+                    <div><label class="block text-[10px] font-bold text-blue-400 mb-1">Work Permit Expiry</label><input type="date" id="editEmpWorkPermitExpiry" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
                     <div class="col-span-3 pt-2 pb-2 border-t border-b border-gray-700">
                         <div class="relative w-full max-w-md">
-                            <label class="block text-[10px] font-bold text-indigo-400 mb-1"><i class="fas fa-user-tie mr-1"></i> Reports To (Direct Manager)</label>
-                            <input type="text" id="editEmpReportsToSearch" oninput="filterReportsToOptions('edit')" onfocus="showReportsToDropdown('edit')" placeholder="Type to search Name or PIN..." class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            <label class="block text-[10px] font-bold text-blue-400 mb-1"><i class="fas fa-user-tie mr-1"></i> Reports To (Direct Manager)</label>
+                            <input type="text" id="editEmpReportsToSearch" oninput="filterReportsToOptions('edit')" onfocus="showReportsToDropdown('edit')" placeholder="Type to search Name or PIN..." class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500">
                             <input type="hidden" id="editEmpReportsTo">
                             <div id="editEmpReportsToDropdown" class="hidden absolute z-[60] w-full bg-gray-800 border border-gray-500 rounded mt-1 max-h-48 overflow-y-auto shadow-2xl"></div>
                         </div>
@@ -2189,11 +2310,11 @@
                     <div class="col-span-2 pt-2">
                         <label class="flex items-center cursor-pointer mb-2">
                             <input type="checkbox" id="editEmpIsHOD" onchange="toggleHODDropdown('edit')" class="w-4 h-4 accent-blue-500 bg-gray-900 border-gray-600 rounded cursor-pointer">
-                            <span class="ml-2 text-xs font-bold text-purple-400"><i class="fas fa-crown mr-1"></i> Make Head of Department (HOD)</span>
+                            <span class="ml-2 text-xs font-bold text-blue-400"><i class="fas fa-crown mr-1"></i> Make Head of Department (HOD)</span>
                         </label>
                         <div id="editEmpHODContainer" class="hidden mt-2">
                             <label class="block text-[10px] text-gray-500 mb-1 uppercase tracking-wider">HOD Of Which Department?</label>
-                            <select id="editEmpHODDept" class="w-full bg-gray-800 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-purple-500"></select>
+                            <select id="editEmpHODDept" class="w-full bg-gray-800 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></select>
                         </div>
                     </div>
                 </div>
@@ -2226,30 +2347,30 @@
                     <div><label class="block text-[10px] font-bold text-gray-400 mb-1">Payroll Period ID</label><input type="number" id="editEmpPayrollPeriod" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
                 </div>
 
-                <h4 class="text-xs font-bold text-emerald-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-calendar-check mr-1"></i> Leave Balances (Paid Leave)</h4>
+                <h4 class="text-xs font-bold text-blue-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-calendar-check mr-1"></i> Leave Balances (Paid Leave)</h4>
                 <div id="editEmpLeaveBalancesContainer" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 bg-gray-900/50 p-3 rounded border border-gray-700">
                     <div class="col-span-full text-center text-xs text-gray-500 py-2">Loading leave types...</div>
                 </div>
 
-                <h4 class="text-xs font-bold text-cyan-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-tags mr-1"></i> Custom Attributes</h4>
+                <h4 class="text-xs font-bold text-blue-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-tags mr-1"></i> Custom Attributes</h4>
                 <div id="editEmpAttributesContainer" class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6 bg-gray-900/50 p-3 rounded border border-gray-700">
                     <div class="col-span-full text-center text-xs text-gray-500 py-2">Loading custom attributes...</div>
                 </div>
 
                 <div id="cvsAccessZoneSection" class="hidden">
-                    <h4 class="text-xs font-bold text-purple-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-shield-alt mr-1"></i> ZKTeco Access Levels</h4>
+                    <h4 class="text-xs font-bold text-blue-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-shield-alt mr-1"></i> ZKTeco Access Levels</h4>
                     <div id="editEmpCvsZonesContainer" class="zone-grid bg-gray-900/50 p-3 rounded border border-gray-700 max-h-48 overflow-y-auto mb-6"></div>
                 </div>
 
-                <h4 class="text-xs font-bold text-yellow-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-coins mr-1"></i> Payroll & Wage Ledger</h4>
+                <h4 class="text-xs font-bold text-blue-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-coins mr-1"></i> Payroll & Wage Ledger</h4>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <div><label class="block text-[10px] text-gray-500 mb-1 uppercase tracking-wider">Wage Type</label><select id="editEmpWageType" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-yellow-500"><option value="">-- Select --</option><option value="Hourly">Hourly Rate</option><option value="Fixed">Fixed Salary</option></select></div>
-                    <div><label class="block text-[10px] text-gray-500 mb-1 uppercase tracking-wider">Rate/Amount</label><input type="number" step="0.01" id="editEmpWageRate" placeholder="0.00" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-yellow-500"></div>
-                    <div><label class="block text-[10px] text-gray-500 mb-1 uppercase tracking-wider">Valid From</label><input type="date" id="editEmpWageDate" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-yellow-500"></div>
-                    <div><label class="block text-[10px] text-gray-500 mb-1 uppercase tracking-wider">Pay Method</label><select id="editEmpPayMethod" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-yellow-500"><option value="">-- Select --</option><option value="EFT">EFT</option><option value="Cash">Cash</option><option value="Cheque">Cheque</option></select></div>
+                    <div><label class="block text-[10px] text-gray-500 mb-1 uppercase tracking-wider">Wage Type</label><select id="editEmpWageType" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"><option value="">-- Select --</option><option value="Hourly">Hourly Rate</option><option value="Fixed">Fixed Salary</option></select></div>
+                    <div><label class="block text-[10px] text-gray-500 mb-1 uppercase tracking-wider">Rate/Amount</label><input type="number" step="0.01" id="editEmpWageRate" placeholder="0.00" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
+                    <div><label class="block text-[10px] text-gray-500 mb-1 uppercase tracking-wider">Valid From</label><input type="date" id="editEmpWageDate" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
+                    <div><label class="block text-[10px] text-gray-500 mb-1 uppercase tracking-wider">Pay Method</label><select id="editEmpPayMethod" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"><option value="">-- Select --</option><option value="EFT">EFT</option><option value="Cash">Cash</option><option value="Cheque">Cheque</option></select></div>
                 </div>
 
-                <h4 class="text-xs font-bold text-rose-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-heartbeat mr-1"></i> Dependants & Emergency Contacts</h4>
+                <h4 class="text-xs font-bold text-blue-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-heartbeat mr-1"></i> Dependants & Emergency Contacts</h4>
                 <div class="mb-4 bg-gray-900/50 border border-gray-700 rounded p-3">
                     <div class="flex justify-between items-center mb-2">
                         <span class="text-xs font-bold text-gray-300">Dependants / Medical Aid Beneficiaries</span>
@@ -2272,7 +2393,7 @@
                     </table>
                 </div>
 
-                <h4 class="text-xs font-bold text-teal-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-shield-alt mr-1"></i> Fund & Benefit Memberships</h4>
+                <h4 class="text-xs font-bold text-blue-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1"><i class="fas fa-shield-alt mr-1"></i> Fund & Benefit Memberships</h4>
                 <div class="mb-6 bg-gray-900/50 border border-gray-700 rounded p-3">
                     <div class="flex justify-between items-center mb-2">
                         <span class="text-xs font-bold text-gray-300">Active Benefits (Pension, Provident, Medical)</span>
@@ -2301,31 +2422,31 @@
                         </div>
                     </div>
                     <div class="bg-gray-900 p-3 rounded border border-gray-700">
-                        <h5 class="text-[10px] font-bold text-green-400 mb-2 border-b border-gray-700 pb-1">Postal Address</h5>
+                        <h5 class="text-[10px] font-bold text-blue-400 mb-2 border-b border-gray-700 pb-1">Postal Address</h5>
                         <div class="space-y-2">
-                            <input type="text" id="editEmpPostal_Street1" placeholder="Street 1 / PO Box" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-green-500">
-                            <input type="text" id="editEmpPostal_Street2" placeholder="Street 2" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-green-500">
+                            <input type="text" id="editEmpPostal_Street1" placeholder="Street 1 / PO Box" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
+                            <input type="text" id="editEmpPostal_Street2" placeholder="Street 2" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
                             <div class="grid grid-cols-2 gap-2">
-                                <input type="text" id="editEmpPostal_Suburb" placeholder="Suburb" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-green-500">
-                                <input type="text" id="editEmpPostal_City" placeholder="City" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-green-500">
-                                <input type="text" id="editEmpPostal_Province" placeholder="Province" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-green-500">
-                                <input type="text" id="editEmpPostal_PostalCode" placeholder="Code" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-green-500">
+                                <input type="text" id="editEmpPostal_Suburb" placeholder="Suburb" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
+                                <input type="text" id="editEmpPostal_City" placeholder="City" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
+                                <input type="text" id="editEmpPostal_Province" placeholder="Province" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
+                                <input type="text" id="editEmpPostal_PostalCode" placeholder="Code" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
                             </div>
-                            <input type="text" id="editEmpPostal_Country" placeholder="Country" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-green-500">
+                            <input type="text" id="editEmpPostal_Country" placeholder="Country" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
                         </div>
                     </div>
                     <div class="bg-gray-900 p-3 rounded border border-gray-700">
-                        <h5 class="text-[10px] font-bold text-orange-400 mb-2 border-b border-gray-700 pb-1">Work Address</h5>
+                        <h5 class="text-[10px] font-bold text-blue-400 mb-2 border-b border-gray-700 pb-1">Work Address</h5>
                         <div class="space-y-2">
-                            <input type="text" id="editEmpWork_Street1" placeholder="Street 1 / Building" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-orange-500">
-                            <input type="text" id="editEmpWork_Street2" placeholder="Street 2" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-orange-500">
+                            <input type="text" id="editEmpWork_Street1" placeholder="Street 1 / Building" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
+                            <input type="text" id="editEmpWork_Street2" placeholder="Street 2" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
                             <div class="grid grid-cols-2 gap-2">
-                                <input type="text" id="editEmpWork_Suburb" placeholder="Suburb" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-orange-500">
-                                <input type="text" id="editEmpWork_City" placeholder="City" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-orange-500">
-                                <input type="text" id="editEmpWork_Province" placeholder="Province" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-orange-500">
-                                <input type="text" id="editEmpWork_PostalCode" placeholder="Code" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-orange-500">
+                                <input type="text" id="editEmpWork_Suburb" placeholder="Suburb" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
+                                <input type="text" id="editEmpWork_City" placeholder="City" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
+                                <input type="text" id="editEmpWork_Province" placeholder="Province" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
+                                <input type="text" id="editEmpWork_PostalCode" placeholder="Code" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
                             </div>
-                            <input type="text" id="editEmpWork_Country" placeholder="Country" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-orange-500">
+                            <input type="text" id="editEmpWork_Country" placeholder="Country" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-[10px] text-white focus:outline-none focus:border-blue-500">
                         </div>
                     </div>
                 </div>
@@ -2343,8 +2464,8 @@
                         <label class="block text-xs font-bold text-gray-400 mb-1">ID/Passport Document</label>
                         <input type="file" accept="image/*,application/pdf" onchange="handleDocUpload(event, 'hiddenIDDocBase64')" class="w-full text-[10px] text-gray-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:font-bold file:bg-gray-700 file:text-white cursor-pointer mb-1">
                         <input type="hidden" id="hiddenIDDocBase64">
-                        <div id="idDocStatus" class="hidden flex items-center justify-between bg-green-900/20 border border-green-800 rounded px-2 py-1 mt-1">
-                            <span class="text-[9px] text-green-400"><i class="fas fa-check-circle mr-1"></i> Attached</span>
+                        <div id="idDocStatus" class="hidden flex items-center justify-between bg-blue-900/20 border border-blue-800 rounded px-2 py-1 mt-1">
+                            <span class="text-[9px] text-blue-400"><i class="fas fa-check-circle mr-1"></i> Attached</span>
                             <button type="button" onclick="viewDocument('hiddenIDDocBase64')" class="text-[9px] text-blue-400 hover:text-blue-300 font-bold underline">View</button>
                         </div>
                     </div>
@@ -2352,8 +2473,8 @@
                         <label class="block text-xs font-bold text-gray-400 mb-1">Work Permit</label>
                         <input type="file" accept="image/*,application/pdf" onchange="handleDocUpload(event, 'hiddenWorkPermitBase64')" class="w-full text-[10px] text-gray-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:font-bold file:bg-gray-700 file:text-white cursor-pointer mb-1">
                         <input type="hidden" id="hiddenWorkPermitBase64">
-                        <div id="workPermitStatus" class="hidden flex items-center justify-between bg-green-900/20 border border-green-800 rounded px-2 py-1 mt-1">
-                            <span class="text-[9px] text-green-400"><i class="fas fa-check-circle mr-1"></i> Attached</span>
+                        <div id="workPermitStatus" class="hidden flex items-center justify-between bg-blue-900/20 border border-blue-800 rounded px-2 py-1 mt-1">
+                            <span class="text-[9px] text-blue-400"><i class="fas fa-check-circle mr-1"></i> Attached</span>
                             <button type="button" onclick="viewDocument('hiddenWorkPermitBase64')" class="text-[9px] text-blue-400 hover:text-blue-300 font-bold underline">View</button>
                         </div>
                     </div>
@@ -2361,8 +2482,8 @@
                         <label class="block text-xs font-bold text-gray-400 mb-1">Bank Confirmation</label>
                         <input type="file" accept="image/*,application/pdf" onchange="handleDocUpload(event, 'hiddenBankProofBase64')" class="w-full text-[10px] text-gray-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:font-bold file:bg-gray-700 file:text-white cursor-pointer mb-1">
                         <input type="hidden" id="hiddenBankProofBase64">
-                        <div id="bankProofStatus" class="hidden flex items-center justify-between bg-green-900/20 border border-green-800 rounded px-2 py-1 mt-1">
-                            <span class="text-[9px] text-green-400"><i class="fas fa-check-circle mr-1"></i> Attached</span>
+                        <div id="bankProofStatus" class="hidden flex items-center justify-between bg-blue-900/20 border border-blue-800 rounded px-2 py-1 mt-1">
+                            <span class="text-[9px] text-blue-400"><i class="fas fa-check-circle mr-1"></i> Attached</span>
                             <button type="button" onclick="viewDocument('hiddenBankProofBase64')" class="text-[9px] text-blue-400 hover:text-blue-300 font-bold underline">View</button>
                         </div>
                     </div>
@@ -2396,7 +2517,7 @@
     <div id="terminateModal" class="modal-backdrop">
         <form id="terminateForm" class="bg-gray-800 p-0 rounded-lg w-[400px] shadow-2xl border border-gray-600 flex flex-col">
             <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-900 rounded-t-lg">
-                <h2 class="text-lg font-bold text-red-400">Schedule Termination</h2>
+                <h2 class="text-lg font-bold text-blue-400">Schedule Termination</h2>
                 <button type="button" onclick="closeTerminateModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
             </div>
             <div class="p-6 space-y-4">
@@ -2404,16 +2525,16 @@
                 <input type="hidden" id="terminateEmpPin">
                 <div>
                     <label class="block text-xs font-bold text-gray-400 mb-1">Termination Date</label>
-                    <input type="date" id="terminateEmpDate" required class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-red-500">
+                    <input type="date" id="terminateEmpDate" required class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-blue-500">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-400 mb-1">Reason for Termination</label>
-                    <textarea id="terminateEmpReason" rows="3" placeholder="Resignation, Contract Ended, etc..." class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-red-500"></textarea>
+                    <textarea id="terminateEmpReason" rows="3" placeholder="Resignation, Contract Ended, etc..." class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-blue-500"></textarea>
                 </div>
             </div>
             <div class="p-4 border-t border-gray-700 bg-gray-900 rounded-b-lg flex justify-end gap-3 shadow-inner">
                 <button type="button" onclick="closeTerminateModal()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm transition">Cancel</button>
-                <button type="submit" id="submitTerminateBtn" class="px-4 py-2 bg-red-700 hover:bg-red-600 text-white rounded font-bold text-sm shadow transition">Lock in System</button>
+                <button type="submit" id="submitTerminateBtn" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded font-bold text-sm shadow transition">Lock in System</button>
             </div>
         </form>
     </div>
@@ -2421,7 +2542,7 @@
     <div id="reinstateModal" class="modal-backdrop">
         <form id="reinstateForm" class="bg-gray-800 p-0 rounded-lg w-[400px] shadow-2xl border border-gray-600 flex flex-col">
             <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-900 rounded-t-lg">
-                <h2 class="text-lg font-bold text-green-400">Reinstate Employee</h2>
+                <h2 class="text-lg font-bold text-blue-400">Reinstate Employee</h2>
                 <button type="button" onclick="closeReinstateModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
             </div>
             <div class="p-6 space-y-4">
@@ -2429,12 +2550,12 @@
                 <input type="hidden" id="reinstateEmpPin">
                 <div>
                     <label class="block text-xs font-bold text-gray-400 mb-1">Effective Reinstatement Date</label>
-                    <input type="date" id="reinstateEmpDate" required class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-green-500">
+                    <input type="date" id="reinstateEmpDate" required class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-blue-500">
                 </div>
             </div>
             <div class="p-4 border-t border-gray-700 bg-gray-900 rounded-b-lg flex justify-end gap-3 shadow-inner">
                 <button type="button" onclick="closeReinstateModal()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm transition">Cancel</button>
-                <button type="submit" id="submitReinstateBtn" class="px-4 py-2 bg-green-700 hover:bg-green-600 text-white rounded font-bold text-sm shadow transition">Reinstate</button>
+                <button type="submit" id="submitReinstateBtn" class="px-4 py-2 bg-blue-700 hover:bg-blue-600 text-white rounded font-bold text-sm shadow transition">Reinstate</button>
             </div>
         </form>
     </div>
@@ -2470,8 +2591,8 @@
 
                 <div class="flex justify-end space-x-3 border-t border-gray-700 pt-4 mt-2">
                     <button onclick="document.getElementById('resolveRequestModal').classList.remove('active')" class="px-4 py-2 bg-gray-700 text-white rounded text-sm font-bold">Cancel</button>
-                    <button id="btnRejectRequest" onclick="submitResolveAction('REJECT')" class="px-4 py-2 bg-red-700 hover:bg-red-600 text-white rounded text-sm font-bold shadow transition"><i class="fas fa-times mr-1"></i> Reject</button>
-                    <button id="btnApproveRequest" onclick="submitResolveAction('APPROVE')" class="px-4 py-2 bg-green-700 hover:bg-green-600 text-white rounded text-sm font-bold shadow transition"><i class="fas fa-check mr-1"></i> Approve</button>
+                    <button id="btnRejectRequest" onclick="submitResolveAction('REJECT')" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm font-bold shadow transition"><i class="fas fa-times mr-1"></i> Reject</button>
+                    <button id="btnApproveRequest" onclick="submitResolveAction('APPROVE')" class="px-4 py-2 bg-blue-700 hover:bg-blue-600 text-white rounded text-sm font-bold shadow transition"><i class="fas fa-check mr-1"></i> Approve</button>
                 </div>
             </div>
         </div>
@@ -2536,7 +2657,7 @@
     <div id="importWizardModal" class="modal-backdrop z-[60]">
         <div class="bg-gray-800 p-0 rounded-lg w-[95%] lg:w-[1000px] shadow-2xl border border-gray-600 flex flex-col max-h-[95vh]">
             <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-900 rounded-t-lg">
-                <h2 class="text-lg font-bold text-green-400"><i class="fas fa-magic mr-2"></i> Data Importer Wizard</h2>
+                <h2 class="text-lg font-bold text-blue-400"><i class="fas fa-magic mr-2"></i> Data Importer Wizard</h2>
                 <button type="button" onclick="cancelWizard()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
             </div>
             
@@ -2547,12 +2668,12 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
                                 <label class="block text-xs font-bold text-gray-400 mb-1">Row containing Headers?</label>
-                                <input type="number" id="wizHeaderRow" value="5" min="1" onchange="renderMappingTable()" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:border-green-500">
+                                <input type="number" id="wizHeaderRow" value="5" min="1" onchange="renderMappingTable()" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:border-blue-500">
                                 <p class="text-[9px] text-gray-500 mt-1">Rows before this will be ignored.</p>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-gray-400 mb-1">Date Format in File</label>
-                                <select id="wizDateFormat" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:border-green-500">
+                                <select id="wizDateFormat" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:border-blue-500">
                                     <option value="auto">Auto-Detect (Excel Native)</option>
                                     <option value="DD/MM/YYYY">DD/MM/YYYY (e.g. 31/12/2026)</option>
                                     <option value="MM/DD/YYYY">MM/DD/YYYY (e.g. 12/31/2026)</option>
@@ -2608,7 +2729,7 @@
                 <button type="button" onclick="cancelWizard()" class="px-6 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm transition font-bold">Cancel Import</button>
                 <div id="wizardActions" class="space-x-2 hidden">
                     <button type="button" onclick="backToMapping()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm transition">Back to Mapping</button>
-                    <button type="button" onclick="executeImport()" class="px-6 py-2 bg-green-700 hover:bg-green-600 text-white rounded font-bold text-sm shadow transition"><i class="fas fa-check-double mr-2"></i> Commit to Database</button>
+                    <button type="button" onclick="executeImport()" class="px-6 py-2 bg-blue-700 hover:bg-blue-600 text-white rounded font-bold text-sm shadow transition"><i class="fas fa-check-double mr-2"></i> Commit to Database</button>
                 </div>
             </div>
         </div>
@@ -2618,7 +2739,7 @@
         <form id="leaveTypeForm" onsubmit="saveLeaveType(event)" class="info-modal-content" style="max-width: 500px;">
             <div class="info-modal-header" style="justify-content: space-between;">
                 <h2 id="leaveTypeModalTitle" class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(234, 179, 8, 0.1); color: #eab308; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(234, 179, 8, 0.1); color: #1a4c7b; display: flex; align-items: center; justify-content: center; font-size: 14px;">
                         <i class="fas fa-calendar-plus"></i>
                     </div>
                     <span id="leaveTypeModalTitleText">Add Leave Type</span>
@@ -2636,10 +2757,10 @@
                 </div>
                 <div style="display: flex; gap: 15px; margin-bottom: 10px;">
                     <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; cursor: pointer; color: inherit;">
-                        <input type="checkbox" id="ltIsPaid" style="width: 14px; height: 14px; accent-color: #eab308;"> Is Paid Leave
+                        <input type="checkbox" id="ltIsPaid" style="width: 14px; height: 14px; accent-color: #1a4c7b;"> Is Paid Leave
                     </label>
                     <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; cursor: pointer; color: inherit;">
-                        <input type="checkbox" id="ltIsActive" checked style="width: 14px; height: 14px; accent-color: #eab308;"> Active
+                        <input type="checkbox" id="ltIsActive" checked style="width: 14px; height: 14px; accent-color: #1a4c7b;"> Active
                     </label>
                 </div>
                 
@@ -2653,20 +2774,20 @@
                 
                 <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 15px; border-top: 1px solid rgba(148, 163, 184, 0.2);">
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: inherit;">
-                        <input type="checkbox" id="ltReqMonFri" style="width: 14px; height: 14px; accent-color: #eab308;"> Require Attachment on Mondays/Fridays
+                        <input type="checkbox" id="ltReqMonFri" style="width: 14px; height: 14px; accent-color: #1a4c7b;"> Require Attachment on Mondays/Fridays
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: inherit;">
-                        <input type="checkbox" id="ltReqHoliday" style="width: 14px; height: 14px; accent-color: #eab308;"> Require Attachment Before/After Public Holidays
+                        <input type="checkbox" id="ltReqHoliday" style="width: 14px; height: 14px; accent-color: #1a4c7b;"> Require Attachment Before/After Public Holidays
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: inherit;">
-                        <input type="checkbox" id="ltReqPayday" style="width: 14px; height: 14px; accent-color: #eab308;"> Require Attachment Before/After/Weekend of Payday
+                        <input type="checkbox" id="ltReqPayday" style="width: 14px; height: 14px; accent-color: #1a4c7b;"> Require Attachment Before/After/Weekend of Payday
                     </label>
                 </div>
             </div>
 
             <div class="info-modal-footer" style="gap: 10px;">
                 <button type="button" onclick="closeLeaveTypeModal()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                <button type="submit" id="saveLeaveTypeBtn" class="btn" style="background: #eab308 !important; border-color: #ca8a04 !important; color: #ffffff !important; box-shadow: 0 4px 15px rgba(234, 179, 8, 0.4) !important; margin: 0; padding: 10px 20px;">Save Policy</button>
+                <button type="submit" id="saveLeaveTypeBtn" class="btn" style="background: var(--pw-btn-c, #1a4c7b) !important; border-color: var(--pw-btn-c, #ca8a04) !important; color: #ffffff !important; box-shadow: var(--pw-btn-sh, 0 4px 15px rgba(234, 179, 8, 0.4)) !important; margin: 0; padding: 10px 20px;">Save Policy</button>
             </div>
         </form>
     </div>
@@ -2675,7 +2796,7 @@
         <form id="newPolicyForm" onsubmit="saveNewPolicy(event)" class="info-modal-content" style="max-width: 520px;">
             <div class="info-modal-header" style="justify-content: space-between;">
                 <h2 class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(14, 165, 233, 0.1); color: #0ea5e9; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(26, 76, 123, 0.1); color: var(--tnb-navy-fg, #1a4c7b); display: flex; align-items: center; justify-content: center; font-size: 14px;">
                         <i class="fas fa-layer-group"></i>
                     </div>
                     <span>New Leave Policy</span>
@@ -2721,7 +2842,7 @@
         <form id="newVersionForm" onsubmit="saveNewVersion(event)" class="info-modal-content" style="max-width: 520px;">
             <div class="info-modal-header" style="justify-content: space-between;">
                 <h2 class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(14, 165, 233, 0.1); color: #0ea5e9; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(26, 76, 123, 0.1); color: var(--tnb-navy-fg, #1a4c7b); display: flex; align-items: center; justify-content: center; font-size: 14px;">
                         <i class="fas fa-calendar-plus"></i>
                     </div>
                     <span>Change This Policy From A Date</span>
@@ -2751,7 +2872,7 @@
         <div class="info-modal-content" style="max-width: 640px;">
             <div class="info-modal-header" style="justify-content: space-between;">
                 <h2 class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(14, 165, 233, 0.1); color: #0ea5e9; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(26, 76, 123, 0.1); color: var(--tnb-navy-fg, #1a4c7b); display: flex; align-items: center; justify-content: center; font-size: 14px;">
                         <i class="fas fa-history"></i>
                     </div>
                     <span id="llHistoryTitle">Linkage History</span>
@@ -2771,7 +2892,7 @@
         <form id="pyPeriodForm" onsubmit="pySavePeriod(event)" class="info-modal-content" style="max-width: 540px;">
             <div class="info-modal-header" style="justify-content: space-between;">
                 <h2 class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(16,185,129,0.1); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 14px;"><i class="fas fa-calendar-alt"></i></div>
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(26, 76, 123,0.1); color: #1a4c7b; display: flex; align-items: center; justify-content: center; font-size: 14px;"><i class="fas fa-calendar-alt"></i></div>
                     <span id="pyPeriodModalTitle">New Payroll Period</span>
                 </h2>
                 <button type="button" onclick="pyClosePeriodModal()" class="info-modal-close"><i class="fas fa-times"></i></button>
@@ -2829,7 +2950,7 @@
         <div class="info-modal-content" style="max-width: 620px;">
             <div class="info-modal-header" style="justify-content: space-between;">
                 <h2 class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(16,185,129,0.1); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 14px;"><i class="fas fa-sitemap"></i></div>
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(26, 76, 123,0.1); color: #1a4c7b; display: flex; align-items: center; justify-content: center; font-size: 14px;"><i class="fas fa-sitemap"></i></div>
                     <span id="pyAssignTitle">Assign</span>
                 </h2>
                 <button type="button" onclick="pyCloseAssign()" class="info-modal-close"><i class="fas fa-times"></i></button>
@@ -2849,7 +2970,7 @@
         <div class="info-modal-content" style="max-width: 720px;">
             <div class="info-modal-header" style="justify-content: space-between;">
                 <h2 class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(99,102,241,0.1); color: #6366f1; display: flex; align-items: center; justify-content: center; font-size: 14px;"><i class="fas fa-users-slash"></i></div>
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(26, 76, 123,0.1); color: #1a4c7b; display: flex; align-items: center; justify-content: center; font-size: 14px;"><i class="fas fa-users-slash"></i></div>
                     <span>Coverage Rules</span>
                 </h2>
                 <button type="button" onclick="lcCloseSettings()" class="info-modal-close"><i class="fas fa-times"></i></button>
@@ -2860,8 +2981,8 @@
                     Leave a unit blank to use the default.
                 </p>
 
-                <div style="padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(99,102,241,0.35); background: rgba(99,102,241,0.05); margin-bottom: 16px;">
-                    <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #6366f1; margin-bottom: 10px;">Default for every unit</div>
+                <div style="padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(26, 76, 123,0.35); background: rgba(26, 76, 123,0.05); margin-bottom: 16px;">
+                    <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #1a4c7b; margin-bottom: 10px;">Default for every unit</div>
                     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                         <div class="form-group" style="flex: 1 1 160px; margin: 0;">
                             <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Max % Off</label>
@@ -2892,7 +3013,7 @@
         <form id="expenseTypeForm" onsubmit="saveExpenseType(event)" class="info-modal-content" style="max-width: 500px;">
             <div class="info-modal-header" style="justify-content: space-between;">
                 <h2 id="expenseTypeModalTitle" class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(236, 72, 153, 0.1); color: #ec4899; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(26, 76, 123, 0.1); color: #1a4c7b; display: flex; align-items: center; justify-content: center; font-size: 14px;">
                         <i class="fas fa-receipt"></i>
                     </div>
                     <span id="expenseTypeModalTitleText">Add Expense Type</span>
@@ -2929,16 +3050,16 @@
                 </div>
                 <div style="display: flex; gap: 15px; margin-top: 5px; padding-top: 15px; border-top: 1px solid rgba(148, 163, 184, 0.2);">
                     <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; cursor: pointer; color: inherit;">
-                        <input type="checkbox" id="etReqAtt" style="width: 14px; height: 14px; accent-color: #ec4899;"> Require Receipt/Attachment
+                        <input type="checkbox" id="etReqAtt" style="width: 14px; height: 14px; accent-color: #1a4c7b;"> Require Receipt/Attachment
                     </label>
                     <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; cursor: pointer; color: inherit;">
-                        <input type="checkbox" id="etIsActive" checked style="width: 14px; height: 14px; accent-color: #ec4899;"> Active
+                        <input type="checkbox" id="etIsActive" checked style="width: 14px; height: 14px; accent-color: #1a4c7b;"> Active
                     </label>
                 </div>
             </div>
             <div class="info-modal-footer" style="gap: 10px;">
                 <button type="button" onclick="closeExpenseTypeModal()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                <button type="submit" id="saveExpenseTypeBtn" class="btn" style="background: #ec4899 !important; border-color: #db2777 !important; color: #ffffff !important; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4) !important; margin: 0; padding: 10px 20px;">Save Policy</button>
+                <button type="submit" id="saveExpenseTypeBtn" class="btn" style="background: var(--pw-btn-c, #1a4c7b) !important; border-color: var(--pw-btn-c, #db2777) !important; color: #ffffff !important; box-shadow: var(--pw-btn-sh, 0 4px 15px rgba(26, 76, 123, 0.4)) !important; margin: 0; padding: 10px 20px;">Save Policy</button>
             </div>
         </form>
     </div>
@@ -2947,18 +3068,24 @@
          always on, no switch. Styles: css/ess_documents.css. Same form, field ids and server calls as before.
          The box is a div (not the form) straight under the backdrop, so the page's dark-mode !important rule for
          ".modal-backdrop > form" does not repaint it. data-mr-box/-key keep the resize grip (tna_popup_resize_auto.js). -->
+    <!-- 2026-11-26 Jarod (ticked "Upload pop-up"): the newer pop-up look - wide, two columns, moved by its heading (lesson 4), "Who gets
+         it" as three choice buttons (they set the same #docTargetType drop-down, kept hidden), the PDF as a drop zone (the same #docFile
+         input lies over it, so drop + click both work). Every id, the save and the edit flow are unchanged (ess_master.js). -->
     <div id="documentUploadModal" class="modal-backdrop z-[70]">
-        <div class="ed-box" data-mr-box data-mr-key="documentUploadModal">
+        <div class="ed-box ed-box-wide ed-upbox" data-mr-box data-mr-key="documentUploadModal2" data-drag-box>
             <form id="documentUploadForm" onsubmit="saveAdminDocument(event)">
-                <div class="ed-hd">
+                <div class="ed-hd" data-drag-handle>
                     <div>
                         <h3 id="docModalTitle">Upload document</h3>
                         <p id="docModalSub">Employees read and acknowledge it in self-service.</p>
                     </div>
                     <button type="button" onclick="closeDocumentUploadModal()" class="ed-x" aria-label="Close"><i class="fas fa-times"></i></button>
                 </div>
-                <div class="ed-sb">
+                <div class="ed-sb ed-upgrid">
                     <input type="hidden" id="editDocId">
+                    <div class="ed-upcol">
+                    <section class="ed-upcard">
+                    <div class="ed-uph"><span class="ed-upn">1</span>Details</div>
                     <div class="ed-row">
                         <label class="ed-f">
                             <span class="ed-mini">Document title <em>*</em></span>
@@ -2978,11 +3105,21 @@
                         <input type="text" id="docTags" placeholder="e.g. HR, Policy, 2026" class="form-control">
                         <span class="ed-hint">Separate tags with commas. They fill the Tag filter on the list.</span>
                     </label>
+                    </section>
+                    </div>
+                    <div class="ed-upcol">
 
-                    <div class="ed-well">
+                    <section class="ed-upcard ed-well">
+                        <div class="ed-uph"><span class="ed-upn">2</span>Who gets it <em>*</em></div>
                         <div class="ed-f">
-                            <span class="ed-mini">Who gets it <em>*</em></span>
-                            <select id="docTargetType" data-search required onchange="handleDocTargetChange()" class="form-control">
+                            <div class="ed-who" role="radiogroup" aria-label="Who gets it">
+                                <button type="button" class="ed-whoopt" data-who="Global" role="radio"><i class="fas fa-users"></i><b>Everyone</b><span>All employees</span></button>
+                                <button type="button" class="ed-whoopt" data-who="Department" role="radio"><i class="fas fa-sitemap"></i><b>A department</b><span>One department</span></button>
+                                <button type="button" class="ed-whoopt" data-who="Individual" role="radio"><i class="fas fa-user"></i><b>One employee</b><span>By name or PIN</span></button>
+                            </div>
+                        </div>
+                        <div class="ed-f hidden">
+                            <select id="docTargetType" data-search required onchange="handleDocTargetChange()" class="form-control" aria-hidden="true" tabindex="-1">
                                 <option value="Global">Global (All Employees)</option>
                                 <option value="Department">Specific Department</option>
                                 <option value="Individual">Specific Employee (PIN)</option>
@@ -3003,17 +3140,79 @@
                                 <div id="docTargetIndivDropdown" class="ed-pick hidden"></div>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    <label class="ed-f">
-                        <span class="ed-mini">PDF document <em id="docFileStar">*</em></span>
-                        <input type="file" id="docFile" required accept="application/pdf" class="ed-file">
+                    <section class="ed-upcard">
+                        <div class="ed-uph"><span class="ed-upn">3</span>PDF document <em id="docFileStar">*</em></div>
+                        <div class="ed-drop">
+                            <input type="file" id="docFile" required accept="application/pdf" class="ed-file" aria-label="PDF document">
+                            <div class="ed-drop-empty">
+                                <i class="fas fa-file-pdf" aria-hidden="true"></i>
+                                <b id="docDropName">Choose a PDF or drop it here</b>
+                                <span>Click to browse</span>
+                            </div>
+                            <!-- 2026-11-26 PDF preview (ticked): page 1, name, size, pages, Remove - js/ess_doc_filters.js dropSync -->
+                            <div class="ed-drop-file" id="docDropFile" hidden>
+                                <div class="ed-thumb" id="docDropThumb"><i class="fas fa-file-pdf" aria-hidden="true"></i></div>
+                                <div class="ed-drop-meta">
+                                    <b id="docDropFileName"></b>
+                                    <span id="docDropFileInfo"></span>
+                                    <span class="ed-drop-again">Click to choose another PDF</span>
+                                </div>
+                                <button type="button" class="ed-btn ed-drop-rm" id="docDropRemove" title="Remove this PDF"><i class="fas fa-trash"></i> Remove</button>
+                            </div>
+                        </div>
                         <span id="docFileNote" class="ed-hint">PDF files only.</span>
-                    </label>
+                    </section>
+                    </div>
                 </div>
-                <div class="ed-ft">
+                <div class="ed-ft ed-upft">
+                    <span class="ed-upsum" id="docUpSummary"></span>
                     <button type="button" onclick="closeDocumentUploadModal()" class="ed-btn">Cancel</button>
                     <button type="submit" id="saveDocumentBtn" class="ed-go">Upload &amp; Distribute</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2026-11-25 UPLOAD PAYSLIP for one employee - the Upload document pop-up's look (ed-* in css/ess_documents.css).
+         ess_master.js openPayslipUploadModal / savePayslipUpload -> POST /api/ess/payslips/upload (the server checks rights + scope). -->
+    <div id="payslipUploadModal" class="modal-backdrop z-[70]">
+        <div class="ed-box" data-mr-box data-mr-key="payslipUploadModal">
+            <form id="payslipUploadForm" onsubmit="savePayslipUpload(event)">
+                <div class="ed-hd">
+                    <div>
+                        <h3>Upload payslip</h3>
+                        <p>It shows in the employee's self-service under Payslips, and they get a message.</p>
+                    </div>
+                    <button type="button" onclick="closePayslipUploadModal()" class="ed-x" aria-label="Close"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="ed-sb">
+                    <div class="ed-f">
+                        <span class="ed-mini">Employee <em>*</em></span>
+                        <div class="ed-pickwrap">
+                            <div class="ed-search">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                                <input type="text" id="psUpEmpSearch" oninput="filterPsEmp()" onfocus="showPsEmpDropdown()" placeholder="Search name or PIN..." class="form-control" autocomplete="off">
+                            </div>
+                            <input type="hidden" id="psUpEmpId">
+                            <div id="psUpEmpDropdown" class="ed-pick hidden"></div>
+                        </div>
+                    </div>
+                    <label class="ed-f">
+                        <span class="ed-mini">Month <em>*</em></span>
+                        <input type="month" id="psUpMonth" required min="2000-01" max="2100-12" placeholder="YYYY-MM" class="form-control">
+                    </label>
+                    <label class="ed-f">
+                        <span class="ed-mini">PDF or photo <em>*</em></span>
+                        <input type="file" id="psUpFile" required accept="application/pdf,image/jpeg,image/png" class="ed-file">
+                        <span class="ed-hint">A PDF or a photo (JPG / PNG) of the payslip, up to 10 MB.</span>
+                    </label>
+                    <div id="psUpErr" class="ed-formerr" hidden></div>
+                </div>
+                <div class="ed-ft">
+                    <button type="button" onclick="closePayslipUploadModal()" class="ed-btn">Cancel</button>
+                    <button type="submit" id="savePayslipUploadBtn" class="ed-go"><i class="fas fa-upload"></i> Upload</button>
                 </div>
             </form>
         </div>
@@ -3028,11 +3227,15 @@
                 </div>
                 <button type="button" onclick="closeDocumentTrackingModal()" class="ed-x" aria-label="Close"><i class="fas fa-times"></i></button>
             </div>
-            <div class="ed-tabsrow">
-                <div class="ed-tabs" role="tablist">
+            <!-- 2026-11-26 Waiting / Acknowledged are in the Filters pop-up now (js/ess_doc_filters.js). The old tab buttons stay hidden -
+                 ess_master.js switchTrackingTab / edTabs still use their ids. -->
+            <div class="ed-tabsrow ed-trackbar">
+                <div class="ed-tabs" role="tablist" hidden>
                     <button type="button" onclick="switchTrackingTab('pending')" id="btn-tab-track-pending" class="ed-tab on">Waiting <span id="countTrackPending" class="ed-n">0</span></button>
                     <button type="button" onclick="switchTrackingTab('signed')" id="btn-tab-track-signed" class="ed-tab">Acknowledged <span id="countTrackSigned" class="ed-n">0</span></button>
                 </div>
+                <div id="trackFilterHost" class="ts-fhost"></div>
+                <span id="trackCount" class="ed-count ts-count"></span>
                 <button type="button" onclick="exportDocumentTracking()" class="ed-btn" title="Download everyone in this list with their status (opens in Excel)"><i class="fas fa-file-excel"></i> Export</button>
             </div>
             <div class="ed-sb ed-sb-list">
@@ -3054,16 +3257,80 @@
         </div>
     </div>
 
+    <!-- 2026-11-26 TIMESHEET SIGN-OFF pop-ups (js/ess_tsign.js). Same look as Document tracking; moved by their heading
+         (js/tna_popup_drag.js, lesson 4). -->
+    <div id="tsSendModal" class="modal-backdrop z-[60]">
+        <div class="ed-box ed-box-wide" data-drag-box>
+            <div class="ed-hd" data-drag-handle>
+                <div>
+                    <h3>Send timesheets for sign-off</h3>
+                    <p>Each person gets a message on the phone to check their hours for these dates and sign them.</p>
+                </div>
+                <button type="button" onclick="EssTsign.closeSend()" class="ed-x" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="ed-sb">
+                <div class="ed-f">
+                    <span class="ed-mini">Dates to sign for</span>
+                    <div id="tsSendRangeHost"></div>
+                </div>
+                <div class="ed-f">
+                    <span class="ed-mini">People</span>
+                    <div class="tna-fbar ts-fbar ts-fbar-sm">
+                        <div class="ed-search ts-q">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                            <input type="search" id="tsSendSearch" placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search people">
+                        </div>
+                        <div class="ts-dept">
+                            <select id="tsSendDept" data-search class="form-control" aria-label="Department">
+                                <option value="">All departments</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="ts-pickhead">
+                        <label class="ts-all"><input type="checkbox" id="tsSendAll"> Tick everyone shown</label>
+                        <span id="tsSendCount" class="ed-count"></span>
+                    </div>
+                    <div id="tsSendList" class="ts-picklist" role="list"></div>
+                    <span class="ed-hint">People who already have a sign-off for exactly these dates are skipped.</span>
+                </div>
+                <div id="tsSendErr" class="ed-formerr" hidden></div>
+            </div>
+            <div class="ed-ft">
+                <button type="button" onclick="EssTsign.closeSend()" class="ed-btn">Cancel</button>
+                <button type="button" id="tsSendGo" onclick="EssTsign.send()" class="ed-go" disabled><i class="fas fa-paper-plane"></i> Send</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tsViewModal" class="modal-backdrop z-[60]">
+        <div class="ed-box ed-box-wide ts-viewbox" data-drag-box>
+            <div class="ed-hd" data-drag-handle>
+                <div>
+                    <h3 id="tsViewTitle">Timesheet</h3>
+                    <p id="tsViewSub"></p>
+                </div>
+                <button type="button" onclick="EssTsign.closeView()" class="ed-x" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="ed-sb" id="tsViewBody"></div>
+            <div class="ed-ft">
+                <button type="button" id="tsViewCancel" onclick="EssTsign.cancelOne()" class="ed-btn" hidden><i class="fas fa-ban"></i> Cancel sign-off</button>
+                <button type="button" id="tsViewResend" onclick="EssTsign.resend()" class="ed-btn" hidden><i class="fas fa-paper-plane"></i> Send again</button>
+                <button type="button" id="tsViewPdf" onclick="EssTsign.pdf()" class="ed-btn"><i class="fas fa-file-pdf"></i> PDF</button>
+                <button type="button" onclick="EssTsign.closeView()" class="ed-go">Close</button>
+            </div>
+        </div>
+    </div>
+
     <div id="tripMapModal" class="modal-backdrop z-[70]">
         <div class="bg-gray-800 p-0 rounded-lg shadow-2xl border border-gray-600 flex flex-col" style="width: 95vw; height: 90vh;">
             <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-900 rounded-t-lg flex-shrink-0">
-                <h2 id="tripMapTitle" class="text-lg font-bold text-indigo-400"><i class="fas fa-map-marked-alt mr-2"></i>Trip Route Viewer</h2>
+                <h2 id="tripMapTitle" class="text-lg font-bold text-blue-400"><i class="fas fa-map-marked-alt mr-2"></i>Trip Route Viewer</h2>
                 <button type="button" onclick="closeTripMapModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
             </div>
             <div class="p-4 flex flex-col flex-1 overflow-hidden">
                 <div class="flex justify-between items-center mb-3 flex-shrink-0">
                     <span id="tripMapDriver" class="text-sm font-bold text-gray-200"></span>
-                    <span id="tripMapDist" class="text-sm font-black text-indigo-400"></span>
+                    <span id="tripMapDist" class="text-sm font-black text-blue-400"></span>
                 </div>
                 <div id="leafletMapContainer" class="w-full rounded border border-gray-700 shadow-inner z-10" style="flex: 1 1 auto; min-height: 400px;"></div>
             </div>
@@ -3330,20 +3597,36 @@
             } catch(e) {}
         });
     </script>
-    <script src="ess_master.js?v=20261123cc"></script>
+    <script src="ess_master.js?v=20261201ls1"></script>
+    <!-- 2026-11-30 Reports (T&A look): searchable drop-downs, paging footer, search under each column (all shared). AUTO-HEAL: each one
+         missing = that part falls back (plain drop-down / all rows / no column search) - ess_master.js checks for each first -->
+    <script src="tna_select_search.js?v=20261126rn1"></script>
+    <script src="tna_pager.js?v=20261129rc2"></script>
+    <script src="/contractors_header_search.js?v=20261006a"></script>
+    <!-- 2026-11-26 Timesheet sign-off (Document Center tab): shared picker / drag / PDF + the tab itself. AUTO-HEAL: safe to remove = no tab -->
+    <script src="tna_range_picker.js?v=20261128tv3"></script>
+    <script src="tna_popup_drag.js?v=20261126a"></script>
+    <script src="tna_styled_pdf.js?v=20261125b"></script>
+    <script src="ess_doc_filters.js?v=20261126df3"></script>   <!-- 2026-11-26 Document Center Filters button + pop-up (Timesheet tab, Documents, Track) + Upload pop-up look -->
+    <script src="ess_tsign.js?v=20261126ts4"></script>
     <script src="em_job_lists.js?v=20261120g"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
-    <!-- ESS Master Overview (the first screen). AUTO-HEAL: safe to remove - the old Pending Requests card comes back. -->
-    <script src="ess_overview.js?v=20261117cdn"></script>
+    <!-- 2026-11-30 the Dashboard (T&A look) + the department picker it uses. AUTO-HEAL: safe to remove - the old dashboard below comes back. -->
+    <script src="tna_dept_multi.js?v=20261129lv1"></script>
+    <script src="ess_dashboard_v2.js?v=20261201ed1"></script>
+    <!-- ESS Master Overview (the old dashboard - now only the fall-back of ess_dashboard_v2.js). AUTO-HEAL: safe to remove - the old Pending Requests card comes back. -->
+    <script src="ess_overview.js?v=20261201nv1"></script>
     <!-- ⚡ Claims: Register (search, Filters, Columns, Data Tools, detail + receipt, PDF, Mark paid, charts) and Claim Types
          (was Expense Policies). AUTO-HEAL: safe to remove - the old Claims Register screen comes back. -->
-    <script src="ess_claims.js?v=20261117cdn"></script>
+    <script src="ess_claims.js?v=20261201sb1"></script>
     <script src="ess_leave_hub.js?v=20261008b"></script>
-    <script src="workflow_routing.js?v=20261124wr9"></script>
-    <script src="ess_settings_hub.js?v=20261124wr1"></script>
+    <script src="workflow_routing.js?v=20261130wr14"></script>
+    <script src="ess_settings_hub.js?v=20261130sp3"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-      <script src="tna_topbar.js?v=88"></script>
+      <script src="tna_work_tabs.js?v=20261130ac2"></script><!-- 2026-11-30 compact mode: drag an ESS screen up under the top bar to keep it as a tab (compact only). AUTO-HEAL: safe to remove = no tabs -->
+      <script src="tna_sidebar_groups.js?v=20261130ux1"></script><!-- 2026-11-30 compact mode: the ESS menu under Every day / Pay & documents / Reports & tracking (Normal unchanged). AUTO-HEAL: safe to remove = no groups -->
+      <script src="tna_topbar.js?v=20261202es1"></script>
     <!-- Guided tours, how-to guides + What's new (content in /tours/essmaster_tours.json). AUTO-HEAL: safe to remove. -->
-    <script src="tna_tour.js?v=20261123r" data-tour-page="essmaster" data-tour-help-position="right"></script>
+    <script src="tna_tour.js?v=20261201mt1" data-tour-page="essmaster" data-tour-help-position="right"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="ESS Master" data-help-anchor="#tnaTourHelpBtn"></script>
     <!-- Guided setup in Demo / Setup mode (plan in /tours/essmaster_setup.json). AUTO-HEAL: safe to remove. -->

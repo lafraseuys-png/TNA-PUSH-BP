@@ -8,8 +8,9 @@
    No !important: the Settings pop-up's own rules for inputs and table headings still apply on top.
    ===================================================================== */
 
-#payrollCard, #ppNewModal, #ppAskModal { --pp-navy: #1a4c7b; --pp-text: #1e293b; --pp-muted: #64748b; --pp-line: #e2e8f0; --pp-soft: #f8fafc; --pp-chip: #eaf1f8; --pp-chipline: #c6d6e8; --pp-card: #ffffff; }
-:is(html, body).dark-mode :is(#payrollCard, #ppNewModal, #ppAskModal) { --pp-navy: #93c5fd; --pp-text: #e2e8f0; --pp-muted: #94a3b8; --pp-line: rgba(255, 255, 255, .1); --pp-soft: rgba(0, 0, 0, .25); --pp-chip: rgba(147, 197, 253, .12); --pp-chipline: rgba(147, 197, 253, .3); --pp-card: #1e293b; }
+/* 2026-11-26 the same tokens for Payroll Readiness (css/tna_payroll_readiness.css): its page, drawer and confirm pop-up */
+#payrollCard, #ppNewModal, #ppAskModal, #prPage, #prDrawer, #prAskModal { --pp-navy: #1a4c7b; --pp-text: #1e293b; --pp-muted: #64748b; --pp-line: #e2e8f0; --pp-soft: #f8fafc; --pp-chip: #eaf1f8; --pp-chipline: #c6d6e8; --pp-card: #ffffff; }
+:is(html, body).dark-mode :is(#payrollCard, #ppNewModal, #ppAskModal, #prPage, #prDrawer, #prAskModal) { --pp-navy: #93c5fd; --pp-text: #e2e8f0; --pp-muted: #94a3b8; --pp-line: rgba(255, 255, 255, .1); --pp-soft: rgba(0, 0, 0, .25); --pp-chip: rgba(147, 197, 253, .12); --pp-chipline: rgba(147, 197, 253, .3); --pp-card: #1e293b; }
 
 /* ---------- head: (title hidden by the Settings pop-up) + New cycle on the right ---------- */
 #payrollCard .pp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
@@ -37,16 +38,20 @@
 
 /* the bar: cycle drop-down button + the chosen cycle's rule and links */
 #payrollCard .pp-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 16px; }
-#payrollCard .pp-cycbtn { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--pp-line); background: var(--pp-card);
-    color: var(--pp-text); font: inherit; font-size: 13px; cursor: pointer; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); transition: background-color .15s ease, box-shadow .15s ease; }
-#payrollCard .pp-cycbtn:hover { box-shadow: 0 3px 12px rgba(15, 23, 42, .08); }
-#payrollCard .pp-cycbtn:focus-visible { outline: 2px solid var(--pp-navy); outline-offset: 2px; }
-#payrollCard .pp-cycbtn > i:first-child { color: var(--pp-navy); }
-#payrollCard .pp-cyck { font-size: 10px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--pp-muted); }
-#payrollCard .pp-cycbtn b { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-#payrollCard .pp-cycn { font-size: 11.5px; color: var(--pp-muted); white-space: nowrap; }
-#payrollCard .pp-cycv { font-size: 11px; color: var(--pp-muted); margin-left: 2px; }
-:is(html, body).dark-mode #payrollCard .pp-cycbtn { background: rgba(255, 255, 255, .04); box-shadow: none; }
+/* 2026-11-28 (Jarod: "hard to see that this is where you select the payroll period"): soft navy outline (chip line), light navy
+   wash on hover, navy chevron + "Change" word (.pp-cycgo) - Payroll readiness Period button + Payroll Periods Cycle button */
+:is(#payrollCard, #prPage) .pp-cycbtn { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--pp-chipline); background: var(--pp-card);
+    color: var(--pp-text); font: inherit; font-size: 13px; cursor: pointer; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); transition: background-color .15s ease, box-shadow .15s ease, border-color .15s ease; }
+:is(#payrollCard, #prPage) .pp-cycbtn:hover { background: var(--pp-chip); border-color: var(--pp-navy); box-shadow: 0 3px 12px rgba(15, 23, 42, .08); }
+:is(#payrollCard, #prPage) .pp-cycgo { margin-left: 4px; font-size: 11.5px; font-weight: 700; color: var(--pp-navy); white-space: nowrap; }
+:is(#payrollCard, #prPage) .pp-cycbtn:focus-visible { outline: 2px solid var(--pp-navy); outline-offset: 2px; }
+:is(#payrollCard, #prPage) .pp-cycbtn > i:first-child { color: var(--pp-navy); }
+:is(#payrollCard, #prPage) .pp-cyck { font-size: 10px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--pp-muted); }
+:is(#payrollCard, #prPage) .pp-cycbtn b { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+:is(#payrollCard, #prPage) .pp-cycn { font-size: 11.5px; color: var(--pp-muted); white-space: nowrap; }
+:is(#payrollCard, #prPage) .pp-cycv { font-size: 11px; color: var(--pp-navy); margin-left: 2px; }
+:is(html, body).dark-mode :is(#payrollCard, #prPage) .pp-cycbtn { background: rgba(255, 255, 255, .04); box-shadow: none; }
+:is(html, body).dark-mode :is(#payrollCard, #prPage) .pp-cycbtn:hover { background: var(--pp-chip); }
 #payrollCard .pp-chead { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--pp-muted); }
 #payrollCard .pp-chead b { color: var(--pp-text); font-weight: 800; }
 #payrollCard .pp-chead:empty { display: none; }
@@ -249,6 +254,12 @@
 #psSendModal .ps-env { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px; border-radius: 4px; background: var(--ps-navy); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: .5px; }
 #psSendModal .ps-env.ps-test { background: transparent; border: 1px dashed var(--ps-ft); color: var(--ps-mt); }
 #psSendModal .ps-env i { font-size: 6px; }
+/* 2026-11-26 one "Send to payroll" pop-up for every payroll system: the provider as a small tag by the heading; .ps-off = this
+   company cannot send yet (not set up / Sage coming soon / no payroll system) - only the reason shows */
+#psSendModal .ps-prov { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: var(--ps-soft); border: 1px solid var(--ps-on); color: var(--ps-ac); font-size: 10.5px; font-weight: 800; vertical-align: 2px; }
+#psSendModal .ps-prov[hidden] { display: none; }
+#psSendModal.ps-off :is(.ps-nav, .ps-route, .ps-tsearch, .ps-tot, #psGo, .ps-tsep, [data-ps-refresh]) { display: none; }
+#psSendModal .ps-off-box { max-width: 560px; margin: 40px auto 0; }
 #psSendModal .ps-nav { display: flex; flex-direction: column; gap: 2px; }
 #psSendModal .ps-nav-l { padding: 12px 12px 6px; font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--ps-ft); }
 #psSendModal .ps-nav button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ps-tx2);
