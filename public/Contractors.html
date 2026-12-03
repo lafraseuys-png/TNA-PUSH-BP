@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
-    <script src="tna_loader.js?v=1"></script>
+    <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
+    <script src="tna_loader.js?v=20261203sl5"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261201ld1"></script>
+    <script src="tna_session.js?v=20261203sx1"></script>
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <script src="tna_demo.js?v=20261201mt1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -290,7 +291,7 @@
     <!-- 2026-11-29 COMPACT MODE on F&D too (Jarod: "1:1 ... of what you did on the tna module"): profile menu > View: Normal | Compact, per user (the same switch as T&A).
          The look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. AUTO-HEAL: remove these 3 lines = Normal only. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261202es7">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261203pfi">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
@@ -497,7 +498,7 @@
                             <!-- Advanced Filters Dropdown -->
                             <div class="form-group profile-menu-container" style="position: relative;">
                                <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; visibility: hidden;">Filters</label>
-                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('contFiltersDropdownMenu').classList.toggle('show');" style="height: 38px; padding: 0 15px;">
+                                <button type="button" class="btn btn-secondary" id="contFiltersBtn" onclick="document.getElementById('contFiltersDropdownMenu').classList.toggle('show');" style="height: 38px; padding: 0 15px;">
                                     <i class="fas fa-sliders-h"></i> Filters
                                 </button>
                                 <div id="contFiltersDropdownMenu" class="profile-dropdown-menu" style="top: calc(100% + 8px); left: 0; bottom: auto; min-width: 250px; z-index: 105; padding: 15px; display: flex; flex-direction: column; gap: 15px;">
@@ -726,7 +727,7 @@
                                 <!-- Filters dropdown (profile-menu-container = closes on outside click, stays open while you pick) -->
                                 <div class="form-group profile-menu-container" style="position: relative;">
                                     <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; visibility: hidden;">Filters</label>
-                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('contractFiltersDropdownMenu').classList.toggle('show');" style="height: 38px; padding: 0 15px;">
+                                    <button type="button" class="btn btn-secondary" id="contractFiltersBtn" onclick="document.getElementById('contractFiltersDropdownMenu').classList.toggle('show');" style="height: 38px; padding: 0 15px;">
                                         <i class="fas fa-sliders-h"></i> Filters
                                         <span id="contractFiltersCount" title="Filters in use" style="display: none; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #1a4c7b; color: #ffffff; font-size: 10px; font-weight: 800;">0</span>
                                     </button>
@@ -5237,11 +5238,11 @@
         <!-- ⚡ One look for Excel exports (the Reports style: logo, navy headings). AUTO-HEAL: safe to remove - exports go back to plain files. -->
         <script src="tna_styled_export.js?v=20261117cdn"></script>
         <!-- Contractors screen/action permissions guard. Must load after contractors.js. -->
-            <script src="contractor_perms.js?v=20261129fd1"></script>
+            <script src="contractor_perms.js?v=20261203sd2"></script>
         <!-- Shared resize grip for every pop-up (tna_modal_resize.js). Safe to remove. -->
        <script src="tna_modal_resize.js?v=20261026b"></script>
        <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-        <script src="tna_topbar.js?v=20261202es1"></script>
+        <script src="tna_topbar.js?v=20261202tb1"></script>
       <!-- Employee Master button & tab look (navy glass, red kept for danger). Safe to remove. -->
         <script src="tna_em_buttons.js?v=20261104a"></script>
        <!-- One "Dates" field (drag or click from/to) for every ...DateFrom / ...DateTo pair. Safe to remove. -->
@@ -5263,11 +5264,11 @@
        <!-- Settings > Contract Approval Workflow: signature fields, signers, sign on approval. Safe to remove. -->
         <script src="contractors_approval_workflow_ui.js?v=20261019g"></script>
        <!-- Progress > Contracts Rollout dashboard (pipeline, areas drill-down, needs attention, trend). Safe to remove. -->
-        <script src="contractors_progress_ui.js?v=20261003f"></script>
+        <script src="contractors_progress_ui.js?v=20261203pf2"></script>
         <!-- ⚡ Progress moves into its modules: Contracts > Progress and Distribution Master > Progress; Settings > General > rollout target (new file). AUTO-HEAL: safe to remove. -->
         <script src="contractors_progress_tabs.js?v=20261009a"></script>
         <!-- ⚡ Distribution Master > Progress in the same look as Contracts > Progress (new file). AUTO-HEAL: safe to remove. -->
-        <script src="contractors_dist_progress_ui.js?v=20261115c"></script>
+        <script src="contractors_dist_progress_ui.js?v=20261203pf2"></script>
         <script src="distribution_product_setup.js?v=20261102d"></script>
         <script src="contract_bulk_export.js?v=20261115a"></script>
         <script src="contract_serial_settings.js?v=20261115a"></script>
@@ -5297,7 +5298,7 @@
         <!-- ⚡ 2026-11-04 Farmer Transfer tab: paste farmer codes, their clubs go to a new FT (new file). AUTO-HEAL: safe to remove. -->
         <script src="contractors_ft_transfer.js?v=20261117cdn"></script>
         <!-- ⚡ 2026-11-04 Depot Assignment tab: which depot(s) each Field Tech works from (new file, after the transfer file it reuses). AUTO-HEAL: safe to remove. -->
-        <script src="contractors_depot_assign.js?v=20261106b"></script>
+        <script src="contractors_depot_assign.js?v=20261203q1"></script>
         <!-- ⚡ 2026-11-04 Workflow screen moves into Settings > 6 Workflow Approval (Workflow Routing, Stand-In Approvers); its
              sidebar link goes (new file, before the Settings groups). AUTO-HEAL: safe to remove - the Workflow screen comes back. -->
         <script src="contractors_workflow_settings.js?v=20261104b"></script>
@@ -5325,11 +5326,11 @@
         <!-- ⚡ Reports > Bulk Approvals: every Inbox "Approve selected" run, with the review answer, for audit (new file). AUTO-HEAL: safe to remove. -->
         <script src="contractors_bulk_approvals_report.js?v=20261002a"></script>
         <!-- ⚡ Reports: one screen - a report dropdown, filters, columns, sort, column search, summary, pages, export (new file). AUTO-HEAL: safe to remove (the old tabs come back). -->
-        <script src="contractors_report_center.js?v=20261124a"></script>
+        <script src="contractors_report_center.js?v=20261203sd2"></script>
         <!-- ⚡ 2026-11-04 Distribution Master > Final Distributions Approval: upload the client file, compare per farmer, approve final figures (full admins). AUTO-HEAL: safe to remove. -->
-        <script src="contractors_final_dist.js?v=20261126a"></script>
+        <script src="contractors_final_dist.js?v=20261203pf1"></script>
         <!-- ⚡ 2026-11-06 (user) icon buttons show their name at once on hover, the same dark pop-up as Time & Attendance (remove this line = the browser's own late grey tooltip, as before) -->
-        <script src="tna_quick_tips.js?v=20261127a"></script>
+        <script src="tna_quick_tips.js?v=20261202tip2"></script>
         <!-- ⚡ Dashboard: Approved Farmers = farmers with an approved contract + the "Farmers vs Approved" card (new file). AUTO-HEAL: safe to remove. -->
         <script src="contractors_dash_approval.js?v=20261006a"></script>
         <!-- 2026-11-10 Dashboard in the T&A look: Overview | Map | Approvals (the old dashboard). Switch: Settings > General.
@@ -5354,7 +5355,7 @@
         <!-- ⚡ Locations Master: move the columns into your own order (drag a heading, or right-click it) (new file). AUTO-HEAL: safe to remove. -->
        <script src="contractors_location_columns.js"></script>
         <!-- ⚡ Farmers Master: a column per running cycle - does he get inputs, and what was issued (new file). AUTO-HEAL: safe to remove. -->
-       <script src="contractors_cycle_inputs.js?v=20261105a"></script>
+       <script src="contractors_cycle_inputs.js?v=20261203c1"></script>
        <!-- ⚡ 2026-11-05 Farmers Master on-screen filters (Profile / Inputs per cycle / Contract / Tobacco type rows, like the Distribution Report); the Filters pop-up button is hidden. AUTO-HEAL: safe to remove - the Filters button comes back. -->
        <script src="contractors_farmer_tiles.js?v=20261105e"></script>
         <!-- ⚡ Farmers Master: a search box under every column heading (new file). AUTO-HEAL: safe to remove. -->
@@ -5374,7 +5375,7 @@
         <!-- ⚡ 2026-10-18 Numbers on the left in every table (counts, quantities, amounts); Action columns stay right. AUTO-HEAL: safe to remove. -->
         <script src="contractors_numbers_left.js?v=20261018b"></script>
         <script src="contractors_hierarchy_levels.js?v=20261019b"></script>
-        <script src="contractors_manager_assign.js?v=20261110a"></script>
+        <script src="contractors_manager_assign.js?v=20261203q2"></script>
         <script src="contractors_manager_bulk.js?v=20261117cdn"></script>
         <script src="contractors_location_setup.js?v=20261117cdn"></script>
         <!-- ⚡ 2026-10-18 Farmer Profile Overview: header, tabs, season timeline, print. AUTO-HEAL: safe to remove - the old overview shows. -->
@@ -5386,7 +5387,7 @@
         <!-- ⚡ 2026-11-10 no screen title / description at the top of a screen (the lit sidebar item shows it). AUTO-HEAL: safe to remove. -->
         <script src="contractors_no_titles.js?v=20261110c"></script>
         <!-- ⚡ 2026-11-10 every list: headings stay at the top while scrolling (own scroll area, browser-pinned, solid colours). AUTO-HEAL: safe to remove. -->
-        <script src="contractors_sticky_heads.js?v=20261129fd1"></script>
+        <script src="contractors_sticky_heads.js?v=20261203pf2"></script>
         <!-- ⚡ 2026-10-18 Add / Edit Farmer: one organised form with a side menu + changes summary on Save. AUTO-HEAL: safe to remove - the old tabbed form shows. -->
         <script src="contractors_profile_form.js?v=20261019c"></script>
         <script src="contractors_navy_badges.js?v=20261019b"></script>
@@ -5406,7 +5407,7 @@
         <!-- Guided setup in Demo / Setup mode (plan in /tours/contractors_setup.json). AUTO-HEAL: safe to remove. -->
         <script src="tna_setup.js" data-setup-page="contractors"></script>
         <!-- Dark mode fixes: Employee Master background, dark cards instead of white boxes. Loaded last. Safe to remove. -->
-        <link rel="stylesheet" href="/css/contractors_dark.css?v=20261104a">
+        <link rel="stylesheet" href="/css/contractors_dark.css?v=20261203spd1">
         <!-- ⚡ Sticky top bar: now done by js/tna_topbar.js on every screen (this page's own copy removed 2026-11-04). -->
 </body>
 </html>

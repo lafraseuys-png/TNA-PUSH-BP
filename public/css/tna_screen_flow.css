@@ -1,18 +1,11 @@
 /* tna_screen_flow.css - smooth screen switching in T&A (js/tna_screen_flow.js)                           2026-11-26 */
+/* 2026-12-03: the navy loading line along the top is REMOVED (laggy) - empty lists show shimmer rows instead (css/tna_loader.css) */
 
-/* the navy loading line along the top edge of the work area while a screen fetches (shows after 120 ms, so quick loads do not
-   flicker). It sits in .main-content (position: relative), not in the top bar's row - the top bar measures that row. */
-.tsf-line { position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 60; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .25s ease; border-radius: 2px; }
-.tsf-line.on { opacity: 1; }
-.tsf-line i { position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; border-radius: 2px; background: linear-gradient(90deg, rgba(26, 76, 123, 0), #1a4c7b 30%, #1a4c7b 70%, rgba(26, 76, 123, 0)); animation: tsfRun 1.1s cubic-bezier(.4, 0, .2, 1) infinite; }
-@keyframes tsfRun { to { left: 100%; } }
-body.dark-mode .tsf-line i { background: linear-gradient(90deg, rgba(96, 165, 250, 0), #60a5fa 30%, #60a5fa 70%, rgba(96, 165, 250, 0)); }
 
 /* the cross-fade: the screen being left stays where it was (out of the flow, BEHIND the new one) and fades out in .16 s while the
    new one slides in with its own slide-in. Opacity only (no transform: a transform would trap position:fixed pop-ups). */
 .page-section.tsf-leaving { display: block; position: absolute; z-index: -1; margin: 0; pointer-events: none; animation: tsfOut .16s ease forwards; }
 @keyframes tsfOut { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-    .tsf-line i { animation-duration: 2.4s; }
     .page-section.tsf-leaving { display: none; }
 }

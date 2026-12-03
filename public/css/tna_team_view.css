@@ -424,7 +424,10 @@ body.tvv-dragging,body.tvv-dragging *{cursor:ew-resize!important;user-select:non
 #tvTraditionalPane.tvx #teamViewBody>tr{border:0}
 #tvTraditionalPane.tvx #teamViewBody>tr>td{padding:8px 6px;white-space:normal;border-bottom:1px solid var(--tvx-ln);vertical-align:middle}
 #tvTraditionalPane.tvx #teamViewBody>tr:hover>td{background-color:var(--tvx-hov)}
-#tvTraditionalPane.tvx #teamViewBody>tr:has(.tv-chk:checked)>td{background-color:var(--tvx-sel)}
+/* speed (3 Dec): ticked row tint via the row (--tvx-on) + a style query - tr:has(...)>td restyled every cell on the page whenever a pop-up opened */
+#tvTraditionalPane.tvx #teamViewBody>tr:has(.tv-chk:checked){--tvx-on:1}
+@container style(--tvx-on: 1){#tvTraditionalPane.tvx #teamViewBody>tr:is(tr,.tv-chk:checked)>td{background-color:var(--tvx-sel)}}
+@supports (-moz-appearance:none) or (not (content-visibility:auto)){#tvTraditionalPane.tvx #teamViewBody>tr:has(.tv-chk:checked)>td{background-color:var(--tvx-sel)}}
 #tvTraditionalPane.tvx .tvx-ck{width:34px;text-align:center}
 #tvTraditionalPane.tvx .tv-chk{width:15px;height:15px;accent-color:var(--tvx-navy);cursor:pointer;vertical-align:middle}
 #tvTraditionalPane.tvx .tv-chk:disabled{opacity:.4;cursor:not-allowed}

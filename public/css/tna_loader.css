@@ -1,0 +1,174 @@
+/* =====================================================================
+   tna_loader.css - SMOOTH LOADING (page opens + screens)                                                2026-12-03
+   Jarod: "create that loading effect between screens so its smooth and uses those mainstream loading effects ... I dont want
+   that [loading stripe] anymore ... just like we did with the zelri web application".
+   1. PAGE OPEN (js/tna_loader.js keeps the page covered until its data is in): instead of the "Loading your workspace" spinner,
+      a grey OUTLINE of the page (sidebar, top bar, title, card with rows - compact / normal / Launchpad shapes) with one soft
+      shine passing over it, and a cross-fade from the page you came from (browser view transition).
+   2. SCREEN LOAD (a list with nothing to show yet): grey shimmer ROWS shaped like that table's columns (TnaLoading.table in
+      js/tna_loader.js), shown only when the load takes longer than 250 ms - quick loads never flash.
+   Speed (tna-fast-ui): the shines move with transform only (runs on the graphics card, smooth even while the page is busy).
+   Pages that link this file: every page that loads js/tna_loader.js (12 on 3 Dec 2026). Shimmer rows: T&A, Employee Master, Company Settings.
+   A page that loads tna_loader.js WITHOUT linking this file gets no cover at all (the old spinner is deleted) - link it.
+   ===================================================================== */
+
+/* ---------- 1. page open ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; animation-timing-function: ease; }
+
+/* the page stays VISIBLE under the outline (the outline is solid and on top). It used to be visibility:hidden, but turning that
+   back on made every element with a "transition: all" (the sidebar items) fade in a beat AFTER the screen - Jarod 3 Dec: "the sidebar
+   still takes a moment to load and that is not in sync". Now everything is already drawn and appears in the same frame.
+   While loading, the outline takes the clicks (nothing underneath can be clicked by accident); while it fades, it lets them through. */
+html.tnl-loading::before, html.tnl-fading::before {
+  content: ""; position: fixed; inset: 0; z-index: 2147483646; pointer-events: auto; cursor: progress;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 48px; box-sizing: border-box;
+  background-color: #eef2f6; background-repeat: no-repeat;
+  color: #64748b; font: 600 11px/1.4 "Segoe UI", system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase;
+  opacity: 1; transition: opacity .3s ease;
+}
+html.tnl-loading::after, html.tnl-fading::after {
+  content: ""; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, .5) 50%, rgba(255, 255, 255, 0) 62%);
+  transform: translateX(-100%); animation: tnlShine 1.6s ease-in-out infinite;
+  opacity: 1; transition: opacity .3s ease;
+}
+html.tnl-slow::before { content: "Still loading - almost there"; }
+html.tnl-dark.tnl-loading::before, html.tnl-dark.tnl-fading::before { background-color: #0f172a; color: #94a3b8; }
+html.tnl-dark.tnl-loading::after, html.tnl-dark.tnl-fading::after { background: linear-gradient(100deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, 0) 62%); }
+html.tnl-fading::before, html.tnl-fading::after { opacity: 0; pointer-events: none; }
+@keyframes tnlShine { to { transform: translateX(100%); } }
+
+/* the page outlines - made by a small generator (layers top first; light + dark) */
+/* normal */
+html.tnl-loading::before, html.tnl-fading::before {
+  background-position: 292px 236px, 292px 168px, 272px 120px, 272px 84px, 272px 148px, 272px 16px, 40px 104px, 40px 40px, 16px 16px;
+  background-size: calc(100% - 328px) calc(100% - 272px), calc(100% - 328px) 34px, min(360px, 40%) 12px, 240px 24px, calc(100% - 288px) calc(100% - 164px), calc(100% - 288px) 48px, 196px 440px, 150px 30px, 240px calc(100% - 32px);
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='88' patternUnits='userSpaceOnUse'><rect x='0%25' y='16' width='24%25' height='12' rx='6' fill='%23dfe5ec'/><rect x='29%25' y='16' width='13%25' height='12' rx='6' fill='%23dfe5ec'/><rect x='47%25' y='16' width='11%25' height='12' rx='6' fill='%23dfe5ec'/><rect x='63%25' y='16' width='17%25' height='12' rx='6' fill='%23dfe5ec'/><rect x='85%25' y='16' width='9%25' height='12' rx='6' fill='%23dfe5ec'/><rect x='0%25' y='60' width='19%25' height='12' rx='6' fill='%23dfe5ec'/><rect x='29%25' y='60' width='16%25' height='12' rx='6' fill='%23dfe5ec'/><rect x='47%25' y='60' width='8%25' height='12' rx='6' fill='%23dfe5ec'/><rect x='63%25' y='60' width='13%25' height='12' rx='6' fill='%23dfe5ec'/><rect x='85%25' y='60' width='11%25' height='12' rx='6' fill='%23dfe5ec'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='8' fill='%23dfe5ec'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='6' fill='%23dfe5ec'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='8' fill='%23dfe5ec'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='16' fill='%23f8fafc'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='14' fill='%23f8fafc'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='120' patternUnits='userSpaceOnUse'><rect x='0%25' y='14' width='72%25' height='12' rx='6' fill='%23dfe5ec'/><rect x='0%25' y='54' width='58%25' height='12' rx='6' fill='%23dfe5ec'/><rect x='0%25' y='94' width='66%25' height='12' rx='6' fill='%23dfe5ec'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='8' fill='%23dfe5ec'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='18' fill='%23f8fafc'/></svg>");
+}
+html.tnl-dark.tnl-loading::before, html.tnl-dark.tnl-fading::before {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='88' patternUnits='userSpaceOnUse'><rect x='0%25' y='16' width='24%25' height='12' rx='6' fill='%2324324d'/><rect x='29%25' y='16' width='13%25' height='12' rx='6' fill='%2324324d'/><rect x='47%25' y='16' width='11%25' height='12' rx='6' fill='%2324324d'/><rect x='63%25' y='16' width='17%25' height='12' rx='6' fill='%2324324d'/><rect x='85%25' y='16' width='9%25' height='12' rx='6' fill='%2324324d'/><rect x='0%25' y='60' width='19%25' height='12' rx='6' fill='%2324324d'/><rect x='29%25' y='60' width='16%25' height='12' rx='6' fill='%2324324d'/><rect x='47%25' y='60' width='8%25' height='12' rx='6' fill='%2324324d'/><rect x='63%25' y='60' width='13%25' height='12' rx='6' fill='%2324324d'/><rect x='85%25' y='60' width='11%25' height='12' rx='6' fill='%2324324d'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='8' fill='%2324324d'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='6' fill='%2324324d'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='8' fill='%2324324d'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='16' fill='%2316213a'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='14' fill='%2316213a'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='120' patternUnits='userSpaceOnUse'><rect x='0%25' y='14' width='72%25' height='12' rx='6' fill='%2324324d'/><rect x='0%25' y='54' width='58%25' height='12' rx='6' fill='%2324324d'/><rect x='0%25' y='94' width='66%25' height='12' rx='6' fill='%2324324d'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='8' fill='%2324324d'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='18' fill='%2316213a'/></svg>");
+}
+/* compact */
+html.tna-compact.tnl-loading::before, html.tna-compact.tnl-fading::before {
+  background-position: 226px 116px, 226px 78px, 226px 46px, 16px 52px, 0 32px, 0 100%, 0 0;
+  background-size: calc(100% - 242px) calc(100% - 140px), calc(100% - 242px) 26px, 200px 16px, 170px 420px, 210px calc(100% - 54px), 100% 22px, 100% 32px;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='58' patternUnits='userSpaceOnUse'><rect x='0%25' y='10' width='24%25' height='9' rx='4.5' fill='%23e3e8ee'/><rect x='29%25' y='10' width='13%25' height='9' rx='4.5' fill='%23e3e8ee'/><rect x='47%25' y='10' width='11%25' height='9' rx='4.5' fill='%23e3e8ee'/><rect x='63%25' y='10' width='17%25' height='9' rx='4.5' fill='%23e3e8ee'/><rect x='85%25' y='10' width='9%25' height='9' rx='4.5' fill='%23e3e8ee'/><rect x='0%25' y='39' width='19%25' height='9' rx='4.5' fill='%23e3e8ee'/><rect x='29%25' y='39' width='16%25' height='9' rx='4.5' fill='%23e3e8ee'/><rect x='47%25' y='39' width='8%25' height='9' rx='4.5' fill='%23e3e8ee'/><rect x='63%25' y='39' width='13%25' height='9' rx='4.5' fill='%23e3e8ee'/><rect x='85%25' y='39' width='11%25' height='9' rx='4.5' fill='%23e3e8ee'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='4' fill='%23e3e8ee'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='5' fill='%23e3e8ee'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='90' patternUnits='userSpaceOnUse'><rect x='0%25' y='10' width='72%25' height='10' rx='5' fill='%23e3e8ee'/><rect x='0%25' y='40' width='58%25' height='10' rx='5' fill='%23e3e8ee'/><rect x='0%25' y='70' width='66%25' height='10' rx='5' fill='%23e3e8ee'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='0' fill='%23f6f7f9'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='0' fill='%23f6f7f9'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='0' fill='%23f6f7f9'/></svg>");
+  background-color: #ffffff;
+}
+html.tna-compact.tnl-dark.tnl-loading::before, html.tna-compact.tnl-dark.tnl-fading::before {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='58' patternUnits='userSpaceOnUse'><rect x='0%25' y='10' width='24%25' height='9' rx='4.5' fill='%232a3443'/><rect x='29%25' y='10' width='13%25' height='9' rx='4.5' fill='%232a3443'/><rect x='47%25' y='10' width='11%25' height='9' rx='4.5' fill='%232a3443'/><rect x='63%25' y='10' width='17%25' height='9' rx='4.5' fill='%232a3443'/><rect x='85%25' y='10' width='9%25' height='9' rx='4.5' fill='%232a3443'/><rect x='0%25' y='39' width='19%25' height='9' rx='4.5' fill='%232a3443'/><rect x='29%25' y='39' width='16%25' height='9' rx='4.5' fill='%232a3443'/><rect x='47%25' y='39' width='8%25' height='9' rx='4.5' fill='%232a3443'/><rect x='63%25' y='39' width='13%25' height='9' rx='4.5' fill='%232a3443'/><rect x='85%25' y='39' width='11%25' height='9' rx='4.5' fill='%232a3443'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='4' fill='%232a3443'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='5' fill='%232a3443'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='90' patternUnits='userSpaceOnUse'><rect x='0%25' y='10' width='72%25' height='10' rx='5' fill='%232a3443'/><rect x='0%25' y='40' width='58%25' height='10' rx='5' fill='%232a3443'/><rect x='0%25' y='70' width='66%25' height='10' rx='5' fill='%232a3443'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='0' fill='%23151b24'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='0' fill='%23151b24'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='0' fill='%23151b24'/></svg>");
+  background-color: #1a212c;
+}
+/* lp */
+html.tnl-lp.tnl-loading::before, html.tnl-lp.tnl-fading::before {
+  background-position: 50% 196px, 50% 132px, 50% 24px;
+  background-size: min(1100px, calc(100% - 64px)) calc(100% - 216px), min(320px, 60%) 28px, calc(100% - 48px) 60px;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='170' patternUnits='userSpaceOnUse'><rect x='0%25' y='0' width='23.2%25' height='150' rx='16' fill='%23dfe5ec'/><rect x='25.6%25' y='0' width='23.2%25' height='150' rx='16' fill='%23dfe5ec'/><rect x='51.2%25' y='0' width='23.2%25' height='150' rx='16' fill='%23dfe5ec'/><rect x='76.8%25' y='0' width='23.2%25' height='150' rx='16' fill='%23dfe5ec'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='8' fill='%23dfe5ec'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='16' fill='%23f8fafc'/></svg>");
+}
+html.tnl-lp.tnl-dark.tnl-loading::before, html.tnl-lp.tnl-dark.tnl-fading::before {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='170' patternUnits='userSpaceOnUse'><rect x='0%25' y='0' width='23.2%25' height='150' rx='16' fill='%2324324d'/><rect x='25.6%25' y='0' width='23.2%25' height='150' rx='16' fill='%2324324d'/><rect x='51.2%25' y='0' width='23.2%25' height='150' rx='16' fill='%2324324d'/><rect x='76.8%25' y='0' width='23.2%25' height='150' rx='16' fill='%2324324d'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='8' fill='%2324324d'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='16' fill='%2316213a'/></svg>");
+}
+/* lpc */
+html.tnl-lp.tna-compact.tnl-loading::before, html.tnl-lp.tna-compact.tnl-fading::before {
+  background-position: right 36px top 132px, 296px 132px, 296px 100px, right 20px top 84px, 280px 84px, 280px 50px, 260px 0, 24px 52px, 12px 7px, 0 0;
+  background-size: calc((100% - 314px) * .556 - 32px) calc(100% - 172px), calc((100% - 314px) * .444 - 32px) 270px, 120px 12px, calc((100% - 314px) * .556) calc(100% - 108px), calc((100% - 314px) * .444) 340px, 180px 18px, calc(100% - 260px) 34px, 200px 360px, 130px 20px, 260px 100%;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='60' patternUnits='userSpaceOnUse'><rect x='0%25' y='10' width='24%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='29%25' y='10' width='13%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='47%25' y='10' width='11%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='63%25' y='10' width='17%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='85%25' y='10' width='9%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='0%25' y='40' width='19%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='29%25' y='40' width='16%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='47%25' y='40' width='8%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='63%25' y='40' width='13%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='85%25' y='40' width='11%25' height='9' rx='4' fill='%23e3e8ee'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='60' patternUnits='userSpaceOnUse'><rect x='0%25' y='10' width='24%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='29%25' y='10' width='13%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='47%25' y='10' width='11%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='63%25' y='10' width='17%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='85%25' y='10' width='9%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='0%25' y='40' width='19%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='29%25' y='40' width='16%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='47%25' y='40' width='8%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='63%25' y='40' width='13%25' height='9' rx='4' fill='%23e3e8ee'/><rect x='85%25' y='40' width='11%25' height='9' rx='4' fill='%23e3e8ee'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='4' fill='%23e3e8ee'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='6' fill='%23ffffff'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='6' fill='%23ffffff'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='4' fill='%23e3e8ee'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='0' fill='%23ffffff'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='102' patternUnits='userSpaceOnUse'><rect x='0%25' y='12' width='72%25' height='10' rx='4' fill='%23e3e8ee'/><rect x='0%25' y='46' width='58%25' height='10' rx='4' fill='%23e3e8ee'/><rect x='0%25' y='80' width='66%25' height='10' rx='4' fill='%23e3e8ee'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='4' fill='%23e3e8ee'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='0' fill='%23ffffff'/></svg>");
+  background-color: #f4f6f8;
+}
+html.tnl-lp.tna-compact.tnl-dark.tnl-loading::before, html.tnl-lp.tna-compact.tnl-dark.tnl-fading::before {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='60' patternUnits='userSpaceOnUse'><rect x='0%25' y='10' width='24%25' height='9' rx='4' fill='%232f3a4a'/><rect x='29%25' y='10' width='13%25' height='9' rx='4' fill='%232f3a4a'/><rect x='47%25' y='10' width='11%25' height='9' rx='4' fill='%232f3a4a'/><rect x='63%25' y='10' width='17%25' height='9' rx='4' fill='%232f3a4a'/><rect x='85%25' y='10' width='9%25' height='9' rx='4' fill='%232f3a4a'/><rect x='0%25' y='40' width='19%25' height='9' rx='4' fill='%232f3a4a'/><rect x='29%25' y='40' width='16%25' height='9' rx='4' fill='%232f3a4a'/><rect x='47%25' y='40' width='8%25' height='9' rx='4' fill='%232f3a4a'/><rect x='63%25' y='40' width='13%25' height='9' rx='4' fill='%232f3a4a'/><rect x='85%25' y='40' width='11%25' height='9' rx='4' fill='%232f3a4a'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='60' patternUnits='userSpaceOnUse'><rect x='0%25' y='10' width='24%25' height='9' rx='4' fill='%232f3a4a'/><rect x='29%25' y='10' width='13%25' height='9' rx='4' fill='%232f3a4a'/><rect x='47%25' y='10' width='11%25' height='9' rx='4' fill='%232f3a4a'/><rect x='63%25' y='10' width='17%25' height='9' rx='4' fill='%232f3a4a'/><rect x='85%25' y='10' width='9%25' height='9' rx='4' fill='%232f3a4a'/><rect x='0%25' y='40' width='19%25' height='9' rx='4' fill='%232f3a4a'/><rect x='29%25' y='40' width='16%25' height='9' rx='4' fill='%232f3a4a'/><rect x='47%25' y='40' width='8%25' height='9' rx='4' fill='%232f3a4a'/><rect x='63%25' y='40' width='13%25' height='9' rx='4' fill='%232f3a4a'/><rect x='85%25' y='40' width='11%25' height='9' rx='4' fill='%232f3a4a'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='4' fill='%232f3a4a'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='6' fill='%23222b38'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='6' fill='%23222b38'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='4' fill='%232f3a4a'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='0' fill='%23222b38'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><defs><pattern id='p' width='100%25' height='102' patternUnits='userSpaceOnUse'><rect x='0%25' y='12' width='72%25' height='10' rx='4' fill='%232f3a4a'/><rect x='0%25' y='46' width='58%25' height='10' rx='4' fill='%232f3a4a'/><rect x='0%25' y='80' width='66%25' height='10' rx='4' fill='%232f3a4a'/></pattern></defs><rect width='100%25' height='100%25' fill='url(%23p)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='4' fill='%232f3a4a'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%25' height='100%25' rx='0' fill='%23222b38'/></svg>");
+  background-color: #1a212c;
+}
+
+/* ---------- 2. screen load: shimmer rows (TnaLoading.table) ---------- */
+/* hidden for the first 250 ms, then a short fade in - a quick load replaces them before they ever show */
+.tnl-skel-row { position: relative; pointer-events: none; animation: tnlIn .2s ease-out .25s both; }
+.tnl-skel-row:hover, .tnl-skel-row:hover > td { background: transparent; }
+@keyframes tnlIn { from { opacity: 0; } }
+.tnl-bar { display: block; position: relative; overflow: hidden; height: 10px; width: 60%; border-radius: 5px; background: #e3e8ef; }
+/* the shine: ONE soft light band per row sliding across (8 moving layers instead of one per bar - 128 on Team View cost 1 frame in
+   16; per row costs nothing). It starts outside the row, so the list box must clip it: TnaLoading checks that once and, when the
+   table is not in a clipping box, gives the rows .tnl-own = a shine inside each bar instead (always stays inside the list). */
+.tnl-skel-row::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .75) 50%, rgba(255, 255, 255, 0) 65%); transform: translateX(-100%); animation: tnlShine 1.4s ease-in-out infinite; }
+.tnl-skel-row.tnl-own::after { content: none; }
+.tnl-own .tnl-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .75), rgba(255, 255, 255, 0)); transform: translateX(-100%); animation: tnlShine 1.4s ease-in-out infinite; }
+.tnl-bar.w1 { width: 72%; } .tnl-bar.w2 { width: 48%; } .tnl-bar.w3 { width: 84%; } .tnl-bar.w4 { width: 56%; } .tnl-bar.w5 { width: 66%; } .tnl-bar.w6 { width: 40%; }
+.tnl-bar.sq { width: 14px; height: 14px; border-radius: 4px; }
+html.tna-compact .tnl-bar { height: 8px; border-radius: 4px; }
+html.tna-compact .tnl-bar.sq { width: 12px; height: 12px; border-radius: 0; }
+body.dark-mode .tnl-bar { background: rgba(148, 163, 184, .16); }
+body.dark-mode .tnl-skel-row::after { background: linear-gradient(90deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .07) 50%, rgba(255, 255, 255, 0) 65%); }
+body.dark-mode .tnl-own .tnl-bar::after { background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .08), rgba(255, 255, 255, 0)); }
+/* a box that is not a table (TnaLoading.boxHtml): title bar, lines, a block - one shine, shown after 250 ms like the rows */
+.tnl-box { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 16px 4px; pointer-events: none; animation: tnlIn .2s ease-out .25s both; }
+.tnl-box .tnl-bar { height: 12px; }
+.tnl-box .tnl-bar.t { width: 240px; max-width: 60%; height: 20px; border-radius: 6px; }
+.tnl-box .tnl-blk { display: block; height: 140px; border-radius: 8px; background: #e3e8ef; }
+.tnl-box::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .75) 50%, rgba(255, 255, 255, 0) 65%); transform: translateX(-100%); animation: tnlShine 1.4s ease-in-out infinite; }
+body.dark-mode .tnl-box .tnl-blk { background: rgba(148, 163, 184, .16); }
+body.dark-mode .tnl-box::after { background: linear-gradient(90deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .07) 50%, rgba(255, 255, 255, 0) 65%); }
+/* a hidden column heading = a hidden shimmer cell */
+.tnl-skel-row > .tnl-hide { display: none; }
+/* a list that already has rows keeps them while it reloads; after 250 ms they dim softly so it is clear new rows are coming
+   (TnaLoading.busy - ends when the list is rewritten). The fade is only on the way down: new rows show at full strength at once. */
+tbody.tnl-busy { opacity: .55; transition: opacity .2s ease .25s; }
+/* the words the old row said ("Loading Team Timesheets...") stay for screen readers and the code that waits for them */
+.tnl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  html.tnl-loading::after, .tnl-skel-row::after, .tnl-own .tnl-bar::after, .tnl-box::after { animation: none; display: none; }
+  .tnl-skel-row, .tnl-box { animation-duration: .01s; }
+  tbody.tnl-busy { transition: opacity 0s linear .25s; }
+}

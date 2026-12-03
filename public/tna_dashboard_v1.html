@@ -6,9 +6,10 @@
     <script src="/js/tna_version_route.js?v=20261127a" data-page="v1"></script><!-- 2026-11-26 T&A version 1 / 2: hops to this company's page first (T&A Settings > Display > T&A version 2) -->
     <meta charset="UTF-8">
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
-    <script src="tna_loader.js?v=1"></script>
+    <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
+    <script src="tna_loader.js?v=20261203sl5"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261201ld1"></script>
+    <script src="tna_session.js?v=20261203sx1"></script>
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <script src="tna_demo.js?v=20261201mt1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -133,9 +134,9 @@
     </style>
     <!-- Shared Employee Master look & feel + Tailwind theme adapter. Must stay AFTER the <style> block above. -->
     <link rel="stylesheet" href="/css/tna_shell.css?v=20261127a">
-    <link rel="stylesheet" href="/css/tna_tailwind_theme.css">
+    <link rel="stylesheet" href="/css/tna_tailwind_theme.css?v=20261203sl2">
     <!-- Employee Master content skin (buttons, cards, words, tables). Must stay LAST. Safe to remove. -->
-    <link rel="stylesheet" href="/css/tna_em_skin.css">
+    <link rel="stylesheet" href="/css/tna_em_skin.css?v=20261203sl2">
     <!-- ⚡ 2026-10-14 SWITCH: the 2026-10-13 shift setup release, hidden from clients for now (legacy Shift Rules only).
          false = the Shift Setup Wizard (menu, Shift Rules buttons, "recalculate?" pop-up, its Help guide), the Engine Options
                  block in System Settings and the per-shift OT choices in the Shift Rules form are hidden, and a new shift
@@ -158,11 +159,11 @@
     <!-- 2026-11-14 the Dashboard (was injected by tna_dashboard_v2.js) -->
     <link rel="stylesheet" href="/tna_v1/css/tna_dashboard_v2.css?v=20261129ms1">
     <!-- 2026-11-14 Team View: date range boxes, view switch, Visual + Overview tabs (were injected by their scripts) -->
-    <link rel="stylesheet" href="/tna_v1/css/tna_team_view.css?v=20261127v1a">
+    <link rel="stylesheet" href="/tna_v1/css/tna_team_view.css?v=20261203spd1">
     <!-- 2026-11-15 Weekly Timesheet (#page-attendance) in the Weekly Roster look -->
     <link rel="stylesheet" href="/tna_v1/css/tna_attendance.css?v=20261127v1a">
     <!-- 2026-11-16 one look for every list of IN / OUT clockings: Timesheet pop-up, Fix pop-up, Dashboard Map pin bubble -->
-    <link rel="stylesheet" href="/css/tna_clockings.css?v=20261128rs4">
+    <link rel="stylesheet" href="/css/tna_clockings.css?v=20261203spd1">
     <!-- 2026-11-15 Employee Violations (#page-violations) + its Resolve pop-up in the T&A look -->
     <link rel="stylesheet" href="/css/tna_violations.css?v=20261115d">
     <!-- 2026-11-15 Settings > Departments work patterns (+ the Weekly Roster "Auto" source line) -->
@@ -179,9 +180,10 @@
     <!-- 2026-12-02 ESSENTIAL T&A in COMPACT MODE (Jarod: "do v1 compact now" - the Essential grade T&A module): the same compact look
          + start-up class as the Standard page (copied block below); Essential-only fixes are scoped to body.tna-essential (tna_compact.css section 48). -->
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261202es7">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261203pfi">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
+    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261126md2"><!-- 2026-12-03 department box that picks several (Bulk assign / Shift patterns) -->
 </head>
 <body class="font-sans flex h-screen overflow-hidden tna-essential">
     <script>
@@ -193,11 +195,7 @@
             document.body.classList.add(t === "dark" ? "dark-mode" : "light-mode");
         })();
     </script>
-    <div id="globalLoader" class="fixed inset-0 bg-gray-900 z-[9999] flex flex-col justify-center items-center transition-opacity duration-500">
-        <i class="fas fa-circle-notch animate-spin text-6xl text-teal-500 mb-6"></i>
-        <h2 class="text-xl font-black text-gray-200 tracking-widest uppercase animate-pulse">Initializing T&A Engine</h2>
-        <p class="text-xs text-gray-500 mt-2 animate-pulse">Loading core datasets, shifts, and memory caches...</p>
-    </div>
+    <!-- 2026-12-03 the full-screen loading overlay (#globalLoader) is deleted - one loading method: js/tna_loader.js + css/tna_loader.css -->
 
     <div class="background-container"></div>
 
@@ -610,7 +608,7 @@
                                 </tr>
                             </thead>
                             <tbody id="workflowBody" class="divide-y divide-gray-700 bg-gray-900">
-                                <tr><td colspan="6" class="p-4 text-center text-gray-500">Loading inbox...</td></tr>
+                                <tr data-tnl-skel><td colspan="6" class="p-4 text-center text-gray-500">Loading inbox...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -679,7 +677,7 @@
                                 </tr>
                             </thead>
                             <tbody id="employeeBody" class="divide-y divide-gray-700">
-                                <tr><td colspan="8" class="p-4 text-center text-gray-500">Loading employees...</td></tr>
+                                <tr data-tnl-skel><td colspan="8" class="p-4 text-center text-gray-500">Loading employees...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -798,7 +796,7 @@
                                 </tr>
                             </thead>
                             <tbody id="shiftsBody">
-                                <tr><td colspan="7" style="text-align: center; color: #64748b; padding: 20px;">Loading shifts...</td></tr>
+                                <tr data-tnl-skel><td colspan="7" style="text-align: center; color: #64748b; padding: 20px;">Loading shifts...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -992,7 +990,7 @@
                                 <thead id="rosterHead">
                                     </thead>
                                 <tbody id="rosterBody">
-                                    <tr><td colspan="9" class="p-4 text-center text-gray-500">Loading roster...</td></tr>
+                                    <tr data-tnl-skel><td colspan="9" class="p-4 text-center text-gray-500">Loading roster...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -1119,7 +1117,7 @@
                             <table class="glass-table rs-table">
                                 <thead id="attendanceHead"></thead>
                                 <tbody id="attendanceBody">
-                                    <tr><td colspan="9" class="rs-empty">Loading attendance...</td></tr>
+                                    <tr data-tnl-skel><td colspan="9" class="rs-empty">Loading attendance...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -1196,7 +1194,7 @@
                                 </tr>
                             </thead>
                             <tbody id="logsBody" class="divide-y divide-gray-700">
-                                <tr><td colspan="6" class="p-4 text-center text-gray-500">Loading records...</td></tr>
+                                <tr data-tnl-skel><td colspan="6" class="p-4 text-center text-gray-500">Loading records...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1285,7 +1283,7 @@
                                 </tr>
                             </thead>
                             <tbody id="auditBody" class="divide-y divide-gray-700">
-                                <tr><td colspan="7" class="p-4 text-center text-gray-500">Loading...</td></tr>
+                                <tr data-tnl-skel><td colspan="7" class="p-4 text-center text-gray-500">Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1737,7 +1735,7 @@
                                 </section>
                                 <section class="trs-list">
                                     <table class="trs-tbl"><thead><tr><th>Report</th><th>Departments</th><th>Sent to</th><th>When</th><th>Status</th><th></th></tr></thead>
-                                        <tbody id="trpItems"><tr><td colspan="6" class="empty"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr></tbody></table>
+                                        <tbody id="trpItems"><tr data-tnl-skel><td colspan="6" class="empty"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr></tbody></table>
                                 </section>
                             </div>
                         </div>
@@ -2311,7 +2309,7 @@
                                 <div class="lv-list bg-gray-800 border border-gray-700 rounded">
                                     <table class="w-full text-left text-xs">
                                         <tbody id="holidaysListBody" class="divide-y divide-gray-700">
-                                            <tr><td class="p-2 text-center text-gray-500">Loading holidays...</td></tr>
+                                            <tr data-tnl-skel><td class="p-2 text-center text-gray-500">Loading holidays...</td></tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -2336,7 +2334,7 @@
                                 <div class="lv-list bg-gray-800 border border-gray-700 rounded">
                                     <table class="w-full text-left text-xs">
                                         <tbody id="leaveTypesListBody" class="divide-y divide-gray-700">
-                                            <tr><td class="p-2 text-center text-gray-500">Loading leave types...</td></tr>
+                                            <tr data-tnl-skel><td class="p-2 text-center text-gray-500">Loading leave types...</td></tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -2381,7 +2379,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody id="geoLocationsListBody" class="divide-y divide-gray-700">
-                                                    <tr><td colspan="3" class="p-2 text-center text-gray-500">Loading geofences...</td></tr>
+                                                    <tr data-tnl-skel><td colspan="3" class="p-2 text-center text-gray-500">Loading geofences...</td></tr>
                                                 </tbody>
                                             </table>
                                         </div>
@@ -4160,11 +4158,11 @@
    <script src="report_sort.js"></script>
    <script src="tna_styled_pdf.js?v=20261125b"></script>
    <script src="/contractors_header_search.js?v=20261006a"></script><!-- 2026-11-28 the search box under every report column (window.tnaHeaderSearch, same as Employee Master) -->
-   <script src="/tna_v1/js/tna_dashboard.js?v=20261202es3"></script>
+   <script src="/tna_v1/js/tna_dashboard.js?v=20261203sl5"></script>
    <!-- 2026-11-24 Workflow Routing screen (shared with ESS Master) -->
    <script src="workflow_routing.js?v=20261130wr14"></script>
    <!-- 2026-11-17 Settings > Payroll Periods: "PaySpace" button + Send hours pop-up (logic_payspace.js section 5). Safe to remove: no PaySpace button. -->
-   <script src="payspace_send.js?v=20261126ps6"></script>
+   <script src="payspace_send.js?v=20261203px4"></script>
    <!-- The T&A dashboard (Manager | HR | Map | Overview tabs). Since the 14 Nov 2026 clean-up this is the only dashboard:
         the old dashboards and the "New dashboard" switch are gone, so this file is needed. -->
    <script src="/tna_v1/js/tna_dashboard_v2.js?v=20261201ld2"></script>
@@ -4172,9 +4170,10 @@
         everyone; it fills and saves that same form ("Classic form" link inside). AUTO-HEAL: safe to remove = the classic form. -->
    <script src="/tna_v1/js/tna_shift_steps.js?v=20261127v1a"></script>
    <!-- 2026-10-28 Bulk assign shifts popup (Fill roster). AUTO-HEAL: remove this line and the old Advanced Bulk Assignment popup is back -->
-   <script src="tna_bulk_assign.js?v=20261112a"></script>
+   <script src="tna_dept_multi.js?v=20261129lv1"></script><!-- 2026-12-03 pick several departments in Bulk assign / Shift patterns (Who). AUTO-HEAL: remove = plain department box -->
+   <script src="tna_bulk_assign.js?v=20261203dm1"></script>
    <!-- 2026-10-28 Shift patterns popup (Fill roster > Create shift pattern). Needs tna_bulk_assign.js. AUTO-HEAL: remove this line and the old popup is back -->
-   <script src="tna_shift_patterns.js?v=20261202sg1"></script>
+   <script src="tna_shift_patterns.js?v=20261203wk5"></script>
    <script src="tna_photo_push.js?v=20261019a"></script>
     <!-- Team View > Visual tab (timeline, drag punches, approvals). AUTO-HEAL: safe to remove, Traditional keeps working. -->
    <script src="tna_tv_range.js?v=20261128tv2"></script>
@@ -4185,7 +4184,7 @@
         Loaded only while TNA_SHIFT_WIZARD_ENABLED (top of the page) is true. Not loaded = no wizard, no pop-up, as before. -->
    <script>if (window.TNA_SHIFT_WIZARD_ENABLED) document.write('<script src="tna_shift_wizard.js?v=2"><\/script>');</script>
     <!-- Sage Push Queue page (AUTO-HEAL: if this file is missing, only that page is empty) -->
-   <script src="tna_sage_queue.js?v=20261125sq2"></script>
+   <script src="tna_sage_queue.js?v=20261203sl1"></script>
    <!-- System Settings: left menu, one section at a time, (i) help, Save moves with the section. Safe to remove. -->
    <!-- Pre-approved overtime settings section: must load BEFORE tna_settings_ui.js. AUTO-HEAL: safe to remove. -->
    <script src="tna_ot_preapproval.js?v=20261202sg1"></script>
@@ -4216,15 +4215,15 @@
    <!-- 2026-10-30 "Recalculate the affected days?" after a shift edit or a calculation setting change (switch: Settings > Hours & Calculation >
         Recalculation > Ask to recalculate after a change, default on). Must load BEFORE tna_settings_ui.js. AUTO-HEAL: safe to remove = no pop-up, as before. -->
    <!-- 2026-10-30 instant dark tooltips on buttons and the closed sidebar (like User Access). AUTO-HEAL: safe to remove = the browser tooltips. -->
-   <script src="tna_quick_tips.js?v=20261127a"></script>
+   <script src="tna_quick_tips.js?v=20261202tip2"></script>
    <script src="tna_recalc_ask.js?v=20261130rc1"></script>
    <script src="/tna_v1/js/tna_settings_ui.js?v=20261130rt2"></script>
    <!-- Pre-approved overtime: the "Pre-approved Overtime" screen (Planner | Authorisations | Report), roster "Authorise OT" tab and badges,
         Team View figures. Only active while switched on. Styles: css/tna_ot_auth.css. AUTO-HEAL: safe to remove. -->
-   <script src="tna_ot_auth.js?v=20261201ow1"></script>
+   <script src="tna_ot_auth.js?v=20261203sl5"></script>
    <!-- Shared top bar: search + quick access + profile menu (same as Employee Master). Safe to remove. -->
    <script src="tna_work_tabs.js?v=20261130ac2"></script><!-- 2026-12-02 work tabs (compact only), same file + saved list as the Standard T&A page -->
-   <script src="tna_topbar.js?v=20261202es1"></script>
+   <script src="tna_topbar.js?v=20261202tb1"></script>
    <!-- Guided tours, how-to guides + What's new (content in /tours/tna_dashboard_tours.json). AUTO-HEAL: safe to remove. -->
    <script src="tna_tour.js?v=20261201mt1" data-tour-page="tna_dashboard" data-tour-help-position="right"></script>
    <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
@@ -4232,7 +4231,7 @@
    <!-- Guided setup in Demo / Setup mode (plan in /tours/tna_dashboard_setup.json). AUTO-HEAL: safe to remove. -->
    <script src="tna_setup.js" data-setup-page="tna_dashboard"></script>
    <!-- Audit Trail: tags every change with the TNA tab, records tab opens / reports / exports, and runs the Audit Trail tab. Safe to remove. -->
-   <script src="tna_audit.js?v=20261201rf2"></script>
+   <script src="tna_audit.js?v=20261203sl1"></script>
    <!-- Keep the last department / dates / employee when switching TNA tabs (TNA Settings > Keep filters when switching tabs) -->
    <script src="tna_filter_memory.js?v=20261129kp4"></script>
    <!-- 2026-10-26: resize grip (bottom-right) on every T&A pop-up, also the ones built later by JavaScript. Drag to resize,

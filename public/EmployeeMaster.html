@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
-    <script src="tna_loader.js?v=1"></script>
+    <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
+    <script src="tna_loader.js?v=20261203sl5"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261201ld1"></script>
+    <script src="tna_session.js?v=20261203sx1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Master</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -829,11 +830,11 @@
    </style>
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css"><!-- 2026-11-28 Inter for the compact pop-ups (tna_compact.css section 35) -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261202es7">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261203pfi">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
-<body class="font-sans flex h-screen overflow-hidden">
+<body class="font-sans flex h-screen overflow-hidden em-page">
     <script>
         // THEME SYNC: applies the <head> boot decision to <body> immediately.
         // Previously this waited for DOMContentLoaded, which caused a flash of
@@ -1067,7 +1068,7 @@
                                 </tr>
                             </thead>
                             <tbody id="empTableBody">
-                                <tr><td colspan="14" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
+                                <tr data-tnl-skel><td colspan="14" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1173,7 +1174,7 @@
                                 </tr>
                             </thead>
                             <tbody id="termTableBody">
-                                <tr><td colspan="12" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
+                                <tr data-tnl-skel><td colspan="12" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1251,7 +1252,7 @@
                                     </tr>
                                 </thead>
                                 <tbody id="deptTableBody">
-                                    <tr><td colspan="4" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
+                                    <tr data-tnl-skel><td colspan="4" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -1356,7 +1357,7 @@
                                 </tr>
                             </thead>
                             <tbody id="leaveTypesTableBody">
-                                <tr><td colspan="3" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
+                                <tr data-tnl-skel><td colspan="3" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1441,7 +1442,7 @@
                                     </tr>
                                 </thead>
                                 <tbody id="attributesTableBody">
-                                    <tr><td colspan="3" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
+                                    <tr data-tnl-skel><td colspan="3" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -1518,6 +1519,15 @@
                                 <p style="font-size: 11px; color: #64748b; margin-bottom: 20px; line-height: 1.5;">A historical log of all successfully terminated personnel, including their Group Start Dates and Termination Dates.</p>
                             </div>
                             <button onclick="buildEmployeeReport('terminated', event)" class="btn" style="width: 100%; justify-content: center;"><i class="fas fa-table"></i> Generate Report</button>
+                        </div>
+
+                        <!-- 2026-12-03 terminated people who tried to clock on the phone face scan (Employee Master Settings > Phone scan) -->
+                        <div style="background: rgba(148, 163, 184, 0.05); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <h4 style="color: #1a4c7b; font-size: 14px; font-weight: 700; margin-bottom: 8px;"><i class="fas fa-user-lock mr-1"></i> Terminated clocking attempts</h4>
+                                <p style="font-size: 11px; color: #64748b; margin-bottom: 20px; line-height: 1.5;">Terminated people who tried to clock on the phone face scan: when, who scanned them, and whether they were rejected or reinstated.</p>
+                            </div>
+                            <button onclick="buildEmployeeReport('term-attempts', event)" class="btn" style="width: 100%; justify-content: center;"><i class="fas fa-table"></i> Generate Report</button>
                         </div>
 
                         <div style="background: rgba(148, 163, 184, 0.05); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
@@ -1622,7 +1632,7 @@
                                 </tr>
                             </thead>
                             <tbody id="auditTableBody">
-                                <tr><td colspan="5" style="text-align: center; color: #64748b; padding: 20px;">Loading audit logs...</td></tr>
+                                <tr data-tnl-skel><td colspan="5" style="text-align: center; color: #64748b; padding: 20px;">Loading audit logs...</td></tr>
                             </tbody>
                        </table>
                     </div>
@@ -4267,12 +4277,12 @@
     <script src="report_sort.js"></script>
     <script src="tna_file_cards.js?v=20261125fc"></script>
     <script src="tna_pager.js?v=20261129rc2"></script>   <!-- 2026-11-28 the shared paging footer (window.TnaPager). AUTO-HEAL: safe to remove = the old footers -->
-    <script src="employeemaster.js?v=20261202es2"></script>
+    <script src="employeemaster.js?v=20261203ts2"></script>
     <!-- GA licence banner (AUTO-HEAL: shows nothing unless GA licence enforcement is ON) -->
     <script src="ga_licence.js?v=20261125ga"></script>
      <!-- Contacts/addresses rows, Scheduled End Date, Date Engaged, full Create save. AUTO-HEAL: safe to remove. -->
      <script src="employee_profile_fields.js?v=20261123dept"></script>
-    <script src="em_settings.js?v=20261202sg2"></script>   <!-- 2026-11-19 Employee Master Settings pop-up (switches, Display, Job lists) -->
+    <script src="em_settings.js?v=20261203ts1"></script>   <!-- 2026-11-19 Employee Master Settings pop-up (switches, Display, Job lists) -->
     <script src="em_display.js?v=20261128pg1"></script>   <!-- 2026-11-20 Settings > Display switches on the lists (photo, compact, pinned, tiles, cards, ...). AUTO-HEAL: safe to remove = the plain lists -->
     <script src="em_job_lists.js?v=20261120g"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
     <script src="em_quick_add.js?v=20261126dd1"></script>   <!-- 2026-11-20 right-click / "+ New ..." quick add on the profile (department, job title ...). AUTO-HEAL: safe to remove -->
@@ -4293,7 +4303,7 @@
     <!-- 2026-11-29 sidebar groups like Team View (People / Setup / Reports) - the T&A file, GROUPS_EM. AUTO-HEAL: safe to remove (flat list comes back). -->
     <script src="tna_sidebar_groups.js?v=20261130ux1"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-      <script src="tna_topbar.js?v=20261202es1"></script>
+      <script src="tna_topbar.js?v=20261202tb1"></script>
 
     <!-- Guided tours + What's new (content in /tours/employeemaster_tours.json). AUTO-HEAL: safe to remove. -->
     <script src="tna_tour.js?v=20261201mt1" data-tour-page="employeemaster" data-tour-help-position="right-raised"></script>

@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
-    <script src="tna_loader.js?v=1"></script>
+    <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
+    <script src="tna_loader.js?v=20261203sl5"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261201ld1"></script>
+    <script src="tna_session.js?v=20261203sx1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <title>Launchpad</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -1025,40 +1026,6 @@
         body.dark-mode .update-card h4 { color: #f8fafc; }
         body.dark-mode .update-card p { color: #94a3b8; }
         
-        /* Modern Loading Overlay */
-        .module-loader {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
-            display: flex; justify-content: center; align-items: center; z-index: 99999; 
-            opacity: 0; visibility: hidden; transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s;
-        }
-        .module-loader.active { opacity: 1; visibility: visible; }
-        
-        /* Adds a subtle lift effect when the loader appears */
-        .loader-content { display: flex; flex-direction: column; align-items: center; gap: 30px; transform: translateY(20px); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-        .module-loader.active .loader-content { transform: translateY(0); }
-        
-        /* Bouncing Dots Animation */
-        .dots-loader { display: flex; gap: 6px; }
-        .dots-loader div {
-            width: 10px; height: 10px; border-radius: 50%; background-color: #1a4c7b;
-            animation: dotWave 1.2s infinite ease-in-out both;
-        }
-        .dots-loader div:nth-child(1) { animation-delay: -0.6s; }
-        .dots-loader div:nth-child(2) { animation-delay: -0.5s; }
-        .dots-loader div:nth-child(3) { animation-delay: -0.4s; }
-        .dots-loader div:nth-child(4) { animation-delay: -0.3s; }
-        .dots-loader div:nth-child(5) { animation-delay: -0.2s; }
-        .dots-loader div:nth-child(6) { animation-delay: -0.1s; }
-        
-        @keyframes dotWave {
-            0%, 80%, 100% { transform: translateY(0); opacity: 0.3; }
-            40% { transform: translateY(-6px); opacity: 1; }
-        }
-        
-        /* Glowing Breathing Text */
-        .loader-text { font-size: 13px; font-weight: 800; color: #1a4c7b; letter-spacing: 4px; text-transform: uppercase; animation: pulseText 1.5s ease-in-out infinite; }
-        @keyframes pulseText { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; text-shadow: 0 0 10px rgba(26, 76, 123, 0.3); } }
 
        /* Dark Mode */
         html.dark-mode, html.dark-mode body { background-color: #0f172a !important; color: #e2e8f0 !important; }
@@ -1091,10 +1058,6 @@
         body.dark-mode .modal-btn-secondary { background: transparent; color: #cbd5e1; border-color: rgba(255, 255, 255, 0.15); }
        body.dark-mode .modal-btn-secondary:hover { background: rgba(255, 255, 255, 0.05); color: #ffffff; }
         
-       /* Dark Mode overrides for the Modern Loader */
-        body.dark-mode .module-loader { background: rgba(15, 23, 42, 0.85); }
-        body.dark-mode .dots-loader div { background-color: #cbd5e1; box-shadow: 0 0 8px rgba(255, 255, 255, 0.4); }
-        body.dark-mode .loader-text { color: #cbd5e1; text-shadow: 0 0 10px rgba(255, 255, 255, 0.1); }
 
         .sugg-icon { color: #1a4c7b; }
         .sugg-title { color: #334155; }
@@ -1376,14 +1339,6 @@
         </div>
     </div>
 
-    <!-- Module Loader Overlay -->
-    <div id="moduleLoader" class="module-loader hidden">
-        <div class="loader-content">
-            <div class="dots-loader">
-                <div></div><div></div><div></div><div></div><div></div><div></div>
-            </div>
-        </div>
-    </div>
 
     <!-- Public PAPIA View Modal. Restyled to the Launchpad theme (the old Tailwind classes never loaded on this page,
          so it sat behind the tiles). Same ids and functions: openPapiaModal / closePapiaModal / printPapia. -->
@@ -1449,41 +1404,12 @@
             // 2026-12-01 MODULE TABS (compact): inside the tabs page a tile opens the module as a tab next to the Launchpad
             //   a module without a compact view (HR, Production Pay ...) opens in a browser tab of its own, as from the module switcher
             try { if (window.tnaInWorkspace && window.parent.tnaWorkspace) { if (window.parent.tnaWorkspace.open(targetUrl) || window.open(targetUrl, '_blank')) return; } } catch (e) { }
-            // Same loading screen as every page (tna_loader.js): shown instantly here and carried
-            // straight on by the next page - one seamless loader instead of two.
-            // AUTO-HEAL: falls back to the old dots animation if tna_loader.js is not loaded.
-            if (window.TnaLoader) {
-                const root = document.documentElement;
-                let dark = true;
-                try { dark = localStorage.getItem('tnaafrica_theme') !== 'light'; } catch (e) {}
-                root.classList.toggle('tnl-dark', dark);
-                root.classList.remove('tnl-fading');
-                root.classList.add('tnl-loading');
-                window.location.href = targetUrl;
-                return;
-            }
-
-            const loader = document.getElementById('moduleLoader');
-            loader.classList.remove('hidden');
-            loader.classList.add('active');
-             // Short transition only - the module page now shows its own accurate loading screen
-            setTimeout(() => { window.location.href = targetUrl; }, 300);
+            // 2026-12-03 the ONE loading method (js/tna_loader.js + css/tna_loader.css): the module page's grey outline shows here at
+            // once and the next page carries it on. The old dots overlay (#moduleLoader) is deleted. tna_loader.js also takes the
+            // outline off again when the Back button brings this page back from the browser's memory.
+            if (window.TnaLoader && window.TnaLoader.cover) window.TnaLoader.cover();
+            window.location.href = targetUrl;
         }
-
-        // Auto-Heal: Hide loader when returning via browser back button (bfcache)
-        window.addEventListener('pageshow', function(event) {
-            // Coming back with the Back button: clear the loading screen started by loadModule()
-            if (event.persisted) {
-                document.documentElement.classList.remove('tnl-loading', 'tnl-fading', 'tnl-dark', 'tnl-slow');
-            }
-            const loader = document.getElementById('moduleLoader');
-            if (loader) {
-                loader.classList.remove('active');
-                setTimeout(() => {
-                    loader.classList.add('hidden');
-                }, 500); // Matches the CSS transition duration for a smooth fade out
-            }
-        });
 
         // --- 2. Top Dropdown Toggle ---
         function toggleDropdown() {
@@ -2365,7 +2291,7 @@
     <!-- 2026-11-29 the compact Launchpad (option E); before tna_topbar.js, whose compact switch calls it. AUTO-HEAL: safe to remove = no compact Launchpad -->
     <script src="tna_select_search.js?v=20261126rn1"></script>
     <script src="lp_compact.js?v=20261130cl1"></script>
-    <script src="tna_topbar.js?v=20261202es1"></script>
+    <script src="tna_topbar.js?v=20261202tb1"></script>
     <script src="tna_tour.js?v=20261201mt1" data-tour-page="launchpad"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="Home" data-help-anchor="#tnaTourHelpBtn"></script>
