@@ -185,6 +185,9 @@
     <link rel="stylesheet" href="/vendor/fonts/nunito.css">
     <link rel="stylesheet" href="/css/fuel_settings.css?v=20261130b">
     <link rel="stylesheet" href="/css/fuel_dashboard.css?v=20261130c">
+    <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
+    <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
+    <link rel="stylesheet" href="/css/fuel_vehicles.css?v=20261204vt8">
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
     <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261126h">
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
@@ -606,47 +609,30 @@
             </section>
          
            <section id="page-vehicles" class="page-section">
+                <!-- 2026-12-04: the list standard (js/fuel_vehicles.js, css/fuel_vehicles.css): one filter card (search, Filters, Columns),
+                     a search under every heading, sort by heading, pinned headings + paging footer; Edit opens #addVehicleModal. -->
                 <div class="settings-panel">
                     <div class="fuel-panel-head">
                         <div><i class="fas fa-truck"></i> Vehicle Register</div>
-                    </div>
-                    <div class="fuel-toolbar">
-                        <div class="left">
-                            <div class="form-group" style="min-width: 220px;"><label class="tb-label">Search Vehicles</label><input type="text" id="vehSearch" oninput="renderVehiclesTable()" placeholder="Name or tag..." class="form-control"></div>
-                            <div class="form-group" style="min-width: 170px;"><label class="tb-label">Vehicle Type</label>
-                                <select id="vehTypeFilter" onchange="renderVehiclesTable()" class="form-control">
-                                    <option value="ALL">All Types</option>
-                                    <option value="Truck">Truck</option>
-                                    <option value="Tractor">Tractor</option>
-                                    <option value="Bakkie">Bakkie / Pickup</option>
-                                    <option value="Generator">Generator</option>
-                                    <option value="Heavy Machinery">Heavy Machinery</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="right">
-                            <button onclick="generateVehicleLicenseReport()" class="btn"><i class="fas fa-id-card" style="color: #dc2626 !important;"></i> Licence Audit</button>
-                            <button onclick="generateServiceAudit()" class="btn"><i class="fas fa-wrench" style="color: #d97706 !important;"></i> Service Audit</button>
-                            <button onclick="openAddVehicleModal()" class="btn"><i class="fas fa-plus"></i> Add Vehicle</button>
+                        <div class="fvr-right">
+                            <button type="button" onclick="generateVehicleLicenseReport()" class="btn btn-secondary"><i class="fas fa-id-card"></i> Licence Audit</button>
+                            <button type="button" onclick="generateServiceAudit()" class="btn btn-secondary"><i class="fas fa-wrench"></i> Service Audit</button>
+                            <button type="button" onclick="openAddVehicleModal()" class="btn"><i class="fas fa-plus"></i> Add Vehicle</button>
                         </div>
                     </div>
-                    <div class="glass-table-container fuel-table-wrap">
-                        <table class="glass-table" data-hs="vehicles">
-                            <thead>
-                                <tr>
-                                    <th onclick="sortVehicles('DisplayName')" style="cursor: pointer;">Vehicle <i class="fas fa-sort" style="color: #94a3b8; margin-left: 5px;"></i></th>
-                                    <th onclick="sortVehicles('AssetTag')" style="cursor: pointer;">Tag <i class="fas fa-sort" style="color: #94a3b8; margin-left: 5px;"></i></th>
-                                    <th onclick="sortVehicles('VehicleType')" style="cursor: pointer;">Type &amp; Tracking <i class="fas fa-sort" style="color: #94a3b8; margin-left: 5px;"></i></th>
-                                    <th class="num" onclick="sortVehicles('CurrentKM')" style="cursor: pointer;">Reading <i class="fas fa-sort" style="color: #94a3b8; margin-left: 5px;"></i></th>
-                                    <th class="num" onclick="sortVehicles('LatestKmPerLitre')" style="cursor: pointer;">Efficiency <i class="fas fa-sort" style="color: #94a3b8; margin-left: 5px;"></i></th>
-                                    <th data-nosearch>Service (Last | Interval)</th>
-                                    <th class="ctr" onclick="sortVehicles('LicenseExpiryDate')" style="cursor: pointer;">Licence Expiry <i class="fas fa-sort" style="color: #94a3b8; margin-left: 5px;"></i></th>
-                                    <th class="actions" data-nosearch>Actions</th>
-                                </tr>
-                            </thead>
+                    <div class="tna-fbar fvr-bar">
+                        <div class="fvr-q"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="vehSearch" class="form-control" placeholder="Search vehicles" autocomplete="off" aria-label="Search vehicles" data-native-inputs></div>
+                        <button type="button" class="fvr-colbtn" id="vehColsBtn" aria-haspopup="dialog" aria-expanded="false"><i class="fas fa-table-columns"></i> Columns <i class="fas fa-chevron-down fvr-caret" aria-hidden="true"></i></button>
+                        <button type="button" class="tna-filters-btn" id="vehFiltersBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Filters"><i class="fas fa-sliders" aria-hidden="true"></i><span class="tna-filters-lbl">Filters</span><span class="tna-filters-n" id="vehFBadge" hidden></span><i class="fas fa-chevron-down tna-filters-caret" aria-hidden="true"></i></button>
+                        <span class="fvr-count" id="vehCount"></span>
+                    </div>
+                    <div class="glass-table-container tna-pscroll fvr-scroll">
+                        <table class="glass-table fvr-table">
+                            <thead><tr id="vehHead"></tr></thead>
                             <tbody id="vehicleBody"></tbody>
                         </table>
                     </div>
+                    <div class="tna-pager" id="vehPager"><span class="tna-pager-info" id="vehPgInfo"></span><div class="tna-pager-r"><button type="button" class="tna-pager-btn" id="vehPrev"><i class="fas fa-chevron-left"></i> Prev</button><button type="button" class="tna-pager-btn" id="vehNext">Next <i class="fas fa-chevron-right"></i></button></div></div>
                 </div>
 
                 <div id="vehicleLicenseReport" class="hidden settings-panel">
@@ -824,6 +810,7 @@
                     <button type="button" class="pps-nav-btn" data-pane="subcontractors"><i class="fas fa-handshake"></i><span>Sub-Contractors</span></button>
 
                     <div class="pps-group"><span class="pps-n">3</span>Vehicles &amp; Display</div>
+                    <button type="button" class="pps-nav-btn" data-pane="vehtypes"><i class="fas fa-truck-pickup"></i><span>Vehicle Types</span></button>
                     <button type="button" class="pps-nav-btn" data-pane="vehservice"><i class="fas fa-wrench"></i><span>Vehicle Service</span></button>
                     <button type="button" class="pps-nav-btn" data-pane="efficiency"><i class="fas fa-gauge-high"></i><span>Efficiency Display</span></button>
 
@@ -958,6 +945,12 @@
                     </section>
 
                     <!-- ======================= 3 VEHICLES & DISPLAY ======================= -->
+                    <section class="pps-pane" data-pane="vehtypes">
+                        <div class="pps-crumb">Settings<span>&rsaquo;</span>Vehicles &amp; Display</div>
+                        <h2 class="pps-h">Vehicle Types <span class="tna-info" tabindex="0" role="note" aria-label="About Vehicle Types"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">The types you can give a vehicle. Add your own; a type you stop using is no longer offered for new picks, and vehicles that have it keep it.</span></span></h2>
+                        <div id="fsVehTypes"><div class="fs-empty">Loading the vehicle types…</div></div>
+                    </section>
+
                     <section class="pps-pane" data-pane="vehservice">
                         <div class="pps-crumb">Settings<span>&rsaquo;</span>Vehicles &amp; Display</div>
                         <h2 class="pps-h">Vehicle Service</h2>
@@ -1215,7 +1208,7 @@
 <div id="addVehicleModal" class="hidden fixed inset-0 fuel-modal">
         <div class="info-modal-content" style="max-width: 760px;">
             <div class="info-modal-header">
-                <h2 class="info-modal-title"><i class="fas fa-truck"></i> Register New Vehicle</h2>
+                <h2 class="info-modal-title" id="vehModalTitle"><i class="fas fa-truck"></i> Register New Vehicle</h2>
                 <button type="button" onclick="document.getElementById('addVehicleModal').classList.add('hidden')" class="info-modal-close"><i class="fas fa-times"></i></button>
             </div>
             <div class="info-modal-body pop-body">
@@ -1225,8 +1218,9 @@
                         <div class="pop-grid c2">
                             <div class="form-group"><label class="tb-label">Name / Registration <span class="req">*</span></label><input type="text" id="newVehName" class="form-control" required></div>
                             <div class="form-group"><label class="tb-label">Asset Tag (QR)</label><input type="text" id="newVehTag" class="form-control" placeholder="Optional - scanned on the phone"></div>
-                            <div class="form-group"><label class="tb-label">Type</label><select id="newVehType" class="form-control" onchange="document.getElementById('divVehSubContractor').classList.toggle('hidden', this.value !== 'Contractor')"><option value="Truck">Truck</option><option value="Tractor">Tractor</option><option value="Bakkie">Bakkie / Pickup</option><option value="Generator">Generator</option><option value="Heavy Machinery">Heavy Machinery</option><option value="Contractor">Sub-Contractor Asset</option></select></div>
+                            <div class="form-group"><label class="tb-label">Type</label><select id="newVehType" class="form-control" data-veh-types="add"><option value="Truck">Truck</option><option value="Tractor">Tractor</option><option value="Bakkie">Bakkie / Pickup</option><option value="Generator">Generator</option><option value="Heavy Machinery">Heavy Machinery</option><option value="Contractor">Sub-Contractor Asset</option></select></div>
                             <div class="form-group"><label class="tb-label">Tracking</label><select id="newVehTracking" class="form-control"><option value="KM">Kilometres (KM)</option><option value="HRS">Machine Hours (HRS)</option></select></div>
+                            <div id="vehNewTypeRow" class="form-group span2 hidden fvr-newtype"><label class="tb-label" for="vehNewTypeName">New vehicle type</label><div class="fvr-newtype-row"><input type="text" id="vehNewTypeName" class="form-control" maxlength="100" placeholder="e.g. Forklift"><button type="button" id="vehNewTypeAdd" class="btn"><i class="fas fa-plus"></i> Add type</button><button type="button" id="vehNewTypeCancel" class="btn btn-secondary">Cancel</button></div><div class="fvr-newtype-msg" id="vehNewTypeMsg" role="status"></div></div>
                             <div id="divVehSubContractor" class="form-group span2 hidden"><label class="tb-label">Assign Sub-Contractor</label><select id="newVehSubContractor" class="form-control"><option value="">-- Select Sub-Contractor --</option></select></div>
                             <div class="form-group"><label class="tb-label">Make &amp; Model</label><input type="text" id="newVehModel" class="form-control" placeholder="e.g. John Deere"></div>
                             <div class="form-group"><label class="tb-label">Fleet No.</label><input type="text" id="newVehFleet" class="form-control" placeholder="Optional"></div>
@@ -1235,7 +1229,7 @@
                     <div class="pop-sec">
                         <div class="pop-sec-h"><h4>Readings &amp; Service</h4></div>
                         <div class="pop-grid c2">
-                            <div class="form-group"><label class="tb-label">Current Reading <span class="req">*</span></label><input type="number" step="0.1" id="newVehKM" class="form-control" placeholder="0" required></div>
+                            <div class="form-group"><label class="tb-label">Current Reading <span class="req">*</span></label><input type="number" step="0.1" id="newVehKM" class="form-control" placeholder="0" required><small id="vehKmHint" class="fvr-hint hidden">Correct the reading by clicking it on the vehicle list (asked and audited).</small></div>
                             <div class="form-group"><label class="tb-label">Licence Expiry</label><input type="date" id="newVehLicExp" class="form-control"></div>
                             <div class="form-group"><label class="tb-label">Last Service (km / hrs)</label><input type="number" id="newVehLastService" class="form-control" placeholder="Last KM"></div>
                             <div class="form-group"><label class="tb-label">Service Interval</label><input type="number" id="newVehInterval" class="form-control" placeholder="e.g. 10000"></div>
@@ -1245,7 +1239,7 @@
             </div>
             <div class="info-modal-footer">
                 <button onclick="document.getElementById('addVehicleModal').classList.add('hidden')" class="btn btn-secondary">Cancel</button>
-                <button type="button" onclick="addVehicle()" class="btn"><i class="fas fa-save"></i> Save Vehicle</button>
+                <button type="button" id="vehSaveBtn" onclick="addVehicle()" class="btn"><i class="fas fa-save"></i> Save Vehicle</button>
             </div>
         </div>
     </div>
@@ -1999,7 +1993,9 @@
     <!-- 2026-11-30 the dashboard (Production Pay look + Map tab) - before Fueldashboard.js, which hands it the fill-ups -->
     <script src="tna_range_picker.js?v=20261128tv3"></script>
     <script src="fuel_dashboard.js?v=20261130e"></script>
-    <script src="Fueldashboard.js?v=20261201ls1"></script>
+    <script src="tna_pager.js?v=20261129rc2"></script>
+    <script src="fuel_vehicles.js?v=20261204vt8"></script>   <!-- 2026-12-04 Vehicle Register + types: before Fueldashboard.js (its refreshAll calls loadVehicles at start) -->
+    <script src="Fueldashboard.js?v=20261204vt2"></script>
     <script src="report_unsubs.js?v=20261031a"></script>
     <!-- 2026-10-16: Period drop-down (one day / week / month / custom range) on Fuel Logs + Trip Logs, centred columns. AUTO-HEAL: safe to remove (one day as before). -->
     <script src="fuel_log_period.js?v=20261016a"></script>
@@ -2014,7 +2010,7 @@
     <script src="piecework_farm_map.js?v=20261112f"></script>
     <script src="piecework_farm_sheet.js?v=20261130b"></script>
     <script src="fuel_activity_sheet.js?v=20261130d"></script>
-    <script src="fuel_settings_popup.js?v=20261130b"></script>
+    <script src="fuel_settings_popup.js?v=20261204vt2"></script>
     <script src="tna_popup_drag.js?v=20261126a"></script>
     <!-- 2026-10-16: a search box under every column heading (as Employee Master / Contractors). AUTO-HEAL: safe to remove. -->
     <script src="contractors_header_search.js?v=20261006a"></script>
