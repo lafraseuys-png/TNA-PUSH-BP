@@ -134,7 +134,7 @@
             "#btnSaveTemplate"
           ],
           "title": "Save",
-          "text": "Saves the template. It's then available under <b>Assign Contract</b>. This guide hasn't saved anything: click Cancel if you were only practising.",
+          "text": "Saves the template. It's then available when you click <b>Assign</b> on a person's row in the Contracts Audit. This guide hasn't saved anything: click Cancel if you were only practising.",
           "placement": "top"
         }
       ]
@@ -159,13 +159,28 @@
         {
           "id": "hrg-as-tab",
           "target": [
-            "#tab-assign"
+            "#auditContractsTableBody button[onclick*='hrAssignFromAudit']"
           ],
-          "title": "Assign Contract",
-          "text": "Click the <b>Assign Contract</b> tab.",
+          "title": "Assign",
+          "text": "A person without a contract has an <b>Assign</b> button on their row in the Contracts Audit. Click it: the assign form opens as a pop-up with that person already picked.",
           "placement": "bottom",
           "mode": "click",
-          "hint": "Click Assign Contract"
+          "hint": "Click Assign",
+          "before": [
+            {
+              "call": "switchOnboardingTab",
+              "args": [
+                "audit"
+              ]
+            },
+            {
+              "call": "hrAuditSetStatus",
+              "args": [
+                "missing"
+              ]
+            }
+          ],
+          "timeout": 4000
         },
         {
           "id": "hrg-as-emp",
@@ -233,8 +248,13 @@
             "#btnAssignContract"
           ],
           "title": "Assign",
-          "text": "Creates the contract and moves it to <b>Awaiting Approval</b>. Nothing has been assigned by this guide.",
-          "placement": "top"
+          "text": "Creates the contract, closes the pop-up and puts the contract in <b>Awaiting Approval</b>. Nothing has been assigned by this guide.",
+          "placement": "top",
+          "after": [
+            {
+              "call": "hrCloseAssign"
+            }
+          ]
         },
         {
           "id": "hrg-as-awaiting",
@@ -242,7 +262,7 @@
             "#awaitingTableBody"
           ],
           "title": "Awaiting Approval",
-          "text": "New contracts wait here. Use the icons to check signatures and documents, and the printer for the contract PDF. <b>Approve</b> lets you confirm the department, the employee's PIN (you can give a new one) and the wage, then <b>Approve &amp; Activate</b>.",
+          "text": "New contracts wait here. Click a contract name (or the eye) to preview it - Download and Print are in the preview. The <b>Signatures</b> button shows the signatures and documents. Tick several contracts to <b>Approve</b> or <b>Reject</b> them together; a rejected contract waits under <b>Rejected</b> until it is fixed and sent back. <b>Approve</b> lets you confirm the department, the employee's PIN (you can give a new one) and the wage, then <b>Approve &amp; Activate</b>.",
           "placement": "top",
           "before": [
             {
@@ -256,7 +276,7 @@
             "#auditContractsTableBody"
           ],
           "title": "Contracts Audit",
-          "text": "Active contracts show here. Once the employee has signed the paper copy, use the <b>upload</b> button on their row so it's on file. The <b>Missing Physical Copy</b> and <b>Expiring in Month</b> filters help you follow up.",
+          "text": "Active contracts show here. Once the employee has signed the paper copy, use the <b>upload</b> button on their row so it's on file. The eye previews the contract. In <b>Filters</b>, <b>Missing physical copy</b> and <b>Ends in a month</b> help you follow up.",
           "placement": "top",
           "before": [
             {

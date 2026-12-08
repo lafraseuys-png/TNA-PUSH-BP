@@ -226,3 +226,82 @@ body.dark-mode .cps-b:not(.pri) { background: #1e293b; border-color: #475569; co
 #cMapperModal .cml-chk input[type="checkbox"]:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 2px; }
 body.dark-mode #cMapperModal .cml-chk input[type="checkbox"] { background: #475569; }
 body.dark-mode #cMapperModal .cml-chk input[type="checkbox"]:checked { background: #3b6ea5; }
+
+/* ---- 2026-12-08 Contracts & Onboard rework (Jarod): the assign pop-up (lesson 4, moves by its heading), Waiting | Rejected switch,
+        the bulk strip (the User Access strip, compact rule 13), tick column, clickable contract names (open the preview pop-up).
+        No :has(), no attribute tests inside :has() (tna-fast-ui). ---- */
+.hr-asg-ov[hidden], .hr-bulk[hidden] { display: none; }
+.hr-asg-ov { position: fixed; inset: 0; z-index: 1055; background: rgba(15, 23, 42, .45); display: grid; place-items: center; padding: 20px; }
+.hr-asg-win { width: min(860px, 100%); display: flex; flex-direction: column; background: #ffffff; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 30px 60px -18px rgba(15, 23, 42, .45); }   /* no overflow clip: the date picker calendar opens outside the window */
+.hr-asg-hd { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; cursor: move; user-select: none; color: #1e293b; }
+.hr-asg-hd > i { color: #1a4c7b; } .hr-asg-hd > b { font-size: 14.5px; font-weight: 800; }
+.hr-asg-sp { flex: 1; }
+.hr-asg-x { width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #64748b; cursor: pointer; }
+.hr-asg-x:hover { background: rgba(26, 76, 123, .08); color: #1a4c7b; }
+.hr-asg-win > .hr-form-grid { padding: 14px 16px; margin: 0; }
+.hr-asg-ft { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid #e2e8f0; }
+.hr-asg-ft .hr-pri { height: 36px; padding: 0 18px; margin-top: 0; }   /* the form card made it full width; in the footer it needs its own padding */
+.hr-asg-ft .hr-clear { height: 36px; }
+.hr-seg { display: inline-flex; border: 1px solid #dbe3ec; border-radius: 8px; overflow: hidden; background: #ffffff; flex: none; }
+.hr-seg > button { height: 30px; padding: 0 12px; border: 0; background: transparent; color: #1a4c7b; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.hr-seg > button + button { border-left: 1px solid #dbe3ec; }
+.hr-seg > button.on { background: #1a4c7b; color: #ffffff; }
+.hr-seg-n { min-width: 18px; padding: 0 5px; border-radius: 999px; background: rgba(26, 76, 123, .1); font-size: 11px; line-height: 17px; text-align: center; }
+.hr-seg-n:empty { display: none; }
+.hr-seg > button.on .hr-seg-n { background: rgba(255, 255, 255, .22); }
+.hr-bulk { display: flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(26, 76, 123, .07); border-bottom: 1px solid rgba(26, 76, 123, .15); }
+.hr-bulk-n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #1a4c7b; color: #ffffff; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.hr-bulk-w { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #64748b; margin-right: 6px; }
+.hr-bulk-b { height: 28px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; border: 1px solid #dbe3ec; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.hr-bulk-b i { font-size: 11px; }
+.hr-bulk-b:hover { background: #f1f5f9; }
+.hr-bulk-b.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; } .hr-bulk-b.pri:hover { background: #143f68; }
+.hr-bulk-sp { flex: 1; }
+.hr-tbl .hr-tk { width: 34px; padding-right: 0; }
+.hr-cb { width: 15px; height: 15px; accent-color: #1a4c7b; cursor: pointer; vertical-align: middle; }
+.hr-tbl tbody tr.hr-on > td { background: rgba(26, 76, 123, .06); }
+.hr-btn { height: 28px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; border: 1px solid #dbe3ec; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.hr-btn:hover { background: #f1f5f9; border-color: #c6d6e8; }
+.hr-ctl { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: #1a4c7b; cursor: pointer; text-align: left; }
+.hr-ctl:hover { text-decoration: underline; }
+.hr-reason { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hr-tbl td.nw .hr-note { margin-left: 8px; }
+.hr-fhost { display: inline-flex; flex: none; }
+/* dark */
+body.dark-mode .hr-asg-win { background: #1a212c; border-color: #2d3748; }
+body.dark-mode .hr-asg-hd { color: #f1f5f9; border-color: #2d3748; } body.dark-mode .hr-asg-ft { border-color: #2d3748; }
+body.dark-mode .hr-asg-hd > i { color: #93c5fd; }
+body.dark-mode .hr-asg-x:hover { background: rgba(147, 197, 253, .1); color: #93c5fd; }
+body.dark-mode .hr-seg { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); }
+body.dark-mode .hr-seg > button { color: #cbd5e1; } body.dark-mode .hr-seg > button + button { border-left-color: rgba(255, 255, 255, .12); }
+body.dark-mode .hr-seg > button.on { background: #1a4c7b; color: #ffffff; }
+body.dark-mode .hr-seg-n { background: rgba(147, 197, 253, .14); }
+body.dark-mode .hr-bulk { background: rgba(147, 197, 253, .07); border-bottom-color: rgba(147, 197, 253, .15); }
+body.dark-mode .hr-bulk-w { color: #94a3b8; }
+body.dark-mode :is(.hr-bulk-b, .hr-btn) { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); color: #cbd5e1; }
+body.dark-mode :is(.hr-bulk-b, .hr-btn):hover { background: rgba(255, 255, 255, .1); }
+body.dark-mode .hr-bulk-b.pri { background: #1a4c7b; border-color: #2563a8; color: #ffffff; }
+body.dark-mode .hr-tbl tbody tr.hr-on > td { background: rgba(147, 197, 253, .08); }
+body.dark-mode .hr-ctl { color: #93c5fd; }
+/* compact: the pop-up = the Create shift sheet look (rule 14), the strip = the User Access strip (rule 13), 22px row buttons (49c) */
+html.tna-compact body.hr-page .hr-asg-win { border-radius: 0; background: #f4f5f7; }
+html.tna-compact body.hr-page :is(.hr-asg-hd, .hr-asg-ft) { background: #ffffff; padding: 8px 14px; }
+html.tna-compact body.hr-page .hr-asg-hd > b { font-size: 13px; }
+html.tna-compact body.hr-page .hr-asg-win > .hr-form-grid { margin: 8px; padding: 10px; background: #ffffff; border: 1px solid #e2e8f0; }
+html.tna-compact body.hr-page :is(.hr-asg-x, .hr-seg, .hr-bulk-b, .hr-btn) { border-radius: 0; }
+html.tna-compact body.hr-page .hr-asg-ft :is(.hr-clear, .hr-pri, .hr-btn-pri) { height: 30px; border-radius: 0; }
+html.tna-compact body.hr-page .hr-seg > button { height: 26px; font-size: 12px; }
+html.tna-compact body.hr-page .hr-bulk { padding: 4px 14px; }
+html.tna-compact body.hr-page .hr-bulk-b { height: 26px; }
+html.tna-compact body.hr-page .hr-btn { height: 22px; padding: 0 8px; font-size: 11.5px; }
+html.tna-compact body.dark-mode.hr-page .hr-asg-win { background: #151b24; }
+html.tna-compact body.dark-mode.hr-page :is(.hr-asg-hd, .hr-asg-ft) { background: #1a212c; }
+html.tna-compact body.dark-mode.hr-page .hr-asg-win > .hr-form-grid { background: #1a212c; border-color: #2d3748; }
+
+/* 2026-12-08 Infringements > From phones: Accept (navy) / Dismiss (white) on each suggested offence */
+.hr-sug-b { height: 28px; padding: 0 10px; border: 1px solid #dbe3ec; border-radius: 7px; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.hr-sug-b.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+.hr-sug-b:disabled { opacity: .5; cursor: default; }
+body.dark-mode .hr-sug-b { background: #0f172a; border-color: rgba(255, 255, 255, .12); color: #8fb8e8; }
+body.dark-mode .hr-sug-b.pri { background: #2563a8; border-color: #2563a8; color: #ffffff; }
+html.tna-compact .hr-sug-b { height: 24px; border-radius: 0; }

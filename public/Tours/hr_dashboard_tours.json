@@ -55,15 +55,6 @@
       "placement": "right"
     },
     {
-      "id": "hr-nav-employees",
-      "target": [
-        "#sidebarNav a[onclick*='employees']"
-      ],
-      "title": "Employee Master",
-      "text": "The same Employee Master, opened inside HR so you don't have to leave this screen.",
-      "placement": "right"
-    },
-    {
       "id": "hr-nav-infringements",
       "target": [
         "#sidebarNav a[onclick*='infringements']"
@@ -360,7 +351,7 @@
             "#dashTotalStaff"
           ],
           "title": "Total Staff",
-          "text": "Your active employees. Opens Employee Master.",
+          "text": "Your active employees. Click it to open the Employee Master module.",
           "placement": "bottom",
           "climb": 1
         },
@@ -509,22 +500,6 @@
       ]
     },
     {
-      "key": "hr_dashboard.employees",
-      "title": "Employee Master",
-      "trigger": "#page-employees.active",
-      "steps": [
-        {
-          "id": "hre-frame",
-          "target": [
-            "#empMasterIframe"
-          ],
-          "title": "Employee Master in HR",
-          "text": "The full Employee Master, opened inside HR. Everything works exactly as it does on its own page.<br><br>It has its own <b>?</b> button (bottom left of this area) for Employee Master's tours and how-to guides, such as creating an employee.",
-          "placement": "top"
-        }
-      ]
-    },
-    {
       "key": "hr_dashboard.onboarding",
       "title": "Contracts & Onboarding",
       "trigger": "#page-onboarding.active",
@@ -542,8 +517,8 @@
           "target": [
             "#tab-audit"
           ],
-          "title": "Three tabs",
-          "text": "<b>Contracts Audit</b> checks everyone's contract. <b>Assign Contract</b> gives an employee a contract. <b>Awaiting Approval</b> is where new contracts are approved. The contracts themselves (<b>Contract Templates</b>) are written or imported in <b>HR Settings</b>.<br><br>The usual order: set up a template, assign it, approve it, then check the audit.",
+          "title": "Two tabs",
+          "text": "<b>Contracts Audit</b> checks everyone's contract - a person without one has an <b>Assign</b> button on their row. <b>Awaiting Approval</b> is where new contracts are approved or rejected. The contracts themselves (<b>Contract Templates</b>) are written or imported in <b>HR Settings</b>.<br><br>The usual order: set up a template, assign it, approve it, then check the audit.",
           "placement": "bottom",
           "climb": 1,
           "before": [
@@ -558,10 +533,10 @@
         {
           "id": "hro-assign",
           "target": [
-            "#onboarding-assign"
+            "#onboarding-assign .hr-asg-win"
           ],
-          "title": "Assign Contract",
-          "text": "Choose the employee, the template and the dates (or <b>Permanent</b>), and optionally the wage. A contract with an end date terminates the employee automatically on that date.",
+          "title": "Assign a contract",
+          "text": "The <b>Assign</b> button on a row opens this pop-up. Choose the template and the dates (or <b>Permanent</b>), and optionally the wage. A contract with an end date terminates the employee automatically on that date. Move the pop-up by its heading.",
           "placement": "top",
           "before": [
             {
@@ -569,6 +544,11 @@
               "args": [
                 "assign"
               ]
+            }
+          ],
+          "after": [
+            {
+              "call": "hrCloseAssign"
             }
           ]
         },
@@ -578,7 +558,7 @@
             "#onboarding-awaiting"
           ],
           "title": "Awaiting Approval",
-          "text": "New contracts wait here. The icons open any signatures and documents, and the printer opens the contract PDF. <b>Approve</b> lets you confirm the department, PIN and wage, then <b>Approve &amp; Activate</b>.",
+          "text": "New contracts wait here. Click a contract name or the eye to preview it (Download / Print are in the preview); <b>Signatures</b> shows the signatures and documents. Tick contracts to <b>Approve</b> or <b>Reject</b> several at once - contracts that need answers (a new PIN, a possible duplicate, no department) are skipped and marked. <b>Rejected</b> lists the rejected ones: fix and send back. <b>Approve</b> lets you confirm the department, PIN and wage, then <b>Approve &amp; Activate</b>.",
           "placement": "top",
           "before": [
             {
@@ -592,10 +572,10 @@
         {
           "id": "hro-audit-status",
           "target": [
-            "#auditContractStatus"
+            "#auditFilterHost"
           ],
           "title": "Contracts Audit",
-          "text": "Check everyone at once: who <b>has an active contract</b>, who has <b>no contract</b>, whose <b>signed paper copy is missing</b>, and whose contract is <b>expiring</b> in a month you pick with the arrows.",
+          "text": "Open <b>Filters</b> to check everyone at once: who <b>has an active contract</b>, who has <b>no contract</b>, whose <b>signed paper copy is missing</b>, and whose contract <b>ends in a month</b> you pick with the arrows. <b>Include terminated</b> is in there too. Your choice is remembered.",
           "placement": "bottom",
           "climb": 1,
           "before": [
@@ -613,7 +593,7 @@
             "#auditContractSearch"
           ],
           "title": "Narrow it down",
-          "text": "Filter by department or search by name, surname or PIN, then click <b>Filter Audit</b>. Tick the box to include terminated employees.",
+          "text": "Filter by department or search by name, surname or PIN - the list updates as you type.",
           "placement": "bottom",
           "climb": 1,
           "before": [
@@ -674,7 +654,7 @@
             "#infrEmpSearchInput"
           ],
           "title": "One employee",
-          "text": "Type a name or PIN to see one person's record, then click <b>Search</b>. <b>Clear</b> resets the filters.",
+          "text": "Type a name or PIN to see one person's record.",
           "placement": "bottom",
           "climb": 1
         },
@@ -728,7 +708,7 @@
             "#perfEmpSearchInput"
           ],
           "title": "One employee",
-          "text": "Type a name or PIN, then click <b>Search</b>. <b>Clear</b> resets the filters.",
+          "text": "Type a name or PIN to narrow the list.",
           "placement": "bottom",
           "climb": 1
         },
@@ -911,7 +891,7 @@
     {
       "key": "hr_dashboard.settings",
       "title": "HR Settings",
-      "trigger": "#page-settings.fs-open .pps-pane[data-pane='general'].on",
+      "trigger": "#page-settings.fs-open .pps-pane[data-pane='categories'].on",
       "steps": [
         {
           "id": "hrs-tabs",
@@ -919,14 +899,14 @@
             "#page-settings .pps-nav"
           ],
           "title": "HR Settings",
-          "text": "Everything in one window, by job: <b>General</b>, <b>Conduct</b> (categories and HR rules), <b>Contracts</b> (templates), <b>Workflows</b> and <b>Approval Routing</b>. <b>Search settings</b> (or press /) finds any of them.",
+          "text": "Everything in one window, by job: <b>Conduct</b> (categories and HR rules), <b>Contracts</b> (templates), <b>Workflows</b>, <b>Approval Routing</b> and <b>Phone app</b> (what managers capture on the phone). <b>Search settings</b> (or press /) finds any of them.",
           "placement": "bottom",
           "climb": 1,
           "before": [
             {
               "call": "hrSettingsGo",
               "args": [
-                "general"
+                "categories"
               ]
             }
           ]
@@ -934,20 +914,21 @@
         {
           "id": "hrs-auto",
           "target": [
-            "#settingAutoApproveMobile"
+            "#page-settings .pps-pane[data-pane='hpcon'] [data-hpa-ch='auto']"
           ],
-          "title": "Auto-approve mobile contracts",
-          "text": "When switched on, contracts assigned from the mobile app become active straight away instead of waiting in <b>Awaiting Approval</b>. It saves as soon as you switch it.",
+          "title": "Auto-approve phone contracts",
+          "text": "Under <b>Phone app &gt; Assign a contract</b>. When switched on, contracts assigned on the phone become active straight away instead of waiting in <b>Awaiting Approval</b> (a contract outside the phone rules still waits). It saves as soon as you switch it.",
           "placement": "bottom",
           "climb": 1,
           "before": [
             {
               "call": "hrSettingsGo",
               "args": [
-                "general"
+                "hpcon"
               ]
             }
-          ]
+          ],
+          "timeout": 4000
         },
         {
           "id": "hrs-cats",

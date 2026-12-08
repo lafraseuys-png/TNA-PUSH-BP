@@ -374,7 +374,11 @@
     <!-- 2026-12-07 HR settings > Phone onboarding (the phone's New hire wizard setup + live preview) -->
     <link rel="stylesheet" href="/css/onboard_wizard.css?v=20261207ob2">
     <link rel="stylesheet" href="/css/hr_phone_onboarding.css?v=20261208sb2">
-    <link rel="stylesheet" href="/css/hr_module.css?v=20261208hm3">
+    <link rel="stylesheet" href="/css/hr_phone_wizards.css?v=20261208hr1">
+    <link rel="stylesheet" href="/css/hr_phone_app.css?v=20261208hr1">
+    <link rel="stylesheet" href="/css/hr_module.css?v=20261208hr1">
+    <link rel="stylesheet" href="/css/tna_contract_preview.css?v=20261208ct1">   <!-- 2026-12-08 contract preview + signatures pop-up (js/tna_contract_preview.js) -->
+    <link rel="stylesheet" href="/css/ess_documents.css?v=20261201sb1">   <!-- 2026-12-08 the shared Filters pop-up look (.ed-fpop) for js/ess_doc_filters.js -->
     <!-- 2026-12-07 the shared parts the HR lists use (tna-ui-design lessons 1, 3, 5, 7, searchable drop-downs). tna_dashboard_v2.css
          = the department pop-up look the department picker borrows (as ESS Master does). -->
     <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261204gl1">
@@ -386,7 +390,7 @@
     <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
     <!-- 2026-12-07 compact mode (View: Compact in the profile menu, per user): every rule in it sits under html.tna-compact; the HR rules under body.hr-page -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261208hl5">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261208mb1">
     <!-- 2026-12-07 MODULE TABS (as Fuel): a compact page opened on its own goes into the tabs page (/workspace.html); inside it it is compact. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
@@ -415,7 +419,6 @@
             <ul class="sidebar-menu" id="sidebarNav" style="flex-grow: 1; overflow-y: auto; margin-top: 10px;">
                 <li><a onclick="showSection('dashboard', this)" class="sidebar-item active" title="Dashboard Overview"><i class="fas fa-chart-pie"></i> <span>Dashboard Overview</span></a></li>
                 <li><a onclick="showSection('kpi', this)" class="sidebar-item" title="Core KPIs"><i class="fas fa-tachometer-alt"></i> <span>Core KPIs</span></a></li>
-                <li id="nav-employee-master"><a onclick="showSection('employees', this)" class="sidebar-item" title="Employee Master"><i class="fas fa-users"></i> <span>Employee Master</span></a></li>
                 <li><a onclick="showSection('infringements', this)" class="sidebar-item" title="Infringements"><i class="fas fa-exclamation-triangle"></i> <span>Infringements</span></a></li>
                 <li><a onclick="showSection('performance', this)" class="sidebar-item" title="Performance Notes"><i class="fas fa-star"></i> <span>Performance Notes</span></a></li>
                 <li><a onclick="showSection('onboarding', this)" class="sidebar-item" title="Contracts & Onboarding"><i class="fas fa-user-plus"></i> <span>Contracts & Onboard</span></a></li>
@@ -464,27 +467,27 @@
                         <div><i class="fas fa-chart-pie theme-icon-sync"></i> Dashboard Overview</div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-4 hr-tiles">
-                        <div class="hr-tile" onclick="showSection('employees', document.querySelectorAll('.sidebar-item')[2])">
+                        <div class="hr-tile" onclick="hrOpenEmployeeMaster()" title="Open Employee Master">
                             <h3 class="hr-tile-l">Total Staff</h3>
                             <div id="dashTotalStaff" class="hr-tile-n">--</div>
                         </div>
-                        <div class="hr-tile" onclick="showSection('infringements', document.querySelectorAll('.sidebar-item')[3])">
+                        <div class="hr-tile" onclick="showSection('infringements', hrNavBtn('infringements'))">
                             <h3 class="hr-tile-l">Infringements</h3>
                             <div id="dashInfringements" class="hr-tile-n">--</div>
                         </div>
-                        <div class="hr-tile" onclick="showSection('performance', document.querySelectorAll('.sidebar-item')[4])">
+                        <div class="hr-tile" onclick="showSection('performance', hrNavBtn('performance'))">
                             <h3 class="hr-tile-l">Performance Notes</h3>
                             <div id="dashPerformance" class="hr-tile-n">--</div>
                         </div>
-                        <div class="hr-tile" onclick="showSection('onboarding', document.querySelectorAll('.sidebar-item')[5]); switchOnboardingTab('awaiting');">
+                        <div class="hr-tile" onclick="showSection('onboarding', hrNavBtn('onboarding')); switchOnboardingTab('awaiting');">
                             <h3 class="hr-tile-l">Pending Onboard</h3>
                             <div id="dashPendingOnboard" class="hr-tile-n">--</div>
                         </div>
-                        <div class="hr-tile" onclick="showSection('onboarding', document.querySelectorAll('.sidebar-item')[5]); switchOnboardingTab('audit'); document.getElementById('auditContractStatus').value = 'missing_doc'; toggleAuditFilters(); fetchContractsAudit();">
+                        <div class="hr-tile" onclick="showSection('onboarding', hrNavBtn('onboarding')); switchOnboardingTab('audit'); document.getElementById('auditContractStatus').value = 'missing_doc'; toggleAuditFilters(); fetchContractsAudit();">
                             <h3 class="hr-tile-l">Missing Contracts</h3>
                             <div id="dashMissingContracts" class="hr-tile-n">--</div>
                         </div>
-                        <div class="hr-tile" onclick="showSection('onboarding', document.querySelectorAll('.sidebar-item')[5]); switchOnboardingTab('expiring');">
+                        <div class="hr-tile" onclick="showSection('onboarding', hrNavBtn('onboarding')); switchOnboardingTab('expiring');">
                             <h3 class="hr-tile-l">Expiring Contracts</h3>
                             <div id="dashExpiringContracts" class="hr-tile-n">--</div>
                         </div>
@@ -581,9 +584,6 @@
                 </div>
             </section>
 
-            <section id="page-employees" class="page-section" style="height: calc(100vh - 100px);">
-                <iframe id="empMasterIframe" data-src="EmployeeMaster.html" style="width: 100%; height: 100%; border: none; border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.05);"></iframe>
-            </section>
 
             <section id="page-infringements" class="page-section">
                 <div class="settings-panel hr-list">
@@ -600,7 +600,8 @@
                         <input type="date" id="infrStartDate" class="hr-old-date" hidden>
                         <input type="date" id="infrEndDate" class="hr-old-date" hidden>
                         <span class="hr-dept"><select id="infrDept" data-tna-multi class="form-control" onchange="hrListApply('infr')"><option value="">All departments</option></select></span>
-                        <button type="button" onclick="clearInfrFilters()" class="hr-clear"><i class="fas fa-times" aria-hidden="true"></i> Clear</button>
+                        <!-- 2026-12-08 phone offences HR checks first (HR Settings > Phone app > Log an offence): Suggested ones wait here for Accept / Dismiss -->
+                        <span class="hr-seg" id="infrView" role="group" aria-label="Show"><button type="button" data-iv="reg" class="on" aria-pressed="true" onclick="hrInfrView('reg')">In the register</button><button type="button" data-iv="sug" aria-pressed="false" onclick="hrInfrView('sug')">From phones <span class="hr-seg-n" id="infrNSug"></span></button></span>
                     </div>
                     <!-- lessons 6, 7, 9: own scroll box with pinned headings, rows grouped under folding department rows, the paging
                          footer locked under it (js/tna_pager.js), shimmer rows while loading (TnaLoading) -->
@@ -631,7 +632,6 @@
                         <input type="date" id="perfStartDate" class="hr-old-date" hidden>
                         <input type="date" id="perfEndDate" class="hr-old-date" hidden>
                         <span class="hr-dept"><select id="perfDept" data-tna-multi class="form-control" onchange="hrListApply('perf')"><option value="">All departments</option></select></span>
-                        <button type="button" onclick="clearPerfFilters()" class="hr-clear"><i class="fas fa-times" aria-hidden="true"></i> Clear</button>
                     </div>
                     <!-- lessons 6, 7, 9: own scroll box with pinned headings, rows grouped under folding department rows, the paging
                          footer locked under it (js/tna_pager.js), shimmer rows while loading (TnaLoading) -->
@@ -651,18 +651,17 @@
                 
                 <div class="hr-tabs" role="tablist"><!-- 2026-12-07 navy tabs (css/hr_module.css), switchOnboardingTab toggles .on -->
                     <button type="button" onclick="switchOnboardingTab('audit')" id="tab-audit" class="hr-tab on">Contracts Audit</button>
-                    <button type="button" onclick="switchOnboardingTab('assign')" id="tab-assign" class="hr-tab">Assign Contract</button>
                     <button type="button" onclick="switchOnboardingTab('awaiting')" id="tab-awaiting" class="hr-tab">Awaiting Approval</button>
                 </div>
 
                 <div id="onboarding-audit" class="onboarding-tab block">
                     <div class="settings-panel hr-list">
                         <div class="panel-header hr-head">
-                            <div><i class="fas fa-file-signature theme-icon-sync"></i> Contracts Audit <span class="tna-info" tabindex="0" role="note" aria-label="About Contracts Audit"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Everyone and their contract: who has one, who has none, who is missing the signed copy, and whose contract ends in a chosen month. Assign, edit, swap, print or upload the signed copy from the row.</span></span></div>
+                            <div><i class="fas fa-file-signature theme-icon-sync"></i> Contracts Audit <span class="tna-info" tabindex="0" role="note" aria-label="About Contracts Audit"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Everyone and their contract: who has one, who has none, who is missing the signed copy, and whose contract ends in a chosen month. Assign a contract with the Assign button on the row of someone without one; preview, edit, swap or upload the signed copy from the row.</span></span></div>
                         </div>
                         <div class="tna-fbar hr-fbar">
                             <span class="hr-q"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="auditContractSearch" class="form-control" placeholder="Search name or PIN" autocomplete="off" onkeydown="if(event.key==='Enter'){currentAuditPage=1;fetchContractsAudit();}" oninput="hrAuditSearchSoon()"></span>
-                            <span class="hr-sel"><select id="auditContractStatus" onchange="toggleAuditFilters(); hrListSave()" class="form-control" data-tna-search aria-label="Contract status">
+                            <span class="hr-sel" hidden><select id="auditContractStatus" onchange="toggleAuditFilters(); hrListSave()" class="form-control" aria-label="Contract status">
                                 <option value="all">All active employees</option>
                                 <option value="has">Has an active contract</option>
                                 <option value="missing">No contract assigned</option>
@@ -675,8 +674,8 @@
                                 <button type="button" onclick="changeAuditMonth(1)" title="Next month" aria-label="Next month"><i class="fas fa-chevron-right"></i></button>
                             </div>
                             <span class="hr-dept"><select id="auditContractDept" data-tna-multi class="form-control" onchange="currentAuditPage = 1; hrListSave(); fetchContractsAudit()"><option value="">All departments</option></select></span>
-                            <label class="hr-swl"><span class="hrs-sw"><input type="checkbox" id="auditShowTerminated" onchange="currentAuditPage = 1; hrListSave(); fetchContractsAudit()"><span class="yn"></span></span> Show terminated</label>
-                            <button type="button" onclick="hrClearAudit()" class="hr-clear"><i class="fas fa-times" aria-hidden="true"></i> Clear</button>
+                            <label class="hr-swl" hidden><span class="hrs-sw"><input type="checkbox" id="auditShowTerminated" onchange="currentAuditPage = 1; hrListSave(); fetchContractsAudit()"><span class="yn"></span></span> Show terminated</label>
+                            <span id="auditFilterHost" class="hr-fhost"></span>
                         </div>
                         <div class="glass-table-container tna-pscroll hr-pscroll">
                             <table class="glass-table hr-tbl" id="auditTable">
@@ -692,10 +691,13 @@
                     </div>
                 </div>
 
-                <div id="onboarding-assign" class="onboarding-tab hidden">
-                    <div class="settings-panel hr-list">
-                        <div class="panel-header hr-head">
-                            <div><i class="fas fa-user-plus theme-icon-sync"></i> Assign Contract <span class="tna-info" tabindex="0" role="note" aria-label="About Assign Contract"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Give one employee a contract: pick the person, the template and the dates. A contract that is not permanent ends the employment on its last day (shown as the Scheduled End Date in Employee Master). New contracts wait in Awaiting Approval.</span></span></div>
+                <!-- 2026-12-08 the Assign Contract tab is gone: the same form (same ids, assignContract unchanged) is a movable pop-up opened by
+                     the Assign button on an Audit row without a contract (hrOpenAssign). Lesson 4: moves by its heading. -->
+                <div id="onboarding-assign" class="hr-asg-ov" hidden>
+                    <div class="hr-asg-win" data-drag-box role="dialog" aria-modal="true" aria-labelledby="hrAsgTitle">
+                        <div class="hr-asg-hd" data-drag-handle>
+                            <i class="fas fa-user-plus" aria-hidden="true"></i><b id="hrAsgTitle">Assign a contract</b> <span class="tna-info" tabindex="0" role="note" aria-label="About Assign Contract"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Give one employee a contract: the template and the dates. A contract that is not permanent ends the employment on its last day (shown as the Scheduled End Date in Employee Master). New contracts wait in Awaiting Approval.</span></span>
+                            <span class="hr-asg-sp"></span><button type="button" class="hr-asg-x" onclick="hrCloseAssign()" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
                         </div>
                         <!-- 2026-12-07 lessons: navy only, the contract dates = the date range picker (lesson 1, js/tna_range_picker.js writes
                              into the hidden obValidFrom / obValidTo, which assignContract reads as before), Permanent = a switch (lesson 12),
@@ -729,29 +731,34 @@
                                     <div><label class="hr-lbl" for="onbWageRate">Wage rate (optional)</label>
                                         <input type="number" id="onbWageRate" placeholder="0.00" step="0.01" class="form-control w-full"></div>
                                 </div>
-                                <button type="button" onclick="assignContract()" id="btnAssignContract" class="hr-pri">Assign contract</button>
                             </div>
                         </div>
+                        <div class="hr-asg-ft"><span class="hr-asg-sp"></span><button type="button" class="hr-clear" onclick="hrCloseAssign()">Cancel</button><button type="button" onclick="assignContract()" id="btnAssignContract" class="hr-pri">Assign contract</button></div>
                     </div>
                 </div>
 
                 <div id="onboarding-awaiting" class="onboarding-tab hidden">
                     <div class="settings-panel hr-list">
                         <div class="panel-header hr-head">
-                            <div><i class="fas fa-hourglass-half theme-icon-sync"></i> Awaiting Approval <span class="tna-info" tabindex="0" role="note" aria-label="About Awaiting Approval"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Contracts assigned on the phone or here that still need approval. Check the documents in the row, then Approve.</span></span></div>
+                            <div><i class="fas fa-hourglass-half theme-icon-sync"></i> Awaiting Approval <span class="tna-info" tabindex="0" role="note" aria-label="About Awaiting Approval"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Contracts assigned on the phone or here that still need approval. Preview the contract and check the signatures in the row, then Approve or Reject - one at a time, or tick several for the bulk bar. Bulk Approve skips contracts that need answers first (a new PIN, a possible duplicate, no department). A rejected contract keeps its reason, the person who assigned it is emailed, and it can be fixed and sent back from Rejected.</span></span></div>
                             <button type="button" onclick="fetchAwaitingContracts()" class="hr-clear" title="Load the list again"><i class="fas fa-sync-alt" aria-hidden="true"></i> Refresh</button>
                         </div>
                         <div class="tna-fbar hr-fbar">
                             <span class="hr-q"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="awaitSearch" class="form-control" placeholder="Search name or PIN" autocomplete="off" oninput="HRL.await.page = 1; hrRenderAwaiting()"></span>
+                            <span class="hr-seg" id="awaitView" role="group" aria-label="Show"><button type="button" data-av="wait" class="on" aria-pressed="true" onclick="hrAwaitView('wait')">Waiting <span class="hr-seg-n" id="awaitNWait"></span></button><button type="button" data-av="rej" aria-pressed="false" onclick="hrAwaitView('rej')">Rejected <span class="hr-seg-n" id="awaitNRej"></span></button></span>
                             <span class="hr-range" id="awaitRange"></span>
                             <span class="hr-dept"><select id="awaitDept" data-tna-multi class="form-control" onchange="hrListApply('await')"><option value="">All departments</option></select></span>
-                            <button type="button" onclick="hrClearAwait()" class="hr-clear"><i class="fas fa-times" aria-hidden="true"></i> Clear</button>
                         </div>
+                        <!-- 2026-12-08 bulk strip (the User Access strip, compact rule 13) - shown when rows are ticked -->
+                        <div class="hr-bulk" id="awaitBulk" hidden><span class="hr-bulk-n" id="awaitBulkN">0</span><span class="hr-bulk-w">Selected</span>
+                            <button type="button" class="hr-bulk-b pri" onclick="hrBulkApprove()"><i class="fas fa-check" aria-hidden="true"></i> Approve</button>
+                            <button type="button" class="hr-bulk-b" onclick="hrRejectContracts()"><i class="fas fa-ban" aria-hidden="true"></i> Reject</button>
+                            <span class="hr-bulk-sp"></span><button type="button" class="hr-bulk-b" onclick="hrAwaitClearTicks()"><i class="fas fa-times" aria-hidden="true"></i> Clear</button></div>
                         <div class="glass-table-container tna-pscroll hr-pscroll">
                             <table class="glass-table hr-tbl" id="awaitingTable">
-                                <thead><tr><th>Employee</th><th>Contract</th><th>Valid</th><th>Wage</th><th>Status</th><th class="r">Action</th></tr></thead>
+                                <thead id="awaitingHead"><tr><th class="hr-tk"><input type="checkbox" class="hr-cb" id="awaitTickAll" onchange="hrAwaitTickAll(this.checked)" aria-label="Tick every contract shown"></th><th>Employee</th><th>Contract</th><th>Valid</th><th>Wage</th><th>Status</th><th class="r">Action</th></tr></thead>
                                 <tbody id="awaitingTableBody">
-                                    <tr data-tnl-skel><td colspan="6">Loading records...</td></tr>
+                                    <tr data-tnl-skel><td colspan="7">Loading records...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -790,40 +797,32 @@
                     <button type="button" class="hrs-fold" aria-expanded="true" title="Fold the menu (icons only)" aria-label="Fold the menu (icons only)"><i class="fas fa-angles-left" aria-hidden="true"></i></button>
                     <div class="pps-search"><div class="box"><i class="fas fa-search"></i><input type="search" id="hrsSearch" placeholder="Search settings" autocomplete="off" spellcheck="false" aria-label="Search settings" data-native-inputs><kbd>/</kbd></div><div class="pps-results" id="hrsResults" hidden></div></div>
 
-                    <div class="pps-group first"><span class="pps-n">1</span>General</div>
-                    <button type="button" class="pps-nav-btn" data-pane="general"><i class="fas fa-sliders-h"></i><span>General</span></button>
-
-                    <div class="pps-group"><span class="pps-n">2</span>Conduct</div>
+                    <div class="pps-group first"><span class="pps-n">1</span>Conduct</div>
                     <button type="button" class="pps-nav-btn" data-pane="categories"><i class="fas fa-tags"></i><span>Categories</span></button>
                     <button type="button" class="pps-nav-btn" data-pane="rules"><i class="fas fa-list-check"></i><span>HR Rules</span></button>
 
-                    <div class="pps-group"><span class="pps-n">3</span>Contracts</div>
+                    <div class="pps-group"><span class="pps-n">2</span>Contracts</div>
                     <button type="button" class="pps-nav-btn" data-pane="templates"><i class="fas fa-file-contract"></i><span>Contract Templates</span></button>
-                    <button type="button" class="pps-nav-btn" data-pane="phoneonb"><i class="fas fa-mobile-screen-button"></i><span>Phone onboarding</span></button>
 
-                    <div class="pps-group"><span class="pps-n">4</span>Workflows</div>
+                    <div class="pps-group"><span class="pps-n">3</span>Workflows</div>
                     <button type="button" class="pps-nav-btn" data-pane="workflows"><i class="fas fa-project-diagram"></i><span>Workflows</span></button>
                     <button type="button" class="pps-nav-btn" data-pane="wfassign"><i class="fas fa-tasks"></i><span>Assign Workflow</span></button>
 
-                    <div class="pps-group"><span class="pps-n">5</span>Approval Routing</div>
+                    <div class="pps-group"><span class="pps-n">4</span>Approval Routing</div>
                     <button type="button" class="pps-nav-btn" data-pane="hierarchies"><i class="fas fa-sitemap"></i><span>Approval Hierarchies</span></button>
                     <button type="button" class="pps-nav-btn" data-pane="standins"><i class="fas fa-people-arrows"></i><span>Stand-ins</span></button>
+
+                    <!-- 2026-12-08 the phone app's HR (js/hr_phone_app.js). General was removed: its one setting (auto-approve) is in Assign a contract. -->
+                    <div class="pps-group"><span class="pps-n">5</span>Phone app</div>
+                    <button type="button" class="pps-nav-btn" data-pane="hpapp"><i class="fas fa-mobile-screen-button"></i><span>Phone app</span></button>
+                    <button type="button" class="pps-nav-btn" data-pane="hpoff"><i class="fas fa-triangle-exclamation"></i><span>Log an offence</span></button>
+                    <button type="button" class="pps-nav-btn" data-pane="hpperf"><i class="fas fa-star"></i><span>Performance note</span></button>
+                    <button type="button" class="pps-nav-btn" data-pane="hpcon"><i class="fas fa-file-signature"></i><span>Assign a contract</span></button>
+                    <button type="button" class="pps-nav-btn" data-pane="phoneonb"><i class="fas fa-user-plus"></i><span>Onboard a new employee</span></button>
                 </nav>
 
                 <div class="pps-content" id="hrsContent">
-                    <!-- ======================= 1 GENERAL ======================= -->
-                    <div class="pps-pane" data-pane="general" data-words="mobile phone app contract approve">
-                        <div class="pps-crumb">Settings<span>›</span>General</div>
-                        <h2 class="pps-h">General<span class="tna-info" tabindex="0" role="note" aria-label="About General"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">How HR Management behaves for the whole company. A change saves straight away.</span></span></h2>
-                        <div class="fs-card">
-                            <div class="fs-row">
-                                <div class="fs-txt"><div class="t">Auto-approve mobile contract assignments<span class="tna-info" tabindex="0" role="note" aria-label="About auto-approve"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">On: an existing employee contract assigned from the phone app becomes Active straight away. Off: it waits in Contracts &amp; Onboarding &gt; Awaiting Approval.</span></span></div></div>
-                                <div class="fs-ctl"><label class="hrs-sw"><input type="checkbox" id="settingAutoApproveMobile" onchange="toggleHRGeneralSetting('AutoApproveMobileContracts', this.checked)" aria-label="Auto-approve mobile contract assignments"><span class="yn"></span></label></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ======================= 2 CONDUCT ======================= -->
+                    <!-- ======================= 1 CONDUCT ======================= -->
                     <div class="pps-pane" data-pane="categories" data-words="infringement performance module group">
                         <div class="hrs-top">
                             <div><div class="pps-crumb">Settings<span>›</span>Conduct</div>
@@ -852,7 +851,7 @@
                         </div>
                     </div>
 
-                    <!-- ======================= 3 CONTRACTS ======================= -->
+                    <!-- ======================= 2 CONTRACTS ======================= -->
                     <div class="pps-pane" data-pane="templates" data-words="contract template pdf import mapper onboarding">
                         <div class="hrs-top">
                             <div><div class="pps-crumb">Settings<span>›</span>Contracts</div>
@@ -863,18 +862,7 @@
                         <div id="hrTplCards"></div>
                     </div>
 
-                    <!-- 2026-12-07 PHONE ONBOARDING: what the phone's New hire wizard asks (js/hr_phone_onboarding.js renders it) -->
-                    <div class="pps-pane" data-pane="phoneonb" data-words="phone mobile onboarding new hire wizard soft onboard photos documents custom attributes questions signatures duplicate id number">
-                        <div class="hpo-top">
-                            <div><div class="pps-crumb">Settings<span>›</span>Contracts</div>
-                            <h2 class="pps-h">Phone onboarding<span class="tna-info" tabindex="0" role="note" aria-label="About Phone onboarding"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">What the New hire wizard on the phone asks: the steps and their order, photos, documents per employee type, questions, custom attributes and checks. A change saves straight away and reaches the phones at their next sync. HR still approves every new hire on the Approvals screen.</span></span></h2>
-                            <div class="hpo-status" id="hpoStatus"></div></div>
-                            <div class="hrs-acts"><button type="button" class="pps-btn sm" data-hpo="reset"><i class="fas fa-rotate-left"></i>Back to standard</button></div>
-                        </div>
-                        <div id="hpoBody"></div>
-                    </div>
-
-                    <!-- ======================= 4 WORKFLOWS ======================= -->
+                    <!-- ======================= 3 WORKFLOWS ======================= -->
                     <div class="pps-pane" data-pane="workflows" data-words="workflow steps approval escalation attachment deactivated">
                         <div class="hrs-top">
                             <div><div class="pps-crumb">Settings<span>›</span>Workflows</div>
@@ -919,7 +907,7 @@
                         </form>
                     </div>
 
-                    <!-- ======================= 5 APPROVAL ROUTING ======================= -->
+                    <!-- ======================= 4 APPROVAL ROUTING ======================= -->
                     <div class="pps-pane" data-pane="hierarchies" data-words="routing hierarchy approver levels approval">
                         <div class="hrs-top">
                             <div><div class="pps-crumb">Settings<span>›</span>Approval Routing</div>
@@ -946,6 +934,58 @@
                                 <tbody id="standInsTableBody"><tr data-tnl-skel><td colspan="5">Loading stand-ins...</td></tr></tbody>
                             </table>
                         </div>
+                    </div>
+
+                    <!-- ======================= 5 PHONE APP (2026-12-08, js/hr_phone_app.js + the moved Phone onboarding pane) ======================= -->
+                    <div class="pps-pane" data-pane="hpapp" data-words="phone mobile app tabs home conduct contracts people capture buttons face scan ending soon renew">
+                        <div class="hpo-top">
+                            <div><div class="pps-crumb">Settings<span>›</span>Phone app</div>
+                            <h2 class="pps-h">Phone app<span class="tna-info" tabindex="0" role="note" aria-label="About Phone app"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">What managers see in HR on the phone app: the bottom tabs, the capture buttons, face scan to find people and how far ahead contracts ending soon show. A change saves straight away and reaches the phones at their next sync. Never changed = the phone works as it always did.</span></span></h2>
+                            <div class="hpo-status" data-hpa-status></div></div>
+                            <div class="hrs-acts"><button type="button" class="pps-btn sm" data-hpa="reset"><i class="fas fa-rotate-left"></i>Back to standard</button></div>
+                        </div>
+                        <div data-hpa-body></div>
+                    </div>
+
+                    <div class="pps-pane" data-pane="hpoff" data-words="phone mobile offence infringement wizard warning evidence photos witness signatures refuses register suggested hr checks">
+                        <div class="hpo-top">
+                            <div><div class="pps-crumb">Settings<span>›</span>Phone app</div>
+                            <h2 class="pps-h">Log an offence<span class="tna-info" tabindex="0" role="note" aria-label="About Log an offence"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">What the Log an offence wizard on the phone asks: the steps and their order, which offences managers can pick, evidence and signatures, and where an offence goes after Save (straight into the register, or HR checks it first).</span></span></h2>
+                            <div class="hpo-status" data-hpa-status></div></div>
+                            <div class="hrs-acts"><button type="button" class="pps-btn sm" data-hpa="reset"><i class="fas fa-rotate-left"></i>Back to standard</button></div>
+                        </div>
+                        <div data-hpa-body></div>
+                    </div>
+
+                    <div class="pps-pane" data-pane="hpperf" data-words="phone mobile performance note wizard rating stars rules evidence signatures">
+                        <div class="hpo-top">
+                            <div><div class="pps-crumb">Settings<span>›</span>Phone app</div>
+                            <h2 class="pps-h">Performance note<span class="tna-info" tabindex="0" role="note" aria-label="About Performance note"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">What the Performance note wizard on the phone asks: the steps, which rules can be picked, the rating, evidence and signatures.</span></span></h2>
+                            <div class="hpo-status" data-hpa-status></div></div>
+                            <div class="hrs-acts"><button type="button" class="pps-btn sm" data-hpa="reset"><i class="fas fa-rotate-left"></i>Back to standard</button></div>
+                        </div>
+                        <div data-hpa-body></div>
+                    </div>
+
+                    <div class="pps-pane" data-pane="hpcon" data-words="phone mobile contract assign renew template department employee type length pay auto-approve approve">
+                        <div class="hpo-top">
+                            <div><div class="pps-crumb">Settings<span>›</span>Phone app</div>
+                            <h2 class="pps-h">Assign a contract<span class="tna-info" tabindex="0" role="note" aria-label="About Assign a contract"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">What the Assign a contract wizard on the phone asks, and WHICH contract templates can be used on the phone - for which departments and employee types, how long, and whether the pay may change. Auto-approve (it was under General) is here too.</span></span></h2>
+                            <div class="hpo-status" data-hpa-status></div></div>
+                            <div class="hrs-acts"><button type="button" class="pps-btn sm" data-hpa="reset"><i class="fas fa-rotate-left"></i>Back to standard</button></div>
+                        </div>
+                        <div data-hpa-body></div>
+                    </div>
+
+                    <!-- 2026-12-07 PHONE ONBOARDING: what the phone's New hire wizard asks (js/hr_phone_onboarding.js renders it) -->
+                    <div class="pps-pane" data-pane="phoneonb" data-words="phone mobile onboarding new hire wizard soft onboard photos documents custom attributes questions signatures duplicate id number">
+                        <div class="hpo-top">
+                            <div><div class="pps-crumb">Settings<span>›</span>Phone app</div>
+                            <h2 class="pps-h">Onboard a new employee<span class="tna-info" tabindex="0" role="note" aria-label="About Onboard a new employee"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">What the New hire wizard on the phone asks: the steps and their order, photos, documents per employee type, questions, custom attributes and checks. A change saves straight away and reaches the phones at their next sync. HR still approves every new hire on the Approvals screen.</span></span></h2>
+                            <div class="hpo-status" id="hpoStatus"></div></div>
+                            <div class="hrs-acts"><button type="button" class="pps-btn sm" data-hpo="reset"><i class="fas fa-rotate-left"></i>Back to standard</button></div>
+                        </div>
+                        <div id="hpoBody"></div>
                     </div>
                 </div>
             </div>
@@ -2090,9 +2130,6 @@
             // AUTO-HEAL: If this HR Dashboard is running inside an iframe (like the ESS portal)
             // 2026-12-07 not the compact module tabs (workspace.html, window.tnaInWorkspace) - there HR is a full module tab
             if (window.self !== window.top && !window.tnaInWorkspace) {
-                // Hide the Employee Master tab to prevent overlapping iframe inception
-                const empMasterBtn = document.getElementById('nav-employee-master');
-                if (empMasterBtn) empMasterBtn.style.display = 'none';
                 
                 // Auto-collapse the sidebar to save screen space when embedded
                 if (sidebar) sidebar.classList.add('sidebar-collapsed');
@@ -2254,21 +2291,26 @@
            <script src="tna_range_picker.js?v=20261128tv3"></script>
            <script src="tna_dept_multi.js?v=20261129lv1"></script>
            <script src="tna_select_search.js?v=20261126rn1"></script>
-           <script src="hr_dashboard.js?v=20261208hm3"></script>
+           <script src="ess_doc_filters.js?v=20261126df3"></script>   <!-- 2026-12-08 the shared Filters button + pop-up (EdFilter), lesson 3 - Contracts Audit -->
+           <script src="tna_contract_preview.js?v=20261208ct1"></script>   <!-- 2026-12-08 contract preview (Download / Print inside) + signatures pop-up -->
+           <script src="hr_dashboard.js?v=20261208hr2"></script>
            <!-- 2026-12-08 Contract templates 1:1 with F&D: HR copies (own routes /api/hr/contracts) + the F&D look file unchanged. AUTO-HEAL: remove these 4 and the old table comes back (no mapper). -->
            <script src="hr_contract_mapper.js?v=20261208hm3"></script>
            <script src="hr_contract_template_cards.js?v=20261208hm3"></script>
            <script src="contract_mapper_look.js?v=20261103a"></script>
            <script src="hr_contract_pdf_swap.js?v=20261208hm3"></script>
            <!-- 2026-12-07 HR Settings window (open / close, menu, search) + drag by heading (lesson 4) + menu groups (Overview / People, both views) -->
-           <script src="hr_settings_popup.js?v=20261208sb2"></script>
+           <script src="hr_settings_popup.js?v=20261208hr1"></script>
            <!-- 2026-12-07 HR settings > Phone onboarding: the shared wizard (also copied into the phone app) + the settings pane -->
            <script src="onboard_wizard_core.js?v=20261207ob2"></script>
            <script src="hr_phone_onboarding.js?v=20261208sb2"></script>
+           <!-- 2026-12-08 HR settings > Phone app (the HR wizards on the phone): the shared wizard (also copied into the phone app) + the panes -->
+           <script src="hr_phone_wizards_core.js?v=20261208hr2"></script>
+           <script src="hr_phone_app.js?v=20261208hr2"></script>
            <script src="tna_popup_drag.js?v=20261126a"></script>
-           <script src="tna_sidebar_groups.js?v=20261207hr1"></script>
+           <script src="tna_sidebar_groups.js?v=20261208nem1"></script>
           <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-          <script src="tna_topbar.js?v=20261207hr2"></script>
+          <script src="tna_topbar.js?v=20261208nw1"></script>
 
           <!-- Guided tours, how-to guides + What's new (content in /tours/hr_dashboard_tours.json). AUTO-HEAL: safe to remove. -->
           <script src="tna_tour.js?v=20261201mt1" data-tour-page="hr_dashboard" data-tour-help-position="right-raised"></script>
