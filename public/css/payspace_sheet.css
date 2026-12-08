@@ -122,7 +122,19 @@ body.dark-mode .pss-msg.is-bad { color: #f87171; }
 .pss-cellrow { display: flex; align-items: center; }
 .pss-cellrow > input.pss-in { flex: 1; min-width: 0; }
 .pss-chk { display: inline-flex; align-items: center; gap: 9px; height: 39px; padding: 0 12px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--pss-text); user-select: none; white-space: nowrap; margin: 0; }
-.pss-chk input { width: 16px; height: 16px; accent-color: #1a4c7b; cursor: pointer; margin: 0; }
+/* 2026-12-04 Jarod: "I advise we do not use tick boxes we always use switches" (tna-ui-design lesson 12).
+   The same checkbox (same id, same save) drawn as the Employee profile switch (em_v2.css .ep2-sw): 40x22 track, navy when on. */
+.pss-chk input[type="checkbox"] { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 40px; height: 22px; margin: 0; border: 0;
+    border-radius: 999px; background: #cbd5e1; cursor: pointer; transition: background .15s; }
+.pss-chk input[type="checkbox"]::before { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
+.pss-chk input[type="checkbox"]:checked { background: #1a4c7b; }
+.pss-chk input[type="checkbox"]:checked::before { transform: translateX(18px); }
+.pss-chk input[type="checkbox"]:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+.pss-chk input[type="checkbox"]:disabled { opacity: .5; cursor: default; }
+body.dark-mode .pss-chk input[type="checkbox"] { background: #475569; }
+body.dark-mode .pss-chk input[type="checkbox"]:checked { background: #5b8fc7; }
+@media (prefers-reduced-motion: reduce) { .pss-chk input[type="checkbox"], .pss-chk input[type="checkbox"]::before { transition: none; } }
 .pss-chk input + .pss-yn::before { content: 'No'; color: var(--pss-mut); font-weight: 500; }
 .pss-chk input:checked + .pss-yn::before { content: 'Yes'; color: var(--pss-text); font-weight: 600; }
 .pss-chk.is-sm { height: auto; padding: 0 12px 0 0; font-size: 11.5px; font-weight: 500; color: var(--pss-mut); }
@@ -216,16 +228,7 @@ body.dark-mode .pss-codes tr.pss-grp > td { background: #171c25; }
 .pss-chip:hover { border-color: #1a4c7b; }
 .pss-chip small { color: var(--pss-mut); font-weight: 600; margin-left: 4px; }
 
-/* the Sage | PaySpace switch: the Org Hierarchy Users | Tree | Board look (org_sheet.css .hl-seg .hl-vw).
-   Its floating white card is only set for #page-orgh there, so the same lines are given to #legacySubTabs here. */
-#legacySubTabs { margin: 0 0 18px; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 4px 14px rgba(15,23,42,.08); }
-body.dark-mode #legacySubTabs { background: rgba(30,41,59,.9); box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35); }
-#legacySubTabs button { display: inline-flex; align-items: center; }
-/* "Active" next to the active system */
-.pss-tabb { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 7px; border-radius: 4px; background: #1a4c7b; color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .4px; }
-#legacySubTabs button.on .pss-tabb { background: rgba(255,255,255,.22); }
-.pss-tabb[hidden] { display: none; }
-#legacySubTabs button:focus:not(:focus-visible) { outline: none; }
+/* 2026-12-04 the Sage | PaySpace tab switch (#legacySubTabs, .pss-tabb) is deleted: the "Payroll system in use" cards replace it */
 
 /* ---------- department pop-up (the Settings pop-up look: .modal-backdrop / .info-modal-*) ---------- */
 #psDeptModal .info-modal-content { max-width: 640px; }
@@ -246,6 +249,7 @@ body.dark-mode #legacySubTabs { background: rgba(30,41,59,.9); box-shadow: 0 1px
 .pss-dempty[hidden] { display: none; }
 
 @media (max-width: 760px) {
+    .pcl-rh { flex-wrap: wrap; }   /* Sage Company Rules heading: title, Get from Sage, Add, Save dates wrap on narrow screens */
     .pss-c-k { width: 40%; } .pss-c-s { width: 92px; }
     .pss-dlist { grid-template-columns: 1fr; }
     .pss-dlist label:nth-child(odd) { border-right: 0; }
@@ -255,3 +259,116 @@ body.dark-mode #legacySubTabs { background: rgba(30,41,59,.9); box-shadow: 0 1px
 .pss-test-in { display: flex; gap: 6px; padding: 3px 4px; }
 .pss-test-in .pss-in { flex: 1; min-width: 0; }
 .pss-grid tr.pss-test td .pss-btn { margin-right: 6px; }
+
+/* =====================================================================
+   2026-12-04 PAYROLL SYSTEM IN USE (Jarod: "I need it clear that this or that is the one I choose and the rest of the system
+   adjusts naming etc to that"; mockups/PayrollChoice_mockup.html). Four cards, the chosen one navy + IN USE; only its sheet
+   below; the others fold under "Other payroll systems". Drawn by payroll_connections.js. Plain classes only (tna-fast-ui).
+   ===================================================================== */
+.pss-sysbox { padding: 14px 16px 16px; }
+.pss-sys-hd { display: flex; align-items: center; gap: 2px; margin-bottom: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--pss-htext); }
+.pss-sys-hd i.pss-gi { margin-right: 7px; font-size: 11px; color: var(--pss-navy); }
+.pss-sys-hd .pss-msg { margin-left: 12px; text-transform: none; letter-spacing: 0; }
+.pss-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pss-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 34px 12px 14px; border: 1px solid var(--pss-line-s); border-radius: 8px; background: var(--pss-cell); color: var(--pss-text); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s; }
+.pss-card:hover { border-color: var(--pss-navy); }
+.pss-card:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+.pss-card-nm { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; }
+.pss-card-nm i { width: 16px; text-align: center; color: var(--pss-navy); }
+.pss-card-st { padding-left: 24px; font-size: 11.5px; color: var(--pss-mut); }
+.pss-card-use { margin: 4px 0 0 24px; }
+.pss-card-ck { position: absolute; top: 11px; right: 11px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--pss-faint); }
+.pss-card.on { border: 2px solid #1a4c7b; padding: 11px 33px 11px 13px; box-shadow: 0 4px 14px rgba(26, 76, 123, .14); }
+.pss-card.on .pss-card-ck { top: 10px; right: 10px; border: 0; background: #1a4c7b; }
+.pss-card.on .pss-card-ck::after { content: "\f00c"; position: absolute; inset: 0; display: grid; place-items: center; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 9px; color: #fff; }
+body.dark-mode .pss-card.on { border-color: #93c5fd; box-shadow: none; }
+body.dark-mode .pss-card.on .pss-card-ck { background: #5b8fc7; }
+@media (max-width: 900px) { .pss-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* "None": no sheet, a short note */
+.pss-none { display: flex; gap: 12px; align-items: flex-start; padding: 16px; margin-bottom: 14px; color: var(--pss-text); }
+.pss-none > i { margin-top: 2px; font-size: 18px; color: var(--pss-navy); }
+.pss-none p { margin: 3px 0 0; font-size: 12.5px; color: var(--pss-mut); }
+.pss-none[hidden], .pss-notuse[hidden], .pss-other[hidden] { display: none; }
+
+/* looking at a system that is not in use (opened from the fold) */
+.pss-notuse { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; padding: 8px 12px; border: 1px dashed var(--pss-navy); border-radius: 8px; background: var(--pss-cell); color: var(--pss-text); font-size: 12.5px; }
+.pss-notuse > i { color: var(--pss-navy); }
+
+/* the other systems, folded */
+.pss-other { margin-top: 14px; border: 1px dashed var(--pss-line-s); border-radius: 10px; background: var(--pss-cell); }
+.pss-other-hd { width: 100%; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border: 0; background: transparent; color: var(--pss-mut); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.pss-other-hd:focus-visible { outline: 2px solid #1a4c7b; outline-offset: -2px; }
+.pss-other-ch { font-size: 11px; color: var(--pss-navy); transition: transform .15s; }
+.pss-other.open .pss-other-ch { transform: rotate(90deg); }
+.pss-other-body { display: none; padding: 0 14px 10px; }
+.pss-other.open .pss-other-body { display: block; }
+.pss-other-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 38px; border-top: 1px solid var(--pss-line); color: var(--pss-mut); font-size: 12.5px; }
+.pss-other-row > i { width: 16px; text-align: center; color: var(--pss-navy); }
+.pss-other-row b { color: var(--pss-key); font-weight: 600; }
+
+/* the confirm pop-up text */
+.pss-cf { font-size: 13px; color: var(--pss-text); line-height: 1.5; }
+.pss-cf ul { list-style: disc; margin: 8px 0 0; padding-left: 18px; color: var(--pss-mut); line-height: 1.7; }
+.pss-cf ul b { color: var(--pss-text); }
+#psSwitchModal .info-modal-content { max-width: 560px; }
+
+/* compact: square and dense, like the sheets (tna-compact-mode rule 8) */
+html.tna-compact .pss-sysbox { padding: 8px 12px 10px; }
+html.tna-compact .pss-sys-hd { margin-bottom: 8px; font-size: 10px; }
+html.tna-compact .pss-cards { gap: 8px; }
+html.tna-compact .pss-card { padding: 7px 30px 7px 10px; border-radius: 0; gap: 2px; }
+html.tna-compact .pss-card.on { padding: 6px 29px 6px 9px; box-shadow: none; }
+html.tna-compact .pss-card-nm { font-size: 12.5px; }
+html.tna-compact .pss-card-st { font-size: 11px; }
+html.tna-compact .pss-card-use { margin-top: 2px; }
+html.tna-compact .pss-card-ck { top: 8px; right: 8px; } html.tna-compact .pss-card.on .pss-card-ck { top: 7px; right: 7px; }
+html.tna-compact .pss-none, html.tna-compact .pss-notuse, html.tna-compact .pss-other { border-radius: 0; }
+html.tna-compact .pss-other-hd { height: 30px; font-size: 12px; }
+html.tna-compact .pss-other-row { min-height: 30px; font-size: 12px; }
+html.tna-compact .pss-notuse { padding: 5px 10px; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .pss-card, .pss-other-ch { transition: none; } }
+
+/* 2026-12-07 Pay cycles box under "Payroll system in use" (js/payroll_connections.js pcl*): the switch + Sage Company Rule dates */
+.pcl-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pcl-row .pss-chk { padding: 0; height: 30px; }
+.pcl-lb { font-size: 13px; color: var(--pss-text); }
+.pcl-note { font-size: 12px; color: var(--pss-mut); }
+.pcl-ask { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--pss-line-s); border-left: 3px solid #1a4c7b; border-radius: 8px; font-size: 12.5px; color: var(--pss-text); }
+.pcl-ask > i { color: var(--pss-navy); }
+.pcl-rules { margin-top: 16px; }
+.pcl-rh { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pcl-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--pss-htext); }
+.pcl-add { display: inline-flex; align-items: center; gap: 6px; }
+.pcl-grid td { height: 40px; }
+.pcl-grid tr.pcl-chg > td { background: rgba(26, 76, 123, .04); }
+.pcl-seg { display: inline-flex; border: 1px solid var(--pss-line-s); border-radius: 6px; overflow: hidden; }
+.pcl-seg button { padding: 4px 9px; border: 0; border-left: 1px solid var(--pss-line-s); background: var(--pss-cell); color: var(--pss-text); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.pcl-seg button:first-child { border-left: 0; }
+.pcl-seg button.on { background: #1a4c7b; color: #fff; font-weight: 600; }
+.pcl-in { height: 28px; padding: 0 8px; border: 1px solid var(--pss-line-s); border-radius: 6px; background: var(--pss-cell); color: var(--pss-text); font: inherit; font-size: 12.5px; box-sizing: border-box; }
+.pcl-in:focus { outline: none; border-color: #1a4c7b; }
+.pcl-u { margin-left: 6px; font-size: 11.5px; color: var(--pss-mut); white-space: nowrap; }
+html.tna-compact .pcl-ask, html.tna-compact .pcl-seg, html.tna-compact .pcl-in { border-radius: 0; }
+html.tna-compact #pclCard .pcl-seg button.on { background: #1a4c7b !important; color: #fff !important; border-color: #1a4c7b !important; }
+.pcl-in.pcl-w64 { width: 64px; } .pcl-in.pcl-w150 { width: 150px; } .pcl-in.pcl-w170 { width: 170px; }
+.pcl-grid th.pcl-c1 { width: 18%; } .pcl-grid th.pcl-c2 { width: 26%; } .pcl-grid th.pcl-c6 { width: 96px; }
+html.tna-compact .pcl-in { height: 24px; }
+
+/* 2026-12-08 FOLD BLOCKS (payroll_connections.js foldInit): arrow at the start of the Pay cycles / Sage / PaySpace heading */
+.pss-fold { flex: none; width: 22px; height: 22px; padding: 0; margin: 0 4px 0 -4px; border: 0; border-radius: 4px; background: transparent; color: var(--pss-navy); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.pss-fold:hover { background: rgba(26, 76, 123, .10); }
+body.dark-mode .pss-fold:hover { background: rgba(147, 197, 253, .14); }
+.pss-fold:focus-visible { outline: 2px solid var(--pss-navy); outline-offset: 1px; }
+.pss-fold i { font-size: 11px; transition: transform .15s ease; }
+.pss-folded .pss-fold i { transform: rotate(-90deg); }
+.pss-host.pss-folded > :not(.pss-bar) { display: none; }
+.pss-host.pss-folded ~ .pss-block { display: none; }   /* Sage pay codes + leave type mapping sit after the Sage block: "from here and lower" */
+#pclCard.pss-folded .pss-sysbox > :not(.pss-sys-hd) { display: none; }
+#pclCard.pss-folded .pss-sys-hd { margin-bottom: 0; }
+/* folded Pay cycles: Open Pay runs moves up into the heading (the switch row is folded away) */
+#pclCard .pcl-hd-open { display: none; text-transform: none; letter-spacing: 0; }
+#pclCard.pss-folded .pcl-hd-open { display: inline-flex; }
+/* compact: the same 26px button as the Sage / PaySpace bars, so the three folded lines match */
+html.tna-compact #pclCard .pcl-hd-open { height: 26px; padding: 0 10px; font-size: 12px; border-radius: 5px; box-shadow: none; }
+html.tna-compact #pclCard.pss-folded .pss-sys-hd { margin: -4px 0; }

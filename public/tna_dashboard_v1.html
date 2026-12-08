@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
     <script src="tna_loader.js?v=20261203sl5"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261203sx1"></script>
+    <script src="tna_session.js?v=20261207hr2"></script>
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <script src="tna_demo.js?v=20261201mt1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -159,7 +159,7 @@
     <!-- 2026-11-14 the Dashboard (was injected by tna_dashboard_v2.js) -->
     <link rel="stylesheet" href="/tna_v1/css/tna_dashboard_v2.css?v=20261129ms1">
     <!-- 2026-11-14 Team View: date range boxes, view switch, Visual + Overview tabs (were injected by their scripts) -->
-    <link rel="stylesheet" href="/tna_v1/css/tna_team_view.css?v=20261203spd1">
+    <link rel="stylesheet" href="/tna_v1/css/tna_team_view.css?v=20261204ta1">
     <!-- 2026-11-15 Weekly Timesheet (#page-attendance) in the Weekly Roster look -->
     <link rel="stylesheet" href="/tna_v1/css/tna_attendance.css?v=20261127v1a">
     <!-- 2026-11-16 one look for every list of IN / OUT clockings: Timesheet pop-up, Fix pop-up, Dashboard Map pin bubble -->
@@ -180,10 +180,12 @@
     <!-- 2026-12-02 ESSENTIAL T&A in COMPACT MODE (Jarod: "do v1 compact now" - the Essential grade T&A module): the same compact look
          + start-up class as the Standard page (copied block below); Essential-only fixes are scoped to body.tna-essential (tna_compact.css section 48). -->
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261203pfl">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261208hl5">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261126md2"><!-- 2026-12-03 department box that picks several (Bulk assign / Shift patterns) -->
+    <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
+    <script src="tna_payroll_name.js?v=20261204pn5"></script>
 </head>
 <body class="font-sans flex h-screen overflow-hidden tna-essential">
     <script>
@@ -2101,6 +2103,67 @@
                                     </select>
                                 </div>
                             </div>
+                            <!-- ⚡ 4 Dec 2026 Team View auto-approve (tvAuto*, whole company, every switch default OFF) - services/dayAutoApprove.js, nightly for yesterday -->
+                            <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-gray-800/50 transition">
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-300"><i class="fas fa-moon text-blue-400 mr-2"></i>Off days</h4>
+                                    <p class="text-[10px] text-gray-500 mt-1 max-w-xl">Every night the system approves yesterday's off days: a rest day on the roster, nobody clocked and nothing flagged. Off = the manager approves them in Team View.</p>
+                                    <p id="settingTvAutoOffMsg" class="text-[10px] text-gray-500 mt-1" hidden>Waiting for the server update (restart) before this switch can be saved.</p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="settingTvAutoOff" onchange="saveTNASettings(event)" class="w-5 h-5 text-blue-600 bg-gray-900 border-gray-600 rounded focus:ring-blue-500">
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-gray-800/50 transition">
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-300"><i class="fas fa-umbrella-beach text-blue-400 mr-2"></i>Leave days</h4>
+                                    <p class="text-[10px] text-gray-500 mt-1 max-w-xl">Yesterday's days on approved leave, with no clockings, no overtime and nothing flagged. A leave cancel request still waits for the manager. Off = the manager approves them in Team View.</p>
+                                    <p id="settingTvAutoLeaveMsg" class="text-[10px] text-gray-500 mt-1" hidden>Waiting for the server update (restart) before this switch can be saved.</p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="settingTvAutoLeave" onchange="saveTNASettings(event)" class="w-5 h-5 text-blue-600 bg-gray-900 border-gray-600 rounded focus:ring-blue-500">
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-gray-800/50 transition">
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-300"><i class="fas fa-circle-check text-blue-400 mr-2"></i>Completed, nothing flagged</h4>
+                                    <p class="text-[10px] text-gray-500 mt-1 max-w-xl">Yesterday's completed days with hours worked and nothing flagged: no late or early out, no missing punch and no Sunday or public holiday hours. A day with ANY overtime (also overtime within the threshold) waits for the manager, because approving the day would approve that overtime. Off = the manager approves them in Team View.</p>
+                                    <p id="settingTvAutoCompleteMsg" class="text-[10px] text-gray-500 mt-1" hidden>Waiting for the server update (restart) before this switch can be saved.</p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="settingTvAutoComplete" onchange="saveTNASettings(event)" class="w-5 h-5 text-blue-600 bg-gray-900 border-gray-600 rounded focus:ring-blue-500">
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-gray-800/50 transition">
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-300"><i class="fas fa-user-xmark text-blue-400 mr-2"></i>Absent days</h4>
+                                    <p class="text-[10px] text-gray-500 mt-1 max-w-xl">Yesterday's absent days (rostered, no clockings, no leave) are approved as absent, so they are not paid and leave the dashboard's Needs your attention list. Off = the manager approves them in Team View.</p>
+                                    <p id="settingTvAutoAbsentMsg" class="text-[10px] text-gray-500 mt-1" hidden>Waiting for the server update (restart) before this switch can be saved.</p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="settingTvAutoAbsent" onchange="saveTNASettings(event)" class="w-5 h-5 text-blue-600 bg-gray-900 border-gray-600 rounded focus:ring-blue-500">
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-gray-800/50 transition">
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-300"><i class="fas fa-calendar-day text-blue-400 mr-2"></i>Public holidays not worked</h4>
+                                    <p class="text-[10px] text-gray-500 mt-1 max-w-xl">Yesterday's public holiday where the person did not clock is approved as the holiday. Worked holidays still wait for the manager. Off = the manager approves them in Team View.</p>
+                                    <p id="settingTvAutoHolidayMsg" class="text-[10px] text-gray-500 mt-1" hidden>Waiting for the server update (restart) before this switch can be saved.</p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="settingTvAutoHoliday" onchange="saveTNASettings(event)" class="w-5 h-5 text-blue-600 bg-gray-900 border-gray-600 rounded focus:ring-blue-500">
+                                    </label>
+                                </div>
+                            </div>
                             <!-- ⚡ 2026-10-13 ENGINE OPTIONS (services/nightlyAnalyzer.js). Each one saves on its own (tnaSaveEngineOptions).
                                  Defaults = exactly how hours were calculated before. -->
                             <div id="engineOptionsBlock">
@@ -2317,7 +2380,7 @@
                             <div class="p-4 flex flex-col transition">
                                 <div class="lv-head">
                                     <h4 class="text-sm font-bold text-gray-300"><i class="fas fa-bed text-purple-400 mr-2"></i>Leave types</h4>
-                                    <p class="text-[10px] text-gray-500 mt-1">The kinds of leave people can take. This is the same list as <b>ESS Master &rsaquo; Leave Types</b>, where you also set when proof is needed. How much leave people get is set in ESS Master's Leave Policies. A <b>From Sage</b> tag shows the Sage leave code the type is linked to (Sage Leave Type Mapping).</p>
+                                    <p class="text-[10px] text-gray-500 mt-1">The kinds of leave people can take. This is the same list as <b>ESS Master &rsaquo; Leave Types</b>, where you also set when proof is needed. How much leave people get is set in ESS Master's Leave Policies. <span data-pay-show="sage">A <b>From Sage</b> tag shows the Sage leave code the type is linked to (Sage Leave Type Mapping).</span></p>
                                 </div>
                                 <div class="lv-add">
                                     <input type="text" id="newLeaveName" placeholder="Leave type name, e.g. Study Leave" maxlength="100" onkeydown="if (event.key === 'Enter') { event.preventDefault(); addLeaveType(); }" class="lv-grow bg-gray-800 border border-gray-600 rounded p-1.5 text-xs text-white focus:outline-none focus:border-purple-500">
@@ -2428,7 +2491,7 @@
                         <div class="pp-lbl">Other periods</div>
                         <div class="pp-wrap">
                             <table class="pp-table">
-                                <thead><tr><th>Period</th><th>Status</th><th class="pp-c-ps">PaySpace</th><th class="pp-c-by">Locked</th><th class="pp-c-act"></th></tr></thead>
+                                <thead><tr><th>Period</th><th>Status</th><th class="pp-c-ps" data-pay-text="{pay}">PaySpace</th><th class="pp-c-by">Locked</th><th class="pp-c-act"></th></tr></thead>
                                 <tbody id="ppPeriodsBody"></tbody>
                             </table>
                         </div>
@@ -4158,11 +4221,11 @@
    <script src="report_sort.js"></script>
    <script src="tna_styled_pdf.js?v=20261125b"></script>
    <script src="/contractors_header_search.js?v=20261006a"></script><!-- 2026-11-28 the search box under every report column (window.tnaHeaderSearch, same as Employee Master) -->
-   <script src="/tna_v1/js/tna_dashboard.js?v=20261203sl5"></script>
+   <script src="/tna_v1/js/tna_dashboard.js?v=20261204pn2"></script>
    <!-- 2026-11-24 Workflow Routing screen (shared with ESS Master) -->
    <script src="workflow_routing.js?v=20261130wr14"></script>
    <!-- 2026-11-17 Settings > Payroll Periods: "PaySpace" button + Send hours pop-up (logic_payspace.js section 5). Safe to remove: no PaySpace button. -->
-   <script src="payspace_send.js?v=20261203px4"></script>
+   <script src="payspace_send.js?v=20261204pn2"></script>
    <!-- The T&A dashboard (Manager | HR | Map | Overview tabs). Since the 14 Nov 2026 clean-up this is the only dashboard:
         the old dashboards and the "New dashboard" switch are gone, so this file is needed. -->
    <script src="/tna_v1/js/tna_dashboard_v2.js?v=20261201ld2"></script>
@@ -4177,14 +4240,14 @@
    <script src="tna_photo_push.js?v=20261019a"></script>
     <!-- Team View > Visual tab (timeline, drag punches, approvals). AUTO-HEAL: safe to remove, Traditional keeps working. -->
    <script src="tna_tv_range.js?v=20261128tv2"></script>
-   <script src="tna_team_visual.js?v=20261201ow2"></script>
+   <script src="tna_team_visual.js?v=20261204pn1"></script>
     <!-- Team View > Overview tab. Needs tna_team_visual.js. AUTO-HEAL: safe to remove, the other tabs keep working. -->
    <script src="tna_team_overview.js?v=20261127b"></script>
    <!-- ⚡ 2026-10-13 Shift Setup Wizard + "recalculate the affected days" pop-up (window.tnaShiftWizard, window.tnaRecalcPrompt).
         Loaded only while TNA_SHIFT_WIZARD_ENABLED (top of the page) is true. Not loaded = no wizard, no pop-up, as before. -->
    <script>if (window.TNA_SHIFT_WIZARD_ENABLED) document.write('<script src="tna_shift_wizard.js?v=2"><\/script>');</script>
     <!-- Sage Push Queue page (AUTO-HEAL: if this file is missing, only that page is empty) -->
-   <script src="tna_sage_queue.js?v=20261203sl1"></script>
+   <script src="tna_sage_queue.js?v=20261204pn2"></script>
    <!-- System Settings: left menu, one section at a time, (i) help, Save moves with the section. Safe to remove. -->
    <!-- Pre-approved overtime settings section: must load BEFORE tna_settings_ui.js. AUTO-HEAL: safe to remove. -->
    <script src="tna_ot_preapproval.js?v=20261202sg1"></script>
@@ -4217,13 +4280,13 @@
    <!-- 2026-10-30 instant dark tooltips on buttons and the closed sidebar (like User Access). AUTO-HEAL: safe to remove = the browser tooltips. -->
    <script src="tna_quick_tips.js?v=20261202tip2"></script>
    <script src="tna_recalc_ask.js?v=20261130rc1"></script>
-   <script src="/tna_v1/js/tna_settings_ui.js?v=20261130rt2"></script>
+   <script src="/tna_v1/js/tna_settings_ui.js?v=20261204pn1"></script>
    <!-- Pre-approved overtime: the "Pre-approved Overtime" screen (Planner | Authorisations | Report), roster "Authorise OT" tab and badges,
         Team View figures. Only active while switched on. Styles: css/tna_ot_auth.css. AUTO-HEAL: safe to remove. -->
    <script src="tna_ot_auth.js?v=20261203sl5"></script>
    <!-- Shared top bar: search + quick access + profile menu (same as Employee Master). Safe to remove. -->
    <script src="tna_work_tabs.js?v=20261130ac2"></script><!-- 2026-12-02 work tabs (compact only), same file + saved list as the Standard T&A page -->
-   <script src="tna_topbar.js?v=20261202tb1"></script>
+   <script src="tna_topbar.js?v=20261207hr2"></script>
    <!-- Guided tours, how-to guides + What's new (content in /tours/tna_dashboard_tours.json). AUTO-HEAL: safe to remove. -->
    <script src="tna_tour.js?v=20261201mt1" data-tour-page="tna_dashboard" data-tour-help-position="right"></script>
    <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
@@ -4256,6 +4319,6 @@
    <script src="tna_holiday_calendar.js?v=20261026d"></script>
    <!-- 2026-10-27 Sidebar groups (same as Contractors & Distribution): Overview, Shifts & Rosters, Daily Attendance,
         Approvals & Overtime, Reports & Payroll, Setup. Moves the existing items only. AUTO-HEAL: safe to remove - flat menu again. -->
-   <script src="/tna_v1/js/tna_sidebar_groups.js?v=20261130ux1"></script>
+   <script src="/tna_v1/js/tna_sidebar_groups.js?v=20261207hr1"></script>
 </body>
 </html>

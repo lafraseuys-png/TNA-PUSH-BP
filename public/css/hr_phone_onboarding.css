@@ -1,0 +1,125 @@
+/* HR settings > PHONE ONBOARDING pane (js/hr_phone_onboarding.js, 7 Dec 2026). Lives inside the HR Settings window
+   (fuel_settings.css pps-* + hr_settings.css); the wizard itself = css/onboard_wizard.css. Navy only, switches (.hrs-sw). */
+.hpo-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.hpo-top .pps-h { display: flex; align-items: center; margin-bottom: 4px; }
+.hpo-status { font-size: 12.5px; color: #64748b; display: flex; align-items: center; gap: 6px; } .hpo-status i { color: #1a4c7b; }
+.hpo-g { display: grid; grid-template-columns: minmax(0, 1fr) 352px; gap: 18px; align-items: start; }
+.hpo-l { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.hpo-rcol { position: sticky; top: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hpo-empty { padding: 30px; text-align: center; color: #64748b; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.hpo-card { overflow: hidden; }
+.hpo-card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #eef2f6; }
+.hpo-card-h > b { font-size: 14px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+.hpo-row { display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-bottom: 1px solid #f1f5f9; min-height: 46px; }
+.hpo-row:last-child { border-bottom: 0; }
+.hpo-row.off .hpo-tx b { color: #94a3b8; }
+.hpo-row.sel { background: #f1f5fa; box-shadow: inset 3px 0 0 #1a4c7b; }
+.hpo-n { width: 20px; text-align: center; font-weight: 800; color: #94a3b8; font-size: 12px; flex: none; }
+.hpo-ic { width: 30px; height: 30px; border-radius: 9px; background: #eef3f9; color: #1a4c7b; display: flex; align-items: center; justify-content: center; flex: none; font-size: 13px; }
+.hpo-tx { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; font-family: inherit; }
+.hpo-tx b { font-size: 13.5px; font-weight: 700; color: #1e293b; } .hpo-tx small { font-size: 12px; color: #64748b; }
+.hpo-tx:hover b { color: #1a4c7b; }
+.hpo-tx2 { flex: 1; min-width: 0; } .hpo-tx2 b { font-size: 13.5px; font-weight: 700; color: #1e293b; display: inline-flex; align-items: center; gap: 6px; }
+.hpo-muted { color: #64748b; font-size: 12px; } .hpo-lbl { color: #64748b; font-size: 12px; font-weight: 600; }
+.hpo-ib { width: 30px; height: 30px; border: 1px solid #e2e8f0; background: #ffffff; border-radius: 8px; color: #1a4c7b; cursor: pointer; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.hpo-ib:hover:not(:disabled) { border-color: rgba(26, 76, 123, .35); }
+.hpo-ib:disabled { opacity: .35; cursor: default; }
+.hpo-stepper { display: flex; align-items: center; gap: 10px; } .hpo-stepper b { min-width: 18px; text-align: center; font-size: 15px; color: #1e293b; }
+.hpo-in { flex: 1; min-width: 0; height: 34px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0 10px; font-size: 13px; background: #ffffff; color: #1e293b; }
+.hpo-in:focus { outline: none; border-color: #1a4c7b; box-shadow: 0 0 0 3px rgba(26, 76, 123, .15); }
+.hpo-pill { font-size: 11.5px; font-weight: 700; color: #1a4c7b; border: 1px solid rgba(26, 76, 123, .35); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.hpo-none { padding: 16px; color: #64748b; font-size: 13px; }
+.hpo-tw { overflow-x: auto; }
+.hpo-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.hpo-t th { text-align: left; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #1a4c7b; padding: 9px 12px; border-bottom: 1px solid #eef2f6; white-space: nowrap; background: #f8fafc; }
+.hpo-t td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; color: #1e293b; }
+.hpo-t tr:last-child td { border-bottom: 0; }
+.hpo-t tr.lock td b { color: #64748b; font-weight: 600; }
+.hpo-t .hpo-r { text-align: right; }
+.hpo-t .hrs-sw .yn { font-size: 12px; }
+/* the phone frame of the preview */
+.hpo-pl { font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: #64748b; display: flex; align-items: center; gap: 6px; }
+.hpo-phone { width: 340px; height: min(660px, calc(100vh - 240px)); min-height: 460px; border-radius: 42px; background: #0f172a; padding: 11px; box-shadow: 0 30px 60px -20px rgba(15, 23, 42, .5); }
+.hpo-scr { width: 100%; height: 100%; border-radius: 32px; overflow: hidden; background: #f4f6f9; display: flex; flex-direction: column; }
+.hpo-sb { height: 30px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 11px; font-weight: 700; background: #1a4c7b; color: #ffffff; }
+.hpo-ah { flex: none; background: #1a4c7b; color: #ffffff; padding: 6px 16px 14px; display: flex; align-items: center; gap: 10px; }
+.hpo-ah h4 { margin: 0; font-size: 16px; font-weight: 800; color: #ffffff; } .hpo-ah i { font-size: 13px; opacity: .9; }
+.hpo-pb { flex: 1; overflow: auto; padding: 12px 12px 0; }
+.hpo-pb .onbw .ow-ft { padding-bottom: 12px; }
+/* small pop-ups (Add attribute / Add document) */
+#hpoDlg.modal-backdrop.hpo-back { z-index: 160; }
+.hpo-dlg { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 60px); display: flex; flex-direction: column; background: #ffffff; border-radius: 14px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .3); border: 1px solid #e2e8f0; overflow: hidden; }
+.hpo-dlg-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid #eef2f6; cursor: move; }
+.hpo-dlg-hd b { font-size: 15px; font-weight: 800; color: #1e293b; }
+.hpo-x { width: 30px; height: 30px; border: 0; background: none; color: #94a3b8; cursor: pointer; font-size: 15px; border-radius: 8px; } .hpo-x:hover { color: #1a4c7b; background: #f1f5f9; }
+.hpo-dlg-body { padding: 14px 18px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.hpo-dlg-body .hpo-row { padding: 6px 0; min-height: 38px; }
+.hpo-dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid #eef2f6; background: #f8fafc; }
+.hpo-f { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.hpo-f span { font-size: 11px; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: .4px; }
+.hpo-f input, .hpo-f select { height: 38px; border: 1px solid #e2e8f0; border-radius: 9px; padding: 0 11px; font-size: 13.5px; background: #ffffff; color: #1e293b; }
+.hpo-f input:focus, .hpo-f select:focus { outline: none; border-color: #1a4c7b; box-shadow: 0 0 0 3px rgba(26, 76, 123, .15); }
+.hpo-note { font-size: 12px; color: #64748b; } .hpo-note i { color: #1a4c7b; margin-right: 4px; }
+.hpo-sec { font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #64748b; margin-top: 4px; }
+@media (max-width: 1240px) { .hpo-g { grid-template-columns: 1fr; } .hpo-rcol { position: static; } }
+
+/* dark mode */
+body.dark-mode .hpo-card-h { border-color: rgba(255, 255, 255, .08); }
+body.dark-mode .hpo-card-h > b, body.dark-mode .hpo-tx b, body.dark-mode .hpo-tx2 b, body.dark-mode .hpo-stepper b, body.dark-mode .hpo-t td, body.dark-mode .hpo-dlg-hd b { color: #f1f5f9; }
+body.dark-mode .hpo-row, body.dark-mode .hpo-t td { border-color: rgba(255, 255, 255, .06); }
+body.dark-mode .hpo-row.sel { background: rgba(37, 99, 168, .18); box-shadow: inset 3px 0 0 #8fb8e8; }
+body.dark-mode .hpo-ic { background: rgba(37, 99, 168, .2); color: #8fb8e8; }
+body.dark-mode .hpo-ib, body.dark-mode .hpo-in, body.dark-mode .hpo-f input, body.dark-mode .hpo-f select { background: #0f172a; border-color: rgba(255, 255, 255, .12); color: #e2e8f0; }
+body.dark-mode .hpo-ib { color: #8fb8e8; }
+body.dark-mode .hpo-t th { background: rgba(15, 23, 42, .5); color: #8fb8e8; border-color: rgba(255, 255, 255, .08); }
+body.dark-mode .hpo-pill { color: #8fb8e8; border-color: rgba(143, 184, 232, .4); }
+body.dark-mode .hpo-scr { background: #0b1220; }
+body.dark-mode .hpo-dlg { background: #1a212c; border-color: rgba(255, 255, 255, .1); }
+body.dark-mode .hpo-dlg-hd, body.dark-mode .hpo-dlg-foot { border-color: rgba(255, 255, 255, .08); }
+body.dark-mode .hpo-dlg-foot { background: #0f172a; }
+body.dark-mode .hpo-f span { color: #cbd5e1; }
+body.dark-mode .hpo-status i, body.dark-mode .hpo-note i { color: #8fb8e8; }
+
+/* compact mode (skill tna-compact-mode): square corners, slimmer rows, 26-30px boxes; the phone preview keeps its shape */
+html.tna-compact .hpo-card-h { padding: 7px 12px; } html.tna-compact .hpo-card-h > b { font-size: 12.5px; }
+html.tna-compact .hpo-row { padding: 4px 12px; min-height: 32px; gap: 10px; }
+html.tna-compact .hpo-tx b, html.tna-compact .hpo-tx2 b { font-size: 12.5px; } html.tna-compact .hpo-tx small { font-size: 11px; }
+html.tna-compact .hpo-ic { width: 24px; height: 24px; border-radius: 0; font-size: 11px; }
+html.tna-compact .hpo-ib { width: 24px; height: 24px; border-radius: 0; font-size: 11px; }
+html.tna-compact .hpo-in { height: 26px; border-radius: 0; font-size: 12px; }
+html.tna-compact .hpo-pill { border-radius: 0; padding: 2px 8px; font-size: 11px; }
+html.tna-compact .hpo-t th { padding: 6px 10px; font-size: 10px; } html.tna-compact .hpo-t td { padding: 4px 10px; font-size: 12px; }
+html.tna-compact .hpo-row.sel { box-shadow: inset 2px 0 0 #1a4c7b; }
+html.tna-compact .hpo-g { gap: 12px; } html.tna-compact .hpo-l { gap: 10px; }
+html.tna-compact .hpo-dlg { border-radius: 0; background: #f3f4f6; }
+html.tna-compact .hpo-dlg-hd, html.tna-compact .hpo-dlg-foot { background: #ffffff; padding: 8px 12px; }
+html.tna-compact .hpo-dlg-body { background: #ffffff; margin: 0 10px; border: 1px solid #e5e7eb; padding: 10px 12px; }
+html.tna-compact .hpo-f input, html.tna-compact .hpo-f select { height: 30px; border-radius: 0; }
+html.tna-compact .hpo-x { border-radius: 0; }
+
+/* 8 Dec 2026 - each wizard step is a drop-down with its own settings (one open at a time) + the phone stays put while the
+   left side scrolls (js fitPhone sizes it to the visible height; the pane ends 24px under the phone instead of 140px). */
+.hpo-chev { width: 14px; flex: none; color: #94a3b8; font-size: 11px; display: inline-flex; justify-content: center; }
+.hpo-chev i { transition: transform .15s; }
+.hpo-row.open .hpo-chev i { transform: rotate(90deg); color: #1a4c7b; }
+.hpo-row.open { background: #f1f5fa; }
+.hpo-row[data-step] .hpo-tx { align-self: stretch; justify-content: center; }
+.hpo-drop { border-bottom: 1px solid #e2e8f0; background: #fbfcfe; padding: 4px 0 8px; box-shadow: inset 3px 0 0 #1a4c7b; }
+.hpo-drop .hpo-row { border-bottom-color: #eef2f6; }
+.hpo-drop .hpo-tw { border-top: 1px solid #eef2f6; }   /* tables use the card's full width (the Remove column must show) */
+.hpo-dh { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #64748b; }
+.hpo-dh > span { display: inline-flex; align-items: center; gap: 6px; }
+.hpo-dh .tna-info { text-transform: none; letter-spacing: 0; }
+body.dark-mode .hpo-row.open { background: rgba(37, 99, 168, .14); }
+body.dark-mode .hpo-row.open .hpo-chev i { color: #8fb8e8; }
+body.dark-mode .hpo-drop { background: rgba(0, 0, 0, .18); border-color: rgba(255, 255, 255, .08); box-shadow: inset 3px 0 0 #8fb8e8; }
+body.dark-mode .hpo-drop .hpo-row { border-bottom-color: rgba(255, 255, 255, .06); }
+body.dark-mode .hpo-drop .hpo-tw { border-top-color: rgba(255, 255, 255, .08); }
+body.dark-mode .hpo-dh { color: #94a3b8; }
+html.tna-compact .hpo-drop { padding: 2px 0 6px; box-shadow: inset 2px 0 0 #1a4c7b; }
+html.tna-compact body.dark-mode .hpo-drop { box-shadow: inset 2px 0 0 #8fb8e8; }
+html.tna-compact .hpo-dh { padding: 7px 12px 4px; font-size: 10px; }
+@media (min-width: 1241px) {   /* the title row leaves room for the phone column, which starts level with the title */
+    .pps-pane[data-pane="phoneonb"] .hpo-top { margin-right: 370px; }
+    html.tna-compact .pps-pane[data-pane="phoneonb"] .hpo-top { margin-right: 364px; }
+}

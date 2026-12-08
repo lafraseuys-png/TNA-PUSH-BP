@@ -91,30 +91,12 @@
       "placement": "right"
     },
     {
-      "id": "hr-nav-workflows",
-      "target": [
-        "#sidebarNav a[onclick*='workflows']"
-      ],
-      "title": "Workflows",
-      "text": "The approval steps your HR processes follow, and who handles each step.",
-      "placement": "right"
-    },
-    {
-      "id": "hr-nav-hierarchies",
-      "target": [
-        "#sidebarNav a[onclick*='hierarchies']"
-      ],
-      "title": "Routing & Stand-ins",
-      "text": "Who approves for which part of the organisation, and who stands in when they're away.",
-      "placement": "right"
-    },
-    {
       "id": "hr-nav-settings",
       "target": [
         "#sidebarNav a[onclick*='settings']"
       ],
       "title": "HR Settings",
-      "text": "General HR settings, the categories and types used in HR, and your HR rules.",
+      "text": "Everything you set up once: general HR settings, the categories and HR rules, contract templates, workflows and approval routing. The gear in the top bar opens it.",
       "placement": "right"
     },
     {
@@ -560,8 +542,8 @@
           "target": [
             "#tab-audit"
           ],
-          "title": "Four tabs",
-          "text": "<b>Contracts Audit</b> checks everyone's contract. <b>Assign Contract</b> gives an employee a contract. <b>Awaiting Approval</b> is where new contracts are approved. <b>Contract Templates</b> is where your contracts are written or imported.<br><br>The usual order: set up a template, assign it, approve it, then keep an eye on the audit.",
+          "title": "Three tabs",
+          "text": "<b>Contracts Audit</b> checks everyone's contract. <b>Assign Contract</b> gives an employee a contract. <b>Awaiting Approval</b> is where new contracts are approved. The contracts themselves (<b>Contract Templates</b>) are written or imported in <b>HR Settings</b>.<br><br>The usual order: set up a template, assign it, approve it, then check the audit.",
           "placement": "bottom",
           "climb": 1,
           "before": [
@@ -569,23 +551,6 @@
               "call": "switchOnboardingTab",
               "args": [
                 "audit"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "hro-templates",
-          "target": [
-            "#onboarding-templates"
-          ],
-          "title": "Contract Templates",
-          "text": "Two ways to set up a contract:<br>&bull; <b>Import Contract PDF</b>: use your existing contract exactly as it is, then mark where the employee's details go.<br>&bull; <b>Create New Template</b>: write the contract here, with placeholders that fill in each employee's details.<br><br>Each template can be edited, mapped (PDFs) or deactivated. <b>?</b> &rarr; How-to guides walks you through both.",
-          "placement": "top",
-          "before": [
-            {
-              "call": "switchOnboardingTab",
-              "args": [
-                "templates"
               ]
             }
           ]
@@ -728,7 +693,7 @@
             "#sidebarNav a[onclick*='settings']"
           ],
           "title": "Rules and severities",
-          "text": "The rules you can record, and their severity (verbal, written, final written, dismissal), are set up in <b>HR Settings</b>.",
+          "text": "The rules you can record, and their severity (verbal, written, final written, dismissal), are set up in <b>HR Settings &gt; HR Rules</b> (the gear in the top bar).",
           "placement": "right"
         }
       ]
@@ -773,7 +738,7 @@
             "#sidebarNav a[onclick*='settings']"
           ],
           "title": "Categories",
-          "text": "Performance note categories are set up in <b>HR Settings &gt; Categories</b>.",
+          "text": "Performance note categories are set up in <b>HR Settings &gt; Categories</b> (the gear in the top bar).",
           "placement": "right"
         }
       ]
@@ -781,7 +746,7 @@
     {
       "key": "hr_dashboard.workflows",
       "title": "Workflows",
-      "trigger": "#page-workflows.active",
+      "trigger": "#page-settings.fs-open .pps-pane[data-pane='workflows'].on",
       "reset": [
         {
           "call": "switchWorkflowTab",
@@ -812,7 +777,7 @@
         {
           "id": "hrw-create",
           "target": [
-            "#workflow-active button[onclick='openWorkflowModal()']"
+            "#page-settings .pps-pane[data-pane='workflows'] button[onclick='openWorkflowModal()']"
           ],
           "title": "Create a workflow",
           "text": "Name it and choose how its steps are routed. Then add its steps from the workflow's card with <b>Add Step</b>.",
@@ -844,30 +809,12 @@
           ]
         },
         {
-          "id": "hrw-assign",
-          "target": [
-            "#assignWfSelect"
-          ],
-          "title": "Assign Workflow",
-          "text": "Choose a workflow and who it applies to: <b>everyone</b>, a <b>department</b>, or <b>one employee</b>.",
-          "placement": "bottom",
-          "climb": 1,
-          "before": [
-            {
-              "call": "switchWorkflowTab",
-              "args": [
-                "assign"
-              ]
-            }
-          ]
-        },
-        {
           "id": "hrw-inactive",
           "target": [
-            "#deactivatedWorkflowListContainer"
+            "#tab-wf-inactive"
           ],
           "title": "Deactivated",
-          "text": "Workflows you've switched off. Reactivate one to use it again.",
+          "text": "Workflows you've switched off show under <b>Deactivated</b>. Reactivate one to use it again.",
           "placement": "top",
           "before": [
             {
@@ -885,56 +832,52 @@
               ]
             }
           ]
+        },
+        {
+          "id": "hrw-assign",
+          "target": [
+            "#assignWfSelect"
+          ],
+          "title": "Assign Workflow",
+          "text": "On <b>Assign Workflow</b> (its own item in Settings), choose a workflow and who it applies to: <b>everyone</b>, a <b>department</b> or <b>one employee</b>.",
+          "placement": "bottom",
+          "climb": 1,
+          "before": [
+            {
+              "call": "hrSettingsGo",
+              "args": [
+                "wfassign"
+              ]
+            }
+          ]
         }
       ]
     },
     {
       "key": "hr_dashboard.hierarchies",
-      "title": "Routing & Stand-ins",
-      "trigger": "#page-hierarchies.active",
-      "reset": [
-        {
-          "call": "switchRoutingTab",
-          "args": [
-            "structures"
-          ]
-        }
-      ],
+      "title": "Approval routing",
+      "trigger": "#page-settings.fs-open .pps-pane[data-pane='hierarchies'].on",
       "steps": [
         {
           "id": "hrr-tabs",
           "target": [
-            "#tab-route-structures"
+            "#page-settings .pps-nav-btn[data-pane='hierarchies']"
           ],
-          "title": "Routing & Stand-ins",
-          "text": "<b>Approval Hierarchies</b> decide who approves, level by level. <b>Stand-in Management</b> covers for managers who are away.",
+          "title": "Approval routing",
+          "text": "<b>Approval Hierarchies</b> decide who approves, level by level. <b>Stand-ins</b> (the next item) cover for managers who are away.",
           "placement": "bottom",
           "climb": 1,
-          "before": [
-            {
-              "call": "switchRoutingTab",
-              "args": [
-                "structures"
-              ]
-            }
-          ]
+          "before": []
         },
         {
           "id": "hrr-create",
           "target": [
-            "#routing-structures button[onclick='openHierarchyModal()']"
+            "#page-settings .pps-pane[data-pane='hierarchies'] button[onclick='openHierarchyModal()']"
           ],
           "title": "Create a hierarchy",
           "text": "Set up approval levels (Level 1, Level 2, and so on), each approved by a department or a specific user, plus an optional standing approver as a fallback.",
           "placement": "left",
-          "before": [
-            {
-              "call": "switchRoutingTab",
-              "args": [
-                "structures"
-              ]
-            }
-          ]
+          "before": []
         },
         {
           "id": "hrr-list",
@@ -944,14 +887,7 @@
           "title": "Your hierarchies",
           "text": "Each hierarchy with its number of levels and its standing approver. Workflows set to <b>System Hierarchy</b> send their steps to these levels.",
           "placement": "top",
-          "before": [
-            {
-              "call": "switchRoutingTab",
-              "args": [
-                "structures"
-              ]
-            }
-          ]
+          "before": []
         },
         {
           "id": "hrr-standins",
@@ -963,17 +899,9 @@
           "placement": "top",
           "before": [
             {
-              "call": "switchRoutingTab",
+              "call": "hrSettingsGo",
               "args": [
                 "standins"
-              ]
-            }
-          ],
-          "after": [
-            {
-              "call": "switchRoutingTab",
-              "args": [
-                "structures"
               ]
             }
           ]
@@ -983,28 +911,20 @@
     {
       "key": "hr_dashboard.settings",
       "title": "HR Settings",
-      "trigger": "#page-settings.active",
-      "reset": [
-        {
-          "call": "switchSettingsTab",
-          "args": [
-            "general"
-          ]
-        }
-      ],
+      "trigger": "#page-settings.fs-open .pps-pane[data-pane='general'].on",
       "steps": [
         {
           "id": "hrs-tabs",
           "target": [
-            "#tab-settings-general"
+            "#page-settings .pps-nav"
           ],
           "title": "HR Settings",
-          "text": "<b>General</b> settings, the <b>Categories</b> used for infringements and performance notes, and your <b>HR Rules</b>.",
+          "text": "Everything in one window, by job: <b>General</b>, <b>Conduct</b> (categories and HR rules), <b>Contracts</b> (templates), <b>Workflows</b> and <b>Approval Routing</b>. <b>Search settings</b> (or press /) finds any of them.",
           "placement": "bottom",
           "climb": 1,
           "before": [
             {
-              "call": "switchSettingsTab",
+              "call": "hrSettingsGo",
               "args": [
                 "general"
               ]
@@ -1017,12 +937,12 @@
             "#settingAutoApproveMobile"
           ],
           "title": "Auto-approve mobile contracts",
-          "text": "When ticked, contracts assigned from the mobile app become active straight away instead of waiting in <b>Awaiting Approval</b>. It saves as soon as you tick or untick it.",
+          "text": "When switched on, contracts assigned from the mobile app become active straight away instead of waiting in <b>Awaiting Approval</b>. It saves as soon as you switch it.",
           "placement": "bottom",
           "climb": 1,
           "before": [
             {
-              "call": "switchSettingsTab",
+              "call": "hrSettingsGo",
               "args": [
                 "general"
               ]
@@ -1039,7 +959,7 @@
           "placement": "top",
           "before": [
             {
-              "call": "switchSettingsTab",
+              "call": "hrSettingsGo",
               "args": [
                 "categories"
               ]
@@ -1056,20 +976,28 @@
           "placement": "top",
           "before": [
             {
-              "call": "switchSettingsTab",
+              "call": "hrSettingsGo",
               "args": [
                 "rules"
               ]
             }
-          ],
-          "after": [
-            {
-              "call": "switchSettingsTab",
-              "args": [
-                "general"
-              ]
-            }
           ]
+        }
+      ]
+    },
+    {
+      "key": "hr_dashboard.templates",
+      "title": "Contract Templates",
+      "trigger": "#page-settings.fs-open .pps-pane[data-pane='templates'].on",
+      "steps": [
+        {
+          "id": "hrt-templates",
+          "target": [
+            "#hrTplCards .ctc-top"
+          ],
+          "title": "Contract Templates",
+          "text": "Two ways to set up a contract:<br>&bull; <b>Import Contract PDF</b>: use your existing contract exactly as it is, then mark where the employee's details go.<br>&bull; <b>Create New Template</b>: write the contract here, with placeholders that fill in each employee's details.<br><br>Each template can be edited, mapped (PDFs) or deactivated. <b>?</b> &rarr; How-to guides walks you through both.",
+          "placement": "top"
         }
       ]
     },
@@ -1116,7 +1044,7 @@
     {
       "key": "hr_dashboard.mapper-form",
       "title": "PDF field mapper",
-      "trigger": "#fieldMapperModal.active",
+      "trigger": "#cMapperModal.active",
       "overlay": true,
       "autoStart": "offer",
       "stepsFrom": "hr_dashboard.guide.import-pdf",

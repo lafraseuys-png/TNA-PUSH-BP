@@ -671,6 +671,7 @@
             <div class="form-group">
                 <div class="input-icon-box"><i class="fa-solid fa-lock"></i></div>
                 <input type="password" id="password" class="form-control" placeholder="Password" required>
+                <button type="button" class="rp-eye" data-rp-eye="password" title="Show / hide" aria-label="Show or hide the password"><i class="fas fa-eye"></i></button>
             </div>
             
             <button type="submit" class="btn-access">
@@ -745,9 +746,11 @@
         #resetForm h2 { text-align: center; margin-bottom: 8px; }
         #resetForm .rp-intro { text-align: center; font-size: 12.5px; color: #64748b; line-height: 1.55; margin: 0 0 22px; }
         body.dark-mode #resetForm .rp-intro { color: #94a3b8; }
-        #resetForm .rp-eye { width: 44px; border: none; border-left: 1px solid rgba(224, 224, 224, 0.5); background: rgba(255, 255, 255, 0.6); color: #64748b; cursor: pointer; font-size: 13px; }
-        #resetForm .rp-eye:hover { color: #0093b8; background: #fff; }
-        body.dark-mode #resetForm .rp-eye { background: rgba(15, 23, 42, 0.4); border-left-color: rgba(255, 255, 255, 0.05); color: #94a3b8; }
+        /* 2026-12-04 the login Password box has the same eye (Jarod: "add on the login screen a eye to see the password") */
+        #resetForm .rp-eye, #loginForm .rp-eye { width: 44px; border: none; border-left: 1px solid rgba(224, 224, 224, 0.5); background: rgba(255, 255, 255, 0.6); color: #64748b; cursor: pointer; font-size: 13px; flex: 0 0 44px; }
+        #resetForm .rp-eye:hover, #loginForm .rp-eye:hover { color: #0093b8; background: #fff; }
+        #loginForm #password::-ms-reveal, #loginForm #password::-ms-clear { display: none; }   /* Edge's own eye - ours is the one */
+        body.dark-mode #resetForm .rp-eye, body.dark-mode #loginForm .rp-eye { background: rgba(15, 23, 42, 0.4); border-left-color: rgba(255, 255, 255, 0.05); color: #94a3b8; }
         #resetForm .rp-rules { list-style: none; margin: 4px 0 18px; padding: 0; font-size: 11.5px; color: #64748b; }
         #resetForm .rp-rules li { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
         #resetForm .rp-rules li i { width: 14px; text-align: center; color: #cbd5e1; }
@@ -803,16 +806,27 @@
     <script>
         // ⚡ show / hide, the rules ticking off as you type, and back to the login (login.js does the saving, unchanged)
         (function () {
-            var f = document.getElementById('resetForm');
-            if (!f) return;
-            f.addEventListener('click', function (e) {
+            // one show / hide for every [data-rp-eye] button (login Password box + the two reset boxes); type="button", never submits
+            function rpEye(e) {
                 var b = e.target.closest('[data-rp-eye]');
                 if (!b) return;
                 var i = document.getElementById(b.getAttribute('data-rp-eye'));
                 if (!i) return;
                 i.type = i.type === 'password' ? 'text' : 'password';
                 b.innerHTML = i.type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
-            });
+            }
+            var lf = document.getElementById('loginForm');
+            if (lf) {
+                lf.addEventListener('click', rpEye);
+                // hide the password again when the login is sent (the browser's "save password" sees a normal password box)
+                lf.addEventListener('submit', function () {
+                    var pw = document.getElementById('password'), eb = lf.querySelector('[data-rp-eye="password"]');
+                    if (pw && pw.type !== 'password') { pw.type = 'password'; if (eb) eb.innerHTML = '<i class="fas fa-eye"></i>'; }
+                }, true);
+            }
+            var f = document.getElementById('resetForm');
+            if (!f) return;
+            f.addEventListener('click', rpEye);
             var p1 = document.getElementById('resetPassword1'), p2 = document.getElementById('resetPassword2');
             var sym = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/;
             function tick() {

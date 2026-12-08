@@ -1,0 +1,228 @@
+/* =====================================================================
+   hr_module.css - HR MANAGEMENT screens (hr_dashboard.html), shared parts                           (web)  2026-12-07
+   Jarod: "modernize hr module to our skills" (ticked: all grades). The Settings window has its own file (css/hr_settings.css).
+   Here: the summary tiles (Dashboard Overview, Core KPIs) and the Contracts & Onboarding tabs - moved out of inline styles
+   (and out of js/hr_dashboard.js style.cssText with !important) so compact mode can restyle them. Navy only: the numbers
+   were blue / green / red / purple, the open tab bright blue.
+   Compact look of these = css/tna_compact.css section 49 (body.hr-page).
+   ===================================================================== */
+
+/* summary tiles (the onclick opens the screen / the KPI detail) */
+.hr-tile { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px 15px; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.hr-tile:hover { border-color: #c6d6e8; box-shadow: 0 4px 12px rgba(15, 23, 42, .07); }
+.hr-tile-l { margin: 0 0 6px; font-size: 10.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .3px; }
+.hr-tile-n { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.2; color: #1a4c7b; }
+body.dark-mode .hr-tile { background: rgba(30, 41, 59, .6); border-color: rgba(255, 255, 255, .08); box-shadow: none; }
+body.dark-mode .hr-tile:hover { border-color: rgba(147, 197, 253, .3); }
+body.dark-mode .hr-tile-l { color: #94a3b8; }
+body.dark-mode .hr-tile-n { color: #93c5fd; }
+
+/* Contracts & Onboarding tabs */
+.hr-tabs { display: flex; gap: 10px; margin-bottom: 22px; padding-bottom: 14px; overflow-x: auto; border-bottom: 1px solid rgba(148, 163, 184, .2); }
+.hr-tab { flex: none; height: 38px; padding: 0 18px; display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    font: inherit; font-size: 13px; font-weight: 700; color: #64748b; background: rgba(255, 255, 255, .8); border: 1px solid rgba(148, 163, 184, .3); box-shadow: 0 2px 8px rgba(0, 0, 0, .05); transition: background .15s, border-color .15s, color .15s; }
+.hr-tab:hover { color: #1a4c7b; border-color: rgba(26, 76, 123, .3); background: #ffffff; }
+.hr-tab.on { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+body.dark-mode .hr-tabs { border-bottom-color: rgba(255, 255, 255, .08); }
+body.dark-mode .hr-tab { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); color: #cbd5e1; box-shadow: none; }
+body.dark-mode .hr-tab:hover { background: rgba(255, 255, 255, .1); color: #ffffff; }
+body.dark-mode .hr-tab.on { background: #1a4c7b; border-color: #2563a8; color: #ffffff; }
+
+/* =====================================================================
+   2026-12-07 HR LISTS - the tna-ui-design lessons (Jarod: "do all the lessons for HR"): Infringement Records, Performance
+   Notes, Contracts Audit, Awaiting Approval, Assign Contract. The shared parts bring their own looks (tna_filter_bar.css,
+   tna_range_picker.css, tna_pager.css, tna_dept_multi.css, tna_select_search.css); here only how HR places them + the rows.
+   Navy only. Compact = css/tna_compact.css section 49.
+   ===================================================================== */
+.hr-head { justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, .2); padding-bottom: 12px; margin-bottom: 14px; }
+.hr-head .tna-info { margin-left: 4px; }
+
+/* lesson 3: the floating filter card, lesson 10: the short search with the magnifier inside */
+.hr-fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; position: relative; }
+.hr-q { position: relative; display: inline-flex; align-items: center; flex: 0 1 260px; min-width: 180px; }
+.hr-q > i { position: absolute; left: 11px; font-size: 11px; color: #64748b; pointer-events: none; }
+.hr-q > input.form-control { width: 100%; padding-left: 30px; }
+.hr-q-dd { top: 52px; left: 10px; width: 260px; max-height: 250px; overflow-y: auto; bottom: auto; padding: 0; }
+.hr-range { display: inline-flex; }
+.hr-dept { display: inline-flex; flex: 0 1 220px; min-width: 170px; }
+.hr-dept > .form-control, .hr-dept > .tna-md-btn { width: 100%; }
+.hr-sel { display: inline-flex; flex: 0 1 210px; min-width: 170px; }
+.hr-sel > .form-control { width: 100%; }
+.hr-clear { height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; border: 1px solid #dbe3ec; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.hr-clear:hover { background: #f1f5f9; }
+.hr-clear i { font-size: 11px; }
+.hr-month { display: inline-flex; align-items: center; height: 36px; border-radius: 8px; background: #f1f5f9; }
+.hr-month.hidden { display: none; }
+.hr-month button { height: 100%; padding: 0 10px; border: none; background: none; color: #1a4c7b; cursor: pointer; border-radius: 8px; }
+.hr-month button:hover { background: #e2e8f0; }
+.hr-month span { padding: 0 10px; font-size: 11.5px; font-weight: 700; color: #1a4c7b; min-width: 120px; text-align: center; text-transform: uppercase; }
+.hr-swl { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: #334155; cursor: pointer; white-space: nowrap; }
+
+/* lesson 7: own scroll box (tna_pager.css pins the headings, tna_pager.js fits it) */
+.hr-pscroll { overflow: auto; }
+.hr-tbl thead th { white-space: nowrap; }
+.hr-tbl th.c, .hr-tbl td.c { text-align: center; }
+.hr-tbl th.r, .hr-tbl td.r { text-align: right; }
+.hr-tbl td.nw { white-space: nowrap; }
+.hr-tbl tr.off td { opacity: .6; }
+.hr-oldpager { display: none; }
+
+/* compact rule 6 / navy only: one line per cell */
+.hr-nm { font-weight: 700; color: #1e293b; }
+.hr-pin { margin-left: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #64748b; }
+td > .hr-pin:first-child { margin-left: 0; }
+.hr-1l { max-width: 380px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hr-sub { margin-left: 8px; font-size: 12px; color: #64748b; }
+.hr-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid rgba(26, 76, 123, .35); color: #1a4c7b; background: #ffffff; font-size: 11px; font-weight: 700; white-space: nowrap; margin-left: 6px; }
+td > .hr-pill:first-child { margin-left: 0; }
+.hr-pill.solid { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+.hr-pill.mut { border-color: #cbd5e1; color: #64748b; }
+.hr-strong { font-weight: 700; color: #1a4c7b; }
+.hr-dash { color: #94a3b8; }
+.hr-ok { color: #1a4c7b; font-size: 15px; }
+.hr-no { color: #94a3b8; font-size: 15px; }
+.hr-ev { color: #1a4c7b; margin: 0 4px; text-decoration: none; }
+.hr-ev:hover { color: #143f68; }
+.hr-ev-t { font-size: 12px; font-weight: 700; }
+.hr-sigs { margin-left: 8px; }
+.hr-note { margin-top: 3px; font-size: 11px; color: #1a4c7b; }
+.hr-acts { display: inline-flex; gap: 6px; justify-content: flex-end; }
+.hr-ib { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid #dbe3ec; background: #ffffff; color: #1a4c7b; cursor: pointer; font-size: 12px; }
+.hr-ib:hover { background: #f1f5f9; border-color: #c6d6e8; }
+.hr-btn-pri { height: 28px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; border: 1px solid #1a4c7b; background: #1a4c7b; color: #ffffff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.hr-btn-pri:hover { background: #143f68; }
+.hr-empty { padding: 22px; text-align: center; color: #64748b; }
+.hr-err { color: #b91c1c; }   /* a real error keeps its colour */
+
+/* lesson 6: rows under folding department rows (the look of Employee Master's group row, css/em_v2.css .emx-grp) */
+.hr-grp > td { padding: 0; background: rgba(26, 76, 123, .05); border-bottom: 1px solid rgba(26, 76, 123, .12); }
+.hr-grp-b { position: sticky; left: 0; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: none; background: none; cursor: pointer; font: inherit; font-size: 12.5px; color: #1a4c7b; }
+.hr-grp-b i { font-size: 11px; transition: transform .15s; }
+.hr-grp-b[aria-expanded="false"] i { transform: rotate(-90deg); }
+.hr-grp-b b { font-weight: 800; }
+.hr-grp-b span { font-size: 11px; font-weight: 700; color: #64748b; background: rgba(26, 76, 123, .08); border-radius: 999px; padding: 2px 8px; }
+.hr-grp-b:focus-visible { outline: 2px solid #1a4c7b; outline-offset: -2px; border-radius: 8px; }
+.hr-dg-on .hr-dcol { display: none; }
+
+/* Assign Contract */
+.hr-form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 1023px) { .hr-form-grid { grid-template-columns: minmax(0, 1fr); } }
+.hr-fcard { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; align-self: start; }
+.hr-lbl { font-size: 11px; font-weight: 700; color: #334155; margin: 0; }
+.hr-pick { position: relative; display: flex; align-items: center; }
+.hr-pick-btn { width: 100%; height: 38px; display: inline-flex; align-items: center; gap: 8px; padding: 0 34px 0 12px; border-radius: 8px; border: 1px solid #dbe3ec; background: #ffffff; color: #1e293b; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; }
+.hr-pick-btn i { color: #64748b; font-size: 11px; }
+.hr-pick-x { position: absolute; right: 8px; border: none; background: none; color: #94a3b8; cursor: pointer; padding: 4px; }
+.hr-pick-x:hover { color: #1a4c7b; }
+.hr-range-wide .tdr-btn, .hr-range-wide .drp-trigger { width: 100%; }
+.hr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hr-two > div { display: flex; flex-direction: column; gap: 6px; }
+.hr-pri { height: 40px; border-radius: 8px; border: 1px solid #1a4c7b; background: #1a4c7b; color: #ffffff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+.hr-pri:hover { background: #143f68; }
+.hr-pri:disabled { opacity: .6; cursor: default; }
+
+/* dark */
+body.dark-mode .hr-clear, body.dark-mode .hr-ib, body.dark-mode .hr-pick-btn { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); color: #cbd5e1; }
+body.dark-mode .hr-clear:hover, body.dark-mode .hr-ib:hover { background: rgba(255, 255, 255, .1); }
+body.dark-mode .hr-ib, body.dark-mode .hr-ev, body.dark-mode .hr-ok, body.dark-mode .hr-strong, body.dark-mode .hr-note, body.dark-mode .hr-month button, body.dark-mode .hr-month span { color: #93c5fd; }
+body.dark-mode .hr-month { background: rgba(15, 23, 42, .55); }
+body.dark-mode .hr-nm { color: #f1f5f9; }
+body.dark-mode .hr-pin, body.dark-mode .hr-sub, body.dark-mode .hr-empty, body.dark-mode .hr-q > i { color: #94a3b8; }
+body.dark-mode .hr-swl, body.dark-mode .hr-lbl { color: #cbd5e1; }
+body.dark-mode .hr-pill { background: transparent; border-color: rgba(147, 197, 253, .4); color: #93c5fd; }
+body.dark-mode .hr-pill.solid { background: #1a4c7b; border-color: #2563a8; color: #ffffff; }
+body.dark-mode .hr-pill.mut { border-color: rgba(255, 255, 255, .15); color: #94a3b8; }
+body.dark-mode .hr-grp > td { background: rgba(147, 197, 253, .06); border-bottom-color: rgba(147, 197, 253, .12); }
+body.dark-mode .hr-grp-b { color: #93c5fd; }
+body.dark-mode .hr-grp-b span { background: rgba(147, 197, 253, .12); color: #cbd5e1; }
+body.dark-mode .hr-fcard { background: rgba(30, 41, 59, .6); border-color: rgba(255, 255, 255, .08); }
+body.dark-mode .hr-err { color: #fca5a5; }
+
+/* KPI detail pop-up (it was a dark box in light mode too): the page's pop-up look, navy level strip, navy number */
+.hr-kd-strip { height: 6px; width: 100%; background: #1a4c7b; }
+.hr-kd-strip[data-level="good"] { background: #9db8d3; }
+.hr-kd-strip[data-level="watch"] { background: #4f7ba6; }
+.hr-kd-strip[data-level="bad"], .hr-kd-strip[data-level="info"] { background: #1a4c7b; }
+.hr-kd-head { padding: 16px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; gap: 12px; }
+.hr-kd-title { margin: 0; font-size: 17px; font-weight: 800; color: #1e293b; }
+.hr-kd-val { margin: 4px 0 0; font-size: 28px; font-weight: 900; color: #1a4c7b; }
+.hr-kd-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; background: #ffffff; }
+.hr-kd-h { margin: 0 0 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: #64748b; }
+.hr-kd-h i { color: #1a4c7b; margin-right: 4px; }
+.hr-kd-p { margin: 0; font-size: 13px; line-height: 1.5; color: #334155; }
+.hr-kd-c { font-weight: 600; color: #1e293b; }
+.hr-kd-box { padding: 12px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; }
+.hr-kd-f { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; color: #1a4c7b; }
+.hr-void { text-decoration: line-through; }
+body.dark-mode .hr-kd-head { background: rgba(15, 23, 42, .6); border-bottom-color: rgba(255, 255, 255, .08); }
+body.dark-mode .hr-kd-body { background: #1e293b; }
+body.dark-mode .hr-kd-title, body.dark-mode .hr-kd-c { color: #f1f5f9; }
+body.dark-mode .hr-kd-val, body.dark-mode .hr-kd-f, body.dark-mode .hr-kd-h i { color: #93c5fd; }
+body.dark-mode .hr-kd-p { color: #cbd5e1; }
+body.dark-mode .hr-kd-box { background: rgba(15, 23, 42, .55); border-color: rgba(255, 255, 255, .08); }
+
+/* Core KPIs filter card */
+.hr-pick-s { flex: 0 1 210px; min-width: 160px; }
+.hr-pick-s .hr-pick-btn { height: 36px; background: #f1f5f9; border: 0; }
+.hr-dd-wrap { position: relative; }
+.hr-dd { top: 100%; right: 0; left: auto; margin-top: 5px; min-width: 200px; bottom: auto; }
+.hr-dd .dropdown-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 16px; border: none; background: none; text-align: left; font: inherit; font-size: 13px; color: #1e293b; cursor: pointer; }
+.hr-dd .dropdown-item i { color: #1a4c7b; width: 14px; }
+.hr-caret { font-size: 9px; }
+body.dark-mode .hr-pick-s .hr-pick-btn { background: rgba(15, 23, 42, .55); }
+body.dark-mode .hr-dd .dropdown-item { color: #e2e8f0; }
+body.dark-mode .hr-dd .dropdown-item i { color: #93c5fd; }
+html.tna-compact body.hr-page .hr-fbar .hr-pick-s .hr-pick-btn { height: 26px; border-radius: 5px; font-size: 12px; }
+
+/* KPI chart cards + section headings (7 Dec: were inline white, unreadable in dark) */
+.hr-chart { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
+.hr-sec-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #334155; margin: 0 0 15px; }
+body.dark-mode .hr-chart { background: #1e293b; border-color: #334155; box-shadow: none; }
+body.dark-mode .hr-sec-h { color: #cbd5e1; }
+.hr-mlbl { color: #334155; }
+body.dark-mode .hr-mlbl { color: #cbd5e1; }
+.hr-note.hr-note-i { display: inline; margin: 0 0 0 10px; }
+.hr-wfd { display: block; }
+.hr-wfd.hidden { display: none; }
+/* normal view: slimmer cells so the HR lists fit 1366 without cutting off the Action column (look-checker 7 Dec) */
+table.hr-tbl th, table.hr-tbl td { padding: 10px 12px; }
+/* normal view: the contract-date picker sits low on the Assign form - open it upwards so the page footer (fixed, z 40) never covers Apply */
+html:not(.tna-compact) #obRange .tdr-pop { top: auto; bottom: calc(100% + 6px); }
+/* Swap template pop-up: the date range picker hangs over the pop-up edge instead of being cut off by its scroll box */
+.swal2-popup .hr-swal-vis { overflow: visible; }
+/* searchable drop-downs inside the contract pop-ups (SweetAlert): a bordered box like the other fields */
+.swal2-popup .tna-ss-trigger.swal2-select { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 100%; height: 40px; margin: 0 0 15px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; color: #334155; font-size: 14px; }
+body.dark-mode .swal2-popup .tna-ss-trigger.swal2-select { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+/* 2026-12-08 contract templates (F&D mapper copy, js/hr_contract_mapper.js): labels + imported-PDF note in navy instead of F&D's purple / green / orange */
+.hrcm-lbl { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 4px; background: #e8eef7; color: #1a4c7b; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+.hrcm-lbl.cur { background: #1a4c7b; color: #ffffff; }
+.hrcm-lbl.old { background: #f1f5f9; color: #64748b; }
+.hrcm-snip { margin-bottom: 4px; padding: 6px 8px; border: 1px solid #c7d4e6; border-radius: 6px; background: #f3f6fb; color: #1a4c7b; font-size: 12px; }
+body.dark-mode .hrcm-lbl { background: #1e293b; color: #cbd5e1; }
+body.dark-mode .hrcm-lbl.cur { background: #3b5b8a; color: #ffffff; }
+body.dark-mode .hrcm-lbl.old { background: #0f172a; color: #94a3b8; }
+body.dark-mode .hrcm-snip { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+/* 2026-12-08 contract templates (reviewer fixes): the History overlay, Version History + template viewer, New PDF dialogs - light / dark */
+.hrcm-hbox, .hrcm-vpanel { background: #ffffff; color: #0f172a; }
+.hrcm-hhd, .hrcm-vhd { background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+.hrcm-vft { border-bottom: 0; border-top: 1px solid #e2e8f0; }
+.hrcm-hbody { background: #f8fafc; }
+.hrcm-vbody { background: #ffffff; }
+.hrcm-hcard { background: #ffffff; border: 1px solid #e2e8f0; }
+body.dark-mode .hrcm-hbox, body.dark-mode .hrcm-vpanel { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+body.dark-mode .hrcm-hhd, body.dark-mode .hrcm-vhd { background: #0f172a; border-color: #334155; }
+body.dark-mode .hrcm-hbody, body.dark-mode .hrcm-vbody { background: #1e293b; }
+body.dark-mode .hrcm-hcard { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+body.dark-mode .cps-box { background: #1e293b; color: #e2e8f0; }
+body.dark-mode .cps-hd, body.dark-mode .cps-ft { background: #0f172a; border-color: #334155; color: #93c5fd; }
+body.dark-mode .cps-bd { color: #cbd5e1; }
+body.dark-mode .cps-note { background: #0f172a; color: #94a3b8; }
+body.dark-mode .cps-b:not(.pri) { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+/* Map Fields properties: on / off settings as switches, not tick boxes (lesson 12) - HR page only, the F&D look file is unchanged */
+#cMapperModal .cml-chk input[type="checkbox"] { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 40px; height: 22px; margin: 0; border: 0; border-radius: 999px; background: #cbd5e1; cursor: pointer; transition: background .15s; }
+#cMapperModal .cml-chk input[type="checkbox"]::before { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+#cMapperModal .cml-chk input[type="checkbox"]:checked { background: #1a4c7b; }
+#cMapperModal .cml-chk input[type="checkbox"]:checked::before { transform: translateX(18px); }
+#cMapperModal .cml-chk input[type="checkbox"]:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+body.dark-mode #cMapperModal .cml-chk input[type="checkbox"] { background: #475569; }
+body.dark-mode #cMapperModal .cml-chk input[type="checkbox"]:checked { background: #3b6ea5; }

@@ -1,0 +1,400 @@
+/* 2026-12-04 EMPLOYEE MASTER > PAYROLL > Pay cycles (js/em_pay_cycles.js). Navy only. Look = the approved mockup
+   (public/mockups/PayrollCycles_mockup_v2.html + mock_newcycle.css), on the Employee Master card + glass-table.
+   Speed (tna-fast-ui): plain classes only - no :has(), no attribute-contains selectors, shines/animations on transform/opacity. */
+
+.pcy-v { --pc-ink: #0f172a; --pc-ink2: #475569; --pc-mute: #64748b; --pc-line: #e2e8f0; --pc-bg: #ffffff; --pc-soft: #f6f8fb;
+    --pc-navy: #1a4c7b; --pc-n3: #a9c0d8; --pc-n4: #e3ecf5; --pc-n5: #edf2f8; --pc-n6: #f6f9fc; --pc-solid: #1a4c7b; }
+body.dark-mode .pcy-v { --pc-ink: #e2e8f0; --pc-ink2: #a5b3c4; --pc-mute: #94a3b8; --pc-line: rgba(255, 255, 255, .09); --pc-bg: #1e293b; --pc-soft: #172133;
+    --pc-navy: #93c5fd; --pc-n3: #35567a; --pc-n4: rgba(147, 197, 253, .16); --pc-n5: rgba(147, 197, 253, .11); --pc-n6: rgba(147, 197, 253, .06); --pc-solid: #2a5f94; }
+
+/* ---------- the screen ---------- */
+.pcy { display: flex; flex-direction: column; gap: 26px; }
+.pcy-sec { min-width: 0; }
+.pcy-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 34px; margin-bottom: 10px; }
+.pcy-lbl { font-size: 11px; font-weight: 750; letter-spacing: 1px; text-transform: uppercase; color: var(--pc-ink2); }
+.pcy-hint { font-size: 12px; color: var(--pc-mute); }
+.pcy-hint i { color: var(--pc-navy); margin-right: 4px; }
+.pcy-sp { flex: 1; }
+.pcy-mute { color: var(--pc-mute); font-weight: 500; }
+.pcy-none { font-style: normal; color: var(--pc-mute); }
+.pcy-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pcy .glass-table th.r, .pcy .glass-table td.r { text-align: right; }
+.pcy .glass-table th.c, .pcy .glass-table td.c { text-align: center; }
+.pcy-cyn { font-weight: 650; color: var(--pc-ink); }
+.pcy-v td.pcy-empty, .pcy-v .pcy-empty { text-align: center; color: var(--pc-mute); padding: 22px 10px; font-size: 13px; }
+.pcy-link { border: 0; background: none; padding: 0; margin-left: 6px; color: var(--pc-navy); font: inherit; font-weight: 650; text-decoration: underline; cursor: pointer; }
+.pcy-pill { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--pc-n4); color: var(--pc-navy); font-size: 10.5px; font-weight: 700; vertical-align: 1px; white-space: nowrap; }
+.pcy-acts { white-space: nowrap; }
+.pcy-acts .pcy-btn + .pcy-btn { margin-left: 6px; }
+
+/* buttons (own class: the page's .btn rules use !important backgrounds) */
+.pcy-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--pc-line);
+    background: var(--pc-bg); color: var(--pc-navy); font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; white-space: nowrap; transition: border-color .12s, background-color .12s; }
+.pcy-btn:hover { border-color: var(--pc-n3); background: var(--pc-n6); }
+.pcy-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--pc-n4); }
+.pcy-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+.pcy-btn.pri:hover { background: #163f66; border-color: #163f66; }
+.pcy-btn.sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 7px; }
+.pcy-btn.ic { width: 28px; padding: 0; }
+.pcy-btn i { font-size: 11px; }
+.pcy-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* search box: icon inside on the left, short (lesson 10) */
+.pcy-sbx { position: relative; width: 240px; }
+.pcy-sbx.pcy-ppl { width: 260px; max-width: 100%; margin-top: 8px; }
+.pcy-sbx i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--pc-mute); pointer-events: none; }
+.pcy-sbx input { width: 100%; height: 32px; padding: 0 10px 0 29px; border: 1px solid var(--pc-line); border-radius: 8px; background: var(--pc-bg); color: var(--pc-ink); font: inherit; font-size: 12.5px; outline: none; box-sizing: border-box; }
+.pcy-sbx input:focus { border-color: var(--pc-navy); }
+
+/* who is on which cycle: one dot per department */
+.pcy-mxw { max-height: calc(100vh - 330px); min-height: 160px; }
+.pcy-mx th small { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 500; color: var(--pc-mute); text-transform: none; letter-spacing: 0; }
+.pcy-mx th.c { min-width: 104px; }
+.pcy-mx td small { margin-left: 8px; font-size: 11.5px; }
+.pcy-dot { -webkit-appearance: none; appearance: none; margin: 0; position: relative; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1.5px solid var(--pc-n3); background: transparent; cursor: pointer; vertical-align: middle; transition: border-color .12s; }
+.pcy-dot:hover { border-color: var(--pc-navy); }
+.pcy-dot:checked { border-color: var(--pc-navy); background: radial-gradient(circle, var(--pc-navy) 0 4.5px, transparent 5px); }
+.pcy-dot:disabled { cursor: default; opacity: .7; }
+.pcy-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--pc-n4); }
+tr.pcy-moved > td { background: var(--pc-n6); }
+
+/* a picker button (opens the searchable menu) */
+.pcy-sel { display: inline-flex; align-items: center; gap: 8px; min-width: 170px; max-width: 100%; height: 30px; padding: 0 10px; border: 1px solid var(--pc-line); border-radius: 8px;
+    background: var(--pc-bg); color: var(--pc-ink); font: inherit; font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer; }
+.pcy-sel > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcy-sel > i { font-size: 9px; color: var(--pc-mute); }
+.pcy-sel:hover { border-color: var(--pc-n3); }
+.pcy-sel:disabled { cursor: default; opacity: .75; }
+
+/* the Cycles bar stays at the top while the page scrolls; unsaved changes show inside it (Save / Undo), so nothing jumps */
+.pcy-top { position: sticky; top: var(--tnb-stick-h, 0px); z-index: 5; margin-top: -6px; padding-top: 6px; padding-bottom: 6px; background: rgba(244, 244, 244, .96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+body.dark-mode .pcy-top { background: rgba(25, 32, 43, .96); }
+html.tna-compact .pcy-top { top: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; background: var(--c-page, #fff); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.pcy-savegrp { display: inline-flex; align-items: center; gap: 8px; }
+.pcy-savegrp:not(.on) { display: none; }
+.pcy-savegrp > span { font-size: 12.5px; color: var(--pc-ink2); white-space: nowrap; }
+.pcy-savegrp > span b { color: var(--pc-navy); }
+
+/* ---------- the searchable pick menu (one, on the body) ---------- */
+.pcy-menu { position: fixed; z-index: 6000; display: none; max-width: 360px; padding: 6px; border: 1px solid var(--pc-line); border-radius: 10px; background: var(--pc-bg);
+    box-shadow: 0 16px 40px rgba(15, 23, 42, .18); font-family: inherit; }
+.pcy-menu.on { display: block; }
+.pcy-ms { position: relative; margin-bottom: 6px; }
+.pcy-ms i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--pc-mute); pointer-events: none; }
+.pcy-ms input { width: 100%; height: 30px; padding: 0 10px 0 28px; border: 1px solid transparent; border-radius: 7px; background: var(--pc-soft); color: var(--pc-ink); font: inherit; font-size: 12.5px; outline: none; box-sizing: border-box; }
+.pcy-ms input:focus { border-color: var(--pc-navy); background: var(--pc-bg); }
+.pcy-ml { max-height: 240px; overflow-y: auto; }
+.pcy-mo { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 9px; border: 0; border-radius: 7px; background: transparent; color: var(--pc-ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.pcy-mo span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcy-mo small { color: var(--pc-mute); font-size: 11.5px; white-space: nowrap; }
+.pcy-mo:hover, .pcy-mo:focus-visible { background: var(--pc-n4); outline: none; }
+.pcy-mo.sel { background: var(--pc-n4); color: var(--pc-navy); font-weight: 700; }
+.pcy-mnone { padding: 10px; text-align: center; font-size: 12px; color: var(--pc-mute); }
+
+.pcy-toast { position: fixed; left: 50%; bottom: 26px; z-index: 6500; max-width: min(560px, calc(100vw - 40px)); padding: 10px 16px; border-radius: 9px; background: #1a4c7b; color: #fff;
+    font-size: 13px; font-weight: 600; box-shadow: 0 12px 30px rgba(15, 23, 42, .25); opacity: 0; pointer-events: none; transform: translate(-50%, 10px); transition: opacity .18s, transform .18s; }
+.pcy-toast.on { opacity: 1; transform: translate(-50%, 0); }
+.pcy-toast.bad { background: #0f172a; }
+
+/* ---------- New / Edit cycle pop-up (.modal-backdrop, so compact mode gives it the shift-sheet look by itself) ---------- */
+.pcy-ov { z-index: 4000; }
+.pcy-win { width: min(840px, calc(100vw - 40px)); max-height: calc(100vh - 60px); display: flex; flex-direction: column; background: var(--pc-bg); color: var(--pc-ink);
+    border-radius: 14px; box-shadow: 0 24px 60px rgba(15, 23, 42, .25); overflow: hidden; text-align: left; }
+body.dark-mode .pcy-win { background: #1a212c; border: 1px solid rgba(255, 255, 255, .08); }
+.pcy-win.tna-moving { box-shadow: 0 30px 60px -12px rgba(0, 0, 0, .35); }
+.pcy-hd { display: flex; align-items: flex-start; gap: 14px; padding: 22px 26px 6px; cursor: move; user-select: none; }
+.pcy-ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pcy-eyb { font-size: 10.5px; font-weight: 750; letter-spacing: 1px; text-transform: uppercase; color: var(--pc-mute); }
+.pcy-ttl input { cursor: text; width: 100%; margin-left: -2px; padding: 2px; border: 0; border-radius: 4px; background: transparent; font: inherit; font-size: 22px; font-weight: 750; letter-spacing: -.4px; color: var(--pc-ink); outline: none; }
+.pcy-ttl input::placeholder { color: var(--pc-mute); font-weight: 600; }
+.pcy-ttl input:hover { background: var(--pc-soft); }
+.pcy-ttl input:focus { background: var(--pc-soft); box-shadow: 0 0 0 2px var(--pc-n4); }
+.pcy-x { width: 30px; height: 30px; flex: none; border-radius: 8px; border: 0; background: transparent; color: var(--pc-mute); cursor: pointer; }
+.pcy-x:hover { background: var(--pc-soft); color: var(--pc-ink); }
+.pcy-bd { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; padding: 14px 26px 22px; min-height: 0; overflow: auto; }
+.pcy-f { display: flex; flex-direction: column; min-width: 0; }
+.pcy-r { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.pcy-r[hidden] { display: none; }
+.pcy-r > label { width: 76px; flex: none; margin: 0; font-size: 12.5px; color: var(--pc-mute); }
+.pcy-r .pcy-sg, .pcy-r > .pcy-sel, .pcy-grow { flex: 1; min-width: 0; }
+.pcy-r > .pcy-sel, .pcy-grow > .pcy-sel { width: 100%; height: 34px; }
+.pcy-nm { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pcy-nm input { width: 46px; height: 34px; padding: 0; border: 1px solid var(--pc-line); border-radius: 8px; background: var(--pc-bg); color: var(--pc-ink); text-align: center; font: inherit; font-size: 13px; font-weight: 650;
+    outline: none; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.pcy-nm input::-webkit-inner-spin-button, .pcy-nm input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.pcy-nm input:focus { border-color: var(--pc-navy); }
+.pcy-nm em { font-style: normal; font-size: 13px; color: var(--pc-ink2); white-space: nowrap; }
+.pcy-dt { font-size: 12.5px; font-weight: 650; color: var(--pc-navy); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pcy-who { align-items: flex-start; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--pc-line); }
+.pcy-who > label { line-height: 34px; }
+.pcy-sg { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--pc-soft); }
+.pcy-sg button { flex: 1; height: 30px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--pc-ink2); cursor: pointer; white-space: nowrap; }
+.pcy-sg button.on { background: var(--pc-bg); color: var(--pc-navy); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+.pcy-sg button:disabled { cursor: default; opacity: .6; }
+.pcy-rel { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: var(--pc-soft); font-size: 12px; color: var(--pc-ink2); line-height: 1.5; }
+.pcy-rel i { color: var(--pc-navy); margin-right: 5px; }
+.pcy-rel[hidden] { display: none; }
+.pcy-wo { margin-top: 9px; font-size: 12.5px; color: var(--pc-ink2); line-height: 1.5; }
+.pcy-wo b { color: var(--pc-ink); font-weight: 650; }
+.pcy-wo span { color: var(--pc-mute); }
+.pcy-wo i { color: var(--pc-navy); margin-right: 5px; }
+.pcy-dpk-w { position: relative; margin-top: 8px; }
+.pcy-dpk { display: flex; align-items: center; gap: 9px; width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--pc-line); border-radius: 8px; background: var(--pc-bg); color: var(--pc-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; }
+.pcy-dpk > i:first-child { color: var(--pc-navy); font-size: 12px; }
+.pcy-dpk span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcy-dpk em { font-style: normal; color: var(--pc-navy); font-weight: 700; }
+.pcy-dpk > i:last-child { font-size: 10px; color: var(--pc-mute); }
+.pcy-dpk-p { position: relative; margin-top: 6px; padding: 6px; background: var(--pc-bg); border: 1px solid var(--pc-line); border-radius: 10px; box-shadow: 0 16px 40px rgba(15, 23, 42, .18); }
+.pcy-dpk-l { max-height: 180px; overflow: auto; }
+.pcy-dpk-r { display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 8px; border-radius: 6px; font-size: 13px; color: var(--pc-ink); cursor: pointer; }
+.pcy-dpk-r:hover { background: var(--pc-soft); }
+.pcy-dpk-r input { accent-color: #1a4c7b; }
+.pcy-dpk-r small { margin-left: auto; color: var(--pc-mute); font-size: 11.5px; white-space: nowrap; }
+.pcy-dpk-r.all { font-weight: 650; border-bottom: 1px solid var(--pc-line); border-radius: 0; }
+.pcy-dpk-f { display: flex; align-items: center; gap: 6px; padding: 8px 4px 2px; border-top: 1px solid var(--pc-line); font-size: 12px; color: var(--pc-ink2); }
+.pcy-dpk-f span { margin-right: auto; }
+.pcy-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pcy-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 10px; border-radius: 7px; border: 1px solid var(--pc-line); background: var(--pc-n6); color: var(--pc-navy); font-size: 12px; font-weight: 600; }
+.pcy-chip button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--pc-mute); cursor: pointer; font-size: 10px; }
+.pcy-chip button:hover { background: var(--pc-n4); color: var(--pc-navy); }
+
+/* the live calendar */
+.pcy-cal { display: flex; flex-direction: column; padding-left: 28px; border-left: 1px solid var(--pc-line); min-width: 0; }
+.pcy-cal-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; height: 44px; line-height: 44px; }
+.pcy-cal-h b { font-size: 13.5px; font-weight: 700; color: var(--pc-ink); }
+.pcy-cal-h span { font-size: 12px; color: var(--pc-mute); white-space: nowrap; }
+.pcy-cal-w, .pcy-cal-g { display: grid; grid-template-columns: repeat(7, 1fr); }
+.pcy-cal-w span { text-align: center; font-size: 10.5px; font-weight: 600; color: var(--pc-mute); padding-bottom: 4px; }
+.pcy-cal-g .c { position: relative; height: 34px; display: grid; place-items: center; margin: 1px 0; font-size: 12.5px; color: var(--pc-mute); font-variant-numeric: tabular-nums; }
+.pcy-cal-g .c.in0 { background: var(--pc-n5); color: var(--pc-ink); }
+.pcy-cal-g .c.in1 { background: var(--pc-n6); color: var(--pc-ink); }
+.pcy-cal-g .c.rl { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+.pcy-cal-g .c.rr { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+.pcy-cal-g .c.ps::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 1px; background: var(--pc-navy); }
+.pcy-cal-g .c span { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 7px; }
+.pcy-cal-g .c span.ct { background: var(--pc-solid); color: #fff; font-weight: 700; }
+.pcy-cal-g .c span.pcy-dot-pay { box-shadow: inset 0 0 0 1.5px var(--pc-navy); border-radius: 50%; color: var(--pc-navy); font-weight: 700; }
+.pcy-cal-g .c.td span { font-weight: 800; color: var(--pc-navy); }
+.pcy-cal-g .c.td span.ct { color: #fff; }
+.pcy-cal-g .c.td::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: var(--pc-navy); }
+.pcy-cal-lg { display: flex; gap: 14px; margin-top: 12px; font-size: 11.5px; color: var(--pc-mute); }
+.pcy-cal-lg em { display: inline-block; vertical-align: -1px; margin-right: 6px; width: 10px; height: 10px; }
+.pcy-cal-lg .pcy-lg-ct { background: var(--pc-solid); border-radius: 3px; }
+.pcy-cal-lg .pcy-dot-pay { box-shadow: inset 0 0 0 1.5px var(--pc-navy); border-radius: 50%; }
+.pcy-cal-lg .pcy-dot-td { width: 4px; height: 4px; border-radius: 50%; background: var(--pc-navy); vertical-align: 1px; }
+.pcy-cal-nx { margin-top: 10px; font-size: 12px; color: var(--pc-mute); line-height: 1.5; }
+.pcy-cal-nx b { color: var(--pc-ink2); font-weight: 600; }
+.pcy-foot { display: flex; align-items: center; gap: 8px; padding: 14px 26px; border-top: 1px solid var(--pc-line); }
+.pcy-note { margin-right: auto; font-size: 12.5px; color: var(--pc-ink2); }
+.pcy-note b { color: var(--pc-ink); font-weight: 700; }
+
+@media (max-width: 900px) {
+    .pcy-bd { grid-template-columns: 1fr; }
+    .pcy-cal { padding-left: 0; border-left: 0; padding-top: 14px; border-top: 1px solid var(--pc-line); }
+}
+
+/* ---------- compact (tna-compact-mode): square corners, 26-30px boxes, Team View sizes. The pop-up gets section 35 by itself. ---------- */
+html.tna-compact .pcy { gap: 16px; }
+html.tna-compact .pcy-bar { min-height: 28px; margin-bottom: 6px; gap: 10px; padding: 0 14px; }
+html.tna-compact .pcy { padding-top: 8px; }
+html.tna-compact .pcy-lbl { font-size: 10px; }
+html.tna-compact .pcy-btn { height: 26px; padding: 0 10px; font-size: 12px; border-radius: 0; }
+html.tna-compact .pcy-btn.sm { height: 24px; }
+html.tna-compact .pcy-btn.ic { width: 24px; }
+html.tna-compact .pcy-sbx { width: 200px; }
+html.tna-compact .pcy-sbx input, html.tna-compact .pcy-ms input { height: 26px; border-radius: 0; background: var(--pc-soft); }
+html.tna-compact .pcy-sel { height: 24px; border-radius: 0; font-size: 12px; }
+html.tna-compact .pcy-menu, html.tna-compact .pcy-mo, html.tna-compact .pcy-toast { border-radius: 0; }
+html.tna-compact .pcy-mo { padding: 5px 8px; font-size: 12px; }
+html.tna-compact .pcy-dot { width: 16px; height: 16px; }
+html.tna-compact .pcy-mxw { max-height: calc(100vh - 250px); }
+
+html.tna-compact .pcy-pill { border-radius: 0; background: transparent; border: 1px solid var(--pc-n3); }
+
+/* people whose own cycle equals their department's (counted in one line, not listed) */
+.pcy-same { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 9px 12px; border-radius: 8px; background: var(--pc-soft); font-size: 12.5px; color: var(--pc-ink2); line-height: 1.45; }
+.pcy-same > i { color: var(--pc-navy); }
+.pcy-same > span { flex: 1; min-width: 0; }
+.pcy-same b { color: var(--pc-ink); }
+.pcy-exw { max-height: calc(100vh - 300px); }
+html.tna-compact .pcy-same { border-radius: 0; padding: 5px 10px; margin-bottom: 6px; }
+
+/* =====================================================================
+   2026-12-04 PAY RUNS - two tables (Jarod: "still a nightmare ... apply columns and rows as much as you can"; ticked: two tables,
+   Employee Master list look). Pay cycles table + the picked cycle's Periods table (paged) + "Who's on which cycle" drawer.
+   Navy only. Speed: plain classes, no :has().
+   ===================================================================== */
+.pcr { gap: 0; padding: 26px 30px 30px; }
+.pcr-hd { display: flex; align-items: flex-end; gap: 20px; margin-bottom: 26px; }
+.pcr-tt h2 { margin: 4px 0 4px; font-size: 26px; font-weight: 750; letter-spacing: -.5px; color: var(--pc-ink); }
+.pcr-tt p { margin: 0; font-size: 13.5px; color: var(--pc-ink2); }
+.pcr-tt p b { color: var(--pc-ink); font-weight: 650; }
+.pcr-warn { color: var(--pc-navy); font-weight: 650; cursor: pointer; text-decoration: none; }
+.pcr-warn i { margin-right: 5px; }
+.pcr-warn:hover { text-decoration: underline; }
+.pcr-act { margin-left: auto; display: flex; gap: 8px; }
+.pcr-n { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--pc-solid); color: #fff; font-size: 10.5px; font-weight: 800; }
+
+.pcr-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 10px; color: var(--pc-ink2); font-size: 13px; text-align: center; }
+.pcr-empty i { font-size: 26px; color: var(--pc-navy); }
+.pcr-empty b { font-size: 15px; color: var(--pc-ink); }
+.pcr-ask { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--pc-line); border-radius: 10px; background: var(--pc-bg); font-size: 12.5px; color: var(--pc-ink2); }
+.pcr-ask b { color: var(--pc-ink); }
+.pcr-ask .row { display: flex; gap: 8px; }
+.pcr-ask .row .pcy-btn { flex: 1; justify-content: center; }
+
+/* the drawer: who is on which cycle */
+.pcr-scrim { position: fixed; inset: 0; z-index: 1190; background: rgba(15, 23, 42, .28); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.pcr-scrim.on { opacity: 1; pointer-events: auto; }
+.pcr-dw { position: fixed; top: 0; right: 0; bottom: 0; z-index: 1200; width: min(860px, 94vw); display: flex; flex-direction: column; background: var(--pc-bg); color: var(--pc-ink);
+    border-left: 1px solid var(--pc-line); box-shadow: -20px 0 50px rgba(15, 23, 42, .14); transform: translateX(102%); visibility: hidden;
+    transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .28s; }
+.pcr-dw.on { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.pcr-dw-hd { display: flex; align-items: flex-start; gap: 14px; padding: 22px 26px 12px; }
+.pcr-dw-hd h3 { margin: 4px 0 0; font-size: 19px; font-weight: 750; letter-spacing: -.3px; }
+.pcr-dw-hd p { margin: 4px 0 0; font-size: 12.5px; color: var(--pc-ink2); }
+.pcr-x { margin-left: auto; width: 34px; height: 34px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--pc-mute); cursor: pointer; }
+.pcr-x:hover { border-color: var(--pc-line); color: var(--pc-ink); }
+.pcr-dw-bd { flex: 1; min-height: 0; overflow: auto; padding: 4px 26px 20px; gap: 22px; }
+.pcr-dw-ft { display: flex; align-items: center; gap: 8px; padding: 10px 26px; border-top: 1px solid var(--pc-line); border-bottom: 1px solid var(--pc-line); }   /* pinned under the heading */
+.pcr-dw-ft .pcy-savegrp { position: static; }
+body.dark-mode .pcr-dw { background: #1a212c; }
+
+/* compact (Team View yardstick: slim heading, rows ~30px, square corners, navy only) */
+/* 2026-12-04 Jarod "the header of the pay run screen is not right": compact zeroes the panel's padding, so the heading = the sibling screens'
+   36px heading row (14px in, buttons 10px from the right, line under it) and no flex gap (.pcy 16px) between the parts */
+html.tna-compact .pcr { padding: 0 0 16px; gap: 0; }
+html.tna-compact .pcr-hd { min-height: 36px; margin: 0; padding: 4px 10px 4px 14px; align-items: center; border-bottom: 1px solid var(--c-line, var(--pc-line)); }
+html.tna-compact .pcr-tt .pcy-lbl { display: none; }
+html.tna-compact .pcr-tt h2 { margin: 0; font-size: 15px; letter-spacing: 0; }
+html.tna-compact .pcr-tt { display: flex; align-items: baseline; gap: 12px; }
+html.tna-compact .pcr-tt p { font-size: 12px; }
+html.tna-compact .pcr-ask { border-radius: 0; padding: 8px; font-size: 12px; }
+html.tna-compact .pcr-dw { width: min(1040px, 94vw); box-shadow: -10px 0 30px rgba(15, 23, 42, .18); }   /* room for every cycle column + No cycle on one line (1366 wide) */
+html.tna-compact .pcr-dw-hd { padding: 10px 14px 6px; }
+html.tna-compact .pcr-dw-hd .pcy-lbl { display: none; }
+html.tna-compact .pcr-dw-hd h3 { margin: 0; font-size: 14px; letter-spacing: 0; }
+html.tna-compact .pcr-dw-hd p { font-size: 11.5px; }
+html.tna-compact .pcr-x { width: 26px; height: 26px; border-radius: 0; }
+html.tna-compact .pcr-dw-bd { padding: 0 0 64px; }
+html.tna-compact .pcr-dw-ft { padding: 6px 14px; }
+html.tna-compact .pcr-n { border-radius: 0; }
+html.tna-compact body.dark-mode .pcr-dw, html.tna-compact.dark-mode .pcr-dw { background: var(--c-page, #1a212c); }
+.pcr-dw-bd { padding-bottom: 72px; }   /* the round support button sits bottom-right: the last row can scroll clear of it */
+/* the drawer is outside the page section, so the page's compact table rules do not reach it: Team View rows here */
+html.tna-compact .pcr-dw .glass-table th { padding: 6px 10px; font-size: 10px; letter-spacing: .6px; white-space: nowrap; }
+html.tna-compact .pcr-dw .glass-table th small { display: inline; margin-left: 4px; }
+html.tna-compact .pcr-dw .glass-table td { padding: 4px 10px; font-size: 12.5px; height: 29px; }
+html.tna-compact .pcr-dw .pcy-bar { padding: 0 14px; }
+html.tna-compact .pcr-dw .pcy-same { margin: 0 14px 8px; }
+html.tna-compact .pcr-dw .pcy-mx td:first-child { white-space: nowrap; }   /* compact rule 6: things inside cells on one line */
+
+/* ===== the two tables (Employee Master list look: .glass-table headings / rows / navy pills) ===== */
+.pcr-sec { margin-top: 18px; }
+.pcr-sec[hidden] { display: none; }
+.pcr-h { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; }
+.pcr-t th.n, .pcr-t td.n { text-align: right; }
+.pcr-t td { vertical-align: middle; }
+.pcr-t td.pcr-ra, .pcr-t th.pcr-ra { text-align: right; white-space: nowrap; width: 1%; }
+.pcr-t td.pcr-ra .pcy-btn + .pcy-btn { margin-left: 6px; }
+.pcr-t .pcy-num { white-space: nowrap; }
+.pcr-t td a { color: var(--pc-navy); font-weight: 650; text-decoration: none; }
+.pcr-t td a:hover { text-decoration: underline; }
+.pcr-row { cursor: pointer; }
+.pcr-row td:first-child { box-shadow: inset 3px 0 0 transparent; }
+.pcr-row.sel td { background: var(--pc-soft); }
+.pcr-row.sel td:first-child { box-shadow: inset 3px 0 0 var(--pc-navy); }
+.pcr-row:focus { outline: none; }
+.pcr-row:focus-visible td { background: var(--pc-soft); }
+.pcr-nm b { font-weight: 650; color: var(--pc-ink); }
+.pcr-row.sel .pcr-nm b { color: var(--pc-navy); }
+.pcr-t td > span i { margin-right: 4px; font-size: 10px; }
+.pcr-per { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pcr-per b { font-weight: 650; color: var(--pc-ink); }
+.pcr-per em { font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--pc-navy); }
+.pcr-per em.o { color: var(--pc-mute); text-transform: none; letter-spacing: 0; font-weight: 600; }
+.pcr-t tr.now td { background: var(--pc-soft); }
+.pcr-t tr.oth td { color: var(--pc-mute); }
+.pcr-sent { white-space: nowrap; }
+.pcr-t .pcr-askrow td { padding-top: 0; background: var(--pc-soft); }
+.pcr-askrow .pcr-ask { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.pcr-askrow .pcr-ask .row { margin-left: auto; }
+.pcr-askrow .pcr-ask .row .pcy-btn { flex: none; }
+.pcr-note { margin-top: 8px; font-size: 12.5px; color: var(--pc-ink2); }
+html.tna-compact .pcr-sec { margin-top: 8px; }
+html.tna-compact .pcr-h { margin-bottom: 4px; padding: 0 14px; }   /* PAY CYCLES / PERIODS in line with the table's first column (14px) */
+html.tna-compact .pcr-tt { flex-wrap: wrap; }
+.pcr-t th { white-space: nowrap; }
+.pcr-t .pcr-nm b { white-space: nowrap; }
+.pcr-t td > span { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 650; white-space: nowrap; }
+html.tna-compact .pcr-t td > span { border-radius: 2px; padding: 1px 7px; font-size: 11px; }
+.pcr-tt h2 .tna-info { font-size: 14px; }
+.pcr-h .pcy-lbl .tna-info { margin-left: 4px; }
+.pcr-dw-hd h3 .tna-info { font-size: 12px; }
+/* 2026-12-04 reviewer: normal view at 1366 - both tables fit the card (EM .glass-table cells are 14px 15px), and the Periods box is
+   never squeezed to 2 rows when it starts low on the screen (the page scrolls to it instead) */
+.glass-table.pcr-t th, .glass-table.pcr-t td { padding: 11px 10px; }
+.glass-table.pcr-t th:first-child, .glass-table.pcr-t td:first-child { padding-left: 14px; }
+.glass-table.pcr-t th:last-child, .glass-table.pcr-t td:last-child { padding-right: 14px; }
+#pcrPer .tna-pscroll { min-height: 300px; }
+
+/* 2026-12-07 People button on a Pay cycles row, "Who's on this cycle" pop-up, "Pull from payroll" pop-up (js/em_pay_cycles.js)
+   - mockup public/mockups/PayCycleWho_mockup.html. Pop-ups use the New cycle pop-up's window (.pcy-win / .pcy-hd / .pcy-foot). */
+.pcr-who { gap: 5px; padding: 0 8px; }
+.pcr-who span { font-size: 11px; font-weight: 700; }
+.pcr-ra .pcr-who + .pcy-btn { margin-left: 4px; }
+.pcr-src { display: inline-block; margin-left: 8px; padding: 1px 6px; border: 1px solid var(--pc-line); border-radius: 4px; background: var(--pc-n6); color: var(--pc-navy); font-size: 10.5px; font-weight: 650; white-space: nowrap; vertical-align: 1px; }
+.pcr-from { color: var(--pc-ink2); }
+.pcr-from i { color: var(--pc-navy); margin-right: 4px; }
+.pcw-win { width: min(780px, calc(100vw - 40px)); }
+.pcl-win { width: min(920px, calc(100vw - 40px)); }
+.pcw-t { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 19px; font-weight: 750; letter-spacing: -.3px; color: var(--pc-ink); }
+.pcw-bd { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 10px 26px 18px; }
+.pcw-btns { display: inline-flex; gap: 8px; }
+.pcw-src { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border: 1px solid var(--pc-line); border-left: 3px solid var(--pc-navy); border-radius: 8px; font-size: 12.5px; color: var(--pc-ink); }
+.pcw-src > i { margin-top: 2px; color: var(--pc-navy); }
+.pcw-src span { color: var(--pc-ink2); }
+.pcw-src small { display: block; margin-top: 2px; color: var(--pc-mute); font-size: 11.5px; }
+.pcw-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--pc-line); border-radius: 8px; }
+.pcl-sum { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pcw-sum > div { min-width: 0; padding: 7px 12px; border-left: 1px solid var(--pc-line); }
+.pcw-sum > div:first-child { border-left: 0; }
+.pcw-sum span { display: block; font-size: 10px; font-weight: 750; letter-spacing: .8px; text-transform: uppercase; color: var(--pc-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcw-sum b { font-size: 16px; font-weight: 750; color: var(--pc-ink); }
+.pcw-sum em { margin-left: 4px; font-style: normal; font-size: 11px; color: var(--pc-mute); }
+.pcw-sec { padding: 10px 12px; border: 1px solid var(--pc-line); border-radius: 8px; }
+.pcw-sh { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pcw-sh .pcy-btn, .pcw-sh .pcy-hint { margin-left: auto; }
+.pcw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pcw-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 10px; border: 1px solid var(--pc-line); border-radius: 6px; background: var(--pc-bg); color: var(--pc-ink); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+.pcw-chip.ro { padding-right: 10px; }
+.pcw-chip.chg { border-color: var(--pc-navy); background: var(--pc-n5); }
+.pcw-chip small { color: var(--pc-mute); font-size: 11.5px; font-weight: 500; }
+.pcw-chip button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--pc-mute); cursor: pointer; }
+.pcw-chip button:hover { background: var(--pc-n4); color: var(--pc-ink); }
+.pcw-none { color: var(--pc-mute); font-size: 12.5px; }
+.pcw-q { width: 260px; margin-top: 8px; }
+.pcw-aq { width: 200px; margin-left: auto; }
+.pcw-list { border: 1px solid var(--pc-line); border-radius: 8px; overflow: hidden; }
+.pcw-lh { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+.pcw-g { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 12px; border: 0; border-top: 1px solid var(--pc-line); background: var(--pc-soft); color: var(--pc-ink); font: inherit; font-size: 12.5px; font-weight: 700; text-align: left; cursor: pointer; }
+.pcw-g > i { width: 12px; font-size: 10px; color: var(--pc-mute); }
+.pcw-p { display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 32px; border-top: 1px solid var(--pc-line); font-size: 12.5px; color: var(--pc-ink); }
+.pcw-p .pin { width: 70px; flex: none; color: var(--pc-mute); }
+.pcw-p .why { margin-left: auto; color: var(--pc-mute); font-size: 11.5px; }
+.pcw-p .why.own { color: var(--pc-navy); font-weight: 650; }
+.pcl-t { width: 100%; border-collapse: collapse; font-size: 12.5px; color: var(--pc-ink); }
+.pcl-t th { padding: 6px 8px; border-bottom: 1px solid var(--pc-line); text-align: left; font-size: 10px; font-weight: 750; letter-spacing: .8px; text-transform: uppercase; color: var(--pc-ink2); white-space: nowrap; }
+.pcl-t td { padding: 6px 8px; border-bottom: 1px solid var(--pc-line); vertical-align: middle; }
+.pcl-t tr:last-child td { border-bottom: 0; }
+.pcl-t .n { text-align: right; }
+.pcl-skip { color: var(--pc-ink2); font-size: 11.5px; }
+.pcl-skip i { margin-right: 4px; color: var(--pc-navy); }
+.pcl-mv { max-height: 220px; overflow: auto; }
+html.tna-compact .pcr-src, html.tna-compact .pcw-src, html.tna-compact .pcw-sum, html.tna-compact .pcw-sec, html.tna-compact .pcw-chip, html.tna-compact .pcw-chip button, html.tna-compact .pcw-list { border-radius: 0; }
+html.tna-compact .pcw-chip { height: 24px; }
+html.tna-compact .pcw-bd { padding: 10px 14px 14px; gap: 10px; }
+
+/* 2026-12-07 employee profile: the Pay cycle box is locked while pay cycles come from payroll (employeemaster.js) */
+.em-pc-own { display: block; margin-top: 3px; font-size: 11px; color: #64748b; }
+body.dark-mode .em-pc-own { color: #94a3b8; }

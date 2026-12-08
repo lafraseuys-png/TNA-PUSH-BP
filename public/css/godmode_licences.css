@@ -20,7 +20,7 @@ body.gm-v2:not(.theme-galaxy) #page-licences .flc-tabs button.on i, body.gm-v2:n
 #page-licences .tn-btn.flc-busy, #flcOv .tn-btn.flc-busy { opacity: .7; pointer-events: none; }
 
 /* ---------- summary tiles ---------- */
-#page-licences .flc-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.5fr); gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--d-border, #374151); }
+#page-licences .flc-sum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.5fr); gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--d-border, #374151); }
 #page-licences .flc-tile { position: relative; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--d-border, #374151); background: var(--d-sunken, rgba(2,6,23,.45)); }
 #page-licences .flc-tile .k { display: flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--d-muted, #94a3b8); }
 #page-licences .flc-tile .k i { color: var(--d-accent, #22d3ee); font-size: 11px; }
@@ -99,15 +99,46 @@ body.gm-v2:not(.theme-galaxy) #flcOv .flc-box { box-shadow: 0 24px 60px rgba(15,
 #flcOv .flc-err { display: none; margin: 0 20px 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--d-accent, #22d3ee); font-size: 12.5px; color: var(--d-text, #e2e8f0); }
 #flcOv .flc-err.show { display: block; }
 
+/* ---------- 4 Dec 2026: Paid / Not paid / Unknown, From, the Only-from-stock switch, warnings (one accent colour) ---------- */
+:is(#page-licences, #flcOv) .tn-chip.flc-paid { border-color: var(--d-accent, #22d3ee); background: rgba(34, 211, 238, 0.16); color: #a5f3fc; }
+body.gm-v2:not(.theme-galaxy) :is(#page-licences, #flcOv) .tn-chip.flc-paid { background: var(--d-accent); color: #fff; }
+:is(#page-licences, #flcOv) .tn-chip.flc-unpaid { border: 1.5px solid var(--d-accent, #22d3ee); color: var(--d-accent, #22d3ee); background: transparent; }
+:is(#page-licences, #flcOv) .tn-chip.flc-unk { border-style: dashed; }
+#page-licences .flc-np { font-weight: 700; color: var(--d-accent, #22d3ee); }
+#page-licences .flc-tile.flc-warn { border: 1.5px solid var(--d-accent, #22d3ee); }
+/* "Only from stock" = a small switch (opens the confirm pop-up - it is a money setting) */
+#page-licences .flc-swb { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: var(--d-muted, #94a3b8); cursor: pointer; }
+#page-licences .flc-swb:disabled { cursor: default; opacity: .7; }
+#page-licences .flc-swb:hover:not(:disabled) { color: var(--d-text, #e2e8f0); }
+#page-licences .flc-sw { position: relative; width: 28px; height: 16px; flex: none; border-radius: 999px; background: var(--d-border, #374151); transition: background .15s ease; }
+#page-licences .flc-sw i { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
+#page-licences .flc-sw.on { background: var(--d-accent, #22d3ee); }
+#page-licences .flc-sw.on i { transform: translateX(12px); }
+#page-licences .flc-swb:focus-visible { outline: 2px solid var(--d-accent, #22d3ee); outline-offset: 2px; border-radius: 6px; }
+#flcOv .flc-ticks.flc-ticks-wide { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+#flcOv .flc-tick small { margin-left: auto; font-family: Inter, system-ui, sans-serif; font-size: 10.5px; font-weight: 500; letter-spacing: 0; color: var(--d-muted, #94a3b8); }
+#flcOv .flc-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; border: 1px solid var(--d-border, #374151); background: var(--d-field, #111827); }
+#flcOv .flc-seg label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--d-muted, #94a3b8); }
+#flcOv .flc-seg label:has(input:checked) { background: rgba(34, 211, 238, 0.16); color: #a5f3fc; box-shadow: inset 0 0 0 1px var(--d-accent, #22d3ee); }
+body.gm-v2:not(.theme-galaxy) #flcOv .flc-seg label:has(input:checked) { background: var(--d-accent); color: #fff; box-shadow: none; }
+
 /* ---------- Global Settings card: the switch ---------- */
 .flc-switch { display: inline-flex; align-items: center; gap: 10px; padding-top: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--d-text, #e2e8f0); }
 #flcSettingsCard .flc-switch input { width: 18px; height: 18px; flex: none; accent-color: var(--d-accent, #22d3ee); cursor: pointer; }   /* id: the pop-up makes row inputs 100% wide */
 .flc-switch input:disabled { cursor: default; }
 
 /* ---------- phones / narrow windows ---------- */
-@media (max-width: 1100px) { #page-licences .flc-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } #page-licences .flc-sum .flc-tile:last-child { grid-column: 1 / -1; } }
+@media (max-width: 1100px) { #page-licences .flc-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); } }   /* 6 tiles = 2 full rows */
+@media (max-width: 700px) { #page-licences .flc-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 768px) {
     #page-licences .flc-tabs { width: 100%; } #page-licences .flc-tabs button { flex: 1; padding: 6px 8px; }
     #page-licences .flc-inner { padding-left: 14px; }
     #flcOv .flc-row { grid-template-columns: 1fr; gap: 4px; } #flcOv .flc-l { padding-top: 0; }
 }
+/* 4 Dec: the Mark paid button above an opened tenant's codes; Last burned wraps (long phone / user names made the list too wide) */
+#page-licences .flc-inbar { display: flex; justify-content: flex-end; padding: 2px 0 6px; }
+#page-licences .flc-inbar .tn-btn { height: 28px; padding: 0 10px; font-size: 12px; }
+#page-licences .flc-table td.flc-last { min-width: 110px; }
+#page-licences .flc-table td.flc-last .tn-sub { max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#flcOv .flc-seg input { position: absolute; opacity: 0; pointer-events: none; }   /* the pill itself shows the choice */
+#flcOv .flc-seg label:has(input:focus-visible) { outline: 2px solid var(--d-accent, #22d3ee); outline-offset: 1px; }

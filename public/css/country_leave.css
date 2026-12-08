@@ -1,0 +1,177 @@
+/* 2026-12-04 COUNTRY LEAVE TYPES (js/country_leave.js, js/em_leave_country.js, js/country_settings.js). Navy only.
+   Speed (tna-fast-ui): plain classes, no attribute-contains selectors; the one :has() (profile group, end of file) sits on a named element with an id inside. */
+
+/* ---------- the searchable country picker (.clp) ---------- */
+.clp { position: relative; min-width: 0; }
+.clp .clp-btn { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; }
+/* the picker's own look; inside a form (Add / Edit leave type) it carries the page's .form-control class instead and looks like the fields beside it */
+.clp-btn:not(.form-control) { min-height: 38px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font: inherit; font-size: 13px; }
+.clp-btn:not(.form-control):hover { border-color: #cbd5e1; }
+.clp-btn:focus-visible { outline: none; border-color: #1a4c7b; box-shadow: 0 0 0 3px rgba(26, 76, 123, .15); }
+.clp-btn .clp-v { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clp-btn .clp-ph { color: #94a3b8; }
+.clp-btn i { font-size: 12px; color: #64748b; transition: transform .15s; }
+.clp.open .clp-btn i { transform: rotate(180deg); }
+.clp-off .clp-btn { cursor: default; opacity: .7; }
+.clp-m { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 1200; min-width: 220px; background: #fff; border: 1px solid #e2e8f0;
+    border-radius: 10px; box-shadow: 0 14px 40px rgba(15, 23, 42, .18); padding: 6px; }
+.clp.open .clp-m { display: block; }
+.clp-s { position: relative; margin-bottom: 6px; }
+.clp-s i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #64748b; pointer-events: none; }
+.clp-s input { width: 100%; height: 32px; padding: 0 10px 0 28px; border: 1px solid transparent; border-radius: 8px; background: #f1f5f9; font: inherit; font-size: 12.5px; color: #0f172a; outline: none; box-sizing: border-box; }
+.clp-s input:focus { border-color: #1a4c7b; background: #fff; }
+.clp-l { max-height: 230px; overflow-y: auto; }
+.clp-o { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 7px; cursor: pointer; font-size: 13px; color: #0f172a; }
+.clp-o b { width: 22px; flex-shrink: 0; font-size: 10px; letter-spacing: .4px; color: #1a4c7b; }
+.clp-o:hover, .clp-o.hi { background: #e3ecf5; }
+.clp-o.sel { background: #e3ecf5; color: #1a4c7b; font-weight: 700; }
+.clp-none { padding: 10px; font-size: 12px; color: #64748b; text-align: center; }
+body.dark-mode .clp-btn:not(.form-control) { background: rgba(15, 23, 42, .55); border-color: rgba(255, 255, 255, .1); color: #e2e8f0; }
+body.dark-mode .clp-m { background: #1e293b; border-color: rgba(255, 255, 255, .1); box-shadow: 0 14px 40px rgba(0, 0, 0, .5); }
+body.dark-mode .clp-s input { background: rgba(15, 23, 42, .6); color: #e2e8f0; }
+body.dark-mode .clp-o { color: #e2e8f0; }
+body.dark-mode .clp-o b { color: #93c5fd; }
+body.dark-mode .clp-o:hover, body.dark-mode .clp-o.hi, body.dark-mode .clp-o.sel { background: rgba(147, 197, 253, .14); color: #e2e8f0; }
+html.tna-compact .clp-btn:not(.form-control) { min-height: 30px; border-radius: 0; font-size: 12px; }
+html.tna-compact .clp-m, html.tna-compact .clp-s input { border-radius: 0; }
+
+/* ---------- chips used in rows and lists ---------- */
+.clt-ctry { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 6px; border: 1px solid #d5e1ee; background: #fff; font-size: 12px; font-weight: 600; color: #0f172a; white-space: nowrap; }
+.clt-ctry b { font-size: 10px; letter-spacing: .5px; color: #1a4c7b; }
+.clt-ctry.all { color: #64748b; border-style: dashed; }
+.clt-code { white-space: nowrap; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; color: #0f172a; background: #f1f5f9; padding: 2px 7px; border-radius: 6px; }
+.clt-none { color: #94a3b8; }
+.clt-byname { color: #94a3b8; font-size: 12px; }
+body.dark-mode .clt-ctry { background: transparent; border-color: rgba(147, 197, 253, .25); color: #e2e8f0; }
+body.dark-mode .clt-ctry b { color: #93c5fd; }
+body.dark-mode .clt-code { background: rgba(255, 255, 255, .07); color: #e2e8f0; }
+html.tna-compact .clt-ctry { height: 18px; font-size: 10.5px; border-radius: 3px; }
+
+/* ---------- Employee Master > Leave Types: the Filters pop-up (lesson 3 button = css/tna_filter_bar.css) ---------- */
+.clt-bar { display: flex; align-items: center; gap: 8px; }
+.clt-sbox { position: relative; width: 240px; }
+.clt-sbox i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #64748b; pointer-events: none; z-index: 1; }
+.clt-sbox input.form-control { padding-left: 30px; height: 42px; }
+.clt-fpop { position: absolute; z-index: 120; width: 330px; max-width: calc(100vw - 24px); background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 18px 50px rgba(15, 23, 42, .22); display: none; text-align: left; }
+.clt-fpop.on { display: block; }
+.clt-fpop .hd { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; font-weight: 800; font-size: 13px; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+.clt-fpop .hd i { color: #1a4c7b; }
+.clt-fpop .bd { padding: 12px 16px; max-height: min(430px, calc(100vh - 260px)); overflow: auto; }
+.clt-fpop .ft { padding: 10px 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px; }
+.clt-fpop .ft button { height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: #1a4c7b; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.clt-fpop .ft button.pri { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+.clt-fpop .ft button.pri:hover { background: #143f68; }
+.clt-sec { margin-bottom: 12px; }
+.clt-sec h4 { margin: 0 0 6px; font-size: 10.5px; letter-spacing: .8px; text-transform: uppercase; color: #64748b; font-weight: 800; }
+.clt-tick { display: flex; align-items: center; gap: 9px; padding: 4px 6px; border-radius: 7px; cursor: pointer; font-size: 13px; color: #0f172a; }
+.clt-tick:hover { background: #f6f8fb; }
+.clt-tick input { accent-color: #1a4c7b; width: 15px; height: 15px; margin: 0; }
+.clt-tick b { width: 20px; font-size: 10px; color: #1a4c7b; }
+.clt-tick small { margin-left: auto; color: #94a3b8; font-size: 11px; }
+.clt-seg { display: inline-flex; background: #f1f5f9; border-radius: 9px; padding: 3px; gap: 2px; }
+.clt-seg button { height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: #475569; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.clt-seg button.on { background: #fff; color: #1a4c7b; box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+.clt-fs { position: relative; margin-bottom: 6px; }
+.clt-fs i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #64748b; }
+.clt-fs input { width: 100%; height: 32px; border-radius: 8px; border: 1px solid transparent; background: #f1f5f9; padding: 0 10px 0 28px; font: inherit; font-size: 12.5px; outline: none; box-sizing: border-box; }
+.clt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -8px 0 12px; }
+.clt-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 4px 0 10px; border-radius: 999px; background: #e3ecf5; color: #1a4c7b; font-size: 11.5px; font-weight: 600; }
+.clt-chip button { width: 18px; height: 18px; border: 0; border-radius: 50%; background: transparent; color: #1a4c7b; cursor: pointer; font-size: 10px; padding: 0; }
+.clt-chip button:hover { background: rgba(26, 76, 123, .15); }
+body.dark-mode .clt-fpop { background: #1e293b; border-color: rgba(255, 255, 255, .1); }
+body.dark-mode .clt-fpop .hd, body.dark-mode .clt-tick { color: #e2e8f0; }
+body.dark-mode .clt-fpop .hd, body.dark-mode .clt-fpop .ft { border-color: rgba(255, 255, 255, .1); }
+body.dark-mode .clt-fpop .hd i, body.dark-mode .clt-tick b { color: #93c5fd; }
+body.dark-mode .clt-tick:hover { background: rgba(255, 255, 255, .05); }
+body.dark-mode .clt-seg, body.dark-mode .clt-fs input { background: rgba(15, 23, 42, .6); color: #e2e8f0; }
+body.dark-mode .clt-seg button { color: #94a3b8; }
+body.dark-mode .clt-seg button.on { background: #1a4c7b; color: #fff; }
+body.dark-mode .clt-fpop .ft button { background: transparent; border-color: rgba(255, 255, 255, .15); color: #93c5fd; }
+body.dark-mode .clt-fpop .ft button.pri { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+body.dark-mode .clt-chip { background: rgba(147, 197, 253, .14); color: #93c5fd; }
+body.dark-mode .clt-chip button { color: #93c5fd; }
+/* 2026-12-04 compact: the card goes flat inside the Leave Types strip (#ltBar), like the other EM toolbars (em_v2.css .em-fbar) */
+html.tna-compact .main-content .clt-bar { background: transparent; border: 0; padding: 0; border-radius: 0; box-shadow: none; gap: 6px; }
+html.tna-compact .clt-sbox { width: 200px; }
+html.tna-compact .clt-sbox input.form-control { height: 26px; }
+html.tna-compact .clt-bar .tna-filters-btn { height: 26px; border-radius: 4px; font-size: 12px; padding: 0 10px; }
+html.tna-compact .clt-fpop, html.tna-compact .clt-fpop .ft button, html.tna-compact .clt-fs input, html.tna-compact .clt-seg, html.tna-compact .clt-seg button { border-radius: 0; }
+html.tna-compact .clt-chip { height: 20px; border-radius: 4px; }
+
+/* ---------- Add / Edit leave type pop-up: country + payroll codes ---------- */
+.clt-pop-extra .clt-sub { font-size: 10.5px; letter-spacing: .8px; text-transform: uppercase; color: #64748b; font-weight: 800; margin: 4px 0 8px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+.clt-pop-extra .clt-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.clt-pop-extra .clt-row3 .form-group { margin: 0; min-width: 0; }
+.clt-pop-extra .clt-row3 label { font-size: 12px; }
+body.dark-mode .clt-pop-extra .clt-sub { border-color: rgba(255, 255, 255, .1); }
+
+/* ---------- profile: Country of work ---------- */
+.clt-gets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.clt-gets span { display: inline-flex; height: 24px; align-items: center; padding: 0 9px; border-radius: 7px; border: 1px solid #e2e8f0; font-size: 12.5px; color: #0f172a; background: #fff; }
+.clt-gets span.a { border-style: dashed; color: #64748b; }
+.clt-gets em { font-style: normal; font-size: 12.5px; color: #64748b; }
+.clt-from { margin-top: 5px; font-size: 12px; font-weight: 600; color: #64748b; }
+.clt-from i { color: #1a4c7b; margin-right: 4px; }
+body.dark-mode .clt-gets span { background: transparent; border-color: rgba(255, 255, 255, .12); color: #e2e8f0; }
+body.dark-mode .clt-from i { color: #93c5fd; }
+
+/* ---------- Company Settings > Countries ---------- */
+.cst-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; background: #fff; }
+.cst-sw { display: flex; align-items: center; gap: 14px; }
+.cst-sw .t { flex: 1; min-width: 0; }
+.cst-sw .t b { font-size: 14px; color: #0f172a; }
+.cst-sw .t p { margin: 3px 0 0; color: #475569; font-size: 12px; line-height: 1.5; }
+.cst-grade { display: inline-flex; height: 20px; padding: 0 8px; align-items: center; border-radius: 6px; background: #e3ecf5; color: #1a4c7b; font-size: 10.5px; font-weight: 700; margin-left: 8px; vertical-align: 1px; }
+.cst-tog { width: 42px; height: 24px; border-radius: 999px; background: #cbd5e1; position: relative; cursor: pointer; border: 0; flex-shrink: 0; padding: 0; }
+.cst-tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.cst-tog.on { background: #1a4c7b; }
+.cst-tog.on::after { transform: translateX(18px); }
+.cst-tog:disabled { cursor: default; opacity: .6; }
+.cst-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.cst-head b { flex: 1; font-size: 14px; color: #0f172a; }
+.cst-head .clp { width: 260px; }
+.cst-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 4px; border-top: 1px solid #e2e8f0; }
+.cst-row:first-child { border-top: 0; }
+.cst-iso { width: 38px; height: 28px; border-radius: 7px; background: #e3ecf5; color: #1a4c7b; font-weight: 800; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; letter-spacing: .5px; }
+.cst-row .n b { display: block; font-size: 13.5px; color: #0f172a; }
+.cst-row .n span { font-size: 11.5px; color: #475569; }
+.cst-x { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: #1a4c7b; cursor: pointer; }
+.cst-x:hover { background: #f6f8fb; }
+.cst-x:disabled { opacity: .4; cursor: default; }
+.cst-empty { padding: 16px 4px; color: #64748b; font-size: 12.5px; }
+.cst-info { display: flex; gap: 10px; padding: 10px 12px; background: #f6f8fb; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 12px; color: #475569; margin-top: 10px; line-height: 1.5; }
+.cst-info i { color: #1a4c7b; margin-top: 2px; }
+.cst-info b { color: #0f172a; }
+.cst-msg { min-height: 18px; margin-top: 8px; font-size: 12px; font-weight: 600; color: #b91c1c; }
+.cst-msg.ok { color: #1a4c7b; }
+.cst-off { padding: 18px; border: 1px dashed #cbd5e1; border-radius: 12px; color: #475569; font-size: 13px; }
+body.dark-mode .cst-card { background: rgba(30, 41, 59, .6); border-color: rgba(255, 255, 255, .1); }
+body.dark-mode :is(.cst-sw .t b, .cst-head b, .cst-row .n b, .cst-info b) { color: #e2e8f0; }
+body.dark-mode :is(.cst-sw .t p, .cst-row .n span, .cst-info) { color: #94a3b8; }
+body.dark-mode .cst-row { border-color: rgba(255, 255, 255, .08); }
+body.dark-mode .cst-iso, body.dark-mode .cst-grade { background: rgba(147, 197, 253, .14); color: #93c5fd; }
+body.dark-mode .cst-info { background: rgba(15, 23, 42, .5); border-color: rgba(255, 255, 255, .08); }
+body.dark-mode .cst-x { background: transparent; border-color: rgba(255, 255, 255, .15); color: #93c5fd; }
+body.dark-mode .cst-tog.on { background: #3b6ea5; }
+body.dark-mode .cst-msg { color: #f87171; }
+body.dark-mode .cst-msg.ok { color: #93c5fd; }
+html.tna-compact :is(.cst-card, .cst-info, .cst-iso, .cst-x, .cst-off) { border-radius: 0; }
+html.tna-compact .cst-row { padding: 4px; }
+html.tna-compact .cst-card { padding: 10px 12px; }
+
+/* ---------- profile: shown only while the switch is ON (js/em_profile_country.js puts .clt-wc-on on the pop-up) ----------
+   :has() sits on the named .ep2-sec (about 10 on the page) with an id inside - tna-fast-ui rules 1 + 2. */
+#editEmpModal:not(.clt-wc-on) .clt-prof { display: none; }
+#editEmpModal:not(.clt-wc-on) .ep2-sec:has(#editEmpWorkCountryGroup) { display: none; }
+/* profile v2 View mode: the country reads like text, as the other fields */
+#editEmpModal.emp2.ep2-view .clt-prof .clp-btn { pointer-events: none; background: transparent; border-color: transparent; padding-left: 0; font-weight: 700; }
+#editEmpModal.emp2.ep2-view .clt-prof .clp-btn i { display: none; }
+#editEmpModal.emp2 .clt-prof .clp-btn { min-height: 42px; border-color: transparent; background: var(--ep2-fill, #f1f4f8); border-radius: 10px; font-size: 14px; color: var(--ep2-tx, #0f172a); }
+html.tna-compact #editEmpModal.emp2 .clt-prof .clp-btn { min-height: 30px; border-radius: 0; font-size: 13px; }
+/* 2026-12-04 Leave & payroll > Leave balances: the line under the boxes when other countries' types are hidden (js/em_profile_country.js) */
+.clt-bal-note { grid-column: 1 / -1; font-size: 12px; color: #64748b; }
+body.dark-mode .clt-bal-note { color: #94a3b8; }
+/* compact: the generated pop-up skin (tna_compact.css section 35) styles every <button> 600 / 12px; the Country picker in the Add / Edit
+   leave type pop-ups must read like the field beside it (400 / 12.5px, the field's fill). The ids are tripled only to outrank that rule (it carries two ids). */
+html.tna-compact #newLtExtra#newLtExtra#newLtExtra .clp-btn.form-control, html.tna-compact #editLtExtra#editLtExtra#editLtExtra .clp-btn.form-control { font-weight: 400 !important; font-size: 12.5px !important; }
+html.tna-compact.dark-mode #newLtExtra#newLtExtra#newLtExtra .clp-btn.form-control, html.tna-compact.dark-mode #editLtExtra#editLtExtra#editLtExtra .clp-btn.form-control { background-color: var(--c-bar, #151b24) !important; }

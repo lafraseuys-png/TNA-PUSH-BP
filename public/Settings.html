@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
     <script src="tna_loader.js?v=20261203sl5"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261203sx1"></script>
+    <script src="tna_session.js?v=20261207hr2"></script>
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <script src="tna_demo.js?v=20261201mt1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,12 +36,13 @@
     <!-- 2026-11-23 the new Create / Edit User pop-up ("Try new", js/ua_user_v2.js) - only under .uav2, so nothing changes until someone presses Try new -->
     <link rel="stylesheet" href="/css/ua_user_v2.css?v=20261126h">
     <!-- 2026-11-26 the shared filter bar (floating card + navy Filters button with count badge + arrow) - User Access -->
-    <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261126h">
+    <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261204gl1">
+    <link rel="stylesheet" href="/css/country_leave.css?v=20261204cl7">   <!-- 2026-12-04 Company Settings > Countries -->
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a"><!-- 2026-11-26 drag pop-ups by their heading (lesson 4) -->
     <!-- 2026-11-26 the date range picker (tna-ui-design lesson 1) - Mobile Transactions -->
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
     <!-- 2026-11-24 Connectivity > Payroll Systems (was Legacy Systems): the PaySpace sheet (payroll_connections.js) -->
-    <link rel="stylesheet" href="/css/payspace_sheet.css?v=20261127b">
+    <link rel="stylesheet" href="/css/payspace_sheet.css?v=20261208fd5">
    <link rel="stylesheet" href="/vendor/npm/leaflet@1.9.4/dist/leaflet.css" />
     <script src="/vendor/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     
@@ -528,13 +529,15 @@
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css"><!-- 2026-11-28 Inter for the compact pop-ups (tna_compact.css section 35) -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261203pfl">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261208hl5">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <link rel="stylesheet" href="/css/hw_terminals.css?v=20261129hf6"><!-- 2026-11-29 Hardware terminals in the theme -->
     <link rel="stylesheet" href="/css/tna_shift_sheet.css?v=20261128e"><!-- 2026-11-29 the Create shift sheet look, for the Access Zone wizard -->
     <link rel="stylesheet" href="/css/settings_zone_wizard.css?v=20261129az4"><!-- 2026-11-29 Access Zone wizard lists -->
     <link rel="stylesheet" href="/css/settings_device_sheet.css?v=20261129dm2"><!-- 2026-11-29 Device Management sheet -->
+    <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
+    <script src="tna_payroll_name.js?v=20261204pn5"></script>
 </head>
 <body class="font-sans relative">
     <script>
@@ -572,6 +575,8 @@
             <ul class="sidebar-menu" style="flex-grow: 1; overflow-y: auto; margin-top: 10px;" id="sidebarNav">
                 <!-- 2026-11-23 grouped (user: "categorised like the Farmers module sidebar"): My Company | Users & Access | Devices | Integrations | Account & Logs - contractors_sidebar_groups.js puts the titles in; this order is also the fallback -->
                 <li data-permission="set_profile"><a onclick="showSection('profile', this)" class="sidebar-item active" style="cursor: pointer;"><i class="fa-solid fa-building"></i> <span>My Company</span></a></li>
+                <!-- 2026-12-04 Countries (country leave types, Standard + Enterprise - js/country_settings.js hides it below Standard) -->
+                <li data-permission="set_profile" id="sideCountries"><a onclick="showSection('countries', this)" class="sidebar-item" style="cursor: pointer;"><i class="fa-solid fa-earth-africa"></i> <span>Countries</span></a></li>
                 <li data-permission="set_users,sys_users"><a onclick="showSection('users', this)" class="sidebar-item" style="cursor: pointer;"><i class="fa-solid fa-users"></i> <span>User Access</span></a></li>
                 <li data-permission="set_roles,sys_users"><a onclick="showSection('roles', this)" class="sidebar-item" style="cursor: pointer;"><i class="fa-solid fa-shield-halved"></i> <span>Roles & Permissions</span></a></li>
                 <!-- 2026-11-03 Org Hierarchy sheet (js/org_sheet.js + routes/orgHierarchy.js); same permission as User Access -->
@@ -621,6 +626,11 @@
 
         <div class="flex-1 overflow-y-auto p-6 relative">
             
+            <!-- 2026-12-04 Company Settings > Countries (js/country_settings.js, css/country_leave.css) -->
+            <section id="page-countries" class="page-section" data-permission="set_profile,settings_all">
+                <div class="glass-panel p-6 rounded-lg border-t-[3px] border-t-[#1a4c7b] mb-6"><div id="cstRoot"></div></div>
+            </section>
+
             <section id="page-profile" class="page-section active" data-permission="set_profile,settings_all"><!-- 2026-11-27 company section needs set_profile (page guard) -->
                 <div class="glass-panel p-6 rounded-lg border-t-[3px] border-t-[#1a4c7b] mb-6">
                     <!-- ⚡ 2026-11-10 (user: "only company entities and then a filter to see deactivated ones"): one heading + a Show
@@ -1020,28 +1030,18 @@
                     <div id="cat-cvs" class="api-category hidden" style="display: none;" data-no-sticky-heads><!-- 2026-11-24 data-no-sticky-heads: the sheets size themselves; contractors_sticky_heads.js boxed them at 610px and cut off rows + dropdowns -->
                         <!-- ⚡ 2026-10-12 ACTIVE PAYROLL SYSTEM (payroll_connections.js). Employee Master > Data Tools > Payroll Sync follows it.
                              2026-11-24 sheet look (css/payspace_sheet.css): row 0 of the sheet. -->
+                        <!-- 2026-12-04 Jarod: "in connectivity > payroll system area I need it clear that this or that is the one I choose and the
+                             rest of the system adjusts naming etc to that" (mockups/PayrollChoice_mockup.html). Row 0 (a small dropdown) became
+                             four cards; the chosen one = IN USE; changing it asks first. payroll_connections.js draws the cards (the old dropdown and
+                             the Sage | PaySpace tabs are deleted). Every page reads the choice through js/tna_payroll_name.js. -->
                         <div id="payrollProviderCard" class="pss-sheet mb-5">
-                            <table class="pss-grid">
-                                <colgroup><col class="pss-c-rn"><col class="pss-c-k"><col><col class="pss-c-s"></colgroup>
-                                <tbody>
-                                    <tr>
-                                        <td class="pss-rn">0</td>
-                                        <th scope="row" class="pss-k"><label for="payrollProviderSelect"><i class="fas fa-money-check-alt pss-ki"></i>Active payroll system</label><i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Employee Master &gt; Data Tools &gt; Payroll Sync and the leave and hours sending use this system. Set up its connection in its tab below."></i></th>
-                                        <td class="pss-v pss-e">
-                                            <select id="payrollProviderSelect" class="form-control pss-in" data-nosearch onchange="savePayrollProvider(this.value)">
-                                                <option value="NONE">None</option><option value="SAGE_300">Sage 300 People</option><option value="SAGE_ONLINE">Sage Business Cloud</option><option value="PAYSPACE">PaySpace (Deel Local Payroll)</option>
-                                            </select>
-                                        </td>
-                                        <td><span id="payrollProviderStatus" class="pss-msg"></span></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- 2026-11-24 the Org Hierarchy Users | Tree | Board switch look (org_sheet.css .hl-seg .hl-vw) -->
-                        <div id="legacySubTabs" class="hl-seg hl-vw" role="tablist" aria-label="Payroll system">
-                            <button type="button" id="lsubbtn-sage" role="tab" onclick="switchLegacySub('sage')"><i class="fas fa-database"></i>Sage Integration<span class="pss-tabb" id="lsubact-sage" hidden>Active</span></button>
-                            <button type="button" id="lsubbtn-payspace" role="tab" onclick="switchLegacySub('payspace')"><i class="fas fa-cloud"></i>PaySpace Integration<span class="pss-tabb" id="lsubact-payspace" hidden>Active</span></button>
+                            <div class="pss-sysbox">
+                                <div class="pss-sys-hd">
+                                    <i class="fas fa-money-check-alt pss-gi"></i>Payroll system in use<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="The whole system follows this choice: leave codes, leave menus, Pay runs, Payroll Readiness and Send to payroll show only this system&#39;s name and codes. The other systems&#39; settings and codes are kept."></i>
+                                    <span id="payrollProviderStatus" class="pss-msg"></span>
+                                </div>
+                                <div class="pss-cards" id="payrollProviderCards" role="radiogroup" aria-label="Payroll system in use"></div>
+                            </div>
                         </div>
 
                         <!-- 2026-11-24 SAGE: the PaySpace sheet look (css/payspace_sheet.css). The logic moved from settings.js to
@@ -1103,6 +1103,19 @@
                                                     <td class="pss-v pss-e"><span class="pss-view" id="viewSageLeaveCode">-</span><div class="pss-edit"><input type="text" id="sageLeaveGetCode" class="form-control pss-in" placeholder="e.g. LEAVE_DETAIL" autocomplete="off"></div></td>
                                                     <td><span class="pss-b is-chg pss-chgb">Changed</span></td>
                                                 </tr>
+                                                <!-- 2026-12-04 hours to Sage (logic_sage_hours.js): Sage is the master of the pay codes -->
+                                                <tr data-pss-f="sageTxCodeGetCode">
+                                                    <td class="pss-rn"></td>
+                                                    <th scope="row" class="pss-k"><label for="sageTxCodeGetCode"><i class="fas fa-tags pss-ki"></i>Pay codes generic GET code</label><i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="The Sage generic GET code that lists the transaction codes (pay codes), e.g. TX_CODES. Sage is the master: the Sage pay codes table below offers only these codes."></i></th>
+                                                    <td class="pss-v pss-e"><span class="pss-view" id="viewSageTxCode">-</span><div class="pss-edit"><input type="text" id="sageTxCodeGetCode" class="form-control pss-in" placeholder="e.g. TX_CODES" autocomplete="off"></div></td>
+                                                    <td><span class="pss-view" id="sageStTxCode"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                                </tr>
+                                                <tr data-pss-f="sageTlsStrict">
+                                                    <td class="pss-rn"></td>
+                                                    <th scope="row" class="pss-k"><i class="fas fa-shield-halved pss-ki"></i>Check the Sage certificate<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="On: T&amp;A only talks to Sage when its HTTPS certificate is valid. Off (as before): a self-signed certificate is accepted too."></i></th>
+                                                    <td class="pss-v pss-e"><span class="pss-view" id="viewSageTlsStrict">-</span><div class="pss-edit"><label class="pss-chk"><input type="checkbox" id="sageTlsStrict"><span class="pss-yn"></span></label></div></td>
+                                                    <td><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                                </tr>
 
                                                 <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-database pss-gi"></i>Master data<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Which system owns the employee details. TNA Africa as master pushes updates to Sage; Sage as master is pull only - nothing is pushed."></i></td></tr>
                                                 <tr data-pss-f="sageMasterSystem">
@@ -1116,6 +1129,12 @@
                                                 </tr>
 
                                                 <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-upload pss-gi"></i>Push rules (T&amp;A to Sage)</td></tr>
+                                                <tr data-pss-f="sagePushHours">
+                                                    <td class="pss-rn"></td>
+                                                    <th scope="row" class="pss-k"><i class="fas fa-clock pss-ki"></i>Send approved hours to Sage<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Send to payroll (Payroll Readiness, or Payroll Periods on Essential) sends the approved hours on the Sage pay codes below. Only units go - Sage pays them at each person's own rate. Off: nothing is sent."></i></th>
+                                                    <td class="pss-v pss-e"><span class="pss-view" id="viewSagePushHours">-</span><div class="pss-edit"><label class="pss-chk"><input type="checkbox" id="sagePushHours"><span class="pss-yn"></span></label></div></td>
+                                                    <td><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                                </tr>
                                                 <tr data-pss-f="sagePushLeave">
                                                     <td class="pss-rn"></td>
                                                     <th scope="row" class="pss-k"><i class="fas fa-umbrella-beach pss-ki"></i>Push leave transactions</th>
@@ -1178,6 +1197,20 @@
                                     </div>
                                 </form>
                             </div>
+
+                            <!-- 2026-12-04 SAGE PAY CODES: each kind of T&A hours -> one of Sage's transaction codes (read from Sage), payroll_connections.js "SAGE PAY CODES" -->
+                            <section class="pss-block" id="sagePayCodesBlock">
+                                <div class="pss-bh">
+                                    <span class="pss-bt"><i class="fas fa-table-cells"></i>Sage pay codes<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="The Sage transaction code each kind of T&amp;A hours is sent on. The codes come from Sage (Pay codes generic GET code above): type in a box to search them. An empty box = those hours are not sent."></i></span>
+                                    <span class="pss-sp"></span>
+                                    <span class="pss-count" id="sageCodesCount"></span>
+                                    <span id="sageCodesStatus" class="pss-msg"></span>
+                                    <button type="button" onclick="sageLoadCodes(true)" class="btn-primary pss-btn" title="Read the codes from Sage again"><i class="fas fa-rotate"></i> Read codes from Sage</button>
+                                    <button type="button" onclick="sageSaveCodes()" class="btn-primary pss-btn is-main" id="sageCodesSaveBtn"><i class="fas fa-check"></i> Save codes</button>
+                                </div>
+                                <div class="pss-note" id="sageCodesInfo"></div>
+                                <div id="sageHoursMap"><div class="pss-loading">Press Read codes from Sage to load Sage's pay codes.</div></div>
+                            </section>
 
                             <!-- SAGE LEAVE TYPE MAPPING: an Excel grid (payroll_connections.js "SAGE LEAVE TYPE MAPPING") -->
                             <section class="pss-block">
@@ -1253,7 +1286,7 @@
                                                     <td><span class="pss-view" id="psStScope"></span><span class="pss-b is-chg pss-chgb">Changed</span></td>
                                                 </tr>
 
-                                                <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-right-left pss-gi"></i>Sending to PaySpace<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Hours and leave balances are sent from T&amp;A > Settings > Payroll Periods (the PaySpace button on a period)."></i></td></tr>
+                                                <tr class="pss-grp"><td class="pss-rn"></td><td colspan="3"><i class="fas fa-right-left pss-gi"></i>Sending to PaySpace<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Hours and leave balances are sent from T&amp;A > Payroll Readiness > Send to payroll (Standard / Enterprise), or T&amp;A > Settings > Payroll Periods, the PaySpace button on a period (Essential)."></i></td></tr>
                                                 <tr data-pss-f="psPushLeave">
                                                     <td class="pss-rn"></td>
                                                     <th scope="row" class="pss-k"><i class="fas fa-umbrella-beach pss-ki"></i>Send leave balances<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Sent from the Payroll Periods pop-up (Leave balances tab). PaySpace's balance is set to T&amp;A's, so every payslip shows it. This pays nobody anything."></i></th>
@@ -1315,6 +1348,19 @@
                                         <div id="psHoursMap"><div class="pss-loading">Loading the PaySpace codes…</div></div>
                                     </section>
                                 </form>
+                                <!-- 2026-12-04 Jarod: "If I put a leave code in here than it shold also show on the connecitiy screen that that specific code was
+                                     filled and vice versa". The PaySpace leave code of each T&A leave type = the same field as Employee Master > Leave Types
+                                     (LeaveTypes.PaySpaceLeaveCode, PUT /api/leave/types/:id). payroll_connections.js "LEAVE CODES". Standard + Enterprise
+                                     (like the Leave Types code column); hidden when the grade does not allow codes. -->
+                                <section class="pss-block" id="psLeaveCodesBlock" hidden>
+                                    <div class="pss-bh">
+                                        <span class="pss-bt"><i class="fas fa-umbrella-beach"></i>Leave codes<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="The PaySpace leave code of each T&amp;A leave type. The same codes as Employee Master &gt; Leave Types: change one here and it shows there, and the other way round. An empty box = sent to PaySpace by leave name, like today."></i></span>
+                                        <span class="pss-sp"></span>
+                                        <span id="psLeaveCodesStatus" class="pss-msg"></span>
+                                        <button type="button" onclick="psLeaveCodesSave()" class="btn-primary pss-btn is-main" id="psLeaveCodesSaveBtn"><i class="fas fa-check"></i> Save leave codes</button>
+                                    </div>
+                                    <div id="psLeaveCodesBox"><div class="pss-loading">Loading the leave types…</div></div>
+                                </section>
                             </div>
                         </div>
                     </div>
@@ -2182,6 +2228,21 @@
 
    <!-- Create Company Modal -->
     <!-- 2026-11-24 Legacy Systems > PaySpace companies: which T&A departments go to an extra PaySpace company (payroll_connections.js) -->
+    <!-- 2026-12-04 change of payroll system: asks first, says what follows and that nothing is deleted (payroll_connections.js) -->
+    <div id="psSwitchModal" class="modal-backdrop z-[70] pss-host" role="dialog" aria-modal="true" aria-labelledby="psSwitchTitle" onclick="if (event.target === this) payrollSwitchClose(false)">
+        <div class="info-modal-content">
+            <div class="info-modal-header">
+                <h2 class="info-modal-title" id="psSwitchTitle"><i class="fas fa-money-check-alt" style="margin-right: 8px;"></i> <span id="psSwitchTitleText">Change payroll system?</span></h2>
+                <button type="button" onclick="payrollSwitchClose(false)" class="info-modal-close" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="info-modal-body"><div id="psSwitchBody" class="pss-cf"></div></div>
+            <div class="info-modal-footer">
+                <button type="button" class="btn-primary" onclick="payrollSwitchClose(false)">Cancel</button>
+                <button type="button" class="btn-primary pss-btn is-main" id="psSwitchOk" onclick="payrollSwitchConfirm()"><i class="fas fa-check"></i> <span id="psSwitchOkText">Change</span></button>
+            </div>
+        </div>
+    </div>
+
     <div id="psDeptModal" class="modal-backdrop z-[70]" role="dialog" aria-modal="true" aria-labelledby="psDeptTitle">
         <div class="info-modal-content">
             <div class="info-modal-header">
@@ -2952,6 +3013,7 @@
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="emp_master_edit" class="perm-chk-empmaster accent-blue-500 mr-2 w-3.5 h-3.5"> └─ Can Edit / Upload</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="emp_master_export" class="perm-chk-empmaster accent-blue-500 mr-2 w-3.5 h-3.5"> └─ Can Export Data</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="emp_master_import" class="perm-chk-empmaster accent-blue-500 mr-2 w-3.5 h-3.5"> └─ Can Import / Wizard</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6" title="2026-12-04: run the Sage / PaySpace employee pull and change payroll settings. Users with Can Import keep it."><input type="checkbox" value="emp_master_payroll_link" class="perm-chk-empmaster accent-blue-500 mr-2 w-3.5 h-3.5"> └─ Payroll link (pull from payroll, payroll settings)</label>
                             
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="emp_master_terminated" class="perm-chk-empmaster accent-blue-500 mr-2 w-3.5 h-3.5"> Tab: Terminated Records</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="emp_master_terminated_edit" class="perm-chk-empmaster accent-blue-500 mr-2 w-3.5 h-3.5"> └─ Can Edit / Reinstate</label>
@@ -3191,6 +3253,14 @@
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="clock" data-group="ess" class="role-mod-chk mr-2 accent-teal-500 w-4 h-4"> Can Clock In/Out</label>
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="leave" data-group="ess" class="role-mod-chk mr-2 accent-teal-500 w-4 h-4"> Can Log Leave</label>
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="claim" data-group="ess" class="role-mod-chk mr-2 accent-teal-500 w-4 h-4"> Can Submit Claims</label>
+                                <!-- 2026-12-07 (Jarod: "when I click on ess dashboard I need sub things like screens they allowed to see"): the ESS screens.
+                                     role-essscr-chk = NOT SAVED YET = ALLOWED (settings.js applyRoleModuleChecks), so every existing role keeps what it has.
+                                     Shown here and under Phone app > ESS Dashboard (roles_v2.js), one setting. Enforced: www/mobile.js, tna_profile.js, utils/essOptions.js -->
+                                <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="timesheet" data-group="ess" class="role-mod-chk role-essscr-chk mr-2 accent-teal-500 w-4 h-4"> Can See Timesheet</label>
+                                <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="payslips" data-group="ess" class="role-mod-chk role-essscr-chk mr-2 accent-teal-500 w-4 h-4"> Can See Payslips</label>
+                                <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="documents" data-group="ess" class="role-mod-chk role-essscr-chk mr-2 accent-teal-500 w-4 h-4"> Can See Documents</label>
+                                <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="trip" data-group="ess" class="role-mod-chk role-essscr-chk mr-2 accent-teal-500 w-4 h-4"> Can Log Trips</label>
+                                <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="team" data-group="ess" class="role-mod-chk role-essscr-chk mr-2 accent-teal-500 w-4 h-4"> Can See My Team</label>
                             </div>
                         </div>
                     </div>
@@ -3306,6 +3376,7 @@
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="emp_master_edit" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Edit / Upload</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="emp_master_export" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Export Data</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="emp_master_import" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Import / Wizard</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6" title="2026-12-04: run the Sage / PaySpace employee pull and change payroll settings. Users with Can Import keep it."><input type="checkbox" value="emp_master_payroll_link" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Payroll link (pull from payroll, payroll settings)</label>
                             
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="emp_master_terminated" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Terminated Records</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer pl-6"><input type="checkbox" value="emp_master_terminated_edit" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> └─ Can Edit / Reinstate</label>
@@ -4082,7 +4153,9 @@
   <script src="contractors_modern_popups.js?v=20261117cdn"></script>
   <script src="tna_range_picker.js?v=20261128tv3"></script><!-- 2026-11-26 the date range picker (tna-ui-design lesson 1) -->
   <script src="tna_pager.js?v=20261129rc2"></script><!-- 2026-11-28 the shared paging footer (window.TnaPager), before settings.js -->
-  <script src="settings.js?v=20261203sl1"></script>
+  <script src="country_leave.js?v=20261204cl4"></script>   <!-- 2026-12-04 country leave types (shared). AUTO-HEAL: safe to remove -->
+  <script src="country_settings.js?v=20261204cl1"></script>   <!-- 2026-12-04 Company Settings > Countries. AUTO-HEAL: safe to remove -->
+  <script src="settings.js?v=20261207es2"></script>
   <script src="settings_zone_wizard.js?v=20261129dm2"></script><!-- 2026-11-29 Access Zones: Add / Edit zone = 2-step wizard -->
   <script src="settings_device_sheet.js?v=20261129dm2"></script><!-- 2026-11-29 Hardware > Manage = Device Management sheet -->
     <!-- 2026-11-23 sidebar groups (user: "categorised like the Farmers module does it"): the Farmers module's script with the Settings list -->
@@ -4097,7 +4170,7 @@
     <!-- ⚡ 2026-10-20 Hardware, Mobile Errors, Audit Trail, Mobile Transactions in the theme (tables, navy pills, theme buttons). Look only. AUTO-HEAL: safe to remove. -->
     <script src="settings_hw_theme.js?v=20261129dm2"></script>
     <!-- ⚡ 2026-10-12 Connections: active payroll system + PaySpace (Deel Local Payroll). AUTO-HEAL: safe to remove. -->
-    <script src="payroll_connections.js?v=20261127sh1"></script>
+    <script src="payroll_connections.js?v=20261208fd4"></script>
     <script src="settings_leave_tabs.js?v=20261008b"></script>
   <!-- ⚡ Settings > Notifications: clock reminder emails per 5 minutes (new file). AUTO-HEAL: safe to remove. -->
   <script src="clock_reminder_limit.js?v=20261005a"></script>
@@ -4120,12 +4193,12 @@
       })();
   </script>
    <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-   <script src="tna_topbar.js?v=20261202tb1"></script>
+   <script src="tna_topbar.js?v=20261207hr2"></script>
     <script src="csvimport.js?v=20261020a"></script>
     <!-- Contractors screen/action permissions (role editor + overrides). Safe to remove. -->
    <script src="contractor_perms.js?v=20261203sd2"></script>
    <script src="tna_popup_drag.js?v=20261126a"></script><!-- 2026-11-26 shared: drag a pop-up by its heading ([data-drag-handle]) -->
-   <script src="roles_v2.js?v=20261201rf2"></script>
+   <script src="roles_v2.js?v=20261207es3"></script>
    <!-- 2026-11-09 Audit Trail: every module in one list (js/company_audit.js + /api/audit/all) -->
    <script src="company_audit.js?v=20261203sl1"></script>
    <script src="tna_work_tabs.js?v=20261130ac2"></script><!-- 2026-11-28 work tabs (drag a Settings screen or an audit preset up into the tab row). AUTO-HEAL: safe to remove = no tabs -->

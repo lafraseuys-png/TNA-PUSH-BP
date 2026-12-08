@@ -1,0 +1,134 @@
+/* =====================================================================
+   hr_settings.css - HR SETTINGS WINDOW, the HR-only parts                                          (web)  2026-12-07
+   Jarod: "modernize hr module to our skills. ensure the setting screen is there please and its up to standard with our
+   system". Ticked: all grades; Contract templates, Workflows and Routing & Stand-ins move into Settings.
+   The window itself = the Settings window of Fuel / Production Pay (css/fuel_settings.css: pps-* window, fs-* rows, also
+   linked on hr_dashboard.html) so it looks 1:1 the same. Behaviour: js/hr_settings_popup.js. Here only what HR adds:
+   the section heading with its buttons, the switch (lesson 12), Active | Deactivated pills, list rows, workflow cards.
+   Navy only. No !important (the page's old .btn rules are not used inside the window).
+   ===================================================================== */
+
+/* a section: title (+ (i), lesson 11) on the left, its buttons on the right */
+.hrs-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+.hrs-top .pps-h { display: flex; align-items: center; }
+.hrs-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pps-pane > .pps-h { display: flex; align-items: center; margin-bottom: 26px; }
+.pps-h .tna-info { font-size: 15px; margin-left: 10px; }
+.fs-txt .t .tna-info { margin-left: 8px; }
+
+/* on / off = a switch (lesson 12): the real checkbox, restyled; Yes / No beside it */
+.hrs-sw { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+.hrs-sw input { appearance: none; -webkit-appearance: none; position: relative; width: 40px; height: 22px; margin: 0; border: 0; border-radius: 999px; background: #cbd5e1; cursor: pointer; flex: none; transition: background .15s; }
+.hrs-sw input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .15s; }
+.hrs-sw input:checked { background: #1a4c7b; }
+.hrs-sw input:checked::before { transform: translateX(18px); }
+.hrs-sw input:focus-visible { box-shadow: 0 0 0 3px rgba(26, 76, 123, .25); outline: none; }
+.hrs-sw .yn { min-width: 24px; font-size: 13px; font-weight: 800; color: #64748b; }
+.hrs-sw .yn::before { content: 'No'; }
+.hrs-sw input:checked + .yn { color: #1a4c7b; }
+.hrs-sw input:checked + .yn::before { content: 'Yes'; }
+
+/* Active | Deactivated */
+.hrs-seg { display: inline-flex; border: 1px solid #d6dbe1; border-radius: 8px; overflow: hidden; background: #ffffff; }
+.hrs-seg button { height: 32px; padding: 0 14px; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 700; color: #64748b; cursor: pointer; }
+.hrs-seg button + button { border-left: 1px solid #d6dbe1; }
+.hrs-seg button:hover { background: rgba(26, 76, 123, .05); color: #1a4c7b; }
+.hrs-seg button.on { background: #1a4c7b; color: #ffffff; }
+
+/* the lists (Categories, HR Rules, Templates, Hierarchies, Stand-ins): headings pinned, the box fills the window */
+.pps-win .fs-tbl.hrs-tbl { margin: 0; max-height: max(260px, calc(100vh - 330px)); background: #ffffff; }
+.hrs-tbl td { vertical-align: middle; color: #334155; }
+.hrs-tbl tbody tr:hover td { background: rgba(26, 76, 123, .03); }
+.hrs-tbl tr.off td { opacity: .55; }
+.hrs-tbl .nm { font-weight: 700; color: #1e293b; }
+.hrs-tbl .sub { font-size: 11.5px; color: #64748b; margin-top: 1px; }
+.hrs-tbl .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; color: #1e293b; }
+.hrs-tbl .ta-r { text-align: right; } .hrs-tbl .ta-c { text-align: center; }
+.hrs-tbl td.hrs-empty { padding: 22px 12px; text-align: center; color: #64748b; }
+.hrs-pill { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border: 1px solid #c6d6e8; border-radius: 999px; font-size: 11px; font-weight: 700; color: #1a4c7b; background: #ffffff; white-space: nowrap; }
+.hrs-pill.solid { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+.hrs-pill.mut { border-color: #e2e8f0; color: #64748b; }
+.hrs-ib { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 1px solid rgba(26, 76, 123, .15); border-radius: 7px; background: #ffffff; color: #1a4c7b; cursor: pointer; font-size: 12px; }
+.hrs-ib:hover { border-color: rgba(26, 76, 123, .35); background: #f4f7fb; }
+.hrs-ib + .hrs-ib { margin-left: 4px; }
+
+/* Workflows: one card per workflow, its steps as rows */
+.hrs-wf { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 14px; overflow: hidden; }
+.hrs-wf-h { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 18px; border-bottom: 1px solid #eef2f6; background: #f7f9fb; }
+.hrs-wf-h b { font-size: 14.5px; font-weight: 800; color: #1e293b; }
+.hrs-wf-h p { margin: 3px 0 0; font-size: 12.5px; color: #64748b; }
+.hrs-wf-h .hrs-acts { flex: none; }
+.hrs-step { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 18px; border-bottom: 1px solid #eef2f6; font-size: 13px; }
+.hrs-step:last-child { border-bottom: 0; }
+.hrs-step .n { font-weight: 800; color: #64748b; margin-right: 8px; }
+.hrs-step .s { font-weight: 600; color: #1e293b; }
+.hrs-step .hrs-pill { margin-left: 8px; }
+.hrs-step.none { color: #64748b; font-style: italic; }
+.hrs-empty-box { padding: 26px 14px; text-align: center; font-size: 13px; color: #64748b; border: 1px dashed #d6dbe1; border-radius: 12px; }
+
+/* Assign workflow form */
+.hrs-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; padding: 22px 26px; }
+.hrs-form .full { grid-column: 1 / -1; }
+.hrs-form label.l { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
+.hrs-form .req { color: #1a4c7b; }
+.hrs-form .hidden { display: none; }
+.hrs-form .rel { position: relative; }
+.hrs-form-foot { display: flex; justify-content: flex-end; padding: 0 26px 22px; }
+@media (max-width: 900px) { .hrs-form { grid-template-columns: 1fr; } }
+
+/* ---------- Dark Mode (the window's own palette, css/fuel_settings.css) ---------- */
+body.dark-mode .hrs-sw input { background: #475569; }
+body.dark-mode .hrs-sw input:checked { background: #2563a8; }
+body.dark-mode .hrs-sw .yn { color: #94a3b8; } body.dark-mode .hrs-sw input:checked + .yn { color: #93c5fd; }
+body.dark-mode .hrs-seg { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .12); }
+body.dark-mode .hrs-seg button { color: #94a3b8; } body.dark-mode .hrs-seg button + button { border-color: rgba(255, 255, 255, .12); }
+body.dark-mode .hrs-seg button:hover { background: rgba(255, 255, 255, .06); color: #e2e8f0; }
+body.dark-mode .hrs-seg button.on { background: #1a4c7b; color: #ffffff; }
+body.dark-mode .pps-win .fs-tbl.hrs-tbl { background: rgba(15, 23, 42, .4); }
+body.dark-mode .hrs-tbl td { color: #cbd5e1; } body.dark-mode .hrs-tbl tbody tr:hover td { background: rgba(255, 255, 255, .03); }
+body.dark-mode .hrs-tbl .nm, body.dark-mode .hrs-tbl .code { color: #f1f5f9; } body.dark-mode .hrs-tbl .sub, body.dark-mode .hrs-tbl td.hrs-empty { color: #94a3b8; }
+body.dark-mode .hrs-pill { background: transparent; border-color: rgba(147, 197, 253, .35); color: #93c5fd; }
+body.dark-mode .hrs-pill.solid { background: #1a4c7b; border-color: #2563a8; color: #ffffff; }
+body.dark-mode .hrs-pill.mut { border-color: rgba(255, 255, 255, .12); color: #94a3b8; }
+body.dark-mode .hrs-ib { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); color: #e2e8f0; }
+body.dark-mode .hrs-ib:hover { background: rgba(255, 255, 255, .1); }
+body.dark-mode .hrs-wf { background: rgba(15, 23, 42, .55); border-color: rgba(255, 255, 255, .08); }
+body.dark-mode .hrs-wf-h { background: rgba(0, 0, 0, .2); border-color: rgba(255, 255, 255, .06); }
+body.dark-mode .hrs-wf-h b, body.dark-mode .hrs-step .s { color: #f1f5f9; }
+body.dark-mode .hrs-wf-h p, body.dark-mode .hrs-step .n, body.dark-mode .hrs-step.none, body.dark-mode .hrs-empty-box, body.dark-mode .hrs-form label.l { color: #94a3b8; }
+body.dark-mode .hrs-step { border-color: rgba(255, 255, 255, .06); }
+body.dark-mode .hrs-empty-box { border-color: rgba(255, 255, 255, .14); }
+body.dark-mode .hrs-form .req { color: #93c5fd; }
+
+/* ---------- the menu folds to icons (Jarod 8 Dec 2026: "for the sidebar to be able to close / collapse with an arrow that you
+   use to open it again so only the icon would be visible to save space"). Ticked: all grades, HR Settings only, remembered per
+   user (my-prefs 'hrSettingsNavFolded', js/hr_settings_popup.js). The arrow sits beside "Search settings"; folded = a thin
+   strip of icons (hover shows the name), the open screen keeps its highlight, a thin line between the groups. Not on narrow
+   screens (<= 900 px the menu sits on top of the window). This file is only on hr_dashboard.html, so Fuel's window is untouched. */
+.pps-win .pps-search { display: flex; align-items: center; gap: 8px; }
+.pps-win .pps-search .box { flex: 1; min-width: 0; }
+.hrs-fold { flex: none; align-self: stretch; width: 38px; min-height: 30px; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #1a4c7b; display: inline-grid; place-items: center; cursor: pointer; font-size: 13px; padding: 0; }
+.hrs-fold:hover { border-color: #1a4c7b; background: #eef3f9; }
+.hrs-fold:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+@media (max-width: 900px) { .hrs-fold { display: none; } }
+@media (min-width: 901px) {
+    .pps-win.hrs-folded .pps-layout { grid-template-columns: 68px minmax(0, 1fr); }
+    .pps-win.hrs-folded .pps-nav { padding: 14px 10px 24px; align-items: center; overflow-x: hidden; }
+    .pps-win.hrs-folded .pps-search { flex-direction: column; gap: 6px; margin-bottom: 4px; }
+    .pps-win.hrs-folded .hrs-fold { order: -1; width: 44px; height: 36px; }
+    .pps-win.hrs-folded .hrs-fold i { transform: scaleX(-1); }
+    .pps-win.hrs-folded .pps-search .box { flex: none; width: 44px; height: 40px; padding: 0; justify-content: center; border-radius: 10px; cursor: pointer; }
+    .pps-win.hrs-folded .pps-search .box input, .pps-win.hrs-folded .pps-search .box kbd, .pps-win.hrs-folded .pps-results { display: none; }
+    .pps-win.hrs-folded .pps-group { display: block; flex: none; width: 28px; height: 1px; padding: 0; margin: 10px auto; font-size: 0; background: #d6dde6; overflow: hidden; }
+    .pps-win.hrs-folded .pps-group.first { display: none; }
+    .pps-win.hrs-folded .pps-nav-btn { position: relative; width: 44px; height: 40px; padding: 0; justify-content: center; gap: 0; flex: none; }
+    .pps-win.hrs-folded .pps-nav-btn > span, .pps-win.hrs-folded .pps-nav-btn .fs-ph { display: none; }
+    .pps-win.hrs-folded .pps-nav-btn > i { font-size: 15px; }
+    .pps-win.hrs-folded .pps-nav-btn.dirty::after { position: absolute; top: 6px; right: 6px; margin: 0; }
+}
+body.dark-mode .hrs-fold { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .1); color: #93c5fd; }
+body.dark-mode .hrs-fold:hover { background: rgba(255, 255, 255, .1); border-color: rgba(147, 197, 253, .5); }
+body.dark-mode .pps-win.hrs-folded .pps-group { background: rgba(255, 255, 255, .12); }
+html.tna-compact body.hr-page #page-settings.fs-open .hrs-fold { background: var(--ts7-card); border-color: var(--ts7-inline); color: var(--ts7-acc); border-radius: 0; width: 32px; }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-win.hrs-folded .hrs-fold { width: 40px; }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-win.hrs-folded .pps-group { background: var(--ts7-line); }
