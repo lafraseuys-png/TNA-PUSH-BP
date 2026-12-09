@@ -1,0 +1,518 @@
+/* =====================================================================
+   css/hr_dash.css - THE HR DASHBOARD (HR module > Dashboard: Visual + High level overview)        2026-12-09
+   Built from the approved mockup public/mockups/HRDashboard_mockup.html (v2 look: navy tonal ramp, three elevations,
+   deep-navy hero band, KPI tiles with sparklines, gradient charts, sticky glass filter bar). Every rule is fenced inside
+   the dashboard (.hrd = the screen, .hrd-pop = its pop-ups on <body>), so nothing else on the HR page changes.
+   Compact (html.tna-compact) = flat + square, Team View sizes. Phone width = body.hrd-ph (set by js/hr_dash.js).
+   Speed (tna-fast-ui): no :has(), no attribute tests inside :is(); animations move transform / opacity only.
+   ===================================================================== */
+.hrd, .hrd-pop { font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); font-size: 13px; -webkit-font-smoothing: antialiased; }
+.hrd *, .hrd-pop * { box-sizing: border-box; }
+:is(.hrd, .hrd-pop) :is(button, input, select):not(.tna-filters-btn) {   /* the shared Filters button keeps its own white text */  font-family: inherit; font-size: inherit; color: inherit; }
+.hrd, .hrd-pop {--n9:#0b2440; --n8:#0f2f52; --n7:#143f68; --n6:#1a4c7b; --n5:#2f6aa3; --n4:#6b97c4; --n3:#a9c4e2; --n2:#d6e3f2; --n1:#eef4fb; --navy:#1a4c7b; --ink:#0f1f33; --ink2:#334155; --val:#0f2f52; --sub:#64748b; --mute:#94a3b8; --page:#edf1f7; --card:#fff; --card2:#f6f8fb; --soft:#eef2f8; --line:rgba(15,40,80,.08); --line2:rgba(15,40,80,.14); --s1:#1a4c7b; --s2:#5f8fc0; --s3:#b3cbe5; --grid:rgba(15,40,80,.07); --wash:rgba(26,76,123,.06); --wash2:rgba(26,76,123,.11); --b0a:#3a75ad; --b0b:#1a4c7b; --b1a:#8ab2da; --b1b:#5f8fc0; --b2a:#d3e1f1; --b2b:#b3cbe5; --hf1:#2f6aa3; --hf2:#1a4c7b; --e1:0 1px 1px rgba(16,42,77,.04), 0 2px 6px rgba(16,42,77,.04), 0 14px 30px -14px rgba(16,42,77,.18); --e2:0 2px 6px rgba(16,42,77,.07), 0 24px 46px -18px rgba(16,42,77,.34); --e3:0 40px 90px -24px rgba(11,36,64,.55), 0 12px 28px rgba(11,36,64,.14); --hi:inset 0 1px 0 rgba(255,255,255,.95); --ease:cubic-bezier(.2,.8,.2,1);}
+:is(html.dark-mode, body.dark-mode) .hrd, :is(html.dark-mode, body.dark-mode) .hrd-pop {--navy:#9cc2ee; --ink:#e6edf6; --ink2:#cbd5e1; --val:#eef4fb; --sub:#94a3b8; --mute:#64748b; --page:#0a111d; --card:#111b2b; --card2:#16223a; --soft:#1a2740; --line:rgba(148,178,220,.10); --line2:rgba(148,178,220,.18); --s1:#cfe0f5; --s2:#86b0e0; --s3:#3f6a9c; --grid:rgba(148,178,220,.08); --wash:rgba(156,194,238,.07); --wash2:rgba(156,194,238,.13); --b0a:#e6f0fc; --b0b:#9cc2ee; --b1a:#8db6e4; --b1b:#5a88bd; --b2a:#4d7aae; --b2b:#33598a; --hf1:#4f7fb3; --hf2:#9cc2ee; --e1:0 1px 0 rgba(255,255,255,.03) inset, 0 14px 32px -16px rgba(0,0,0,.75); --e2:0 1px 0 rgba(255,255,255,.05) inset, 0 26px 52px -18px rgba(0,0,0,.9); --e3:0 40px 90px -20px rgba(0,0,0,.85); --hi:inset 0 1px 0 rgba(255,255,255,.045);}
+:is(.hrd, .hrd-pop) .num, :is(.hrd, .hrd-pop) .cu {font-variant-numeric:tabular-nums;}
+:is(.hrd, .hrd-pop) .hd-title {display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:4px 0 10px;}
+:is(.hrd, .hrd-pop) .hd-title h1 {margin:0; font-size:22px; font-weight:800; letter-spacing:-.01em; display:flex; align-items:center; color:var(--ink);}
+:is(.hrd, .hrd-pop) .hd-title h1 > i {width:34px; height:34px; border-radius:10px; margin-right:11px; display:grid; place-items:center; font-size:15px; color:#fff; background:linear-gradient(135deg, #2f6aa3, #0f2f52); box-shadow:0 10px 20px -10px rgba(15,47,82,.9);}
+:is(.hrd, .hrd-pop) .hd-scope {display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; background:var(--card); color:var(--navy); font-weight:700; font-size:11.5px; box-shadow:var(--e1); border:1px solid var(--line);}
+:is(.hrd, .hrd-pop) .hd-title .sp {flex:1;}
+:is(.hrd, .hrd-pop) .hd-btn {display:inline-flex; align-items:center; gap:7px; height:36px; padding:0 14px; border-radius:10px; border:1px solid var(--line2); background:var(--card); color:var(--navy); font-weight:700; cursor:pointer; box-shadow:0 1px 2px rgba(16,42,77,.06); transition:background .15s, transform .1s;}
+:is(.hrd, .hrd-pop) .hd-btn:hover {background:var(--card2);}
+:is(.hrd, .hrd-pop) .hd-btn:active {transform:scale(.97);}
+:is(.hrd, .hrd-pop) .hd-btn.pri {background:linear-gradient(180deg, #23578a, #1a4c7b); border-color:#1a4c7b; color:#fff;}
+:is(.hrd, .hrd-pop) .hd-menu {position:absolute; z-index:1200; min-width:250px; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--e3); padding:6px; animation:hrd-pop .18s var(--ease) backwards;}
+:is(.hrd, .hrd-pop) .hd-menu .mh {font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); padding:8px 10px 4px;}
+:is(.hrd, .hrd-pop) .hd-menu button {display:flex; width:100%; align-items:center; gap:10px; border:0; background:transparent; padding:8px 10px; border-radius:9px; cursor:pointer; text-align:left; font-weight:600;}
+:is(.hrd, .hrd-pop) .hd-menu button:hover {background:var(--wash); color:var(--navy);}
+:is(.hrd, .hrd-pop) .hd-menu button i {width:16px; color:var(--navy);}
+:is(.hrd, .hrd-pop) .hd-sentinel {height:1px;}
+:is(.hrd, .hrd-pop) .hd-stick {position:sticky; top:0; z-index:60; margin:0 -6px; padding:6px 6px 8px; border-radius:0 0 18px 18px; transition:background .25s, box-shadow .25s;}
+:is(.hrd, .hrd-pop) .hd-stick.stuck {background:rgba(237,241,247,.8); backdrop-filter:blur(16px) saturate(1.5); box-shadow:0 14px 28px -18px rgba(16,42,77,.45);}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) .hd-stick.stuck {background:rgba(10,17,29,.8);}
+:is(.hrd, .hrd-pop) .hd-fbar {display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px; background:var(--card); border-radius:16px; box-shadow:var(--e1), var(--hi); border:1px solid var(--line); position:relative;}
+:is(.hrd, .hrd-pop) .hd-fbar select {height:36px; border-radius:10px; border:0; background:var(--soft); padding:0 10px; min-width:190px;}
+:is(.hrd, .hrd-pop) .hd-search {position:relative; width:220px;}
+:is(.hrd, .hrd-pop) .hd-search i {position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:11px; color:var(--mute); pointer-events:none;}
+:is(.hrd, .hrd-pop) .hd-search input {width:100%; height:36px; border:0; border-radius:10px; background:var(--soft); padding:0 10px 0 30px; outline:none; transition:box-shadow .15s, background .15s;}
+:is(.hrd, .hrd-pop) .hd-search input:focus {box-shadow:0 0 0 3px rgba(26,76,123,.16); background:var(--card);}
+:is(.hrd, .hrd-pop) .hd-ac {position:absolute; top:42px; left:0; width:310px; z-index:1250; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--e3); padding:5px; animation:hrd-pop .16s var(--ease) backwards;}
+:is(.hrd, .hrd-pop) .hd-ac button {display:flex; width:100%; justify-content:space-between; gap:8px; border:0; background:transparent; padding:8px 10px; border-radius:9px; cursor:pointer; text-align:left;}
+:is(.hrd, .hrd-pop) .hd-ac button:hover, :is(.hrd, .hrd-pop) .hd-ac button.on {background:var(--wash);}
+:is(.hrd, .hrd-pop) .hd-ac small {color:var(--sub);}
+:is(.hrd, .hrd-pop) .hd-dbox {width:220px; flex:none;}
+:is(.hrd, .hrd-pop) :is(.hd-fbar, .hd-fpop) .tna-md-btn {height:36px; border:0; border-radius:10px; background:var(--soft); color:var(--ink); padding:0 10px; font-weight:600;}
+:is(.hrd, .hrd-pop) :is(.hd-fbar, .hd-fpop) .tna-md-btn:hover {box-shadow:inset 0 0 0 1px rgba(26,76,123,.25);}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) :is(.hd-fbar, .hd-fpop) .tna-md-btn .tna-md-ic {color:#9cc2ee;}
+:is(.hrd, .hrd-pop) .hd-fpop {position:absolute; top:54px; z-index:1150; width:310px; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--e3); padding:12px; animation:hrd-pop .18s var(--ease) backwards;}
+:is(.hrd, .hrd-pop) .hd-fpop label {display:block; font-size:10.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--sub); margin:8px 0 5px;}
+:is(.hrd, .hrd-pop) .hd-fpop select {width:100%; height:36px; border:0; border-radius:10px; background:var(--soft); padding:0 10px;}
+:is(.hrd, .hrd-pop) .hd-fpop .ft {display:flex; justify-content:space-between; margin-top:12px;}
+:is(.hrd, .hrd-pop) .hd-navrow {display:flex; align-items:center; gap:10px; margin-top:8px; min-height:30px;}
+:is(.hrd, .hrd-pop) .hd-nav {display:flex; gap:2px; padding:3px; border-radius:999px; background:var(--card); border:1px solid var(--line); box-shadow:var(--e1); overflow-x:auto; scrollbar-width:none; flex:none; max-width:100%;}
+:is(.hrd, .hrd-pop) .hd-nav button {border:0; background:transparent; height:28px; padding:0 13px; border-radius:999px; font-weight:700; font-size:12px; color:var(--sub); cursor:pointer; white-space:nowrap; transition:background .2s var(--ease), color .2s, box-shadow .2s;}
+:is(.hrd, .hrd-pop) .hd-nav button i {margin-right:6px; font-size:11px;}
+:is(.hrd, .hrd-pop) .hd-nav button:hover {color:var(--navy); background:var(--wash);}
+:is(.hrd, .hrd-pop) .hd-nav button.on {background:linear-gradient(180deg, #23578a, #1a4c7b); color:#fff; box-shadow:0 6px 14px -6px rgba(26,76,123,.7);}
+:is(.hrd, .hrd-pop) .hd-chips {display:flex; flex-wrap:wrap; gap:6px;}
+:is(.hrd, .hrd-pop) .hd-chip {display:inline-flex; align-items:center; gap:6px; padding:4px 5px 4px 11px; border-radius:999px; background:var(--card); border:1px solid var(--line2); color:var(--navy); font-weight:700; font-size:11.5px; box-shadow:0 1px 2px rgba(16,42,77,.06); animation:hrd-pop .2s var(--ease) backwards;}
+:is(.hrd, .hrd-pop) .hd-chip button {border:0; background:var(--wash); color:var(--navy); cursor:pointer; width:18px; height:18px; border-radius:50%; font-size:10px;}
+:is(.hrd, .hrd-pop) .hd-chip button:hover {background:var(--wash2);}
+:is(.hrd, .hrd-pop) .hd-hero {position:relative; overflow:hidden; display:grid; grid-template-columns:1.1fr 1.15fr .95fr 1.2fr; margin-top:6px; border-radius:22px; color:#fff; background:linear-gradient(135deg, #0b2440 0%, #143f68 46%, #22609a 100%); box-shadow:0 30px 60px -28px rgba(11,36,64,.75), 0 2px 6px rgba(11,36,64,.18), inset 0 1px 0 rgba(255,255,255,.14);}
+:is(.hrd, .hrd-pop) .hd-hero::before {content:''; position:absolute; width:560px; height:560px; right:-170px; top:-300px; border-radius:50%; background:radial-gradient(closest-side, rgba(255,255,255,.17), transparent); pointer-events:none;}
+:is(.hrd, .hrd-pop) .hd-hero::after {content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,255,255,.07), transparent 38%), radial-gradient(500px 260px at 0% 120%, rgba(109,160,214,.25), transparent 70%); pointer-events:none;}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) .hd-hero {background:linear-gradient(135deg, #081a31 0%, #0f3156 50%, #174a7d 100%); box-shadow:0 30px 60px -28px rgba(0,0,0,.9), inset 0 0 0 1px rgba(156,194,238,.14), inset 0 1px 0 rgba(255,255,255,.08);}
+:is(.hrd, .hrd-pop) .hh-cell {position:relative; z-index:1; padding:18px 22px 20px; min-width:0; transition:background .2s;}
+:is(.hrd, .hrd-pop) .hh-cell[data-drill] {cursor:pointer;}
+:is(.hrd, .hrd-pop) .hh-cell + .hh-cell {box-shadow:inset 1px 0 0 rgba(255,255,255,.10);}
+:is(.hrd, .hrd-pop) .hh-cell[data-drill]:hover {background:rgba(255,255,255,.05);}
+:is(.hrd, .hrd-pop) .hh-l {font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:rgba(255,255,255,.62); display:flex; align-items:center; gap:8px;}
+:is(.hrd, .hrd-pop) .hh-l i {color:rgba(255,255,255,.85);}
+:is(.hrd, .hrd-pop) .hh-l .tna-info {color:rgba(255,255,255,.5);}
+:is(.hrd, .hrd-pop) .hh-l .tna-info:hover {color:#fff;}
+:is(.hrd, .hrd-pop) .hh-v {font-size:46px; font-weight:800; letter-spacing:-.03em; line-height:1; margin-top:12px; text-shadow:0 2px 14px rgba(0,0,0,.18);}
+:is(.hrd, .hrd-pop) .hh-v small {font-size:16px; font-weight:700; color:rgba(255,255,255,.6); margin-left:4px; letter-spacing:0;}
+:is(.hrd, .hrd-pop) .hh-s {font-size:12px; color:rgba(255,255,255,.72); margin-top:8px;}
+:is(.hrd, .hrd-pop) .hh-s b {color:#fff;}
+:is(.hrd, .hrd-pop) .hh-staff {padding-bottom:70px;}
+:is(.hrd, .hrd-pop) .hh-spark {position:absolute; left:0; right:0; bottom:0; height:62px;}
+:is(.hrd, .hrd-pop) .hh-spark svg {width:100%; height:100%; display:block;}
+:is(.hrd, .hrd-pop) .hh-ring {display:flex; align-items:center; gap:18px;}
+:is(.hrd, .hrd-pop) .ring {width:118px; height:118px; flex:none; position:relative;}
+:is(.hrd, .hrd-pop) .ring svg {width:100%; height:100%; transform:rotate(-90deg); overflow:visible;}
+:is(.hrd, .hrd-pop) .ring circle {fill:none; stroke-width:11; stroke-linecap:butt; transition:stroke-dasharray .9s var(--ease), stroke-dashoffset .9s var(--ease);}
+:is(.hrd, .hrd-pop) .ring .rt {stroke:rgba(255,255,255,.1);}
+:is(.hrd, .hrd-pop) .ring-c {position:absolute; inset:0; display:grid; place-content:center; text-align:center;}
+:is(.hrd, .hrd-pop) .ring-c b {font-size:24px; font-weight:800; letter-spacing:-.02em;}
+:is(.hrd, .hrd-pop) .ring-c small {font-size:10.5px; color:rgba(255,255,255,.62); font-weight:600;}
+:is(.hrd, .hrd-pop) .hh-lg {display:flex; flex-direction:column; gap:7px; margin-top:12px; font-size:12px; color:rgba(255,255,255,.75);}
+:is(.hrd, .hrd-pop) .hh-lg div {display:flex; align-items:center; gap:8px;}
+:is(.hrd, .hrd-pop) .hh-lg i {width:10px; height:10px; border-radius:3px;}
+:is(.hrd, .hrd-pop) .hh-lg b {margin-left:auto; color:#fff; padding-left:12px;}
+:is(.hrd, .hrd-pop) .av-row {display:flex; align-items:center; margin-top:14px;}
+:is(.hrd, .hrd-pop) .av {width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:10.5px; font-weight:800; background:linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,.12)); border:2px solid #17466f; margin-left:-8px; color:#fff;}
+:is(.hrd, .hrd-pop) .av:first-child {margin-left:0;}
+:is(.hrd, .hrd-pop) .av.more {background:rgba(255,255,255,.92); color:#0f2f52;}
+:is(.hrd, .hrd-pop) .hh-why {display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;}
+:is(.hrd, .hrd-pop) .hh-why span {font-size:11px; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.1); color:rgba(255,255,255,.85); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
+:is(.hrd, .hrd-pop) .hh-why b {color:#fff; margin-right:3px;}
+:is(.hrd, .hrd-pop) .hh-desk {display:flex; flex-direction:column; gap:2px; margin-top:10px;}
+:is(.hrd, .hrd-pop) .hh-row {display:flex; align-items:center; gap:10px; width:100%; border:0; background:transparent; color:#fff; padding:7px 9px; border-radius:10px; cursor:pointer; text-align:left; transition:background .15s, transform .15s var(--ease);}
+:is(.hrd, .hrd-pop) .hh-row:hover {background:rgba(255,255,255,.09); transform:translateX(2px);}
+:is(.hrd, .hrd-pop) .hh-row > i:first-child {width:26px; height:26px; border-radius:8px; display:grid; place-items:center; background:rgba(255,255,255,.1); font-size:11px;}
+:is(.hrd, .hrd-pop) .hh-row span {flex:1; font-size:12.5px; font-weight:600; color:rgba(255,255,255,.88);}
+:is(.hrd, .hrd-pop) .hh-row b {font-size:15px; font-weight:800; min-width:32px; text-align:right;}
+:is(.hrd, .hrd-pop) .hh-row .chev {font-size:10px; color:rgba(255,255,255,.4);}
+:is(.hrd, .hrd-pop) .hd-sec {margin-top:30px; scroll-margin-top:120px;}
+:is(.hrd, .hrd-pop) .hd-sh {display:flex; align-items:center; gap:10px; margin:0 0 12px;}
+:is(.hrd, .hrd-pop) .hd-sh h2 {margin:0; font-size:16px; font-weight:800; letter-spacing:-.01em; display:flex; align-items:center; color:var(--ink);}
+:is(.hrd, .hrd-pop) .hd-sh h2 > i {width:26px; height:26px; border-radius:8px; margin-right:9px; display:grid; place-items:center; font-size:11px; color:var(--navy); background:var(--wash2);}
+:is(.hrd, .hrd-pop) .hd-sh .sp {flex:1;}
+:is(.hrd, .hrd-pop) .hd-sh .cnt {font-size:11.5px; color:var(--sub); font-weight:600;}
+:is(.hrd, .hrd-pop) .hd-seg {display:inline-flex; background:var(--card); border:1px solid var(--line); border-radius:11px; padding:3px; box-shadow:var(--e1);}
+:is(.hrd, .hrd-pop) .hd-seg button {border:0; background:transparent; padding:5px 14px; border-radius:8px; cursor:pointer; font-weight:700; font-size:12px; color:var(--sub); transition:background .2s, color .2s;}
+:is(.hrd, .hrd-pop) .hd-seg button.on {background:linear-gradient(180deg, #23578a, #1a4c7b); color:#fff; box-shadow:0 4px 10px -4px rgba(26,76,123,.7);}
+:is(.hrd, .hrd-pop) .hd-note {margin-top:30px; padding:14px 16px; border-radius:14px; background:var(--card); border:1px dashed var(--line2); color:var(--sub);}
+:is(.hrd, .hrd-pop) .hd-card, :is(.hrd, .hrd-pop) .hd-tile {position:relative; background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--e1), var(--hi);}
+:is(.hrd, .hrd-pop) .hd-card {padding:16px 18px; min-width:0;}
+:is(.hrd, .hrd-pop) .lift {transition:transform .25s var(--ease);}
+:is(.hrd, .hrd-pop) .lift::after {content:''; position:absolute; inset:-1px; border-radius:inherit; box-shadow:var(--e2); opacity:0; transition:opacity .25s var(--ease); pointer-events:none;}
+:is(.hrd, .hrd-pop) .lift:hover, :is(.hrd, .hrd-pop) .lift:focus-visible {transform:translateY(-3px);}
+:is(.hrd, .hrd-pop) .lift:hover::after, :is(.hrd, .hrd-pop) .lift:focus-visible::after {opacity:1;}
+:is(.hrd, .hrd-pop) .hd-grid {display:grid; gap:14px;}
+:is(.hrd, .hrd-pop) .g2 {grid-template-columns:repeat(2, minmax(0,1fr));}
+:is(.hrd, .hrd-pop) .g3 {grid-template-columns:repeat(3, minmax(0,1fr));}
+:is(.hrd, .hrd-pop) .hd-ch {display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+:is(.hrd, .hrd-pop) .hd-ch h3 {margin:0; font-size:13.5px; font-weight:800; display:flex; align-items:center; color:var(--ink);}
+:is(.hrd, .hrd-pop) .hd-ch .sp {flex:1;}
+:is(.hrd, .hrd-pop) .hd-lg {display:flex; gap:14px; flex-wrap:wrap; font-size:11px; color:var(--sub); font-weight:600;}
+:is(.hrd, .hrd-pop) .hd-lg span {display:inline-flex; align-items:center; gap:6px;}
+:is(.hrd, .hrd-pop) .hd-lg i {width:10px; height:10px; border-radius:3px; display:inline-block;}
+:is(.hrd, .hrd-pop) .hd-stats {display:flex; gap:26px; flex-wrap:wrap; margin:2px 0 8px;}
+:is(.hrd, .hrd-pop) .hd-stats .st {display:flex; flex-direction:column; gap:2px;}
+:is(.hrd, .hrd-pop) .hd-stats .st > span {display:flex; align-items:center; gap:6px; font-size:11px; color:var(--sub); font-weight:600;}
+:is(.hrd, .hrd-pop) .hd-stats .st i {width:9px; height:9px; border-radius:3px;}
+:is(.hrd, .hrd-pop) .hd-stats .st b {font-size:20px; font-weight:800; color:var(--val); letter-spacing:-.01em;}
+:is(.hrd, .hrd-pop) .hd-stats .st b small {font-size:11px; color:var(--sub); font-weight:700; margin-left:2px;}
+:is(.hrd, .hrd-pop) .hd-kpis {display:grid; grid-template-columns:repeat(auto-fit, minmax(178px, 1fr)); gap:14px;}
+:is(.hrd, .hrd-pop) .hd-tile {padding:15px 16px 0; cursor:pointer; overflow:hidden; outline:none; display:flex; flex-direction:column; min-height:150px; text-align:left;}
+:is(.hrd, .hrd-pop) .hd-tile .tl {display:flex; align-items:center; gap:9px; font-size:12px; font-weight:700; color:var(--ink2); white-space:nowrap;}
+:is(.hrd, .hrd-pop) .ti {width:30px; height:30px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(135deg, var(--wash2), var(--wash)); color:var(--navy); font-size:12px; box-shadow:inset 0 0 0 1px var(--line); flex:none;}
+:is(.hrd, .hrd-pop) .hd-tile .tv {font-size:31px; font-weight:800; letter-spacing:-.025em; color:var(--val); margin-top:13px; line-height:1;}
+:is(.hrd, .hrd-pop) .hd-tile .tv small {font-size:15px; color:var(--sub); font-weight:700; margin-left:1px; letter-spacing:0;}
+:is(.hrd, .hrd-pop) .hd-tile .ts {display:flex; align-items:center; gap:6px; margin-top:9px; font-size:11px; color:var(--sub); white-space:nowrap; overflow:hidden;}
+:is(.hrd, .hrd-pop) .dl {display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:999px; background:var(--wash2); color:var(--navy); font-weight:800; font-size:10.5px; flex:none;}
+:is(.hrd, .hrd-pop) .dl.flat {background:var(--soft); color:var(--sub);}
+:is(.hrd, .hrd-pop) .spk {position:relative; height:42px; margin:auto -16px 0;}
+:is(.hrd, .hrd-pop) .spk svg {width:100%; height:100%; display:block;}
+:is(.hrd, .hrd-pop) .spk .dot {position:absolute; left:93%; width:8px; height:8px; margin:-4px; border-radius:50%; background:var(--s1); box-shadow:0 0 0 3px var(--card);}
+:is(.hrd, .hrd-pop) .hd-tile:hover .spk path.l {stroke-width:2.4;}
+:is(.hrd, .hrd-pop) .hd-chart {position:relative; width:100%;}
+:is(.hrd, .hrd-pop) .hd-chart svg {display:block; width:100%; overflow:visible;}
+:is(.hrd, .hrd-pop) .hd-chart text {font-size:10.5px; fill:var(--sub); font-family:inherit;}
+:is(.hrd, .hrd-pop) .hd-chart .vlab {font-size:11px; font-weight:800; fill:var(--ink2);}
+:is(.hrd, .hrd-pop) .hd-chart .hit {fill:transparent; cursor:pointer;}
+:is(.hrd, .hrd-pop) .hd-chart .bar {transition:opacity .2s;}
+:is(.hrd, .hrd-pop) .hd-chart svg.hov .bar {opacity:.32;}
+:is(.hrd, .hrd-pop) .hd-chart svg.hov .bar.on {opacity:1;}
+:is(.hrd, .hrd-pop) .hd-chart .xh {stroke:var(--line2); stroke-width:1; stroke-dasharray:3 3; opacity:0; transition:opacity .15s;}
+:is(.hrd, .hrd-pop) .hd-chart .hp {opacity:0; transition:opacity .15s;}
+:is(.hrd, .hrd-pop) .hd-chart svg.hov .xh, :is(.hrd, .hrd-pop) .hd-chart svg.hov .hp {opacity:1;}
+:is(.hrd, .hrd-pop) .anim .bar {transform-box:fill-box; transform-origin:50% 100%; animation:hrd-grow .75s var(--ease) backwards; animation-delay:calc(var(--i, 0) * 26ms);}
+:is(.hrd, .hrd-pop) .anim .bar.neg {transform-origin:50% 0%;}
+:is(.hrd, .hrd-pop) .anim .ln {stroke-dasharray:var(--len); animation:hrd-draw 1.1s var(--ease) backwards;}
+:is(.hrd, .hrd-pop) .anim .area, :is(.hrd, .hrd-pop) .anim .vlab {animation:hrd-fade .9s var(--ease) backwards; animation-delay:.25s;}
+:is(.hrd, .hrd-pop) .anim.spkv {animation:hrd-reveal 1s var(--ease) backwards;}
+@keyframes hrd-grow {from { transform:scaleY(0); }}
+@keyframes hrd-growx {from { transform:scaleX(0); }}
+@keyframes hrd-draw {from { stroke-dashoffset:var(--len); }}
+@keyframes hrd-fade {from { opacity:0; }}
+@keyframes hrd-reveal {from { clip-path:inset(0 100% 0 0); }}
+@keyframes hrd-rise {from { opacity:0; transform:translateY(16px); }}
+@keyframes hrd-pop {from { opacity:0; transform:translateY(8px) scale(.97); }}
+:is(.hrd, .hrd-pop) .hd-small {display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+:is(.hrd, .hrd-pop) .hd-small .sh {display:flex; align-items:baseline; justify-content:space-between; margin-bottom:2px;}
+:is(.hrd, .hrd-pop) .hd-small .sh span {font-size:11.5px; font-weight:700; color:var(--sub);}
+:is(.hrd, .hrd-pop) .hd-small .sh b {font-size:20px; font-weight:800; color:var(--val); letter-spacing:-.01em;}
+:is(.hrd, .hrd-pop) .hb {display:flex; flex-direction:column; gap:2px;}
+:is(.hrd, .hrd-pop) .hb-r {display:grid; grid-template-columns:120px minmax(0,1fr) 54px; align-items:center; gap:10px; padding:6px 8px; border-radius:10px; cursor:pointer; transition:background .15s;}
+:is(.hrd, .hrd-pop) .hb-r:hover {background:var(--wash);}
+:is(.hrd, .hrd-pop) .hb-l {font-size:12px; font-weight:600; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+:is(.hrd, .hrd-pop) .hb-t {height:9px; background:var(--soft); border-radius:999px; overflow:hidden; box-shadow:inset 0 1px 2px rgba(16,42,77,.08);}
+:is(.hrd, .hrd-pop) .hb-f {display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, var(--hf1), var(--hf2)); transform-origin:left center; transition:filter .15s;}
+:is(.hrd, .hrd-pop) .anim .hb-f {animation:hrd-growx .8s var(--ease) backwards; animation-delay:calc(var(--i, 0) * 45ms);}
+:is(.hrd, .hrd-pop) .hb-r:hover .hb-f {filter:brightness(1.18);}
+:is(.hrd, .hrd-pop) .hb-v {font-size:12px; font-weight:800; text-align:right; color:var(--val);}
+:is(.hrd, .hrd-pop) .hap-r {display:grid; grid-template-columns:26px minmax(0,1fr) 96px; gap:11px; align-items:center; padding:9px 8px; border-radius:12px; cursor:pointer; transition:background .15s;}
+:is(.hrd, .hrd-pop) .hap-r + .hap-r {box-shadow:inset 0 1px 0 var(--line);}
+:is(.hrd, .hrd-pop) .hap-r:hover {background:var(--wash); box-shadow:none;}
+:is(.hrd, .hrd-pop) .hap-r:hover + .hap-r {box-shadow:none;}
+:is(.hrd, .hrd-pop) .rk {width:26px; height:26px; border-radius:8px; display:grid; place-items:center; font-weight:800; font-size:11px; background:var(--wash2); color:var(--navy);}
+:is(.hrd, .hrd-pop) .hap-r:nth-child(-n+3) .rk {background:linear-gradient(135deg, #2f6aa3, #0f2f52); color:#fff; box-shadow:0 6px 12px -6px rgba(15,47,82,.8);}
+:is(.hrd, .hrd-pop) .hap-n {min-width:0;}
+:is(.hrd, .hrd-pop) .hap-n b {display:block; font-size:12.5px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+:is(.hrd, .hrd-pop) .hap-n small {color:var(--sub); font-size:11px;}
+:is(.hrd, .hrd-pop) .hap-b {text-align:right;}
+:is(.hrd, .hrd-pop) .hap-b b {font-size:14px; font-weight:800; color:var(--val);}
+:is(.hrd, .hrd-pop) .hap-b .hb-t {height:5px; margin-top:5px;}
+:is(.hrd, .hrd-pop) .hd-pair {display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+:is(.hrd, .hrd-pop) .hd-mini {position:relative; padding:11px 12px; border-radius:14px; background:var(--card2); border:1px solid var(--line); cursor:pointer;}
+:is(.hrd, .hrd-pop) .hd-mini .k {font-size:11px; font-weight:700; color:var(--sub);}
+:is(.hrd, .hrd-pop) .hd-mini .v {font-size:20px; font-weight:800; color:var(--val); margin-top:3px; letter-spacing:-.01em;}
+:is(.hrd, .hrd-pop) .hd-mini .v small {font-size:11px; color:var(--sub); font-weight:700; margin-left:3px; letter-spacing:0;}
+:is(.hrd, .hrd-pop) .split {display:flex; gap:3px; height:12px; border-radius:999px; overflow:hidden; margin:6px 0 4px;}
+:is(.hrd, .hrd-pop) .split i {display:block; height:100%; transform-origin:left center;}
+:is(.hrd, .hrd-pop) .split i:first-child {background:linear-gradient(90deg, var(--hf1), var(--hf2)); border-radius:999px 0 0 999px;}
+:is(.hrd, .hrd-pop) .split i:last-child {background:var(--s3); border-radius:0 999px 999px 0;}
+:is(.hrd, .hrd-pop) .anim.split i {animation:hrd-growx .8s var(--ease) backwards;}
+:is(.hrd, .hrd-pop) .split-l {display:flex; justify-content:space-between; gap:10px;}
+:is(.hrd, .hrd-pop) .split-l button {border:0; background:transparent; padding:6px 8px; margin:0 -8px; border-radius:10px; cursor:pointer; text-align:left; transition:background .15s;}
+:is(.hrd, .hrd-pop) .split-l button:last-child {text-align:right;}
+:is(.hrd, .hrd-pop) .split-l button:hover {background:var(--wash);}
+:is(.hrd, .hrd-pop) .split-l button > span {display:flex; align-items:center; gap:6px; font-size:11px; color:var(--sub); font-weight:600;}
+:is(.hrd, .hrd-pop) .split-l button:last-child > span {justify-content:flex-end;}
+:is(.hrd, .hrd-pop) .split-l button > span i {width:9px; height:9px; border-radius:3px;}
+:is(.hrd, .hrd-pop) .split-l b {display:block; font-size:18px; font-weight:800; color:var(--val); margin-top:2px;}
+:is(.hrd, .hrd-pop) .hd-div {height:1px; background:var(--line); margin:14px -18px;}
+:is(.hrd, .hrd-pop) .hd-strip {display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) 1.35fr; padding:0; overflow:hidden;}
+:is(.hrd, .hrd-pop) .sc {position:relative; padding:16px 20px; cursor:pointer; transition:background .15s; min-width:0;}
+:is(.hrd, .hrd-pop) .sc + .sc {box-shadow:inset 1px 0 0 var(--line);}
+:is(.hrd, .hrd-pop) .sc:hover {background:var(--wash);}
+:is(.hrd, .hrd-pop) .sc .k {display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:var(--ink2); white-space:nowrap;}
+:is(.hrd, .hrd-pop) .sc .k > i {color:var(--navy); font-size:11px;}
+:is(.hrd, .hrd-pop) .sc .v {font-size:27px; font-weight:800; color:var(--val); margin-top:9px; letter-spacing:-.02em; line-height:1;}
+:is(.hrd, .hrd-pop) .sc .v small {font-size:14px; color:var(--sub); font-weight:700; letter-spacing:0;}
+:is(.hrd, .hrd-pop) .sc .s {font-size:11px; color:var(--sub); margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+:is(.hrd, .hrd-pop) .sc.p2 {cursor:default; background:repeating-linear-gradient(135deg, transparent 0 9px, var(--wash) 9px 10px);}
+:is(.hrd, .hrd-pop) .sc.p2 .row {display:flex; gap:16px; margin-top:10px;}
+:is(.hrd, .hrd-pop) .sc.p2 .row div {color:var(--mute); font-size:11px;}
+:is(.hrd, .hrd-pop) .sc.p2 .row b {display:block; font-size:18px; color:var(--mute);}
+:is(.hrd, .hrd-pop) .hd-tag {display:inline-block; font-size:9.5px; font-weight:800; letter-spacing:.06em; padding:2px 7px; border-radius:6px; background:var(--wash2); color:var(--navy);}
+:is(.hrd, .hrd-pop) .pipe {display:grid; grid-template-columns:repeat(4, 1fr); position:relative; margin-top:16px;}
+:is(.hrd, .hrd-pop) .pipe::before {content:''; position:absolute; top:24px; left:12.5%; right:12.5%; height:3px; border-radius:3px; background:linear-gradient(90deg, var(--n2), var(--n6));}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) .pipe::before {background:linear-gradient(90deg, #1f3557, #9cc2ee);}
+:is(.hrd, .hrd-pop) .pp {position:relative; text-align:center; cursor:pointer; padding:0 4px 10px; border-radius:14px; border:0; background:transparent; transition:background .15s;}
+:is(.hrd, .hrd-pop) .pp:hover {background:var(--wash);}
+:is(.hrd, .hrd-pop) .pp .c {width:48px; height:48px; margin:0 auto; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:17px; background:var(--card); color:var(--navy); box-shadow:0 0 0 3px var(--n2), var(--e1); transition:transform .25s var(--ease);}
+:is(.hrd, .hrd-pop) .pp:nth-child(2) .c {box-shadow:0 0 0 3px var(--n3), var(--e1);}
+:is(.hrd, .hrd-pop) .pp:nth-child(3) .c {background:var(--n4); color:#fff; box-shadow:0 0 0 3px var(--card), var(--e1);}
+:is(.hrd, .hrd-pop) .pp:nth-child(4) .c {background:linear-gradient(135deg, #2f6aa3, #0f2f52); color:#fff; box-shadow:0 0 0 3px var(--card), 0 10px 18px -8px rgba(15,47,82,.8);}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) .pp .c {box-shadow:0 0 0 3px #1f3557, var(--e1);}
+:is(.hrd, .hrd-pop) .pp:hover .c {transform:scale(1.09);}
+:is(.hrd, .hrd-pop) .pp b {display:block; font-size:12px; margin-top:9px; color:var(--ink2);}
+:is(.hrd, .hrd-pop) .pp small {color:var(--sub); font-size:10.5px;}
+:is(.hrd, .hrd-pop) .hd-foot {margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:11.5px; color:var(--sub); display:flex; justify-content:space-between;}
+:is(.hrd, .hrd-pop) .hd-foot b {color:var(--val);}
+:is(.hrd, .hrd-pop) .hd-link {border:0; background:transparent; color:var(--navy); font-weight:700; cursor:pointer; padding:4px 8px; margin:-4px -8px; border-radius:8px; font-size:11.5px; transition:background .15s;}
+:is(.hrd, .hrd-pop) .hd-link:hover {background:var(--wash);}
+:is(.hrd, .hrd-pop) .hd-link i {font-size:9px; margin-left:4px;}
+:is(.hrd, .hrd-pop) .enter .rise {animation:hrd-rise .65s var(--ease) backwards; animation-delay:calc(var(--d, 0) * 60ms);}
+.hrd-pop.hd-dim {position:fixed; inset:0; z-index:2000; background:rgba(8,22,40,.42); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:20px; animation:hrd-fade .2s ease backwards;}
+:is(.hrd, .hrd-pop) .hd-drill {width:min(960px, 100%); max-height:88vh; display:flex; flex-direction:column; background:var(--card); border-radius:20px; border:1px solid var(--line); box-shadow:var(--e3); overflow:hidden; animation:hrd-pop .28s var(--ease) backwards;}
+.hrd-pop.hd-dim.out {animation:hrd-fade .16s ease reverse forwards;}
+.hrd-pop.hd-dim.out .hd-drill {animation:hrd-pop .16s ease reverse forwards;}
+:is(.hrd, .hrd-pop) .hd-dh {display:flex; align-items:center; gap:12px; padding:16px 18px; border-bottom:1px solid var(--line); cursor:move; background:linear-gradient(180deg, var(--card2), var(--card));}
+:is(.hrd, .hrd-pop) .hd-dh .ic {width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg, #2f6aa3, #0f2f52); color:#fff; display:grid; place-items:center; box-shadow:0 10px 18px -8px rgba(15,47,82,.8);}
+:is(.hrd, .hrd-pop) .hd-dh b {font-size:16px;}
+:is(.hrd, .hrd-pop) .hd-dh small {display:block; color:var(--sub); font-size:11.5px; margin-top:2px;}
+:is(.hrd, .hrd-pop) .hd-dh .sp {flex:1;}
+:is(.hrd, .hrd-pop) .hd-x {width:32px; height:32px; border-radius:10px; border:0; background:var(--soft); cursor:pointer; color:var(--sub); transition:background .15s, transform .15s;}
+:is(.hrd, .hrd-pop) .hd-x:hover {background:var(--wash2); color:var(--navy); transform:rotate(90deg);}
+:is(.hrd, .hrd-pop) .hd-dt {display:flex; align-items:center; gap:8px; padding:12px 18px;}
+:is(.hrd, .hrd-pop) .hd-cntp {font-size:11.5px; font-weight:700; color:var(--navy); background:var(--wash2); padding:4px 10px; border-radius:999px;}
+:is(.hrd, .hrd-pop) .hd-drill .tna-pscroll {max-height:52vh;}
+:is(.hrd, .hrd-pop) .hd-drill .tna-pscroll table {width:100%; border-collapse:collapse;}
+:is(.hrd, .hrd-pop) .hd-drill th {text-align:left; padding:9px 14px; font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; white-space:nowrap;}
+:is(.hrd, .hrd-pop) .hd-drill th.r, :is(.hrd, .hrd-pop) .hd-drill td.r {text-align:right;}
+:is(.hrd, .hrd-pop) .hd-drill td {padding:8px 14px; border-bottom:1px solid var(--line); font-size:12.5px; white-space:nowrap;}
+:is(.hrd, .hrd-pop) .hd-drill tbody tr {transition:background .12s;}
+:is(.hrd, .hrd-pop) .hd-drill tbody tr:hover td {background:var(--wash);}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) .hd-drill .tna-pscroll > table > thead > tr > th {background:#16223a; color:#9cc2ee;}
+.hrd-pop.hd-toast {position:fixed; bottom:26px; left:50%; transform:translateX(-50%); z-index:4100; display:flex; align-items:center; gap:10px; background:rgba(15,47,82,.94); backdrop-filter:blur(8px); color:#fff; padding:10px 16px; border-radius:12px; font-weight:600; box-shadow:0 18px 40px -14px rgba(11,36,64,.7); animation:hrd-toast .3s var(--ease) backwards;}
+.hrd-pop.hd-toast i {color:#a9c4e2;}
+@keyframes hrd-toast {from { opacity:0; transform:translate(-50%, 12px); }}
+@keyframes hrd-slidein {from { transform:translateX(30px); opacity:0; }}
+:is(.hrd, .hrd-pop) .hd-tabs {display:inline-flex; padding:3px; border-radius:12px; background:var(--card); border:1px solid var(--line); box-shadow:var(--e1);}
+:is(.hrd, .hrd-pop) .hd-tabs button {display:inline-flex; align-items:center; gap:7px; border:0; background:transparent; height:30px; padding:0 14px; border-radius:9px; font-weight:700; font-size:12.5px; color:var(--sub); cursor:pointer; transition:background .2s, color .2s;}
+:is(.hrd, .hrd-pop) .hd-tabs button:hover {color:var(--navy); background:var(--wash);}
+:is(.hrd, .hrd-pop) .hd-tabs button.on {background:linear-gradient(180deg, #23578a, #1a4c7b); color:#fff; box-shadow:0 6px 14px -6px rgba(26,76,123,.7);}
+.hrd.ov-mode :is(.hd-hero, .hd-sec, .hd-note, .hd-nav) {display:none;}
+.hrd:not(.ov-mode) .ov-only {display:none;}
+.hrd, .hrd-pop {--rowh:#f4f7fc;}
+:is(html.dark-mode, body.dark-mode) .hrd, :is(html.dark-mode, body.dark-mode) .hrd-pop {--rowh:#17253d;}
+:is(.hrd, .hrd-pop) .ov-tools {display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; min-width:0;}
+:is(.hrd, .hrd-pop) .ov-tools .sp {flex:1;}
+:is(.hrd, .hrd-pop) .ov-count {font-size:12px; color:var(--sub); font-weight:600; white-space:nowrap;}
+:is(.hrd, .hrd-pop) .ov-count b {color:var(--val); font-weight:800;}
+:is(.hrd, .hrd-pop) .hd-btn.sm {height:32px; padding:0 12px; font-size:12px;}
+:is(.hrd, .hrd-pop) .hd-seg.sm button {padding:4px 11px; font-size:11.5px;}
+:is(.hrd, .hrd-pop) .ov-card {padding:0; overflow:hidden; margin-top:4px;}
+:is(.hrd, .hrd-pop) .ov-box {overflow:auto; contain:content;}
+:is(.hrd, .hrd-pop) #ovTbl {border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-size:12.5px;}
+:is(.hrd, .hrd-pop) #ovTbl th, :is(.hrd, .hrd-pop) #ovTbl td {white-space:nowrap;}
+:is(.hrd, .hrd-pop) #ovTbl thead th {background:var(--card2); color:var(--navy); font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:9px 12px; text-align:right; cursor:pointer; user-select:none;}
+:is(.hrd, .hrd-pop) #ovTbl thead tr.gr th {font-size:10px; color:var(--sub); text-align:center; padding:8px 12px 2px; cursor:default; letter-spacing:.09em;}
+:is(.hrd, .hrd-pop) #ovTbl thead tr:last-child th, :is(.hrd, .hrd-pop) #ovTbl thead th[rowspan] {box-shadow:0 1px 0 var(--line2), 0 10px 12px -10px rgba(16,42,77,.4);}
+:is(.hrd, .hrd-pop) #ovTbl thead th.l {text-align:left;}
+:is(.hrd, .hrd-pop) #ovTbl thead th:hover:not(.gx) {color:var(--n5);}
+:is(.hrd, .hrd-pop) #ovTbl thead th .si {font-size:9px; margin-left:5px; opacity:.3;}
+:is(.hrd, .hrd-pop) #ovTbl thead th.sorted .si {opacity:1;}
+:is(.hrd, .hrd-pop) #ovTbl thead th.stk {position:sticky; left:0; z-index:6;}
+:is(.hrd, .hrd-pop) #ovTbl td {padding:8px 12px; text-align:right; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; color:var(--ink2); background:var(--card);}
+:is(.hrd, .hrd-pop) #ovTbl td.l {text-align:left;}
+:is(.hrd, .hrd-pop) #ovTbl .stk {position:sticky; left:0; z-index:2;}
+:is(.hrd, .hrd-pop) #ovTbl td.stk, :is(.hrd, .hrd-pop) #ovTbl thead th.stk {box-shadow:inset -1px 0 0 var(--line2), 8px 0 12px -10px rgba(16,42,77,.3);}
+:is(.hrd, .hrd-pop) #ovTbl :is(th, td).gs {box-shadow:inset 1px 0 0 var(--line);}
+:is(.hrd, .hrd-pop) #ovTbl tbody tr.pr {cursor:pointer;}
+:is(.hrd, .hrd-pop) #ovTbl tbody tr.pr:hover td:not(.hc) {background:var(--rowh);}
+:is(.hrd, .hrd-pop) .ov-emp {display:inline-flex; align-items:baseline; gap:8px; min-width:210px;}
+:is(.hrd, .hrd-pop) .ov-emp b {color:var(--ink); font-weight:700;}
+:is(.hrd, .hrd-pop) .ov-emp small {color:var(--mute); font-size:11px;}
+:is(.hrd, .hrd-pop) #ovTbl .z {color:var(--mute);}
+:is(.hrd, .hrd-pop) #ovTbl tr.dg td {background:linear-gradient(rgba(26,76,123,.05), rgba(26,76,123,.05)), var(--card); border-bottom:1px solid rgba(26,76,123,.12); color:var(--navy); font-weight:800; padding-top:0; padding-bottom:0; height:38px;}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) #ovTbl tr.dg td {background:linear-gradient(rgba(147,197,253,.06), rgba(147,197,253,.06)), var(--card); color:#93c5fd;}
+:is(.hrd, .hrd-pop) .dg-b {display:inline-flex; align-items:center; gap:8px; border:0; background:transparent; color:inherit; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; padding:0; height:36px;}
+:is(.hrd, .hrd-pop) .dg-b i {font-size:11px; transition:transform .2s var(--ease);}
+:is(.hrd, .hrd-pop) .dg-b[aria-expanded="false"] i {transform:rotate(-90deg);}
+:is(.hrd, .hrd-pop) .dg-b .pill {font-size:11px; font-weight:700; color:#64748b; background:rgba(26,76,123,.08); border-radius:999px; padding:2px 8px;}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) .dg-b .pill {color:#93c5fd; background:rgba(147,197,253,.12);}
+:is(.hrd, .hrd-pop) .dg-b:focus-visible {outline:2px solid #1a4c7b; outline-offset:-2px; border-radius:8px;}
+:is(.hrd, .hrd-pop) #ovTbl tfoot td {position:sticky; bottom:0; z-index:3; background:var(--card2); font-weight:800; color:var(--val); padding:10px 12px; box-shadow:inset 0 2px 0 var(--line2);}
+:is(.hrd, .hrd-pop) #ovTbl tfoot td.gs {box-shadow:inset 0 2px 0 var(--line2), inset 1px 0 0 var(--line);}
+:is(.hrd, .hrd-pop) #ovTbl tfoot td::before {content:''; position:absolute; left:0; right:0; top:-10px; height:10px; background:linear-gradient(to top, rgba(16,42,77,.10), transparent); pointer-events:none;}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) #ovTbl tfoot td::before {background:linear-gradient(to top, rgba(0,0,0,.35), transparent);}
+:is(.hrd, .hrd-pop) #ovTbl tfoot td.stk {z-index:4;}
+:is(.hrd, .hrd-pop) .db {position:relative; display:inline-block; min-width:74px; padding-bottom:6px;}
+:is(.hrd, .hrd-pop) .db::before {content:''; position:absolute; left:0; right:0; bottom:0; height:3px; border-radius:2px; background:var(--soft);}
+:is(.hrd, .hrd-pop) .db i {position:absolute; left:0; bottom:0; height:3px; border-radius:2px; background:linear-gradient(90deg, var(--hf1), var(--hf2));}
+:is(.hrd, .hrd-pop) #ovTbl td.hc {color:var(--val); font-weight:700;}
+:is(.hrd, .hrd-pop) #ovTbl td.ht1 {background:rgba(26,76,123,.07);}
+:is(.hrd, .hrd-pop) #ovTbl td.ht2 {background:rgba(26,76,123,.15);}
+:is(.hrd, .hrd-pop) #ovTbl td.ht3 {background:rgba(26,76,123,.28);}
+:is(.hrd, .hrd-pop) #ovTbl td.ht4 {background:#2f6aa3; color:#fff;}
+:is(.hrd, .hrd-pop) #ovTbl td.ht5 {background:#1a4c7b; color:#fff;}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) #ovTbl td.ht1 {background:rgba(156,194,238,.08);}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) #ovTbl td.ht2 {background:rgba(156,194,238,.16);}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) #ovTbl td.ht3 {background:rgba(156,194,238,.28);}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) #ovTbl td.ht4 {background:#4f7fb3; color:#fff;}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) #ovTbl td.ht5 {background:#9cc2ee; color:#0a111d;}
+:is(.hrd, .hrd-pop) .bp {display:inline-block; min-width:42px; text-align:center; padding:2px 8px; border-radius:999px; font-weight:800; font-size:11px;}
+:is(.hrd, .hrd-pop) .bp.b1 {background:var(--wash2); color:var(--navy);}
+:is(.hrd, .hrd-pop) .bp.b2 {background:linear-gradient(135deg, #2f6aa3, #0f2f52); color:#fff;}
+:is(.hrd, .hrd-pop) .ctr-miss {display:inline-block; padding:1px 8px; border-radius:999px; border:1px solid var(--navy); color:var(--navy); font-weight:700; font-size:11px;}
+:is(.hrd, .hrd-pop) .ov-card .tna-pager {background:var(--card);}
+:is(.hrd, .hrd-pop) .ov-pop {position:absolute; right:0; top:38px; z-index:1200; width:290px; max-height:62vh; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--e3); padding:8px 6px; animation:hrd-pop .18s var(--ease) backwards;}
+:is(.hrd, .hrd-pop) .ov-pop.left {left:0; right:auto;}
+:is(.hrd, .hrd-pop) .ov-pop .gh {font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); padding:9px 10px 4px;}
+:is(.hrd, .hrd-pop) .ov-pop label {display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 10px; border-radius:8px; cursor:pointer; font-weight:600; font-size:12.5px;}
+:is(.hrd, .hrd-pop) .ov-pop label:hover {background:var(--wash);}
+:is(.hrd, .hrd-pop) .ov-pop .ft {display:flex; justify-content:space-between; padding:8px 6px 2px; border-top:1px solid var(--line); margin-top:6px;}
+:is(.hrd, .hrd-pop) .hd-sw {appearance:none; -webkit-appearance:none; width:40px; height:22px; border-radius:999px; background:#cbd5e1; position:relative; cursor:pointer; transition:background .2s; flex:none; margin:0;}
+:is(.hrd, .hrd-pop) .hd-sw::after {content:''; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s var(--ease);}
+:is(.hrd, .hrd-pop) .hd-sw:checked {background:#1a4c7b;}
+:is(.hrd, .hrd-pop) .hd-sw:checked::after {transform:translateX(18px);}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) .hd-sw {background:#334155;}
+:is(html.dark-mode, body.dark-mode) :is(.hrd, .hrd-pop) .hd-sw:checked {background:#4f7fb3;}
+:is(.hrd, .hrd-pop) .anim-rows tbody tr {animation:hrd-fade .35s ease backwards;}
+html.tna-compact :is(.hrd, .hrd-pop) :is(.hd-tabs, .hd-tabs button) {border-radius:3px; box-shadow:none;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-tabs button {height:24px; font-size:11.5px;}
+html.tna-compact :is(.hrd, .hrd-pop) .ov-card {border-radius:4px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-btn.sm {height:26px;}
+html.tna-compact :is(.hrd, .hrd-pop) #ovTbl td {padding:0 8px; height:29px;}
+html.tna-compact :is(.hrd, .hrd-pop) #ovTbl thead th {padding:6px 8px; font-size:10px;}
+html.tna-compact :is(.hrd, .hrd-pop) #ovTbl tr.dg td {height:28px;}
+html.tna-compact :is(.hrd, .hrd-pop) .dg-b {height:26px; font-size:12px;}
+html.tna-compact :is(.hrd, .hrd-pop) #ovTbl tfoot td {padding:6px 8px;}
+body.hrd-ph :is(.hrd, .hrd-pop) .ov-count {flex-basis:100%; white-space:normal; line-height:1.5;}
+body.hrd-ph :is(.hrd, .hrd-pop) .ov-emp {min-width:0;}
+body.hrd-ph :is(.hrd, .hrd-pop) .ov-emp small {display:none;}
+body.hrd-ph :is(.hrd, .hrd-pop) #ovTbl .stk {max-width:128px;}
+body.hrd-ph :is(.hrd, .hrd-pop) #ovTbl .ov-emp b {overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; max-width:110px;}
+body.hrd-ph :is(.hrd, .hrd-pop) #ovShow {flex-basis:100%; overflow-x:auto; scrollbar-width:none;}
+body.hrd-ph :is(.hrd, .hrd-pop) #ovShow button {white-space:nowrap; flex:0 0 auto;}
+body.hrd-ph :is(.hrd, .hrd-pop) #ovTbl .dg-b .pill {display:none;}
+html.tna-compact :is(.hrd, .hrd-pop) .app {padding:0; gap:0;}
+html.tna-compact :is(.hrd, .hrd-pop) .side {margin:0; border-radius:0; box-shadow:none; border:0; border-right:1px solid var(--line2); width:200px; padding:10px 6px; backdrop-filter:none; background:var(--card);}
+html.tna-compact :is(.hrd, .hrd-pop) .side a {padding:5px 8px; border-radius:3px; font-size:12px;}
+html.tna-compact :is(.hrd, .hrd-pop) .side a.on {box-shadow:none; background:var(--wash2);}
+html.tna-compact :is(.hrd, .hrd-pop) .main {padding:0 12px 36px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-title {padding:8px 0 6px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-title h1 {font-size:15px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-title h1 > i {width:24px; height:24px; border-radius:4px; font-size:11px; box-shadow:none;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-scope {box-shadow:none; border-radius:3px;}
+html.tna-compact :is(.hrd, .hrd-pop) :is(.hd-btn, .hd-seg, .hd-seg button, .hd-nav, .hd-nav button, .hd-chip, .hd-search input, .hd-fbar select, .hd-dbox .tna-md-btn) {border-radius:3px; box-shadow:none;}
+html.tna-compact :is(.hrd, .hrd-pop) :is(.hd-btn, .hd-fbar select, .hd-search input) {height:28px;}
+html.tna-compact :is(.hrd, .hrd-pop) :is(.hd-fbar, .hd-fpop) .tna-md-btn {height:28px; border-radius:3px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-nav button {height:24px; font-size:11.5px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-nav button.on {background:#1a4c7b;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-stick {margin:0 -12px; padding:4px 12px 6px; border-radius:0;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-stick.stuck {backdrop-filter:none; background:var(--page); box-shadow:0 1px 0 var(--line2);}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-fbar {border-radius:4px; padding:5px; box-shadow:none;}
+html.tna-compact :is(.hrd, .hrd-pop) :is(.hd-card, .hd-tile, .hd-mini) {border-radius:4px; box-shadow:none; border-color:var(--line2);}
+html.tna-compact :is(.hrd, .hrd-pop) .lift:hover {transform:none;}
+html.tna-compact :is(.hrd, .hrd-pop) .lift::after {display:none;}
+html.tna-compact :is(.hrd, .hrd-pop) .lift:hover {border-color:rgba(26,76,123,.45);}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-hero {border-radius:4px; box-shadow:none; background:linear-gradient(90deg, #143f68, #1a4c7b);}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-hero::before, html.tna-compact :is(.hrd, .hrd-pop) .hd-hero::after {display:none;}
+html.tna-compact :is(.hrd, .hrd-pop) .hh-cell {padding:10px 14px 12px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hh-staff {padding-bottom:46px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hh-spark {height:40px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hh-v {font-size:30px; margin-top:6px; text-shadow:none;}
+html.tna-compact :is(.hrd, .hrd-pop) .ring {width:86px; height:86px;}
+html.tna-compact :is(.hrd, .hrd-pop) .ring-c b {font-size:17px;}
+html.tna-compact :is(.hrd, .hrd-pop) .ring-c small {display:none;}
+html.tna-compact :is(.hrd, .hrd-pop) .hh-row {padding:3px 6px; border-radius:3px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hh-row > i:first-child {width:20px; height:20px; border-radius:3px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-sec {margin-top:16px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-sh {margin-bottom:6px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-sh h2 {font-size:13px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-sh h2 > i {width:20px; height:20px; border-radius:3px;}
+html.tna-compact :is(.hrd, .hrd-pop) :is(.hd-kpis, .hd-grid) {gap:6px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-tile {min-height:112px; padding:9px 11px 0;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-tile .tv {font-size:22px; margin-top:8px;}
+html.tna-compact :is(.hrd, .hrd-pop) .ti {width:22px; height:22px; border-radius:3px; font-size:10px;}
+html.tna-compact :is(.hrd, .hrd-pop) .spk {height:28px; margin:auto -11px 0;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-card {padding:9px 11px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-div {margin:9px -11px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hb-r {padding:3px 6px; border-radius:3px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hap-r {padding:4px 6px; border-radius:3px;}
+html.tna-compact :is(.hrd, .hrd-pop) .rk {width:20px; height:20px; border-radius:3px;}
+html.tna-compact :is(.hrd, .hrd-pop) .sc {padding:9px 12px;}
+html.tna-compact :is(.hrd, .hrd-pop) .sc .v {font-size:20px; margin-top:5px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-drill {border-radius:4px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-dh {padding:9px 12px; background:var(--card);}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-dh .ic {width:28px; height:28px; border-radius:3px; box-shadow:none;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-drill td {padding:4px 12px; height:29px;}
+html.tna-compact :is(.hrd, .hrd-pop) .hd-x {border-radius:3px;}
+html.tna-compact .hrd-pop.hd-dim {backdrop-filter:none;}
+:is(.hrd, .hrd-pop) .cmp-status {display:none;}
+html.tna-compact :is(.hrd, .hrd-pop) .cmp-status {display:flex; position:fixed; left:0; right:0; bottom:0; height:22px; z-index:2900; background:#1a4c7b; color:#fff; font-size:11px; align-items:center; gap:16px; padding:0 12px;}
+body.hrd-ph :is(.hrd, .hrd-pop) :is(.hd-kpis, .hd-grid, .hd-small, .hd-hero, .hd-strip) {grid-template-columns:1fr;}
+body.hrd-ph :is(.hrd, .hrd-pop) .hh-cell + .hh-cell, body.hrd-ph :is(.hrd, .hrd-pop) .sc + .sc {box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
+body.hrd-ph :is(.hrd, .hrd-pop) .sc + .sc {box-shadow:inset 0 1px 0 var(--line);}
+body.hrd-ph :is(.hrd, .hrd-pop) .hd-fbar > * {flex:1 1 100%;}
+body.hrd-ph :is(.hrd, .hrd-pop) .hd-search, body.hrd-ph :is(.hrd, .hrd-pop) .hd-dbox {width:auto;}
+body.hrd-ph :is(.hrd, .hrd-pop) .hd-fbar select {width:100%;}
+body.hrd-ph :is(.hrd, .hrd-pop) .hd-title .sp, body.hrd-ph :is(.hrd, .hrd-pop) #btnReports span {display:none;}
+body.hrd-ph :is(.hrd, .hrd-pop) .hd-stick {margin:0 -10px; padding:6px 10px 8px;}
+body.hrd-ph .hrd-pop.hd-dim {align-items:flex-end; padding:0;}
+body.hrd-ph :is(.hrd, .hrd-pop) .hd-drill {width:392px; max-height:80vh; border-radius:22px 22px 0 0; animation:hrd-sheet .32s var(--ease) backwards;}
+@keyframes hrd-sheet {from { transform:translateY(100%); }}
+body.hrd-ph :is(.hrd, .hrd-pop) .hd-drill .hide-ph {display:none;}
+:is(.hrd, .hrd-pop) .ph-only {display:none;}
+body.hrd-ph :is(.hrd, .hrd-pop) .ph-only {display:block; font-size:11px; color:var(--sub);}
+body.hrd-ph :is(.hrd, .hrd-pop) .hd-drill :is(th, td) {padding-left:9px; padding-right:9px;}
+@media (max-width:1280px) {
+:is(.hrd, .hrd-pop) .hd-hero {grid-template-columns:1fr 1fr;}
+:is(.hrd, .hrd-pop) .hh-cell:nth-child(3) {box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
+:is(.hrd, .hrd-pop) .hh-cell:nth-child(4) {box-shadow:inset 1px 0 0 rgba(255,255,255,.1), inset 0 1px 0 rgba(255,255,255,.1);}
+:is(.hrd, .hrd-pop) .hd-strip {grid-template-columns:repeat(2, 1fr);}
+:is(.hrd, .hrd-pop) .sc.p2 {grid-column:1 / -1;}
+}
+@media (max-width:1100px) {
+:is(.hrd, .hrd-pop) .g3 {grid-template-columns:1fr 1fr;}
+}
+@media (max-width:820px) {
+:is(.hrd, .hrd-pop) .g2, :is(.hrd, .hrd-pop) .g3 {grid-template-columns:1fr;}
+}
+@media (prefers-reduced-motion: reduce) {
+:is(.hrd, .hrd-pop) ::before, :is(.hrd, .hrd-pop) ::after {animation:none !important; transition:none !important;}
+}
+
+/* ---------- real-screen additions (2026-12-09, not in the mockup) ---------- */
+/* lesson 9: a reload keeps the numbers on screen and only dims them after 250 ms (js/hr_dash.js go()) */
+.hrd.hrd-busy :is(.hd-hero, .hd-sec, #ovPane) { opacity: .55; transition: opacity .2s; }
+.hrd :is(.hd-tile .tv, .hd-mini .v) .z { color: var(--mute); font-weight: 700; }
+/* seven KPI tiles stay on one row from ~1100 px (a lone wrapped tile looked broken - compact rule 7) */
+.hrd .hd-kpis { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.hrd .hd-empty { padding: 18px 6px; color: var(--sub); font-size: 12px; text-align: center; }
+.hrd .hd-p2 { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 4px 6px; color: var(--sub); font-size: 12px; line-height: 1.5; }
+.hrd .hd-msg { margin: 10px 0; }
+html.tna-compact .hrd .hd-p2 { padding: 8px 2px 4px; font-size: 11.5px; }
+
+/* ---------- 2026-12-09 one card, like the T&A + Fuel dashboards (Jarod: "there is no card on normal view that encapsulates
+   the stuff ... look at our other dashboards ... atm it looks like a bunch of blocks floating on a paper").
+   Normal view: the whole dashboard sits in the Fuel dashboard's page card (#fdb in css/fuel_dashboard.css: glass, 8px, 25px).
+   Both views: ONE head row (dates, departments, employee, Filters | Visual / High level overview, Reports), section headings
+   as small caps with a line (Fuel .cd-sec), the KPIs as one joined strip (Fuel .cd-kpis), the jump buttons as one flat group. */
+html:not(.tna-compact) .hrd { background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 8px; padding: 25px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05); margin-bottom: 25px; }
+:is(html.dark-mode, body.dark-mode):not(.tna-compact) .hrd { background: rgba(30, 41, 59, 0.65); border-color: rgba(255, 255, 255, 0.08); }
+html.dark-mode.tna-compact .hrd, html.tna-compact body.dark-mode .hrd { background: transparent; }
+@media (max-width: 900px) { html:not(.tna-compact) .hrd { padding: 16px; } }
+/* the head row: no card of its own (it sits on the page card), the boxes stay flat inside it */
+.hrd .hd-fbar { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.hrd .hd-fbar .sp { flex: 1; }
+.hrd .hd-fbar .hd-scope { box-shadow: none; border: 1px solid var(--line); }
+.hrd .hd-stick { margin: 0 -10px; padding: 8px 10px; }
+.hrd .hd-stick.stuck { border-radius: 0 0 10px 10px; }
+/* jump to a section: one flat group (Fuel's .cd-grp), not a floating pill bar */
+.hrd .hd-nav { background: rgba(255, 255, 255, 0.75); box-shadow: none; border-radius: 12px; }
+.hrd .hd-nav button { border-radius: 9px; }
+.hrd .hd-nav button.on { box-shadow: none; }
+:is(html.dark-mode, body.dark-mode) .hrd .hd-nav { background: rgba(15, 23, 42, 0.45); }
+/* section headings = Fuel's .cd-sec: small caps, grey, a line to the right; the (i) stays beside the words */
+.hrd .hd-sh h2 { flex: 1; min-width: 0; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--sub); }
+.hrd .hd-sh h2 > i:first-child { display: none; }
+.hrd .hd-sh h2::after { content: ''; flex: 1; height: 1px; background: var(--line); margin-left: 12px; }
+.hrd .hd-sh .sp { display: none; }
+.hrd .hd-sec { margin-top: 24px; }
+/* the KPIs = one strip: one card, tiles divided by thin lines (lines clipped at the card's edges when they wrap) */
+.hrd .hd-kpis { gap: 0; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--e1); overflow: hidden; }
+.hrd .hd-kpis > .hd-tile { border: 0; border-radius: 0; box-shadow: 1px 0 0 0 var(--line), 0 1px 0 0 var(--line); background: transparent; min-height: 132px; }
+.hrd .hd-kpis > .hd-tile:hover, .hrd .hd-kpis > .hd-tile:focus-visible { background: var(--wash); transform: none; }
+.hrd .hd-kpis > .hd-tile .tv { font-size: 26px; margin-top: 10px; }
+html.tna-compact .hrd .hd-kpis { border-radius: 4px; box-shadow: none; }
+html.tna-compact .hrd .hd-kpis > .hd-tile { min-height: 0; }
+/* numbers that open the people behind them (review 9 Dec: every number drills) */
+.hrd .hd-lnk { cursor: pointer; border-radius: 4px; }
+.hrd .hd-lnk:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* dark pop-ups on the page slate like the other T&A dark pop-ups (review 9 Dec) */
+:is(html.dark-mode, body.dark-mode) .hrd-pop {--card:#1a212c; --card2:#212a37;}
+/* compact: the toolbar stays ONE strip at 1366 (dates, departments, employee, Filters, scope, tabs, Reports) - the boxes give way first */
+html.tna-compact body:not(.hrd-ph) .hrd .hd-fbar {flex-wrap:nowrap; gap:6px;}
+html.tna-compact body:not(.hrd-ph) .hrd .hd-fbar .hd-dbox {flex:0 1 190px; width:auto; min-width:130px;}
+html.tna-compact body:not(.hrd-ph) .hrd .hd-fbar .hd-search {flex:0 1 170px; width:auto; min-width:110px;}
+html.tna-compact body:not(.hrd-ph) .hrd .hd-fbar .hd-scope {flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+html.tna-compact .hrd .hd-fbar .tna-filters-btn {height:28px; padding-top:0; padding-bottom:0; flex:none;}
+html.tna-compact .hrd .hd-fbar > :is(#hdRange, .hd-tabs, :last-child) {flex:none;}   /* :last-child = the Reports wrapper */
+.hrd .hd-tile .ts > span:last-child {overflow:hidden; text-overflow:ellipsis;}

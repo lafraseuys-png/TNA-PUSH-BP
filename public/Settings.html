@@ -7,6 +7,7 @@
     <script src="tna_loader.js?v=20261203sl5"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
     <script src="tna_session.js?v=20261207hr2"></script>
+    <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <script src="tna_demo.js?v=20261201mt1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,7 +30,7 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="/css/styles.css?v=1.0.11">
+    <link rel="stylesheet" href="/css/styles.css?v=20261209sk2">
     <link rel="stylesheet" href="/vendor/cdnjs/font-awesome/6.4.0/css/all.min.css">
     <!-- 2026-11-23 Audit Trail styles (both looks; folded in from company_audit.js) -->
     <link rel="stylesheet" href="/css/company_audit.css?v=20261128rf1">
@@ -529,13 +530,14 @@
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css"><!-- 2026-11-28 Inter for the compact pop-ups (tna_compact.css section 35) -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261208mb1">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261209if3">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <link rel="stylesheet" href="/css/hw_terminals.css?v=20261129hf6"><!-- 2026-11-29 Hardware terminals in the theme -->
     <link rel="stylesheet" href="/css/tna_shift_sheet.css?v=20261128e"><!-- 2026-11-29 the Create shift sheet look, for the Access Zone wizard -->
     <link rel="stylesheet" href="/css/settings_zone_wizard.css?v=20261129az4"><!-- 2026-11-29 Access Zone wizard lists -->
     <link rel="stylesheet" href="/css/settings_device_sheet.css?v=20261129dm2"><!-- 2026-11-29 Device Management sheet -->
+    <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1"><link rel="stylesheet" href="/css/noscio_licences.css?v=20261208b"><!-- 2026-12-08 NOSCIO codes in Facial AI Licenses + the (i) look -->
     <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
     <script src="tna_payroll_name.js?v=20261204pn5"></script>
 </head>
@@ -2444,6 +2446,14 @@
                     <input type="text" id="editCompanyName" required class="form-control">
                 </div>
 
+                <!-- 2026-12-08 CURRENCY (utils/currency.js, settings.js compCurrencyFill): one per company, a label only - amounts are
+                     never converted. Only for the company you are in (hidden when editing another company of the group). -->
+                <div id="editCompCurrencyWrap" style="display: none;">
+                    <label class="block text-xs font-bold text-slate-600 dark:text-gray-400 mb-1">Currency</label>
+                    <select id="editCompCurrency" class="form-control"></select>
+                    <p style="font-size: 11px; color: #64748b; margin: 4px 0 0;">Shown next to money on every screen and the phone app. Amounts are not converted.</p>
+                </div>
+
                 <div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 4px;">
                         <h4 style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin: 0;">Contact Information</h4>
@@ -2587,6 +2597,7 @@
                             <label class="flex items-center text-sm text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="userEssMaster" class="mr-3 accent-[#1a4c7b] w-4 h-4"> ESS Master</label>
                             <label class="flex items-center text-sm text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="userContractors" class="mr-3 accent-[#1a4c7b] w-4 h-4"> Contractors & Dist</label>
                             <label class="flex items-center text-sm text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="userAccessControl" class="mr-3 accent-[#1a4c7b] w-4 h-4"> Access Control</label>
+                            <label class="flex items-center text-sm text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="userEhs" class="mr-3 accent-[#1a4c7b] w-4 h-4"> EHS Safety</label>
                             <label class="flex items-center text-sm text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="userPayslips" class="mr-3 accent-[#1a4c7b] w-4 h-4"> Payslips</label>
                         </div>
                     </div>
@@ -2616,6 +2627,7 @@
                                 <label class="flex items-center text-sm text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="userTileVerify" class="mr-3 accent-purple-500 w-4 h-4"> Tile: Verify Identity</label>
                                 <label class="flex items-center text-sm text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="userTilePrint" class="mr-3 accent-purple-500 w-4 h-4"> Tile: Print Labels</label>
                                 <label class="flex items-center text-sm text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="userTileEss" checked class="mr-3 accent-purple-500 w-4 h-4"> Tile: ESS Dashboard</label>
+                                <label class="flex items-center text-sm text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="userTileEhs" class="mr-3 accent-purple-500 w-4 h-4"> Tile: EHS Safety</label>
                                 <label class="flex items-center text-sm font-bold text-emerald-700 dark:text-emerald-400 hover:opacity-80 transition cursor-pointer" title="POS-only phone: the app shows only POS and Sync. All other mobile tiles are switched off."><input type="checkbox" id="userTilePos" class="mr-3 accent-emerald-500 w-4 h-4"> Tile: POS (POS only)</label>
                                 <label class="flex items-center text-sm text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="userExportCsv" checked class="mr-3 accent-purple-500 w-4 h-4"> Feature: Export CSV</label>
                             </div>
@@ -2923,6 +2935,7 @@
                     <button type="button" onclick="switchRoleTab('settings')" id="tab_settings" class="role-tab px-3 py-1.5 text-[11px] text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition border-b border-transparent">Settings</button>
                     <button type="button" onclick="switchRoleTab('ess')" id="tab_ess" class="role-tab px-3 py-1.5 text-[11px] text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition border-b border-transparent">ESS Master</button>
                     <button type="button" onclick="switchRoleTab('ac')" id="tab_ac" class="role-tab px-3 py-1.5 text-[11px] text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition border-b border-transparent">Access Control</button>
+                    <button type="button" onclick="switchRoleTab('ehs')" id="tab_ehs" class="role-tab px-3 py-1.5 text-[11px] text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition border-b border-transparent">EHS Safety</button>
                    <button type="button" onclick="switchRoleTab('reports')" id="tab_reports" class="role-tab px-3 py-1.5 text-[11px] text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition border-b border-transparent">Reports</button>
                     <button type="button" onclick="switchRoleTab('modules')" id="tab_modules" class="role-tab px-3 py-1.5 text-[11px] text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition border-b border-transparent">App Modules</button>
                 </div>
@@ -3124,6 +3137,30 @@
                         </div>
                     </div>
 
+                    <!-- NEW: EHS Safety screens (ehs_* keys). The tab is hidden unless the tenant is licensed. -->
+                    <div id="tree_ehs" class="role-tree-view hidden">
+                        <div class="flex items-center mb-2">
+                            <span class="text-gray-400 mr-2 text-[10px]"><i class="fas fa-caret-down"></i></span>
+                            <i class="fas fa-folder-open text-yellow-500 mr-2"></i>
+                            <span class="text-xs text-gray-800 font-bold">EHS Safety</span>
+                        </div>
+                        <div class="pl-6 space-y-2 border-l border-dotted border-gray-400 ml-1.5 pb-2">
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" id="ehs_all" value="ehs_all" onchange="toggleTree('ehs', this)" class="accent-yellow-500 mr-2 w-3.5 h-3.5"> <span class="font-bold text-gray-600">Full EHS Safety (all screens)</span></label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_dashboard" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Dashboard</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_incidents" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Incidents</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_osha_logs" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Legal registers &amp; reports (OSHA / OHS Act)</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_actions" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Corrective Actions</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_inspections" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Inspections</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_equipment" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Equipment &amp; Lock-out</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_workorders" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Work Orders</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_training" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Safety Training</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_toolbox" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Toolbox Talks</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_observations" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Safety Observations</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_sds" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Safety Data Sheets (SDS)</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_settings" class="perm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: EHS Settings</label>
+                        </div>
+                    </div>
+
                     <div id="tree_ess" class="role-tree-view hidden">
                         <div class="flex items-center mb-2">
                             <span class="text-gray-400 mr-2 text-[10px]"><i class="fas fa-caret-down"></i></span>
@@ -3164,8 +3201,11 @@
                                 <div class="grid grid-cols-[1fr_42px_42px] items-center text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/40 py-0.5"><span>Leave Policies</span><input type="checkbox" value="ess_leave_policies_view" data-lvtab="policies" data-lvlevel="view" class="perm-chk-ess lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Policies: view"><input type="checkbox" value="ess_leave_policies_edit" data-lvtab="policies" data-lvlevel="edit" class="perm-chk-ess lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Policies: make changes"></div>
                                 <div class="grid grid-cols-[1fr_42px_42px] items-center text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/40 py-0.5"><span>Pack Linkage</span><input type="checkbox" value="ess_leave_linkage_view" data-lvtab="linkage" data-lvlevel="view" class="perm-chk-ess lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Pack Linkage: view"><input type="checkbox" value="ess_leave_linkage_edit" data-lvtab="linkage" data-lvlevel="edit" class="perm-chk-ess lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Pack Linkage: make changes"></div>
                                 <div class="grid grid-cols-[1fr_42px_42px] items-center text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/40 py-0.5"><span>Leave Take-On</span><input type="checkbox" value="ess_leave_takeon_view" data-lvtab="takeon" data-lvlevel="view" class="perm-chk-ess lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Take-On: view"><input type="checkbox" value="ess_leave_takeon_edit" data-lvtab="takeon" data-lvlevel="edit" class="perm-chk-ess lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Take-On: make changes"></div>
+                                <div class="grid grid-cols-[1fr_42px_42px] items-center text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/40 py-0.5"><span title="Each person's balances and statement. Edit = add adjustments and undo lines.">Leave Balances</span><input type="checkbox" value="ess_leave_balances_view" data-lvtab="balances" data-lvlevel="view" class="perm-chk-ess lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Balances: view"><input type="checkbox" value="ess_leave_balances_edit" data-lvtab="balances" data-lvlevel="edit" class="perm-chk-ess lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Balances: add adjustments and undo lines"></div>
                                 <input type="checkbox" value="ess_leave_tabs_v2" class="lvtab-marker hidden" style="display:none" tabindex="-1" aria-hidden="true">
                             </div>
+                            <!-- 2026-12-09 LEAVE: who may read leave balances (utils/leaveBalanceScope.js). Not part of the module level (data-rv2-own, roles_v2.js). -->
+                            <label title="2026-12-09: without it, a user sees the leave balances of their own people only (themselves, their direct reports and their data scope). Administrators always see everyone's." class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="leave_balances_all" data-rv2-own="1" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Leave balances: see everyone's (not only their own people)</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_expense_policies" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Expense Policies</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_payslips" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Payslips</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_documents" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Document Center</label>
@@ -3227,6 +3267,7 @@
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="essMaster" data-group="modules" class="role-mod-chk mr-2 accent-[#1a4c7b] w-4 h-4"> ESS Master</label>
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="contractors" data-group="modules" class="role-mod-chk mr-2 accent-[#1a4c7b] w-4 h-4"> Contractors &amp; Dist</label>
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" id="role_mod_accessControl" value="accessControl" data-group="modules" class="role-mod-chk mr-2 accent-[#1a4c7b] w-4 h-4"> Access Control</label>
+                                <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" id="role_mod_ehs" value="ehs" data-group="modules" class="role-mod-chk mr-2 accent-[#1a4c7b] w-4 h-4"> EHS Safety</label>
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="payslips" data-group="modules" class="role-mod-chk mr-2 accent-[#1a4c7b] w-4 h-4"> Payslips</label>
                             </div>
 
@@ -3245,6 +3286,7 @@
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="tile_print" data-group="mobile" class="role-mod-chk mr-2 accent-purple-500 w-4 h-4"> Tile: Print Labels</label>
                                 <label class="flex items-center cursor-pointer hover:opacity-80" title="Sign workers' timesheets on the phone with their face scan (only people in the user's data scope; needs ESS Master > Settings > General > Timesheet sign-off)"><input type="checkbox" value="tile_tsign" data-group="mobile" class="role-mod-chk mr-2 accent-purple-500 w-4 h-4"> Tile: Timesheet Sign-off</label><!-- 2026-11-26 routes/timesheetSignoff.js, www/tsign.js -->
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="tile_ess" data-group="mobile" class="role-mod-chk mr-2 accent-purple-500 w-4 h-4"> Tile: ESS Dashboard</label>
+                                <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" id="role_mod_tile_ehs" value="tile_ehs" data-group="mobile" class="role-mod-chk mr-2 accent-purple-500 w-4 h-4"> Tile: EHS Safety</label>
                                 <label class="flex items-center cursor-pointer hover:opacity-80"><input type="checkbox" value="export_csv" data-group="mobile" class="role-mod-chk mr-2 accent-purple-500 w-4 h-4"> Feature: Export CSV</label>
                             </div>
 
@@ -3292,6 +3334,7 @@
                     <button type="button" onclick="switchOverrideTab('settings')" id="otab_settings" class="override-tab px-3 py-1.5 text-[11px] text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition border-b border-transparent">Settings</button>
                     <button type="button" onclick="switchOverrideTab('ess')" id="otab_ess" class="override-tab px-3 py-1.5 text-[11px] text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition border-b border-transparent">ESS Master</button>
                     <button type="button" onclick="switchOverrideTab('ac')" id="otab_ac" class="override-tab px-3 py-1.5 text-[11px] text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition border-b border-transparent">Access Control</button>
+                    <button type="button" onclick="switchOverrideTab('ehs')" id="otab_ehs" class="override-tab px-3 py-1.5 text-[11px] text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition border-b border-transparent">EHS Safety</button>
                     <button type="button" onclick="switchOverrideTab('reports')" id="otab_reports" class="override-tab px-3 py-1.5 text-[11px] text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition border-b border-transparent">Reports</button>
                 </div>
 
@@ -3480,6 +3523,30 @@
                         </div>
                     </div>
 
+                    <!-- NEW: EHS Safety screens (ehs_* keys). The tab is hidden unless the tenant is licensed. -->
+                    <div id="otree_ehs" class="override-tree-view hidden">
+                        <div class="flex items-center mb-2">
+                            <span class="text-gray-400 mr-2 text-[10px]"><i class="fas fa-caret-down"></i></span>
+                            <i class="fas fa-folder-open text-yellow-500 mr-2"></i>
+                            <span class="text-xs text-gray-800 font-bold">EHS Safety</span>
+                        </div>
+                        <div class="pl-6 space-y-2 border-l border-dotted border-gray-400 ml-1.5 pb-2">
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_all" onchange="toggleOverrideTree('ehs', this)" class="operm-chk accent-yellow-500 mr-2 w-3.5 h-3.5"> <span class="font-bold text-gray-600">Full EHS Safety (all screens)</span></label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_dashboard" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Dashboard</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_incidents" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Incidents</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_osha_logs" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Legal registers &amp; reports (OSHA / OHS Act)</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_actions" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Corrective Actions</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_inspections" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Inspections</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_equipment" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Equipment &amp; Lock-out</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_workorders" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Work Orders</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_training" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Safety Training</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_toolbox" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Toolbox Talks</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_observations" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Safety Observations</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_sds" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: Safety Data Sheets (SDS)</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ehs_settings" class="operm-chk operm-chk-ehs accent-yellow-500 mr-2 w-3.5 h-3.5"> Screen: EHS Settings</label>
+                        </div>
+                    </div>
+
                     <div id="otree_ess" class="override-tree-view hidden">
                         <div class="flex items-center mb-2">
                             <span class="text-gray-400 mr-2 text-[10px]"><i class="fas fa-caret-down"></i></span>
@@ -3516,8 +3583,11 @@
                                 <div class="grid grid-cols-[1fr_42px_42px] items-center text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/40 py-0.5"><span>Leave Policies</span><input type="checkbox" value="ess_leave_policies_view" data-lvtab="policies" data-lvlevel="view" class="operm-chk lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Policies: view"><input type="checkbox" value="ess_leave_policies_edit" data-lvtab="policies" data-lvlevel="edit" class="operm-chk lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Policies: make changes"></div>
                                 <div class="grid grid-cols-[1fr_42px_42px] items-center text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/40 py-0.5"><span>Pack Linkage</span><input type="checkbox" value="ess_leave_linkage_view" data-lvtab="linkage" data-lvlevel="view" class="operm-chk lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Pack Linkage: view"><input type="checkbox" value="ess_leave_linkage_edit" data-lvtab="linkage" data-lvlevel="edit" class="operm-chk lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Pack Linkage: make changes"></div>
                                 <div class="grid grid-cols-[1fr_42px_42px] items-center text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/40 py-0.5"><span>Leave Take-On</span><input type="checkbox" value="ess_leave_takeon_view" data-lvtab="takeon" data-lvlevel="view" class="operm-chk lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Take-On: view"><input type="checkbox" value="ess_leave_takeon_edit" data-lvtab="takeon" data-lvlevel="edit" class="operm-chk lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Take-On: make changes"></div>
+                                <div class="grid grid-cols-[1fr_42px_42px] items-center text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/40 py-0.5"><span title="Each person's balances and statement. Edit = add adjustments and undo lines.">Leave Balances</span><input type="checkbox" value="ess_leave_balances_view" data-lvtab="balances" data-lvlevel="view" class="operm-chk lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Balances: view"><input type="checkbox" value="ess_leave_balances_edit" data-lvtab="balances" data-lvlevel="edit" class="operm-chk lvtab-chk accent-orange-500 w-3.5 h-3.5 justify-self-center cursor-pointer" title="Leave Balances: add adjustments and undo lines"></div>
                                 <input type="checkbox" value="ess_leave_tabs_v2" class="operm-chk lvtab-marker hidden" style="display:none" tabindex="-1" aria-hidden="true">
                             </div>
+                            <!-- 2026-12-09 LEAVE: who may read leave balances (utils/leaveBalanceScope.js) -->
+                            <label title="2026-12-09: without it, a user sees the leave balances of their own people only (themselves, their direct reports and their data scope). Administrators always see everyone's." class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="leave_balances_all" data-rv2-own="1" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Leave balances: see everyone's (not only their own people)</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_expense_policies" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Expense Policies</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_payslips" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Payslips</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_documents" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Document Center</label>
@@ -3720,6 +3790,7 @@
                             <label class="flex items-center text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="bulk_mod_essMaster" class="mr-3 accent-[#1a4c7b] w-4 h-4"> ESS Master</label>
                             <label class="flex items-center text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="bulk_mod_contractors" class="mr-3 accent-[#1a4c7b] w-4 h-4"> Contractors & Dist</label>
                             <label class="flex items-center text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="bulk_mod_accessControl" class="mr-3 accent-[#1a4c7b] w-4 h-4"> Access Control</label>
+                            <label class="flex items-center text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="bulk_mod_ehs" class="mr-3 accent-[#1a4c7b] w-4 h-4"> EHS Safety</label>
                             <label class="flex items-center text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="bulk_mod_payslips" class="mr-3 accent-[#1a4c7b] w-4 h-4"> Payslips</label>
                         </div>
                     </div>
@@ -3746,6 +3817,7 @@
                             <label class="flex items-center text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="bulk_mod_tile_verify" class="mr-3 accent-purple-500 w-4 h-4"> Tile: Verify Identity</label>
                             <label class="flex items-center text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="bulk_mod_tile_print" class="mr-3 accent-purple-500 w-4 h-4"> Tile: Print Labels</label>
                             <label class="flex items-center text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="bulk_mod_tile_ess" class="mr-3 accent-purple-500 w-4 h-4"> Tile: ESS Dashboard</label>
+                            <label class="flex items-center text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="bulk_mod_tile_ehs" class="mr-3 accent-purple-500 w-4 h-4"> Tile: EHS Safety</label>
                             <label class="flex items-center font-bold text-emerald-700 dark:text-emerald-400 hover:opacity-80 transition cursor-pointer" title="POS-only phone: the app shows only POS and Sync. All other mobile tiles are switched off."><input type="checkbox" id="bulk_mod_tile_pos" class="mr-3 accent-emerald-500 w-4 h-4"> Tile: POS (POS only)</label>
                             <label class="flex items-center text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"><input type="checkbox" id="bulk_mod_export_csv" class="mr-3 accent-purple-500 w-4 h-4"> Feature: Export CSV</label>
                         </div>
@@ -3780,6 +3852,7 @@
 
         function openEditCompanyModal() {
             if (window.compFillLogoBoxes) window.compFillLogoBoxes();   // 2026-11-30 boxes = the saved logos (a cancelled Remove/Upload is dropped)
+            if (window.compCurrencyFill) window.compCurrencyFill();     // 2026-12-08 the company's currency (settings.js)
             document.getElementById('editCompanyModal').classList.add('active');
         }
 
@@ -4151,11 +4224,12 @@
   <script>window.TNA_POPUP_NAVY = true;</script>
   <script src="/vendor/npm/sweetalert2@11.26.25/default.js"></script>
   <script src="contractors_modern_popups.js?v=20261117cdn"></script>
-  <script src="tna_range_picker.js?v=20261128tv3"></script><!-- 2026-11-26 the date range picker (tna-ui-design lesson 1) -->
-  <script src="tna_pager.js?v=20261129rc2"></script><!-- 2026-11-28 the shared paging footer (window.TnaPager), before settings.js -->
+  <script src="tna_range_picker.js?v=20261209mg1"></script><!-- 2026-11-26 the date range picker (tna-ui-design lesson 1) -->
+  <script src="tna_pager.js?v=20261209fit2"></script><!-- 2026-11-28 the shared paging footer (window.TnaPager), before settings.js -->
   <script src="country_leave.js?v=20261204cl4"></script>   <!-- 2026-12-04 country leave types (shared). AUTO-HEAL: safe to remove -->
   <script src="country_settings.js?v=20261204cl1"></script>   <!-- 2026-12-04 Company Settings > Countries. AUTO-HEAL: safe to remove -->
-  <script src="settings.js?v=20261207es2"></script>
+  <script src="js/noscio_licences.js?v=20261208b"></script>   <!-- 2026-12-08 NOSCIO codes in Facial AI Licenses (only when the tenant has them). AUTO-HEAL: safe to remove -->
+  <script src="settings.js?v=20261209mg1"></script>
   <script src="settings_zone_wizard.js?v=20261129dm2"></script><!-- 2026-11-29 Access Zones: Add / Edit zone = 2-step wizard -->
   <script src="settings_device_sheet.js?v=20261129dm2"></script><!-- 2026-11-29 Hardware > Manage = Device Management sheet -->
     <!-- 2026-11-23 sidebar groups (user: "categorised like the Farmers module does it"): the Farmers module's script with the Settings list -->
@@ -4164,7 +4238,7 @@
         { key: 'devices', title: 'Devices', screens: ['zones', 'devices', 'errors', 'mobile-tx'] },
         { key: 'integrations', title: 'Integrations', screens: ['api', 'sync', 'notifications'] },
         { key: 'account', title: 'Account & Logs', screens: ['billing', 'audit', 'my-tickets'] }] };</script>
-    <script src="contractors_sidebar_groups.js?v=20261123s"></script>
+    <script src="contractors_sidebar_groups.js?v=20261209ia1"></script>
     <!-- ⚡ 2026-10-20 Hardware > Facial AI Licenses: "Data Tools" - license tracker wizard (Excel only, nothing saved). AUTO-HEAL: safe to remove. -->
     <script src="facial_license_tracker.js?v=20261020a"></script>
     <!-- ⚡ 2026-10-20 Hardware, Mobile Errors, Audit Trail, Mobile Transactions in the theme (tables, navy pills, theme buttons). Look only. AUTO-HEAL: safe to remove. -->
@@ -4185,7 +4259,7 @@
   <script src="ua_qr_bulk.js?v=20261123fl1"></script>
   <script src="hw_queue.js?v=20261020a"></script>
   <!-- Compare clocks with CVS (Connectivity > ZKTeco API). AUTO-HEAL: safe to remove. -->
-  <script src="cvs_range_sync.js?v=20261115a"></script>
+  <script src="cvs_range_sync.js?v=20261209mg1"></script>
   <script>
       (function () {
           var box = document.getElementById('cvsRangeSyncSettings');
@@ -4193,20 +4267,20 @@
       })();
   </script>
    <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-   <script src="tna_topbar.js?v=20261208nw1"></script>
+   <script src="tna_topbar.js?v=20261209es2"></script>
     <script src="csvimport.js?v=20261020a"></script>
     <!-- Contractors screen/action permissions (role editor + overrides). Safe to remove. -->
-   <script src="contractor_perms.js?v=20261203sd2"></script>
-   <script src="tna_popup_drag.js?v=20261126a"></script><!-- 2026-11-26 shared: drag a pop-up by its heading ([data-drag-handle]) -->
-   <script src="roles_v2.js?v=20261207es3"></script>
+   <script src="contractor_perms.js?v=20261209mg1"></script>
+   <script src="tna_popup_drag.js?v=20261209mg1"></script><!-- 2026-11-26 shared: drag a pop-up by its heading ([data-drag-handle]) -->
+   <script src="roles_v2.js?v=20261209mg1"></script>
    <!-- 2026-11-09 Audit Trail: every module in one list (js/company_audit.js + /api/audit/all) -->
    <script src="company_audit.js?v=20261203sl1"></script>
    <script src="tna_work_tabs.js?v=20261130ac2"></script><!-- 2026-11-28 work tabs (drag a Settings screen or an audit preset up into the tab row). AUTO-HEAL: safe to remove = no tabs -->
    <!-- 2026-11-03 Org Hierarchy sheet. AUTO-HEAL: without the file the menu item opens an empty section, nothing else changes. -->
-   <script src="org_sheet.js?v=20261201rf2"></script>
+   <script src="org_sheet.js?v=20261209mg1"></script>
    <!-- 2026-11-23 User Access: the new Create / Edit User pop-up, opened with "Try new" (remembered per user). AUTO-HEAL: without the file the
         old pop-ups are unchanged and there is no Try new button. -->
-   <script src="ua_user_v2.js?v=20261126h"></script>
+   <script src="ua_user_v2.js?v=20261209mg1"></script>
         <!-- ================================================================
          RESIZABLE MODALS - bottom-right diagonal grip (inline)
          Drag to resize, double-click the grip to reset. Size is remembered

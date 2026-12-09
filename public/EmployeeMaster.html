@@ -5,8 +5,12 @@
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
     <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
     <script src="tna_loader.js?v=20261203sl5"></script>
+    <!-- 2026-12-08 TIME ZONES: this page's date / time code is checked, so it asks for times as clock text (X-TNA-Wall).
+         Right after the loader (which must stay first), before every other script. Safe to remove = times as before. -->
+    <script src="tna_time.js?v=20261209mg1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
     <script src="tna_session.js?v=20261207hr2"></script>
+    <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Master</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -29,8 +33,8 @@
             try { if (localStorage.getItem(("tnaEmV2::" + (localStorage.getItem("tenant") || "") + "::" + (localStorage.getItem("username") || "")).toLowerCase()) === "1") document.documentElement.classList.add("em-v2"); } catch (e) {}   // per company + user
         })();
     </script>
-    <link rel="stylesheet" href="/css/styles.css?v=1.0.6">
-    <link rel="stylesheet" href="/css/em_v2.css?v=20261208ct2">   <!-- 2026-11-19 new employee profile pop-up + Settings pop-up (only used when switched on) -->
+    <link rel="stylesheet" href="/css/styles.css?v=20261209sk2">
+    <link rel="stylesheet" href="/css/em_v2.css?v=20261209sk2">   <!-- 2026-11-19 new employee profile pop-up + Settings pop-up (only used when switched on) -->
     <link rel="stylesheet" href="/css/em_job_lists.css?v=20261204lt2">
     <link rel="stylesheet" href="/css/tna_file_cards.css?v=20261125fc">   <!-- 2026-11-25 Docs & History > Payslips cards with a picture of page 1 -->
     <link rel="stylesheet" href="/css/em_export.css?v=20261120b">   <!-- 2026-11-20 Custom Blank Template / Custom Data Export pop-up, new look (employeemaster.js EXPORT_GROUPS) -->   <!-- 2026-11-20 Job Title / Grade / Occupation drop-downs + Settings > Job lists (em_job_lists.js) -->
@@ -40,6 +44,7 @@
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">   <!-- 2026-12-04 Audit dates = the date range picker (grade look, lesson 1) -->   <!-- 2026-12-04 searchable drop-downs (grade look) -->   <!-- 2026-12-04 lesson 11: explaining text in an (i) next to a title -->
     <link rel="stylesheet" href="/css/em_pay_cycles.css?v=20261207pl2">   <!-- 2026-12-04 PAYROLL > Pay cycles (js/em_pay_cycles.js) -->
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
+    <link rel="stylesheet" href="/css/em_import_sheet.css?v=20261209is8">   <!-- 2026-12-09 Data Tools > Import (staging sheet), js/em_import_sheet.js -->
     <link rel="stylesheet" href="/css/tna_contract_preview.css?v=20261208ct1">   <!-- 2026-12-08 the contract preview pop-up (profile > Employment Contracts) -->   <!-- 2026-12-04 drag pop-ups by their heading (lesson 4) - the Pay cycle pop-up -->
     <link rel="stylesheet" href="/css/country_leave.css?v=20261204cl7">   <!-- 2026-12-04 country leave types (Leave Types filters + columns, profile Country of work) -->
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">   <!-- 2026-11-28 the shared paging footer (Team View look) under Active, Terminated, Reports, Audit -->
@@ -844,7 +849,7 @@
    </style>
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css"><!-- 2026-11-28 Inter for the compact pop-ups (tna_compact.css section 35) -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261208mb1">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261209if3">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
@@ -889,6 +894,8 @@
                 <li><a data-permission="tna_employees" onclick="showSection('employees', this)" class="active" title="Active Personnel"><i class="fas fa-users"></i> <span>Active Personnel</span></a></li>
                 <li><a data-permission="emp_master_terminated" onclick="showSection('terminated', this)" title="Terminated Records"><i class="fas fa-user-slash icon-red"></i> <span>Terminated Records</span></a></li>
                 <li><a data-permission="emp_master_departments" onclick="showSection('departments', this)" title="Departments"><i class="fas fa-sitemap"></i> <span>Departments</span></a></li>
+                <!-- 2026-12-08 Work Locations (sites + time zones) for EHS Safety - em_work_locations.js shows it only when the company has EHS. AUTO-HEAL: safe to remove with the section and the script. -->
+                <li id="emNavWorkLocations" style="display:none;"><a data-permission="emp_master_departments" onclick="showSection('worklocations', this)" title="Work Locations"><i class="fas fa-map-marker-alt" style="color: #f97316;"></i> <span>Work Locations</span></a></li>
                 <li><a data-permission="emp_master_leave" onclick="showSection('leave', this)" title="Leave Management"><i class="fas fa-calendar-alt" style="color: #34d399;"></i> <span>Leave Management</span></a></li>
                 <li><a data-permission="emp_master_attributes" onclick="showSection('attributes', this)" title="Custom Attributes"><i class="fas fa-tags" style="color: #22d3ee;"></i> <span>Custom Attributes</span></a></li>
                 <li><a data-permission="emp_master_audit" onclick="showSection('audit', this)" title="Audit & History"><i class="fas fa-history" style="color: #64748b;"></i> <span>Audit & History</span></a></li>
@@ -1033,6 +1040,7 @@
                                     <a href="#" onclick="openExportModal('data')" class="dropdown-item"><i class="fas fa-file-export" style="color: #3b82f6;"></i> Custom Export Data</a>
                                     <div class="dropdown-divider"></div>
                                     <a href="#" onclick="openImportWizard()" class="dropdown-item"><i class="fas fa-upload" style="color: #10b981;"></i> Data Import Wizard</a>
+                                    <a href="#" id="emImportSheetItem" onclick="if (window.emImportSheetOpen) emImportSheetOpen(); return false;" class="dropdown-item"><i class="fas fa-table-cells" style="color: #1a4c7b;"></i> Import (staging sheet)</a>   <!-- 2026-12-09 js/em_import_sheet.js; the wizard above stays while Jarod tests -->
                                     <a href="#" id="emAzImportItem" onclick="emAzImportOpen(); return false;" class="dropdown-item"><i class="fas fa-door-open" style="color: #1a4c7b;"></i> Import Access Zones</a>   <!-- 2026-12-07 per-person access zones -->
                                     <a href="#" onclick="document.getElementById('bulkPhotoInput').click()" class="dropdown-item"><i class="fas fa-images" style="color: #a855f7;"></i> Bulk Upload Photos</a>
                                     <div class="dropdown-divider"></div>
@@ -1226,6 +1234,9 @@
                     </div>
                 </div>
             </section>
+
+           <!-- 2026-12-08 Work Locations & time zones: filled in by em_work_locations.js -->
+           <section id="page-worklocations" class="page-section pb-20"><div id="wlRoot"><p style="color: #64748b; padding: 20px;">Loading...</p></div></section>
 
            <section id="page-departments" class="page-section pb-20">
                 
@@ -3629,6 +3640,13 @@
                             <input type="date" id="terminateEmpDate" required class="form-control">
                         </div>
 
+                        <!-- 2026-12-09 LEAVE PHASE 4: shown only when GET /api/employees/<pin>/notice says gradeOn (Standard and up; employeemaster.js termNoticeLoad) -->
+                        <div class="form-group" id="terminateNoticeGroup" style="display: none;">
+                            <label for="terminateNoticeDate">Notice given on <small style="font-weight: 400;">optional</small></label>
+                            <input type="date" id="terminateNoticeDate" class="form-control">
+                            <span class="lvt-hint">Leave types set to 'Not during a notice period' are refused from this date to the termination date.</span>
+                        </div>
+
                         <div class="form-group">
                             <div class="lvt-labrow">
                                 <label for="terminateEmpReason">Reason <span class="lvt-req">*</span></label>
@@ -3751,6 +3769,12 @@
                         <div class="form-group">
                             <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Termination Date <span style="color: #ef4444;">*</span></label>
                             <input type="date" id="editTermDate" required class="form-control">
+                        </div>
+                        <!-- 2026-12-09 LEAVE PHASE 4: shown only when GET /api/employees/<pin>/notice says gradeOn (employeemaster.js termNoticeLoad) -->
+                        <div class="form-group" id="editTermNoticeGroup" style="display: none;">
+                            <label for="editTermNoticeDate" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Notice Given On</label>
+                            <input type="date" id="editTermNoticeDate" class="form-control">
+                            <span style="font-size: 11px; color: #64748b; line-height: 1.4;">Leave types set to 'Not during a notice period' are refused from this date to the termination date.</span>
                         </div>
                         <div class="form-group">
                             <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Reason for Termination <span style="color: #ef4444;">*</span></label>
@@ -4398,25 +4422,26 @@
 
      <script src="theme.js?v=20261106a"></script>
      <!-- Report preview column sorting (shared with TNA Reports). Safe to remove: headers just stop sorting. -->
-    <script src="report_sort.js"></script>
+    <script src="report_sort.js?v=20261209mg1"></script>
     <script src="tna_file_cards.js?v=20261125fc"></script>
-    <script src="tna_pager.js?v=20261129rc2"></script>   <!-- 2026-11-28 the shared paging footer (window.TnaPager). AUTO-HEAL: safe to remove = the old footers -->
+    <script src="tna_pager.js?v=20261209fit2"></script>   <!-- 2026-11-28 the shared paging footer (window.TnaPager). AUTO-HEAL: safe to remove = the old footers -->
     <script src="country_leave.js?v=20261204cl4"></script>   <!-- 2026-12-04 country leave types: shared (window.CountryLeave). AUTO-HEAL: safe to remove -->
     <script src="em_leave_country.js?v=20261204pn2"></script>
     <script src="em_profile_country.js?v=20261204cl3"></script>   <!-- 2026-12-04 profile Country of work. AUTO-HEAL: safe to remove (fields stay hidden) -->   <!-- 2026-12-04 Leave Types Filters + Country / code columns. AUTO-HEAL: safe to remove -->
-    <script src="/js/tna_contract_preview.js?v=20261208ct1"></script>
-    <script src="employeemaster.js?v=20261208ct1"></script>
+    <script src="/js/tna_contract_preview.js?v=20261209ev2"></script>
+    <script src="employeemaster.js?v=20261209es2"></script>
     <!-- GA licence banner (AUTO-HEAL: shows nothing unless GA licence enforcement is ON) -->
     <script src="ga_licence.js?v=20261125ga"></script>
      <!-- Contacts/addresses rows, Scheduled End Date, Date Engaged, full Create save. AUTO-HEAL: safe to remove. -->
      <script src="employee_profile_fields.js?v=20261123dept"></script>
-    <script src="tna_range_picker.js?v=20261128tv3"></script>   <!-- 2026-12-04 Audit dates (grade look, employeemaster.js emAuditRange) -->
+    <script src="tna_range_picker.js?v=20261209mg1"></script>   <!-- 2026-12-04 Audit dates (grade look, employeemaster.js emAuditRange) -->
     <script src="tna_select_search.js?v=20261126rn1"></script>   <!-- 2026-12-04 search box inside drop-downs marked data-em2-search (grade look, em_settings.js emSearchSelects) -->
     <script src="em_settings.js?v=20261207mt1"></script>   <!-- 2026-11-19 Employee Master Settings pop-up (switches, Display, Lists - one item with a tab per list since 4 Dec) -->
     <script src="em_pay_cycles.js?v=20261207pl3"></script>   <!-- 2026-12-04 PAYROLL group: Pay cycles / Payroll sync / Payroll system (Standard + Enterprise). AUTO-HEAL: safe to remove = the group stays hidden -->
-    <script src="tna_popup_drag.js?v=20261126a"></script>   <!-- 2026-12-04 shared: drag a pop-up by its heading (the Pay cycle pop-up) -->
+    <script src="tna_popup_drag.js?v=20261209sd1"></script>   <!-- 2026-12-04 shared: drag a pop-up by its heading (the Pay cycle pop-up) -->
     <script src="em_display.js?v=20261128pg1"></script>   <!-- 2026-11-20 Settings > Display switches on the lists (photo, compact, pinned, tiles, cards, ...). AUTO-HEAL: safe to remove = the plain lists -->
     <script src="em_job_lists.js?v=20261207mt1"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
+    <script src="em_import_sheet.js?v=20261209is8"></script>   <!-- 2026-12-09 Data Tools > Import (staging sheet): Excel-like sheet, sends to the wizard's own routes (no server change). AUTO-HEAL: safe to remove = menu item does nothing -->
     <script src="em_quick_add.js?v=20261126dd1"></script>   <!-- 2026-11-20 right-click / "+ New ..." quick add on the profile (department, job title ...). AUTO-HEAL: safe to remove -->
 
 
@@ -4432,10 +4457,12 @@
     <script src="em_reports.js?v=20261204gl2"></script>
     <!-- ⚡ Custom Attributes in our style: Search + Filters + Data Tools + Add, Edit / Deactivate / Reactivate (new file). AUTO-HEAL: safe to remove. -->
     <script src="em_attributes.js?v=20261204gl2"></script>
+    <!-- 2026-12-08 Work Locations (sites + time zones) for EHS Safety: menu item shown only with EHS. AUTO-HEAL: safe to remove. -->
+    <script src="em_work_locations.js?v=20261209es1"></script>
     <!-- 2026-11-29 sidebar groups like Team View (People / Setup / Reports) - the T&A file, GROUPS_EM. AUTO-HEAL: safe to remove (flat list comes back). -->
-    <script src="tna_sidebar_groups.js?v=20261208nem1"></script>
+    <script src="tna_sidebar_groups.js?v=20261209mg1"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-      <script src="tna_topbar.js?v=20261208nw1"></script>
+      <script src="tna_topbar.js?v=20261209es2"></script>
 
     <!-- Guided tours + What's new (content in /tours/employeemaster_tours.json). AUTO-HEAL: safe to remove. -->
     <script src="tna_tour.js?v=20261201mt1" data-tour-page="employeemaster" data-tour-help-position="right-raised"></script>

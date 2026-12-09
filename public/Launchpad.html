@@ -7,6 +7,7 @@
     <script src="tna_loader.js?v=20261203sl5"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
     <script src="tna_session.js?v=20261207hr2"></script>
+    <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <title>Launchpad</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -27,7 +28,7 @@
             document.documentElement.setAttribute("data-theme", v);
         })();
     </script>
-    <link rel="stylesheet" href="/css/styles.css?v=1.0.4">
+    <link rel="stylesheet" href="/css/styles.css?v=20261209sk2">
     <link rel="stylesheet" href="/vendor/cdnjs/font-awesome/6.4.0/css/all.min.css">
     <style>
         /* Base Reset */
@@ -1281,6 +1282,14 @@
                 <span id="btn-contractors" disabled>Access Restricted</span>
             </div>
 
+            <!-- EHS Safety: hidden until the company is licensed for it (launchpad.js tileCards) -->
+            <div id="module-ehs" class="module-card opacity-50 hidden" onclick="if(!document.getElementById('btn-ehs').disabled) loadModule('EHS.html')">
+                <i class="fa-solid fa-helmet-safety module-icon"></i>
+                <h3>EHS Safety</h3>
+                <p>Incidents, legal registers, inspections, lock-out and safety training.</p>
+                <span id="btn-ehs" disabled>Access Restricted</span>
+            </div>
+
         </div>
     </main>
     
@@ -1391,7 +1400,7 @@
     </script>
 
     <script src="theme.js?v=20261106a"></script>
-    <script src="launchpad.js?v=20261201mt2"></script>
+    <script src="launchpad.js?v=20261209mg2"></script>
     <script src="logo_scale.js?v=20261102d"></script>
     <!-- GA licence banner + central sign-in switcher bar (AUTO-HEAL: each shows nothing while its switch is OFF) -->
     <script src="ga_licence.js?v=20261125ga"></script>
@@ -1530,8 +1539,7 @@
             ]),
             // HR has no screen-level permissions - anyone with the HR tile sees every screen
             lpScr('HR Management', 'hr_dashboard.html?view=', [
-                ['dashboard',     'Dashboard Overview',     'fa-chart-pie',           null, 'hr overview summary'],
-                ['kpi',           'Core KPIs',              'fa-tachometer-alt',      null, 'kpi metrics turnover headcount'],
+                ['dashboard',     'Dashboard',              'fa-chart-pie',           null, 'hr overview summary kpi core kpis metrics turnover headcount absence bradford high level overview'],
                 ['infringements', 'Infringements',          'fa-exclamation-triangle',null, 'infringements discipline warnings misconduct'],
                 ['performance',   'Performance Notes',      'fa-star',                null, 'performance notes reviews appraisal'],
                 ['onboarding',    'Contracts & Onboarding', 'fa-user-plus',           null, 'contracts onboarding new hires employment'],
@@ -1577,7 +1585,22 @@
                 ['payslips',  'My Payslips',            'fa-file-invoice-dollar',  null,    'payslip salary'],
                 ['documents', 'My Documents',           'fa-folder-open',          null,    'documents files'],
                 ['profile',   'Update My Profile',      'fa-user-pen',             null,    'profile details contact']
-            ], { ess: true })
+            ], { ess: true }),
+            // EHS Safety: 4th column is the Roles screen key (ehs_*); ehs_all opens every screen. 'EHS Safety' must match the tile title
+            lpScr('EHS Safety', 'EHS.html?view=', [
+                ['dashboard',    'EHS Dashboard',              'fa-chart-pie',            'ehs_dashboard',    'ehs safety overview summary'],
+                ['incidents',    'Incidents',                  'fa-triangle-exclamation', 'ehs_incidents',    'incidents injuries accidents near miss report'],
+                ['osha-logs',    'Legal Registers & Reports',  'fa-book-medical',         'ehs_osha_logs',    'legal registers reports injury illness log recordable osha ohs act coida'],
+                ['actions',      'Corrective Actions',         'fa-list-check',           'ehs_actions',      'corrective preventive actions capa follow up'],
+                ['inspections',  'Inspections',                'fa-clipboard-check',      'ehs_inspections',  'inspections audits checklists walkthrough'],
+                ['equipment',    'Equipment & Lock-out',       'fa-lock',                 'ehs_equipment',    'equipment lockout tagout loto energy isolation'],
+                ['workorders',   'Work Orders',                'fa-screwdriver-wrench',   'ehs_workorders',   'work orders maintenance repair return to service pre-use'],
+                ['training',     'Safety Training',            'fa-graduation-cap',       'ehs_training',     'safety training certificates courses expiry'],
+                ['toolbox',      'Toolbox Talks',              'fa-people-group',         'ehs_toolbox',      'toolbox talks safety meetings briefings'],
+                ['observations', 'Safety Observations',        'fa-eye',                  'ehs_observations', 'observations unsafe acts conditions hazards'],
+                ['sds',          'Safety Data Sheets',         'fa-flask',                'ehs_sds',          'sds msds chemicals hazardous substances'],
+                ['settings',     'EHS Settings',               'fa-cogs',                 'ehs_settings',     'ehs settings configuration sites categories']
+            ], { ehs: true })
         );
 
         // Same rule the module pages use: admin bypass, then the screen's own key.
@@ -1722,6 +1745,7 @@
             (typeof systemScreens !== 'undefined' ? systemScreens : []).forEach(s => {
              const allowed = s.ess ? lpEssAllowed(s.perm)
                     : s.contractors ? (isOpen(s.module) && lpContractorAllowed(s.perm))
+                    : s.ehs ? (isOpen(s.module) && (lpScreenAllowed(s.perm) || lpScreenAllowed('ehs_all')))
                     : (isOpen(s.module) && lpScreenAllowed(s.perm));
                    // 2026-11-16 self service items open My Profile on that part (the old ESS page is not shown on its own any more)
                    const essPart = s.ess ? (/[?&]open=([a-z]+)/i.exec(s.url) || [])[1] || 'overview' : null;
@@ -2283,21 +2307,21 @@
 
     <!-- Guided page tour + What's new (steps in /tours/launchpad.json). AUTO-HEAL: safe to remove. -->
     <!-- My Profile screen (shared with the top bar on the modules). AUTO-HEAL: remove it and the old pop-up is back. -->
-    <script src="tna_profile.js?v=20261207es1"></script>
+    <script src="tna_profile.js?v=20261209fc2"></script>
     <!-- Notifications bell + help "?" in the top bar, next to the profile. AUTO-HEAL: safe to remove. -->
     <script src="lp_topbar_icons.js?v=20261026a"></script>
     <!-- 2026-11-09: the shared top bar (search, inbox, help, profile) on the Launchpad too - its old search / bell / profile are hidden by it -->
     <!-- 2026-11-29 the compact Launchpad (option E); before tna_topbar.js, whose compact switch calls it. AUTO-HEAL: safe to remove = no compact Launchpad -->
     <script src="tna_select_search.js?v=20261126rn1"></script>
-    <script src="lp_compact.js?v=20261130cl1"></script>
-    <script src="tna_topbar.js?v=20261208nw1"></script>
+    <script src="lp_compact.js?v=20261209es2"></script>
+    <script src="tna_topbar.js?v=20261209es2"></script>
     <script src="tna_tour.js?v=20261201mt1" data-tour-page="launchpad"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="Home" data-help-anchor="#tnaTourHelpBtn"></script>
     <!-- Support Ticket popup: right module name, new look (2026-11-15), your name/email + My tickets pass. AUTO-HEAL: safe to remove. -->
     <script src="tna_support_polish.js?v=20261115a"></script>
     <!-- What's new notes for this page (AUTO-HEAL: shows nothing unless a note lists "launchpad") -->
-    <script src="tna_releases.js" data-release-page="launchpad"></script>
+    <script src="tna_releases.js?v=20261209mg1" data-release-page="launchpad"></script>
 
 </body>
 </html>

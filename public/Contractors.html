@@ -7,6 +7,7 @@
     <script src="tna_loader.js?v=20261203sl5"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
     <script src="tna_session.js?v=20261207hr2"></script>
+    <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <script src="tna_demo.js?v=20261201mt1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,7 +16,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
-    <link rel="stylesheet" href="/css/styles.css?v=1.0.6">
+    <link rel="stylesheet" href="/css/styles.css?v=20261209sk2">
     <link rel="stylesheet" href="/css/contractors.css?v=20261019a">
     <link rel="stylesheet" href="/vendor/cdnjs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/vendor/npm/leaflet@1.9.4/dist/leaflet.css" />
@@ -291,7 +292,11 @@
     <!-- 2026-11-29 COMPACT MODE on F&D too (Jarod: "1:1 ... of what you did on the tna module"): profile menu > View: Normal | Compact, per user (the same switch as T&A).
          The look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. AUTO-HEAL: remove these 3 lines = Normal only. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261208mb1">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261209if3">
+    <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
+    <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
+    <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
+    <link rel="stylesheet" href="/css/contractors_issue_adjust.css?v=20261209ia3">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
@@ -324,6 +329,8 @@
                 <li id="navFinalDist" style="display: none;"><a data-screen="finalapp" onclick="if (window.openFinalDistApprovals) window.openFinalDistApprovals(this)" title="Distribution Final Approvals"><i class="fas fa-clipboard-check" style="color: #1a4c7b;"></i> <span>Distribution Final Approvals</span></a></li>
                 <li><a onclick="showSection('distribution', 'Distribution Master', this)" title="Distribution Master"><i class="fas fa-route" style="color: #3b82f6;"></i> <span>Distribution Master</span></a></li>
                 <li><a onclick="showSection('progress', 'Progress', this)" title="Progress"><i class="fas fa-tasks" style="color: #a855f7;"></i> <span>Progress</span></a></li>
+                <!-- ⚡ 2026-12-09 Distribution > Issue Adjustments: add / lower / remove issued quantities per farmer (contractors_issue_adjust.js). Hidden until the server says this user is a full administrator. -->
+                <li id="navIssueAdj" style="display: none;"><a data-screen="issueadj" onclick="if (window.openIssueAdjustments) window.openIssueAdjustments(this)" title="Issue Adjustments"><i class="fas fa-scale-balanced" style="color: #1a4c7b;"></i> <span>Issue Adjustments</span></a></li>
                 <li><a onclick="showSection('reports', 'Reports', this)" title="Reports"><i class="fas fa-file-csv" style="color: #14b8a6;"></i> <span>Reports</span></a></li>
                 <li><a onclick="showSection('sms', 'SMS & Broadcast', this)" title="SMS & Broadcast"><i class="fas fa-comment-sms" style="color: #f43f5e;"></i> <span>SMS & Broadcast</span></a></li>
                  <li><a onclick="showSection('hierarchy', 'Assignments & Transfers', this)" title="Assignments & Transfers"><i class="fas fa-sitemap" style="color: #eab308;"></i> <span>Assignments &amp; Transfers</span></a></li>
@@ -2768,6 +2775,20 @@
                                     <option value="ZAR">South African Rand (ZAR)</option>
                                     <option value="USD">US Dollar (USD)</option>
                                     <option value="MWK">Malawian Kwacha (MWK)</option>
+                                    <!-- 2026-12-08 CURRENCY: the other currencies the company can have (utils/currency.js), same style -->
+                                    <option value="KES">Kenyan Shilling (KES)</option>
+                                    <option value="TZS">Tanzanian Shilling (TZS)</option>
+                                    <option value="UGX">Ugandan Shilling (UGX)</option>
+                                    <option value="NGN">Nigerian Naira (NGN)</option>
+                                    <option value="AOA">Angolan Kwanza (AOA)</option>
+                                    <option value="GHS">Ghanaian Cedi (GHS)</option>
+                                    <option value="NAD">Namibian Dollar (NAD)</option>
+                                    <option value="BWP">Botswana Pula (BWP)</option>
+                                    <option value="ZMW">Zambian Kwacha (ZMW)</option>
+                                    <option value="MZN">Mozambican Metical (MZN)</option>
+                                    <option value="LSL">Lesotho Loti (LSL)</option>
+                                    <option value="SZL">Eswatini Lilangeni (SZL)</option>
+                                    <option value="ZWG">Zimbabwe Gold (ZWG)</option>
                                 </select>
                             </div>
                             <button onclick="saveGlobalCurrency()" class="btn" style="height: 38px; background: #10b981 !important; border-color: #059669 !important;"><i class="fas fa-save"></i> Save Currency</button>
@@ -4188,7 +4209,7 @@
                         <tfoot style="background: #f1f5f9; font-weight: bold;">
                             <tr>
                                 <td colspan="4" style="text-align: right; padding: 10px; color: #334155;">Grand Total:</td>
-                                <td id="ctmGrandTotal" style="text-align: right; padding: 10px; color: #1a4c7b;">R0.00</td>
+                                <td id="ctmGrandTotal" style="text-align: right; padding: 10px; color: #1a4c7b;"><span data-tna-cur>R</span>0.00</td>   <!-- 2026-12-08 CURRENCY: the company's symbol (tna_money.js); the script rewrites it on open -->
                             </tr>
                         </tfoot>
                     </table>
@@ -5230,7 +5251,7 @@
         <!-- ⚡ Modern pop-ups (the Employee Master look): SweetAlert2 + alert / tnaAsk / tnaAskText. AUTO-HEAL: if the CDN cannot load, the browser's own pop-ups. -->
         <script src="/vendor/npm/sweetalert2@11.26.25/default.js"></script>
         <script src="contractors_modern_popups.js?v=20261117cdn"></script>
-        <script src="contractors.js?v=20261201ls1"></script>
+        <script src="contractors.js?v=20261209mg1"></script>
         <script src="stock_item_rule.js?v=20261118a"></script>
         <script src="report_unsubs.js?v=20261031a"></script>
         <!-- ⚡ 2026-10-18 Farmers Master: the import wizard (Data Tools > Import Excel Data). AUTO-HEAL: safe to remove - the old Import screen opens. -->
@@ -5242,7 +5263,7 @@
         <!-- Shared resize grip for every pop-up (tna_modal_resize.js). Safe to remove. -->
        <script src="tna_modal_resize.js?v=20261026b"></script>
        <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-        <script src="tna_topbar.js?v=20261208nw1"></script>
+        <script src="tna_topbar.js?v=20261209es2"></script>
       <!-- Employee Master button & tab look (navy glass, red kept for danger). Safe to remove. -->
         <script src="tna_em_buttons.js?v=20261104a"></script>
        <!-- One "Dates" field (drag or click from/to) for every ...DateFrom / ...DateTo pair. Safe to remove. -->
@@ -5256,9 +5277,9 @@
         <!-- 2026-10-18 "Depot" instead of "Warehouse" on every screen (words only - names, data, exports and the phone stay the same). AUTO-HEAL: safe to remove. -->
         <script src="contractors_depot_words.js?v=20261018a"></script>
         <!-- Sidebar groups (Farmers & Contracts / Distribution / Reports & Messages / Setup). Safe to remove. -->
-        <script src="contractors_sidebar_groups.js?v=20261123s"></script>
+        <script src="contractors_sidebar_groups.js?v=20261209ia1"></script>
        <!-- Workflow screen: left menu, one section at a time, (i) help, Stand-In pop-up. Safe to remove. -->
-        <script src="contractors_workflow_ui.js?v=20261019d"></script>
+        <script src="contractors_workflow_ui.js?v=20261209ia1"></script>
         <!-- ⚡ Workflow: step 0 "Chairperson & Secretary (phone)" - automatic approval + biometric check settings (new file). AUTO-HEAL: safe to remove. -->
         <script src="contractors_club_officer_step.js?v=20261019b"></script>
        <!-- Settings > Contract Approval Workflow: signature fields, signers, sign on approval. Safe to remove. -->
@@ -5283,7 +5304,7 @@
         <!-- ⚡ Reports open without freezing (new file, replaces the three slow report builders) -->
         <script src="contractors_reports_fast.js"></script>
         <!-- ⚡ Warehouse view: open a warehouse to see its totals, what was issued and to whom (new file). AUTO-HEAL: safe to remove. -->
-        <script src="contractors_warehouse_view.js?v=20261102a"></script>
+        <script src="contractors_warehouse_view.js?v=20261209mg1"></script>
         <!-- ⚡ Live Inventory & Transfers: search the warehouses (name, location, any item) + "Below zero only" (new file). AUTO-HEAL: safe to remove. -->
         <script src="contractors_warehouse_search.js?v=20261003a"></script>
                 <!-- ⚡ Inbox: tick boxes to approve several at once, 10 rows per page (new file). AUTO-HEAL: safe to remove. -->
@@ -5326,9 +5347,12 @@
         <!-- ⚡ Reports > Bulk Approvals: every Inbox "Approve selected" run, with the review answer, for audit (new file). AUTO-HEAL: safe to remove. -->
         <script src="contractors_bulk_approvals_report.js?v=20261002a"></script>
         <!-- ⚡ Reports: one screen - a report dropdown, filters, columns, sort, column search, summary, pages, export (new file). AUTO-HEAL: safe to remove (the old tabs come back). -->
-        <script src="contractors_report_center.js?v=20261203sd2"></script>
+        <script src="contractors_report_center.js?v=20261209mg1"></script>
         <!-- ⚡ 2026-11-04 Distribution Master > Final Distributions Approval: upload the client file, compare per farmer, approve final figures (full admins). AUTO-HEAL: safe to remove. -->
         <script src="contractors_final_dist.js?v=20261203pf3"></script>
+        <!-- ⚡ 2026-12-09 Distribution > Issue Adjustments screen (full admins; server logic_contractor_issue_adjust.js). AUTO-HEAL: safe to remove. -->
+        <script src="tna_popup_drag.js?v=20261209sd1"></script>
+        <script src="contractors_issue_adjust.js?v=20261209ia6"></script>
         <!-- ⚡ 2026-11-06 (user) icon buttons show their name at once on hover, the same dark pop-up as Time & Attendance (remove this line = the browser's own late grey tooltip, as before) -->
         <script src="tna_quick_tips.js?v=20261202tip2"></script>
         <!-- ⚡ Dashboard: Approved Farmers = farmers with an approved contract + the "Farmers vs Approved" card (new file). AUTO-HEAL: safe to remove. -->
@@ -5379,7 +5403,7 @@
         <script src="contractors_manager_bulk.js?v=20261117cdn"></script>
         <script src="contractors_location_setup.js?v=20261117cdn"></script>
         <!-- ⚡ 2026-10-18 Farmer Profile Overview: header, tabs, season timeline, print. AUTO-HEAL: safe to remove - the old overview shows. -->
-        <script src="contractors_profile_overview.js?v=20261115a"></script>
+        <script src="contractors_profile_overview.js?v=20261209mg1"></script>
         <!-- ⚡ 2026-11-09 Evidence sent in later: Profile > Transactions "Evidence documents" + "Sent in later" in View Evidence. AUTO-HEAL: safe to remove. -->
         <script src="contractors_late_evidence.js?v=20261109a"></script>
         <!-- ⚡ 2026-11-10 "Search ..." labels move inside their search boxes (saves space). AUTO-HEAL: safe to remove - labels show again. -->
@@ -5400,7 +5424,7 @@
 
         <script src="tna_tour.js?v=20261201mt1" data-tour-page="contractors" data-tour-help-position="right-raised"></script>
         <!-- ⚡ Farmers & Distribution: "What's new" notes from releases.json (pages: "contractors"). AUTO-HEAL: safe to remove. -->
-        <script src="tna_releases.js" data-release-page="contractors"></script>
+        <script src="tna_releases.js?v=20261209mg1" data-release-page="contractors"></script>
         <!-- ⚡ Help as a side panel with a search, opened from a "?" in the top bar next to your name (same as Employee Master). The round "?"
              at the bottom right is hidden on this page. AUTO-HEAL: safe to remove - the round "?" and its menu come back. -->
         <script src="tna_help_panel.js?v=20261123r" data-help-module="Farmers &amp; Distribution" data-help-placeholder="What do you want to do? e.g. give a contract" data-help-examples="contract, farmer, distribution, club"></script>

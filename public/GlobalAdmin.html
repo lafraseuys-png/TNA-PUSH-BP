@@ -68,7 +68,7 @@
          if godmode-theme.css is missing the page keeps the old look. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
     <link rel="stylesheet" href="/css/globaladmin-theme.css?v=20261202sg2">
-    <link rel="stylesheet" href="/css/godmode_licences.css?v=20261204pd5">
+    <link rel="stylesheet" href="/css/godmode_licences.css?v=20261204pd5"><link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1"><link rel="stylesheet" href="/css/noscio_licences.css?v=20261208b"><!-- 2026-12-08 NOSCIO codes (only when the server has them) -->
 </head>
 <body class="font-sans flex h-screen overflow-hidden bg-gray-900 gm-v2 theme-galaxy">
     <script>
@@ -704,6 +704,29 @@
                                         <option value="1">MY COMPANY</option>
                                     </select>
                                 </div>
+                                <!-- Per-company country (Tenants.Country): the company's legal rules (e.g. EHS Safety: OHS Act / OSHA). Empty = the node's country.
+                                     Shown when editing a live tenant only (globaladmin.js tpCountrySet). -->
+                                <div class="tp2-f hidden" id="advCountryWrap"><label for="advCountry">Country</label>
+                                    <select id="advCountry" class="tp2-in">
+                                        <option value="">Node default</option>
+                                        <option value="ZA">South Africa</option>
+                                        <option value="US">United States</option>
+                                        <option value="MW">Malawi</option>
+                                        <option value="KE">Kenya</option>
+                                        <option value="TZ">Tanzania</option>
+                                        <option value="UG">Uganda</option>
+                                        <option value="NG">Nigeria</option>
+                                        <option value="AO">Angola</option>
+                                        <option value="GH">Ghana</option>
+                                        <option value="NA">Namibia</option>
+                                        <option value="BW">Botswana</option>
+                                        <option value="ZW">Zimbabwe</option>
+                                        <option value="ZM">Zambia</option>
+                                        <option value="MZ">Mozambique</option>
+                                        <option value="LS">Lesotho</option>
+                                        <option value="SZ">Eswatini</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                         <div class="tp2-sec">
@@ -763,12 +786,12 @@
                             <div class="tp2-grades" id="tpGradeCards"></div>
                             <p class="tp2-note hidden" id="tpGradeNote"></p>
                         </div>
-                        <!-- 2026-12-08 NOSCIO Web licence (Jarod): face login on the Enterprise login page, one licence for the whole company.
-                             Edit only; the server saves it only for Enterprise and needs NOSCIO_WEB=on on that server (logic_tenants.js saveTenantNoscio). -->
+                        <!-- 2026-12-08 NOSCIO Web licence (Jarod), one licence for the whole company. 9 Dec: face CLOCKING in My Profile (the face
+                             login was removed), all grades. Edit only; needs NOSCIO_WEB=on on that server (logic_tenants.js saveTenantNoscio). -->
                         <div class="tp2-sec tp2-wide hidden" id="tpNoscioSec">
-                            <div class="tp2-sec-h"><b>NOSCIO Web licence</b><span>Face login on the Enterprise login page for every user of this company. Enterprise only.</span></div>
+                            <div class="tp2-sec-h"><b>NOSCIO Web licence</b><span>Face clocking in My Profile for every user of this company. All grades.</span></div>
                             <div class="tp2-sec-g tp2-mods">
-                                <label class="tp2-mod"><span><b>NOSCIO Web</b><small>Our own AI face login</small></span><input type="checkbox" id="advNoscioWeb" class="tp2-sw"></label>
+                                <label class="tp2-mod"><span><b>NOSCIO Web</b><small>Our own AI face clocking</small></span><input type="checkbox" id="advNoscioWeb" class="tp2-sw"></label>
                             </div>
                         </div>
                     </section>
@@ -798,6 +821,7 @@
                                     <input type="checkbox" id="modFacial" class="tp2-sw" onchange="triggerPricingEngine()">
                                 </div>
                                 <label class="tp2-mod"><span><b>Access Control</b></span><input type="checkbox" id="modAccessControl" class="tp2-sw" onchange="triggerPricingEngine()"></label>
+                                <label class="tp2-mod"><span><b>EHS Safety</b><small>Incidents, legal registers, inspections, lock-out and safety training</small></span><input type="checkbox" id="modEHS" class="tp2-sw" onchange="triggerPricingEngine()"></label>
                             </div>
                         </div>
                         <!-- Tile visibility options removed: the Launchpad shows ONLY the modules switched on above. -->
@@ -1027,11 +1051,11 @@
             });
         });
     </script>
-    <script src="globaladmin.js?v=20261208nw"></script>
-    <script src="godmode_dashboard.js?v=20261125mbr"></script>
+    <script src="globaladmin.js?v=20261209mg1"></script>
+    <script src="godmode_dashboard.js?v=20261209mg1"></script>
     <script src="godmode_topbar.js?v=20261124a"></script>
     <script src="godmode_settings.js?v=20261124gs2"></script>
-    <script src="godmode_licences.js?v=20261204pd5"></script>
+    <script src="godmode_licences.js?v=20261209nl3"></script>
     <script src="ad_identity.js?v=20261126fc"></script>
     <script src="hw_queue.js?v=20261020a"></script>
     <!-- GA (Global Admin) modules, after the page scripts. AUTO-HEAL: each one checks its own switch and shows nothing while it is OFF. -->
@@ -1058,6 +1082,6 @@
     <script src="tna_tour.js?v=20261201mt1" data-tour-page="godmode" data-tour-help-position="right-raised"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="Global Admin" data-help-anchor="#tnaTourHelpBtn"></script>
-    <script src="tna_releases.js" data-release-page="godmode"></script>
+    <script src="tna_releases.js?v=20261209mg1" data-release-page="godmode"></script>
     <!-- Tenant onboarding wizard. AUTO-HEAL: old server = old Deploy pop-up keeps working. -->
-    <script src="onboarding.js?v=20261202sg3"></script>
+    <script src="onboarding.js?v=20261209mg1"></script>

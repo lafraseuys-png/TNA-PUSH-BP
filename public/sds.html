@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Safety Data Sheets</title>
+    <!-- EHS Safety (3d): the site's SDS binder, opened from the QR poster. No login (HazCom 29 CFR 1910.1200(g)(8)):
+         the site's chemicals, their hazard summary and the SDS PDFs. Data: GET /api/ehs-public/sds -->
+    <style>
+        :root { --bg: #f4f6f8; --card: #ffffff; --ink: #14202b; --muted: #5b6875; --line: #dfe4ea; --danger: #b91c1c; --warn: #b45309; --accent: #1d4ed8; }
+        @media (prefers-color-scheme: dark) { :root { --bg: #0f141a; --card: #18212b; --ink: #eef2f6; --muted: #9aa7b4; --line: #2a3644; --accent: #93c5fd; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+        main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+        h1 { font-size: 22px; margin: 0; }
+        .sub { color: var(--muted); font-size: 14px; margin: 4px 0 14px; }
+        input { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); margin-bottom: 12px; }
+        .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+        .top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+        .name { font-weight: 700; font-size: 16px; }
+        .maker { color: var(--muted); font-size: 13px; }
+        .sig { font-weight: 800; font-size: 12px; padding: 3px 8px; border-radius: 6px; color: #fff; white-space: nowrap; }
+        .sig.Danger { background: var(--danger); } .sig.Warning { background: var(--warn); }
+        .pics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .pic { font-size: 11px; border: 2px solid var(--danger); border-radius: 4px; padding: 2px 6px; }
+        .info { font-size: 13px; margin-top: 8px; line-height: 1.4; }
+        .info b { color: var(--muted); font-weight: 600; }
+        a.btn { display: inline-block; margin-top: 10px; padding: 9px 14px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
+        @media (prefers-color-scheme: dark) { a.btn { color: #0f141a; } }
+        .none { color: var(--danger); font-size: 13px; margin-top: 10px; font-weight: 600; }
+        .msg { text-align: center; color: var(--muted); padding: 40px 10px; }
+        footer { text-align: center; font-size: 12px; color: var(--muted); padding: 16px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1 id="title">Safety Data Sheets</h1>
+        <div class="sub" id="sub">Loading...</div>
+        <input id="q" type="search" placeholder="Search product or maker" autocomplete="off" style="display:none">
+        <div id="list"></div>
+    </main>
+    <footer>Ask your supervisor if a chemical is missing or you do not understand a label. <span id="emerg">In an emergency, call the number on the site notice board.</span></footer>
+    <script>
+        (function () {
+            var q = new URLSearchParams(location.search), base = 'c=' + encodeURIComponent(q.get('c') || '') + '&k=' + encodeURIComponent(q.get('k') || ''), all = [], names = {};
+            function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+            var country = '';
+            // dates the company's country's way: US mm/dd/yyyy, others yyyy/mm/dd
+            function us(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? (country && country !== 'US' ? m[1] + '/' + m[2] + '/' + m[3] : m[2] + '/' + m[3] + '/' + m[1]) : ''; }
+            function draw() {
+                var t = (document.getElementById('q').value || '').toLowerCase();
+                var rows = all.filter(function (c) { return !t || (c.product + ' ' + (c.manufacturer || '') + ' ' + (c.code || '')).toLowerCase().indexOf(t) >= 0; });
+                document.getElementById('list').innerHTML = rows.length ? rows.map(function (c) {
+                    return '<div class="card"><div class="top"><div><div class="name">' + esc(c.product) + '</div><div class="maker">' + esc([c.manufacturer, c.code].filter(Boolean).join(' · ')) + '</div></div>' +
+                        (c.signalWord ? '<span class="sig ' + esc(c.signalWord) + '">' + esc(c.signalWord.toUpperCase()) + '</span>' : '') + '</div>' +
+                        (c.pictograms && c.pictograms.length ? '<div class="pics">' + c.pictograms.map(function (p) { return '<span class="pic">' + esc(names[p] || p) + '</span>'; }).join('') + '</div>' : '') +
+                        (c.hazards ? '<div class="info"><b>Hazards:</b> ' + esc(c.hazards) + '</div>' : '') + (c.ppe ? '<div class="info"><b>PPE:</b> ' + esc(c.ppe) + '</div>' : '') +
+                        (c.areas && c.areas.length ? '<div class="info"><b>Kept at:</b> ' + esc(c.areas.join(', ')) + '</div>' : '') +
+                        (c.hasSds ? '<a class="btn" target="_blank" rel="noopener" href="/api/ehs-public/sds/file?' + base + '&id=' + encodeURIComponent(c.id) + '">Open SDS (PDF)' + (c.sdsDate ? ' · rev. ' + esc(us(c.sdsDate)) : '') + '</a>'
+                            : '<div class="none">No SDS on file - tell your supervisor before using this product.</div>') + '</div>';
+                }).join('') : '<div class="msg">' + (all.length ? 'Nothing matches your search.' : 'No chemicals are listed for this site.') + '</div>';
+            }
+            fetch('/api/ehs-public/sds?' + base, { cache: 'no-store' })
+                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                .then(function (x) {
+                    if (!x.ok) { document.getElementById('sub').textContent = ''; document.getElementById('list').innerHTML = '<div class="msg">' + esc((x.j && x.j.message) || 'Not available.') + '</div>'; return; }
+                    all = x.j.chemicals || []; names = x.j.pictograms || {}; country = x.j.country || '';
+                    document.getElementById('emerg').textContent = country === 'US' ? 'Emergency: call 911.' : country === 'ZA' ? 'Emergency: call 112 from a cell phone, or 10177 for an ambulance.' : 'In an emergency, call the number on the site notice board.';
+                    document.getElementById('title').textContent = 'Safety Data Sheets · ' + (x.j.site || '');
+                    document.getElementById('sub').textContent = (x.j.company || '') + ' · ' + all.length + ' product(s)';
+                    document.getElementById('q').style.display = all.length > 5 ? 'block' : 'none';
+                    draw();
+                })
+                .catch(function () { document.getElementById('sub').textContent = ''; document.getElementById('list').innerHTML = '<div class="msg">No connection. Use the printed SDS binder or ask your supervisor.</div>'; });
+            document.getElementById('q').addEventListener('input', draw);
+        })();
+    </script>
+</body>
+</html>

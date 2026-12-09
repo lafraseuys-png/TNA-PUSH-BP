@@ -68,7 +68,7 @@
          if godmode-theme.css is missing the page keeps the old look. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
     <link rel="stylesheet" href="/css/globaladmin-theme.css?v=20261202sg2">
-    <link rel="stylesheet" href="/css/godmode_licences.css?v=20261204pd5">
+    <link rel="stylesheet" href="/css/godmode_licences.css?v=20261204pd5"><link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1"><link rel="stylesheet" href="/css/noscio_licences.css?v=20261208b"><!-- 2026-12-08 NOSCIO codes (only when the server has them) -->
 </head>
 <body class="font-sans flex h-screen overflow-hidden bg-gray-900 gm-v2 theme-galaxy" data-sysadmin="1">
     <script>
@@ -548,6 +548,23 @@
                         <div class="bg-gray-800 p-3 rounded border border-gray-600 shadow-inner">
                             <label class="block text-xs text-red-400 font-bold mb-1 uppercase">Min Monthly</label>
                             <div class="flex items-center"><span class="bg-gray-700 text-gray-300 px-3 py-1.5 rounded-l border-y border-l border-gray-600">R</span><input type="number" step="0.01" id="accessControlMinCost" class="w-full p-1.5 border-y border-r rounded-r bg-gray-900 text-white border-gray-600 focus:border-red-500 focus:outline-none" required></div>
+                        </div>
+                    </div>
+
+                    <!-- NEW: EHS Safety costing (per employee, like HR). Starts at 0 - set the real prices here. -->
+                    <h3 class="text-lg font-bold text-gray-300 mt-6 mb-2 border-b border-gray-700 pb-1"><i class="fas fa-helmet-safety text-yellow-400 mr-2"></i>EHS Safety</h3>
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="bg-gray-800 p-3 rounded border border-gray-600 shadow-inner">
+                            <label class="block text-xs text-red-400 font-bold mb-1 uppercase">Activation Fee</label>
+                            <div class="flex items-center"><span class="bg-gray-700 text-gray-300 px-3 py-1.5 rounded-l border-y border-l border-gray-600">R</span><input type="number" step="0.01" id="ehsSetupCost" class="w-full p-1.5 border-y border-r rounded-r bg-gray-900 text-white border-gray-600 focus:border-red-500 focus:outline-none" required></div>
+                        </div>
+                        <div class="bg-gray-800 p-3 rounded border border-gray-600 shadow-inner">
+                            <label class="block text-xs text-red-400 font-bold mb-1 uppercase">Per Employee</label>
+                            <div class="flex items-center"><span class="bg-gray-700 text-gray-300 px-3 py-1.5 rounded-l border-y border-l border-gray-600">R</span><input type="number" step="0.01" id="ehsEmployeeCost" class="w-full p-1.5 border-y border-r rounded-r bg-gray-900 text-white border-gray-600 focus:border-red-500 focus:outline-none" required></div>
+                        </div>
+                        <div class="bg-gray-800 p-3 rounded border border-gray-600 shadow-inner">
+                            <label class="block text-xs text-red-400 font-bold mb-1 uppercase">Min Monthly</label>
+                            <div class="flex items-center"><span class="bg-gray-700 text-gray-300 px-3 py-1.5 rounded-l border-y border-l border-gray-600">R</span><input type="number" step="0.01" id="ehsMinCost" class="w-full p-1.5 border-y border-r rounded-r bg-gray-900 text-white border-gray-600 focus:border-red-500 focus:outline-none" required></div>
                         </div>
                     </div>
 
@@ -1383,6 +1400,29 @@
                                         <option value="1">MY COMPANY</option>
                                     </select>
                                 </div>
+                                <!-- Per-company country (Tenants.Country): the company's legal rules (e.g. EHS Safety: OHS Act / OSHA). Empty = the node's country.
+                                     Shown when editing a live tenant only (globaladmin.js tpCountrySet). -->
+                                <div class="tp2-f hidden" id="advCountryWrap"><label for="advCountry">Country</label>
+                                    <select id="advCountry" class="tp2-in">
+                                        <option value="">Node default</option>
+                                        <option value="ZA">South Africa</option>
+                                        <option value="US">United States</option>
+                                        <option value="MW">Malawi</option>
+                                        <option value="KE">Kenya</option>
+                                        <option value="TZ">Tanzania</option>
+                                        <option value="UG">Uganda</option>
+                                        <option value="NG">Nigeria</option>
+                                        <option value="AO">Angola</option>
+                                        <option value="GH">Ghana</option>
+                                        <option value="NA">Namibia</option>
+                                        <option value="BW">Botswana</option>
+                                        <option value="ZW">Zimbabwe</option>
+                                        <option value="ZM">Zambia</option>
+                                        <option value="MZ">Mozambique</option>
+                                        <option value="LS">Lesotho</option>
+                                        <option value="SZ">Eswatini</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                         <div class="tp2-sec">
@@ -1469,6 +1509,7 @@
                                     <input type="checkbox" id="modFacial" class="tp2-sw" onchange="triggerPricingEngine()">
                                 </div>
                                 <label class="tp2-mod"><span><b>Access Control</b></span><input type="checkbox" id="modAccessControl" class="tp2-sw" onchange="triggerPricingEngine()"></label>
+                                <label class="tp2-mod"><span><b>EHS Safety</b><small>Incidents, legal registers, inspections, lock-out and safety training</small></span><input type="checkbox" id="modEHS" class="tp2-sw" onchange="triggerPricingEngine()"></label>
                             </div>
                         </div>
                         <!-- Tile visibility options removed: the Launchpad shows ONLY the modules switched on above. -->
@@ -1767,11 +1808,11 @@
             setInterval(tick, 30000);
         })();
     </script>
-    <script src="globaladmin.js?v=20261203rs1"></script>
-    <script src="godmode_dashboard.js?v=20261125mbr"></script>
+    <script src="globaladmin.js?v=20261209mg1"></script>
+    <script src="godmode_dashboard.js?v=20261209mg1"></script>
     <script src="godmode_topbar.js?v=20261124a"></script>
     <script src="godmode_settings.js?v=20261124gs2"></script>
-    <script src="godmode_licences.js?v=20261204pd5"></script>
+    <script src="godmode_licences.js?v=20261209nl3"></script>
     <script src="ad_identity.js?v=20261126fc"></script>
     <!-- GA (Global Admin) modules, after the page scripts. AUTO-HEAL: each one checks its own switch and shows nothing while it is OFF. -->
     <script src="ga_access.js?v=20261125ga"></script>
@@ -1804,6 +1845,6 @@
 <script src="tna_tour.js?v=20261201mt1" data-tour-page="systemadmin" data-tour-help-position="right-raised"></script>
 <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
 <script src="tna_help_panel.js?v=20261123r" data-help-module="System Admin" data-help-anchor="#tnaTourHelpBtn"></script>
-<script src="tna_releases.js" data-release-page="systemadmin"></script>
+<script src="tna_releases.js?v=20261209mg1" data-release-page="systemadmin"></script>
 <!-- Tenant onboarding wizard + billing options + user reseller links. AUTO-HEAL: safe to remove. -->
-<script src="onboarding.js?v=20261202sg3"></script>
+<script src="onboarding.js?v=20261209mg1"></script>

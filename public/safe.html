@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Is it safe to use?</title>
+    <!-- EHS Safety (3c): opened by the QR tag on a piece of equipment. No login: shows the tag, name and
+         SAFE / DO NOT OPERATE only (no names, locks or incident details). Data: GET /api/ehs-public/asset -->
+    <style>
+        :root { --bg: #f4f6f8; --card: #ffffff; --ink: #14202b; --muted: #5b6875; --safe: #15803d; --stop: #b91c1c; --line: #dfe4ea; }
+        @media (prefers-color-scheme: dark) { :root { --bg: #0f141a; --card: #18212b; --ink: #eef2f6; --muted: #9aa7b4; --line: #2a3644; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+        main { flex: 1; width: 100%; max-width: 480px; margin: 0 auto; padding: 24px 16px; }
+        .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+        .verdict { padding: 28px 20px; color: #fff; text-align: center; }
+        .verdict.safe { background: var(--safe); }
+        .verdict.stop { background: var(--stop); }
+        .verdict.wait { background: #64748b; }
+        .verdict h1 { margin: 0; font-size: 30px; letter-spacing: 0.04em; }
+        .verdict p { margin: 8px 0 0; font-size: 17px; opacity: 0.95; }
+        .body { padding: 18px 20px; }
+        .tag { font-size: 24px; font-weight: 800; }
+        .name { color: var(--muted); margin-top: 2px; }
+        .note { margin-top: 16px; padding: 12px; border-radius: 10px; background: rgba(185, 28, 28, 0.08); font-size: 15px; line-height: 1.4; }
+        .note.ok { background: rgba(21, 128, 61, 0.08); }
+        .meta { margin-top: 16px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        button { margin-top: 16px; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer; }
+        footer { text-align: center; font-size: 12px; color: var(--muted); padding: 16px; }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="card">
+            <div id="verdict" class="verdict wait"><h1>Checking...</h1><p>Looking up this equipment</p></div>
+            <div class="body" id="body"></div>
+        </div>
+    </main>
+    <footer>EHS Safety · status from the company's safety system</footer>
+    <script>
+        (function () {
+            var q = new URLSearchParams(location.search), v = document.getElementById('verdict'), b = document.getElementById('body');
+            // '2026-10-28 14:05' (company clock) -> US '10/28/2026 2:05 PM'; other countries '2026/10/28 14:05'
+            function localTime(s, country) { if (country && country !== 'US') { var z = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s || ''); return z ? z[1] + '/' + z[2] + '/' + z[3] + ' ' + z[4] + ':' + z[5] : (s || ''); } return usTime(s); }
+            function usTime(s) { var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s || ''); if (!m) return s || ''; var h = +m[4]; return m[2] + '/' + m[3] + '/' + m[1] + ' ' + ((h % 12) || 12) + ':' + m[5] + (h < 12 ? ' AM' : ' PM'); }
+            function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+            function show(cls, title, sub, html) { v.className = 'verdict ' + cls; v.innerHTML = '<h1>' + esc(title) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : ''); b.innerHTML = html || ''; }
+            function load() {
+                show('wait', 'Checking...', 'Looking up this equipment');
+                fetch('/api/ehs-public/asset?c=' + encodeURIComponent(q.get('c') || '') + '&k=' + encodeURIComponent(q.get('k') || ''), { cache: 'no-store' })
+                    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                    .then(function (x) {
+                        var a = x.j || {};
+                        if (!x.ok) { show('wait', 'Status unknown', a.message || 'Tag not recognized', '<div class="note">Do not use the equipment until a supervisor confirms it is safe.</div><button onclick="location.reload()">Check again</button>'); return; }
+                        var head = '<div class="tag">' + esc(a.tag) + '</div><div class="name">' + esc(a.name || '') + '</div>';
+                        var note = a.safe
+                            ? '<div class="note ok">' + (a.preUseRequired ? 'Do your pre-use check before you start this shift.' : 'No locks, maintenance up to date and no open safety reports.') + '</div>'
+                            : '<div class="note"><b>Do not use, start or move this equipment.</b> Tell your supervisor. Never remove a lock or tag that is not yours.</div>';
+                        var meta = '<div class="meta"><span>' + esc(a.company || '') + '</span><span>Checked ' + esc(localTime(a.checkedAt, a.country)) + ' ' + esc(a.zone || '') + '</span></div>';
+                        show(a.safe ? 'safe' : 'stop', a.safe ? 'SAFE TO OPERATE' : 'DO NOT OPERATE', a.safe ? '' : a.reason, head + note + meta + '<button onclick="location.reload()">Check again</button>');
+                    })
+                    .catch(function () { show('wait', 'Status unknown', 'No connection', '<div class="note">Do not use the equipment until a supervisor confirms it is safe.</div><button onclick="location.reload()">Check again</button>'); });
+            }
+            load();
+        })();
+    </script>
+</body>
+</html>

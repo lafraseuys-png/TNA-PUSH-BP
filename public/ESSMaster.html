@@ -5,8 +5,13 @@
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
     <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
     <script src="tna_loader.js?v=20261203sl5"></script>
+    <!-- 2026-12-08 TIME ZONES: times come as the clock they were kept in (a person's own clock, the company's dates), not UTC,
+         and "today" is the company's. Every date / time line of the ESS Master scripts was checked for it. A South African
+         company sees no change. AUTO-HEAL: safe to remove = the old UTC answers. -->
+    <script src="tna_time.js?v=20261209mg1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
     <script src="tna_session.js?v=20261207hr2"></script>
+    <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <!-- 2026-10-31: was included twice - harmless in QC, but the obfuscated production copy throws "already been declared" on the second load -->
     <script src="tna_demo.js?v=20261201mt1"></script>
@@ -22,7 +27,7 @@
             document.documentElement.classList.add("dark-mode");
         }
     </script>
-    <link rel="stylesheet" href="/css/styles.css?v=1.0.13">
+    <link rel="stylesheet" href="/css/styles.css?v=20261209sk2">
     <link rel="stylesheet" href="/css/em_job_lists.css?v=20261204lt2">   <!-- 2026-11-20 Job Title / Grade / Occupation drop-downs (em_job_lists.js) -->
     <link rel="stylesheet" href="/vendor/cdnjs/font-awesome/6.4.0/css/all.min.css">
     
@@ -465,7 +470,7 @@
     <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261204gl1">
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
     <!-- 2026-11-30 the Dashboard in the T&A dashboard look: the T&A dashboard's own stylesheet + the department picker + ESS-only lines -->
-    <link rel="stylesheet" href="/css/tna_dashboard_v2.css?v=20261130fb1">
+    <link rel="stylesheet" href="/css/tna_dashboard_v2.css?v=20261209dr1">
     <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261126md2">
     <link rel="stylesheet" href="/css/ess_dashboard_v2.css?v=20261130ed5">
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
@@ -486,7 +491,7 @@
          js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. AUTO-HEAL: remove these 3 lines = Normal only. -->
     <link rel="stylesheet" href="/css/tna_work_tabs.css?v=20261130cg5"><!-- 2026-11-30 compact work tabs (js/tna_work_tabs.js) -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261208mb1">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261209if3">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
@@ -731,6 +736,51 @@
                                     <button id="lpSourcePolicy" onclick="setLeaveBalanceSource('POLICY_ENGINE')" class="btn btn-secondary" style="margin: 0; padding: 8px 14px; font-size: 12px;">Our Leave Policies</button>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- 2026-12-09 LEAVE PHASE 3: the leave build-up - nightly at 23:59, and Run now for administrators -->
+                        <div id="lpEngineBox" style="display: none; margin-bottom: 20px; padding: 14px 16px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.25);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+                                <div>
+                                    <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; color: #64748b;">Leave build-up</div>
+                                    <p id="lpEngineHelp" style="font-size: 11px; color: #64748b; margin-top: 5px; max-width: 620px; line-height: 1.5;">Loading...</p>
+                                    <p id="lpEngineLast" style="font-size: 12px; margin-top: 6px; font-weight: 600;"></p>
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <button id="lpEngineRun" onclick="runLeaveBuildUp()" class="btn btn-secondary" style="margin: 0; padding: 8px 14px; font-size: 12px; display: none;"><i class="fas fa-play mr-1"></i> Run now</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2026-12-08 LEAVE PHASE 2: the most days in one leave entry (a company setting, was a fixed 62 / 60) -->
+                        <div id="lpLimitsBox" style="margin-bottom: 20px; padding: 14px 16px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.25);">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;">
+                                <div>
+                                    <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; color: #64748b;">Most days in one leave entry</div>
+                                    <p style="font-size: 11px; color: #64748b; margin-top: 5px; max-width: 620px; line-height: 1.5;">A manager putting in leave (Team View, roster, violations, the phone) and Bulk Leave. Long leave such as maternity needs about 180.</p>
+                                </div>
+                                <div style="display: flex; gap: 8px; align-items: flex-end;">
+                                    <label style="font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">Manager entry<input id="lpMaxMgr" type="number" min="1" max="730" step="1" class="form-control" style="width: 90px; margin-top: 4px;"></label>
+                                    <label style="font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">Bulk leave<input id="lpMaxBulk" type="number" min="1" max="730" step="1" class="form-control" style="width: 90px; margin-top: 4px;"></label>
+                                    <button id="lpLimitsSave" onclick="saveLeaveLimits()" class="btn btn-secondary" style="margin: 0; padding: 8px 14px; font-size: 12px;">Save</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2026-12-09: old leave cancellations that did not close the day they cancelled (before 8 December 2026) -->
+                        <div id="lpLinkBox" style="margin-bottom: 20px; padding: 14px 16px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.25);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+                                <div>
+                                    <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; color: #64748b;">Old leave cancellations</div>
+                                    <p style="font-size: 11px; color: #64748b; margin-top: 5px; max-width: 620px; line-height: 1.5;">Before 8 December 2026 a cancelled leave day gave the leave back but did not close the day it cancelled, so the payroll send could still send that day. Link finds them and ties each cancel to its day. Balances do not change.</p>
+                                    <p id="lpLinkStatus" style="font-size: 12px; margin-top: 6px; font-weight: 600;">Checking...</p>
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <button id="lpLinkShow" onclick="toggleUnlinkedCancels()" class="btn btn-secondary" style="margin: 0; padding: 8px 14px; font-size: 12px;" disabled>Show</button>
+                                    <button id="lpLinkBtn" onclick="linkOldCancels()" class="btn btn-secondary" style="margin: 0; padding: 8px 14px; font-size: 12px;" disabled><i class="fas fa-link mr-1"></i> Link</button>
+                                </div>
+                            </div>
+                            <div id="lpLinkList" style="display: none; margin-top: 12px;"></div>
                         </div>
 
                         <div class="glass-table-container">
@@ -996,6 +1046,30 @@
                         <button onclick="blClosePreview()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
                         <button onclick="blApply()" id="blApplyBtn" class="btn" style="margin: 0; padding: 10px 20px; background: #1a4c7b !important; border-color: #163f66 !important; color: #fff !important;"><i class="fas fa-check-double mr-1"></i> Submit Requests</button>
                     </div>
+                </div>
+            </section>
+
+            <!-- 2026-12-09 LEAVE PHASE 3: Leave > Balances - each person's balances, the statement behind them, adjustments and undo -->
+            <section id="page-leavebalances" class="page-section">
+                <style>#page-leavebalances .lb-note { margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(217, 119, 6, 0.35); background: rgba(217, 119, 6, 0.08); font-size: 12px; line-height: 1.5; }</style>
+                <div class="settings-panel" style="border-top-color: #1a4c7b;">
+                    <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
+                        <div>
+                            <i class="fas fa-balance-scale theme-icon-sync mr-2"></i> Leave Balances
+                            <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">Each person's leave balance and every line behind it. Add an adjustment with a reason, or undo a line. Lines are never deleted.</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 18px;">
+                        <div class="form-group" style="flex: 1 1 200px; margin: 0;">
+                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Find</label>
+                            <input type="text" id="lbSearch" class="form-control w-full" placeholder="Name or employee number" oninput="lbFilterPeople()">
+                        </div>
+                        <div class="form-group" style="flex: 2 1 280px; margin: 0;">
+                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Person</label>
+                            <select id="lbEmp" class="form-control w-full" onchange="lbPickPerson()"><option value="">Pick a person...</option></select>
+                        </div>
+                    </div>
+                    <div id="lbPerson"></div>
                 </div>
             </section>
 
@@ -2530,6 +2604,12 @@
                     <label class="block text-xs font-bold text-gray-400 mb-1">Termination Date</label>
                     <input type="date" id="terminateEmpDate" required class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-blue-500">
                 </div>
+                <!-- 2026-12-09 LEAVE PHASE 4 (Standard and Enterprise): shown only when the server says the grade has it -->
+                <div id="terminateNoticeWrap" style="display:none;">
+                    <label class="block text-xs font-bold text-gray-400 mb-1">Notice given on (optional)</label>
+                    <input type="date" id="terminateNoticeDate" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-blue-500">
+                    <p id="terminateNoticeHint" class="text-[11px] text-gray-500 mt-1">Leave types set to "Not during a notice period" are refused from this date to the termination date.</p>
+                </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-400 mb-1">Reason for Termination</label>
                     <textarea id="terminateEmpReason" rows="3" placeholder="Resignation, Contract Ended, etc..." class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-blue-500"></textarea>
@@ -2841,6 +2921,26 @@
         </form>
     </div>
 
+    <!-- 2026-12-08 LEAVE PHASE 1: what is not ready before our leave policies own the balances (warn, then allow) -->
+    <div id="lpReadyModal" class="modal-backdrop z-[70]">
+        <div class="info-modal-content" style="max-width: 780px; max-height: 88vh;">
+            <div class="info-modal-header" style="justify-content: space-between;">
+                <h2 class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(26, 76, 123, 0.1); color: var(--tnb-navy-fg, #1a4c7b); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <span>Before our leave policies own the balances</span>
+                </h2>
+                <button type="button" onclick="closeLpReady()" class="info-modal-close"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="lpReadyBody" class="info-modal-body" style="padding: 20px 25px; gap: 14px; overflow: auto;"></div>
+            <div class="info-modal-footer" style="gap: 10px;">
+                <button type="button" onclick="closeLpReady()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
+                <button type="button" id="lpReadyGo" onclick="lpReadySwitch()" class="btn" style="margin: 0; padding: 10px 20px;">Switch anyway</button>
+            </div>
+        </div>
+    </div>
+
     <div id="newVersionModal" class="modal-backdrop z-[70]">
         <form id="newVersionForm" onsubmit="saveNewVersion(event)" class="info-modal-content" style="max-width: 520px;">
             <div class="info-modal-header" style="justify-content: space-between;">
@@ -3046,7 +3146,8 @@
                 <div id="etRateContainer" class="form-group hidden">
                     <label id="etRateLabel" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Value / Rate</label>
                     <div style="position: relative;">
-                        <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; font-weight: bold;">R</span>
+                        <!-- 2026-12-08 CURRENCY: data-tna-cur = the company's symbol (tna_money.js); SA = 'R' as before -->
+                        <span data-tna-cur style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; font-weight: bold;">R</span>
                         <input type="number" id="etRateValue" step="0.01" min="0" value="0" class="form-control w-full" style="padding-left: 32px;">
                     </div>
                     <p style="font-size: 10px; color: #64748b; margin-top: 4px; font-style: italic;">Saved as a raw numerical value in DB. Currency handled dynamically.</p>
@@ -3600,34 +3701,34 @@
             } catch(e) {}
         });
     </script>
-    <script src="ess_master.js?v=20261207pl1"></script>
+    <script src="ess_master.js?v=20261209es2"></script>
     <!-- 2026-11-30 Reports (T&A look): searchable drop-downs, paging footer, search under each column (all shared). AUTO-HEAL: each one
          missing = that part falls back (plain drop-down / all rows / no column search) - ess_master.js checks for each first -->
     <script src="tna_select_search.js?v=20261126rn1"></script>
-    <script src="tna_pager.js?v=20261129rc2"></script>
+    <script src="tna_pager.js?v=20261209fit2"></script>
     <script src="/contractors_header_search.js?v=20261006a"></script>
     <!-- 2026-11-26 Timesheet sign-off (Document Center tab): shared picker / drag / PDF + the tab itself. AUTO-HEAL: safe to remove = no tab -->
-    <script src="tna_range_picker.js?v=20261128tv3"></script>
-    <script src="tna_popup_drag.js?v=20261126a"></script>
+    <script src="tna_range_picker.js?v=20261209mg1"></script>
+    <script src="tna_popup_drag.js?v=20261209mg1"></script>
     <script src="tna_styled_pdf.js?v=20261125b"></script>
     <script src="ess_doc_filters.js?v=20261126df3"></script>   <!-- 2026-11-26 Document Center Filters button + pop-up (Timesheet tab, Documents, Track) + Upload pop-up look -->
-    <script src="ess_tsign.js?v=20261126ts4"></script>
-    <script src="em_job_lists.js?v=20261207mt1"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
+    <script src="ess_tsign.js?v=20261209mg1"></script>
+    <script src="em_job_lists.js?v=20261209mg1"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
     <!-- 2026-11-30 the Dashboard (T&A look) + the department picker it uses. AUTO-HEAL: safe to remove - the old dashboard below comes back. -->
     <script src="tna_dept_multi.js?v=20261129lv1"></script>
-    <script src="ess_dashboard_v2.js?v=20261201ed1"></script>
+    <script src="ess_dashboard_v2.js?v=20261209mg1"></script>
     <!-- ESS Master Overview (the old dashboard - now only the fall-back of ess_dashboard_v2.js). AUTO-HEAL: safe to remove - the old Pending Requests card comes back. -->
-    <script src="ess_overview.js?v=20261201nv1"></script>
+    <script src="ess_overview.js?v=20261209mg1"></script>
     <!-- ⚡ Claims: Register (search, Filters, Columns, Data Tools, detail + receipt, PDF, Mark paid, charts) and Claim Types
          (was Expense Policies). AUTO-HEAL: safe to remove - the old Claims Register screen comes back. -->
-    <script src="ess_claims.js?v=20261201sb1"></script>
-    <script src="ess_leave_hub.js?v=20261008b"></script>
-    <script src="workflow_routing.js?v=20261130wr14"></script>
-    <script src="ess_settings_hub.js?v=20261130sp3"></script>
+    <script src="ess_claims.js?v=20261209es1"></script>
+    <script src="ess_leave_hub.js?v=20261209mg2"></script>
+    <script src="workflow_routing.js?v=20261209mg1"></script>
+    <script src="ess_settings_hub.js?v=20261209mg2"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
       <script src="tna_work_tabs.js?v=20261130ac2"></script><!-- 2026-11-30 compact mode: drag an ESS screen up under the top bar to keep it as a tab (compact only). AUTO-HEAL: safe to remove = no tabs -->
-      <script src="tna_sidebar_groups.js?v=20261208nem1"></script><!-- 2026-11-30 compact mode: the ESS menu under Every day / Pay & documents / Reports & tracking (Normal unchanged). AUTO-HEAL: safe to remove = no groups -->
-      <script src="tna_topbar.js?v=20261208nw1"></script>
+      <script src="tna_sidebar_groups.js?v=20261209es2"></script><!-- 2026-11-30 compact mode: the ESS menu under Every day / Pay & documents / Reports & tracking (Normal unchanged). AUTO-HEAL: safe to remove = no groups -->
+      <script src="tna_topbar.js?v=20261209es2"></script>
     <!-- Guided tours, how-to guides + What's new (content in /tours/essmaster_tours.json). AUTO-HEAL: safe to remove. -->
     <script src="tna_tour.js?v=20261201mt1" data-tour-page="essmaster" data-tour-help-position="right"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->

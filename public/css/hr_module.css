@@ -27,6 +27,17 @@ body.dark-mode .hr-tabs { border-bottom-color: rgba(255, 255, 255, .08); }
 body.dark-mode .hr-tab { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); color: #cbd5e1; box-shadow: none; }
 body.dark-mode .hr-tab:hover { background: rgba(255, 255, 255, .1); color: #ffffff; }
 body.dark-mode .hr-tab.on { background: #1a4c7b; border-color: #2563a8; color: #ffffff; }
+/* 2026-12-09 Jarod: "that is not our theme for tabs" - NORMAL view = the T&A tab switch (.rs-tabs of Weekly Roster / Timesheet /
+   Time Logs, css/tna_attendance.css): grey track, open tab solid navy, the others plain grey text. Compact keeps 49a in
+   tna_compact.css (the rules above stay as the shared base it builds on). AUTO-HEAL: delete this block = the old buttons. */
+html:not(.tna-compact) .hr-tabs { display: inline-flex; max-width: 100%; gap: 2px; padding: 3px; margin-bottom: 18px; border: 0; border-radius: 8px; background: rgba(15, 23, 42, .06); }
+html:not(.tna-compact) .hr-tab { height: auto; padding: 6px 14px; gap: 6px; border: 0; border-radius: 6px; font-size: 12px; font-weight: 700; color: #475569; background: transparent; box-shadow: none; }
+html:not(.tna-compact) .hr-tab:hover { color: #1a4c7b; background: transparent; }
+html:not(.tna-compact) .hr-tab.on { color: #ffffff; background: #1a4c7b; box-shadow: 0 1px 3px rgba(15, 23, 42, .2); }
+html:not(.tna-compact) body.dark-mode .hr-tabs { background: rgba(255, 255, 255, .06); }
+html:not(.tna-compact) body.dark-mode .hr-tab { color: #94a3b8; background: transparent; }
+html:not(.tna-compact) body.dark-mode .hr-tab:hover { color: #e2e8f0; background: transparent; }
+html:not(.tna-compact) body.dark-mode .hr-tab.on { color: #ffffff; background: #2563a8; }
 
 /* =====================================================================
    2026-12-07 HR LISTS - the tna-ui-design lessons (Jarod: "do all the lessons for HR"): Infringement Records, Performance
@@ -305,3 +316,109 @@ html.tna-compact body.dark-mode.hr-page .hr-asg-win > .hr-form-grid { background
 body.dark-mode .hr-sug-b { background: #0f172a; border-color: rgba(255, 255, 255, .12); color: #8fb8e8; }
 body.dark-mode .hr-sug-b.pri { background: #2563a8; border-color: #2563a8; color: #ffffff; }
 html.tna-compact .hr-sug-b { height: 24px; border-radius: 0; }
+
+/* ===== 2026-12-09 I4 contract renewals (js/hr_renewals.js) - ported from mockups/hrren_mockup.css. Navy only, no status pills in cells. ===== */
+/* Valid to cell: days left + renewed / reminder icons (the words are in the hover tip) */
+.hr-ren-in { font-size: 11.5px; color: #64748b; } .hr-ren-in.hot { color: #1a4c7b; font-weight: 700; }
+.hr-ren-ic { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 4px; color: #1a4c7b; font-size: 11px; cursor: help; vertical-align: middle; }
+.hr-ren-ic.due { border: 1px solid rgba(26, 76, 123, .45); border-radius: 4px; }
+.hr-ren-ok { display: inline-flex; align-items: center; gap: 5px; color: #1a4c7b; font-weight: 600; } .hr-ren-ok i { font-size: 10px; }
+body.dark-mode .hr-ren-in { color: #94a3b8; } body.dark-mode .hr-ren-in.hot, body.dark-mode .hr-ren-ic, body.dark-mode .hr-ren-ok { color: #8fb8e8; } body.dark-mode .hr-ren-ic.due { border-color: rgba(143, 184, 232, .5); }
+/* Awaiting Approval: one strip per renewal still waiting */
+.hr-ren-batches[hidden] { display: none; }
+.hr-ren-batch { flex: none; display: flex; align-items: center; gap: 10px; padding: 4px 14px; min-height: 34px; background: rgba(26, 76, 123, .06); border-bottom: 1px solid #e2e8f0; font-size: 12.5px; }
+.hr-ren-batch > i { color: #1a4c7b; } .hr-ren-batch > span:not(.tna-info) { color: #64748b; } .hr-ren-batch .hr-ren-sp { flex: 1; }
+.hr-ren-batch .hr-btn { height: 26px; }
+body.dark-mode .hr-ren-batch { background: rgba(143, 184, 232, .07); border-color: #1e293b; } body.dark-mode .hr-ren-batch > i { color: #8fb8e8; } body.dark-mode .hr-ren-batch > span:not(.tna-info) { color: #94a3b8; }
+/* Renew pop-up = the Assign pop-up (hr-asg-*); only the new insides */
+.hr-ren-win { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 40px); }
+.hr-ren-st { font-size: 12px; color: #64748b; margin-left: 4px; font-weight: 500; }
+.hr-ren-win .hr-fcard { display: flex; flex-direction: column; gap: 8px; }
+.hr-ren-big { font-size: 13px; } .hr-ren-big b { font-size: 18px; color: #1a4c7b; margin-right: 4px; }
+.hr-ren-kv { display: flex; align-items: center; gap: 10px; font-size: 12.5px; min-height: 28px; } .hr-ren-kv > span:first-child { width: 48px; color: #64748b; flex: none; }
+.hr-ren-kv input[type=date] { height: 30px; width: 170px; }
+.hr-ren-win .hr-seg { align-self: flex-start; } .hr-ren-win .hr-seg > button { white-space: nowrap; height: 28px; }
+.hr-ren-pick { display: flex; flex-direction: column; gap: 2px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; }
+.hr-ren-tpl { display: flex; flex-direction: column; gap: 2px; max-height: 160px; overflow: auto; }
+.hr-ren-qs { position: relative; display: flex; align-items: center; margin-bottom: 4px; }
+.hr-ren-qs i { position: absolute; left: 9px; font-size: 11px; color: #94a3b8; }
+.hr-ren-qs input { width: 100%; height: 28px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 10px 0 28px; font: inherit; font-size: 12.5px; background: #fff; color: inherit; }
+.hr-ren-tpl button { display: flex; align-items: center; gap: 8px; min-height: 28px; border: 0; background: none; text-align: left; font: inherit; font-size: 12.5px; color: inherit; padding: 0 8px; cursor: pointer; border-radius: 5px; }
+.hr-ren-tpl button:hover { background: rgba(26, 76, 123, .06); } .hr-ren-tpl button.on { font-weight: 700; color: #1a4c7b; } .hr-ren-tpl button i { font-size: 11px; color: #1a4c7b; }
+.hr-ren-chk { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
+.hr-ren-sum { font-size: 13px; } .hr-ren-tbl { max-height: 52vh; overflow: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+.hr-ren-tbl tr.hr-ren-skip td { opacity: .65; }
+.hr-asg-ft .hr-pri[disabled] { opacity: .5; cursor: default; }
+body.dark-mode .hr-ren-pick, body.dark-mode .hr-ren-tbl { border-color: #2d3748; } body.dark-mode .hr-ren-qs input { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+body.dark-mode .hr-ren-tpl button.on, body.dark-mode .hr-ren-tpl button i, body.dark-mode .hr-ren-big b { color: #8fb8e8; } body.dark-mode .hr-ren-st, body.dark-mode .hr-ren-kv > span:first-child { color: #94a3b8; }
+/* the reminder email preview pop-up */
+.hr-ren-mail { width: min(780px, calc(100vw - 24px)); max-height: calc(100vh - 40px); }
+.hr-ren-meta { padding: 10px 16px; font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; border-bottom: 1px solid #e2e8f0; }
+.hr-ren-meta span { display: inline-block; width: 64px; color: #64748b; }
+.hr-ren-frame { display: block; width: 100%; height: min(60vh, 560px); border: 0; background: #fff; }
+body.dark-mode .hr-ren-meta { border-color: #2d3748; } body.dark-mode .hr-ren-meta span { color: #94a3b8; }
+/* HR Settings > Renewal reminders (hpo-card rows) */
+.hr-ren-days { display: flex; align-items: center; gap: 6px; } .hr-ren-days .hpo-in { flex: none; width: 72px; height: 30px; }
+.hr-ren-top { align-items: flex-start; }
+.hr-ren-mails { flex: 2; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.hr-ren-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hr-ren-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 9px; border: 1px solid #dbe3ec; border-radius: 6px; font-size: 12.5px; color: #1e293b; }
+.hr-ren-chip > i { color: #1a4c7b; font-size: 11px; }
+.hr-ren-chip button { border: 0; background: none; color: #64748b; cursor: pointer; font-size: 10px; padding: 0 4px; }
+.hr-ren-add { display: flex; gap: 6px; } .hr-ren-add .hpo-in { flex: none; width: 260px; height: 30px; }
+body.dark-mode .hr-ren-chip { border-color: #334155; color: #e2e8f0; } body.dark-mode .hr-ren-chip > i { color: #8fb8e8; }
+html.tna-compact body.hr-page .hr-ren-batch { min-height: 30px; font-size: 12px; }
+html.tna-compact body.hr-page .hr-ren-days .hpo-in, html.tna-compact body.hr-page .hr-ren-add .hpo-in { height: 26px; }
+html.tna-compact body.hr-page :is(.hr-ren-chip, .hr-ren-tpl button, .hr-ren-pick, .hr-ren-tbl, .hr-ren-qs input, .hr-ren-ic.due) { border-radius: 0; }
+/* 9 Dec 2026 Jarod: Contracts Audit - signatures as small pictures in their own column (Upload in Signed copy = the .hr-btn sibling) */
+.hr-sigbox { display: inline-flex; gap: 4px; vertical-align: middle; }
+.hr-sigt { display: inline-flex; align-items: center; justify-content: center; width: 76px; height: 24px; padding: 0; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; overflow: hidden; cursor: zoom-in; }
+.hr-sigt:hover, .hr-sigt:focus-visible { border-color: #1a4c7b; outline: none; }
+.hr-sigt img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }   /* the picture carries its own white: compact paints row buttons with the card colour, dark ink must stay readable */
+body.dark-mode .hr-sigt { border-color: #334155; }
+html.tna-compact .hr-sigt { border-radius: 0; }
+.hr-sigt.is-miss { cursor: help; color: #1a4c7b; font-size: 10.5px; font-weight: 600; }
+.hr-sigt.is-miss::after { content: 'Signed'; }
+/* ---- 9 Dec 2026 I1 Infringements (js/hr_infringements.js): sanction boxes, valid until, signed, source, step-up hint, Accept / Dismiss /
+   Void pop-ups (the Assign pop-up look), warning-status Filters + chip. Navy only: a heavier level = a darker box, never red / orange. */
+.if-mute { color: #64748b; } body.dark-mode .if-mute { color: #94a3b8; }
+.if-left { font-size: 11.5px; color: #64748b; margin-left: 4px; } body.dark-mode .if-left { color: #94a3b8; }
+.if-ack { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .if-ack i { font-size: 11px; color: #1a4c7b; } body.dark-mode .if-ack i { color: #8fb8e8; }
+.if-by { font-size: 11px; margin-top: 1px; }
+.if-src { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: #1a4c7b; margin-right: 6px; white-space: nowrap; } .if-src i { font-size: 11px; }
+body.dark-mode .if-src { color: #8fb8e8; }
+.if-step { color: #1a4c7b; margin-left: 4px; cursor: help; } body.dark-mode .if-step { color: #8fb8e8; }
+.if-req { font-size: 10px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #64748b; margin-left: 4px; }
+.if-san { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700; border: 1px solid #c5d3e2; color: #1a4c7b; background: #fff; vertical-align: middle; }
+.if-san.l2 { background: rgba(26, 76, 123, .12); } .if-san.l3 { background: #3c6c9a; border-color: #3c6c9a; color: #fff; } .if-san.l4 { background: #0f2f52; border-color: #0f2f52; color: #fff; }
+body.dark-mode .if-san { background: #111a2b; border-color: #2b3a50; color: #8fb8e8; } body.dark-mode .if-san.l2 { background: rgba(143, 184, 232, .16); }
+body.dark-mode .if-san.l3 { background: #3c6c9a; border-color: #3c6c9a; color: #fff; } body.dark-mode .if-san.l4 { background: #8fb8e8; border-color: #8fb8e8; color: #0b1220; }
+.hr-tbl tr.hr-off > td { opacity: .62; }
+.if-hint { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(26, 76, 123, .35); background: rgba(26, 76, 123, .06); font-size: 12.5px; }
+.if-hint > i { color: #1a4c7b; margin-top: 2px; } .if-hint b { display: block; color: #1a4c7b; } .if-hint span { color: #475569; }
+body.dark-mode .if-hint { border-color: rgba(143, 184, 232, .35); background: rgba(143, 184, 232, .07); } body.dark-mode .if-hint > i, body.dark-mode .if-hint b { color: #8fb8e8; } body.dark-mode .if-hint span { color: #94a3b8; }
+.if-win { width: min(820px, calc(100vw - 24px)); max-height: calc(100vh - 40px); }
+.if-win .hr-form-grid.one { grid-template-columns: minmax(0, 1fr); }
+.if-win .hr-fcard { display: flex; flex-direction: column; gap: 8px; }
+.if-kv { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; } .if-kv > i { color: #1a4c7b; margin-top: 3px; font-size: 11px; }
+.if-mini { display: flex; flex-direction: column; border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden; }
+.if-mini > div { display: flex; align-items: center; gap: 4px; padding: 5px 8px; font-size: 12px; border-top: 1px solid #eef2f6; } .if-mini > div:first-child { border-top: 0; }
+.if-mini > div.same { background: rgba(26, 76, 123, .06); font-weight: 600; } .if-mini .sp { flex: 1; }
+.if-lv { flex-wrap: wrap; align-self: flex-start; } .if-lv > button { height: 28px; white-space: nowrap; }
+.if-ta { min-height: 60px; resize: vertical; font: inherit; font-size: 12.5px; }
+.if-reasons { max-height: none; }
+body.dark-mode .if-kv > i { color: #8fb8e8; } body.dark-mode .if-mini, body.dark-mode .if-mini > div { border-color: #1e293b; } body.dark-mode .if-mini > div.same { background: rgba(143, 184, 232, .08); }
+.hr-ibar { display: inline-flex; align-items: center; gap: 8px; }
+.hr-ibar:empty { display: none; }
+.hr-ifw { position: relative; display: inline-flex; }
+.hr-ifpop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; width: 220px; padding: 6px; display: flex; flex-direction: column; gap: 2px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 14px 30px rgba(15, 23, 42, .18); }
+.hr-ifh { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #64748b; padding: 4px 8px; }
+.hr-ifpop button { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 8px; border: 0; border-radius: 5px; background: none; font: inherit; font-size: 12.5px; color: inherit; text-align: left; cursor: pointer; }
+.hr-ifpop button:hover { background: rgba(26, 76, 123, .06); } .hr-ifpop button.on { color: #1a4c7b; font-weight: 700; } .hr-ifpop button i { font-size: 11px; color: #1a4c7b; }
+.hr-ichip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid #c5d3e2; border-radius: 999px; font-size: 12px; font-weight: 600; color: #1a4c7b; white-space: nowrap; }
+.hr-ichip button { border: 0; background: none; padding: 0; color: inherit; cursor: pointer; font-size: 11px; }
+body.dark-mode .hr-ifpop { background: #1a212c; border-color: #2d3748; } body.dark-mode .hr-ifpop button.on, body.dark-mode .hr-ifpop button i, body.dark-mode .hr-ichip { color: #8fb8e8; }
+body.dark-mode .hr-ichip { border-color: #334155; } body.dark-mode .hr-ifh { color: #94a3b8; }
+html.tna-compact body.hr-page :is(.if-san, .if-hint, .if-mini, .hr-ifpop, .hr-ifpop button, .hr-ichip) { border-radius: 0; }
+html.tna-compact body.hr-page .hr-ichip { height: 22px; }
+.hr-mo { display: inline-flex; align-items: center; gap: 6px; } .hr-mo .hpo-in { width: 70px; height: 28px; }

@@ -662,7 +662,7 @@
             "#lpSourceBox"
           ],
           "title": "Who owns the balances",
-          "text": "<b>Payroll System</b>: a connected payroll keeps leave balances and they're pulled from it. <b>Our Leave Policies</b>: balances are built up here from the policies below. Choose one; the text explains what changes.",
+          "text": "<b>Payroll System</b>: a connected payroll keeps leave balances and they're pulled from it. Requests are checked against that balance. <b>Our Leave Policies</b>: balances are built up here from the policies below, and payroll's balance figures are no longer applied. Before you switch, a list shows what isn't ready yet.",
           "placement": "bottom"
         },
         {
@@ -1045,7 +1045,7 @@
             "#ecFiltersBtn"
           ],
           "title": "Filters",
-          "text": "Status, claim type, dates (with <b>This month</b> / <b>Last month</b> quick picks), receipt, department and payroll (not sent / sent / paid). The filters on show appear as chips you can remove one by one.",
+          "text": "Status, claim type, dates (with <b>This month</b> / <b>Last month</b> quick picks), receipt, department and payroll (not sent / sent / paid). The filters on show appear as chips you can remove one by one. New: <b>Receipt check</b> (the receipt says another amount or date, or the claim looks like an earlier one) and <b>Business / personal</b>.",
           "placement": "bottom",
           "optional": true
         },
@@ -1075,9 +1075,49 @@
             "#ecBody"
           ],
           "title": "Open a claim",
-          "text": "Click a claim to see it in full with its <b>receipt</b>, its approval history, and buttons for the <b>claim PDF</b>, the <b>receipt image</b> and <b>Mark paid</b>. Tick claims to do this for many at once.",
+          "text": "Click a claim to see it in full with its <b>receipt</b>, its approval history, and buttons for the <b>claim PDF</b>, the <b>receipt image</b> and <b>Mark paid</b>. Tick claims to do this for many at once. New: badges show <b>Part personal</b> claims and what the receipt check found. The claim shows what was read from its receipt, with <b>Check again</b>.",
           "placement": "top",
           "optional": true
+        },
+        {
+          "id": "ecl-flagged",
+          "target": [
+            "#ecCardFlagged"
+          ],
+          "title": "New: Flagged",
+          "text": "Claims where the receipt says another amount or date, or that look like an earlier claim (<b>Possible duplicate</b>). Click to see only those. Nothing is blocked: you decide when you approve.",
+          "placement": "bottom",
+          "optional": true
+        },
+        {
+          "id": "ecl-logbook",
+          "target": [
+            "#ecTabLogbook"
+          ],
+          "title": "New: Travel logbook",
+          "text": "Every trip with its date, from, to, reason, odometer, and the <b>business</b> and <b>private</b> km, with totals per person and an Excel download. It covers the tax year so far unless you pick dates. For SARS.",
+          "placement": "bottom",
+          "optional": true
+        },
+        {
+          "id": "ecl-ocr",
+          "target": [
+            "#ecOcr"
+          ],
+          "title": "New: Read receipt photos",
+          "text": "When on, a receipt photo is read on our own server (nothing is sent anywhere). The amount, date and shop are filled in for the employee to check. The approver sees when the receipt says something else. Switch it off here.",
+          "placement": "bottom",
+          "optional": true,
+          "before": [
+            {
+              "click": "#ecTabTypes"
+            }
+          ],
+          "after": [
+            {
+              "click": "#ecTabs [data-tab='register']"
+            }
+          ]
         },
         {
           "id": "ecr-filters",
@@ -1508,6 +1548,41 @@
       "stepsFrom": "essmaster.guide.expense",
       "skipSteps": 2,
       "stepSuffix": "form"
+    },
+    {
+      "key": "essmaster.claimtype-form",
+      "title": "Claim type",
+      "trigger": "#ecTypeModal",
+      "steps": [
+        {
+          "id": "ect-personal",
+          "target": [
+            "#ectPers"
+          ],
+          "climb": 1,
+          "title": "New: Can be part personal",
+          "text": "Tick it and the claim form asks <b>Business</b>, <b>Part personal</b> or <b>Personal</b>. People tick their personal items on the receipt or type the personal amount; on a km claim they give the private km. Only the business part is approved and paid; the personal part is recorded.",
+          "placement": "top",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "key": "essmaster.leavesource-check",
+      "title": "Before our leave policies own the balances",
+      "trigger": "#lpReadyModal.active",
+      "steps": [
+        {
+          "id": "elp-ready",
+          "target": [
+            "#lpReadyBody"
+          ],
+          "title": "New: what isn't ready yet",
+          "text": "People with no leave policy, people with nothing in our leave ledger (load their opening balances with Take-On first), balances that will change when you switch, and balances their policy doesn't cover. Open <b>Show the list</b> to see who. You can still switch.",
+          "placement": "left",
+          "optional": true
+        }
+      ]
     }
   ],
   "guides": [],

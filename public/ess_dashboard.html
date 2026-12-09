@@ -11,6 +11,9 @@
             document.write('<plaintext style="display:none">');
         }
     </script>
+    <!-- 2026-12-08 TIME ZONES: times come as the employee's own clock (date / time code of this page checked). Must load
+         before the page's scripts. Missing = the page works as before. A South African company with one zone sees no change. -->
+    <script src="tna_time.js?v=20261209mg1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>My Timesheet - ESS</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -349,7 +352,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-400 mb-1">Expense Date <span class="text-red-400">*</span></label>
-                    <input type="date" id="essExpDate" required class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-pink-500">
+                    <input type="date" id="essExpDate" required onchange="essExpDupSoon()" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-pink-500">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-400 mb-1">Expense Type <span class="text-red-400">*</span></label>
@@ -365,11 +368,49 @@
                 <div id="essExpTripBox" class="hidden grid grid-cols-2 gap-2">
                     <div><label class="block text-xs font-bold text-gray-400 mb-1">From <span class="text-red-400">*</span></label><input type="text" id="essExpFrom" maxlength="200" placeholder="e.g. Head office" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-pink-500"></div>
                     <div><label class="block text-xs font-bold text-gray-400 mb-1">To <span class="text-red-400">*</span></label><input type="text" id="essExpTo" maxlength="200" placeholder="e.g. Client site" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-pink-500"></div>
+                    <!-- 2026-12-08 ODOMETER (optional, trip claim types): on a km type the km are worked out from it (end - start - private km).
+                         Sent only when both are filled (ess_dashboard.js essExpOdoFill / essExpAddNewFields). -->
+                    <div><label class="block text-xs font-bold text-gray-400 mb-1">Odometer start</label><input type="number" id="essExpOdoStart" step="0.1" min="0" inputmode="decimal" placeholder="Optional" oninput="essExpOdoFill()" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-pink-500"></div>
+                    <div><label class="block text-xs font-bold text-gray-400 mb-1">Odometer end</label><input type="number" id="essExpOdoEnd" step="0.1" min="0" inputmode="decimal" placeholder="Optional" oninput="essExpOdoFill()" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-pink-500"></div>
+                    <p id="essExpOdoHint" class="hidden col-span-2 text-[10px] text-red-400">The odometer end must be more than the start.</p>
+                </div>
+                <!-- 2026-12-08 BUSINESS / PERSONAL: only for claim types with "Can be part personal" (ExpenseTypes.AllowPersonal).
+                     Off = hidden and the claim is sent exactly as before. Only the business part is claimed and paid; the personal
+                     part / private km are recorded on the claim (ess_dashboard.js essExpApplyNature / essExpAddNewFields). -->
+                <div id="essExpNatureBox" class="hidden">
+                    <label class="block text-xs font-bold text-gray-400 mb-1">Business or personal?</label>
+                    <div class="grid grid-cols-3 gap-1">
+                        <label class="flex items-center justify-center gap-1 bg-gray-900 border border-pink-500 rounded p-2 text-xs font-bold text-pink-400 cursor-pointer"><input type="radio" name="essExpNature" id="essExpNatureBusiness" value="business" checked onchange="essExpNatureChanged()" class="accent-pink-500"> Business</label>
+                        <label class="flex items-center justify-center gap-1 bg-gray-900 border border-gray-600 rounded p-2 text-xs font-bold text-white cursor-pointer"><input type="radio" name="essExpNature" id="essExpNaturePart" value="part" onchange="essExpNatureChanged()" class="accent-pink-500"> Part personal</label>
+                        <label class="flex items-center justify-center gap-1 bg-gray-900 border border-gray-600 rounded p-2 text-xs font-bold text-white cursor-pointer"><input type="radio" name="essExpNature" id="essExpNaturePersonal" value="personal" onchange="essExpNatureChanged()" class="accent-pink-500"> Personal</label>
+                    </div>
+                    <!-- amount claim types: the whole receipt, the personal items (ticks) and the personal amount -->
+                    <div id="essExpPartBox" class="hidden mt-2 space-y-2">
+                        <div>
+                            <label id="essExpReceiptTotalLabel" class="block text-xs font-bold text-gray-400 mb-1">Receipt total (<span data-tna-cur>R</span>) <span class="text-red-400">*</span></label>
+                            <input type="number" id="essExpReceiptTotal" step="0.01" min="0" inputmode="decimal" oninput="calculateExpenseTotal()" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-pink-500">
+                        </div>
+                        <div id="essExpItemsBox" class="hidden">
+                            <p class="text-[10px] text-gray-400 mb-1">Tick your personal items:</p>
+                            <div id="essExpItems" class="space-y-1 bg-gray-900/50 border border-gray-700 rounded p-2"></div>
+                        </div>
+                        <div id="essExpPersonalWrap">
+                            <label class="block text-xs font-bold text-gray-400 mb-1">Personal amount (<span data-tna-cur>R</span>)</label>
+                            <input type="number" id="essExpPersonalAmount" step="0.01" min="0" inputmode="decimal" oninput="calculateExpenseTotal()" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-pink-500">
+                        </div>
+                    </div>
+                    <!-- km claim types: the private km of the trip -->
+                    <div id="essExpPrivateKmBox" class="hidden mt-2">
+                        <label id="essExpPrivateKmLabel" class="block text-xs font-bold text-gray-400 mb-1">Private km</label>
+                        <input type="number" id="essExpPrivateKm" step="0.1" min="0" inputmode="decimal" oninput="essExpOdoFill(); calculateExpenseTotal()" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-pink-500">
+                    </div>
+                    <p id="essExpNatureResult" class="hidden mt-2 text-[11px] text-gray-300 leading-tight"></p>
                 </div>
 
                 <div class="bg-gray-900/50 border border-gray-700 p-3 rounded text-center">
                     <p class="text-[10px] text-gray-400 uppercase tracking-wider font-bold mb-1">Total Claim Amount</p>
-                    <p class="text-2xl font-black text-pink-400" id="essExpTotalDisplay">R 0.00</p>
+                    <!-- 2026-12-08 CURRENCY: data-tna-cur = the company's symbol (tna_money.js); SA = 'R' as before. The script rewrites this on open. -->
+                    <p class="text-2xl font-black text-pink-400" id="essExpTotalDisplay"><span data-tna-cur>R</span> 0.00</p>
                     <input type="hidden" id="essExpCalculatedTotal" value="0">
                 </div>
 
@@ -379,8 +420,18 @@
                 </div>
                 <div class="pt-2 border-t border-gray-700 mt-2">
                     <label id="essExpProofLabel" class="block text-xs font-bold text-gray-400 mb-1">Upload Receipt</label>
-                    <input type="file" id="essExpProof" accept="image/*,application/pdf" capture="environment" class="w-full text-[10px] text-gray-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:font-bold file:bg-gray-700 file:text-white cursor-pointer">
+                    <input type="file" id="essExpProof" accept="image/*,application/pdf" capture="environment" onchange="essExpReceiptChosen()" class="w-full text-[10px] text-gray-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:font-bold file:bg-gray-700 file:text-white cursor-pointer">
                     <p id="essExpProofHint" class="text-[9px] text-gray-500 mt-1">Take a photo of your receipt or invoice.</p>
+                    <!-- 2026-12-08 RECEIPT READING: the server reads the photo and fills in the form (ess_dashboard.js essExpReceiptChosen).
+                         Switched off / not installed / an older server / any error = none of this shows. Never blocks sending. -->
+                    <p id="essExpOcrBusy" class="hidden text-[10px] text-gray-400 mt-1"><i class="fas fa-spinner fa-spin mr-1"></i>Reading the receipt…</p>
+                    <div id="essExpOcrCard" class="hidden mt-2 bg-gray-900/50 border border-gray-700 rounded p-2 text-[11px] text-gray-300 leading-tight">
+                        <i class="fas fa-receipt text-pink-400 mr-1"></i>Read from the receipt: <span id="essExpOcrText" class="font-bold text-white"></span>
+                        <span id="essExpOcrCheck" class="hidden text-yellow-400 font-bold ml-1">Check these.</span>
+                    </div>
+                    <p id="essExpOcrMsg" class="hidden text-[10px] text-gray-500 mt-1"></p>
+                    <!-- a claim that looks like an earlier one: a warning only, sending is never blocked -->
+                    <div id="essExpDupWarn" class="hidden mt-2 bg-yellow-900/30 border border-yellow-600 rounded p-2 text-[11px] text-yellow-400 leading-tight space-y-1"></div>
                 </div>
             </div>
             <div class="p-4 border-t border-gray-700 bg-gray-900 rounded-b-lg flex justify-end gap-3 shadow-inner">
@@ -669,11 +720,13 @@
     <!-- Lafras Test --> 
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): before the other scripts -->
     <script src="tna_session.js?v=20261207hr2"></script>
+    <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <script src="tna_file_cards.js?v=20261125fc"></script>
-    <script src="ess_dashboard.js?v=20261125fc"></script>
+    <script src="leave_approve_step.js?v=20261209es2"></script>   <!-- 2026-12-09 LEAVE: an approval that breaks a leave rule now asks "Approve anyway?" -->
+    <script src="ess_dashboard.js?v=20261209es2"></script>
     <!-- Pre-approved overtime: shows overtime authorised by the manager on the timesheet and calendar. AUTO-HEAL: safe to remove. -->
     <script src="ess_ot_auth.js?v=1"></script>
     <!-- 2026-10-23: ESS inside My Profile (the look, the parts, the pop-ups over the window). -->
-    <script src="ess_embed.js?v=20261125ps"></script>
+    <script src="ess_embed.js?v=20261209mg1"></script>
 </body>
 </html>

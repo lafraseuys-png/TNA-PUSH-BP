@@ -75,6 +75,37 @@ masterPool.request = function () {
 const tenantPools = {};
 const tenantConnecting = {}; 
 
+// TIME ZONES (utils/tz.js, 2026-12-08): every company database gets dbo.TnaClock (the company's "today" / "now") and
+// dbo.TnaEmpClock (each employee's), so queries can stop using the server's date. A company with nothing set = its
+// country's zone = South African time on an SA node: nothing changes. AUTO-HEAL: any failure is logged and the
+// connection works exactly as before.
+let tzLib = null;
+try {
+    tzLib = require('../utils/tz');
+    const region = require('../utils/region');
+    tzLib.setCountryLookup((dbName) => region.tenantCountry(masterPool, dbName));
+} catch (e) { tzLib = null; console.warn('[DB ROUTER] utils/tz.js not loaded - time zones off:', e.message); }
+async function prepareClocks(pool, dbName) {
+    if (!tzLib) return;
+    try { await tzLib.ensureClockView(pool); } catch (e) { console.warn(`[DB ROUTER] ${dbName}: dbo.TnaClock not made: ${e.message}`); return; }
+    // each employee's zone: in the background, so a slow first build never holds up a request
+    setImmediate(() => { tzLib.refreshEmployeeZones(pool).catch(e => console.warn(`[DB ROUTER] ${dbName}: EmployeeZones not built: ${e.message}`)); });
+}
+async function masterClockView() {
+    if (!tzLib) return;
+    try { await tzLib.ensureClockView(masterPool, { zone: tzLib.nodeZone() }); }
+    catch (e) { console.warn('[DB ROUTER] Master: dbo.TnaClock not made:', e.message); }
+}
+// every 10 minutes: keep EmployeeZones current (new employees, moves, daylight saving). Cheap when nothing changed.
+const tzTimer = setInterval(() => {
+    if (!tzLib) return;
+    Object.keys(tenantPools).forEach(db => {
+        const pool = tenantPools[db];
+        if (pool && pool.connected) tzLib.refreshEmployeeZones(pool).catch(() => { /* next round */ });
+    });
+}, 10 * 60 * 1000);
+if (tzTimer.unref) tzTimer.unref();
+
 async function connectMaster() {
     try {
         // Primary Phase: Force attempt on standard SQL port 1433
@@ -85,6 +116,7 @@ async function connectMaster() {
             await masterPool.connect();
         }
         console.log('✔ Connected to Master DB on default port 1433');
+        await masterClockView();
     } catch (err) {
         console.log('✘ Connection failed on 1433. Attempting fallback to secrets.env DB_PORT...');
         
@@ -97,6 +129,7 @@ async function connectMaster() {
                 
                 await masterPool.connect();
                 console.log(`✔ Successfully connected to Master DB on fallback port ${customPort}`);
+                await masterClockView();
             } catch (fallbackErr) {
                 console.error(`✘ Fallback Connection also failed on port ${customPort}:`, fallbackErr.message);
                 throw fallbackErr; // Send the real error up to server.js
@@ -151,6 +184,7 @@ async function getTenantConnection(dbName) {
                 const pool = new sql.ConnectionPool({ ...masterConfig, database: targetDb });
                 await pool.connect();
                 console.log(`[DB ROUTER] Successfully connected to ${targetDb}!`);
+                await prepareClocks(pool, targetDb);
                 tenantPools[targetDb] = pool;
             } catch (err) {
                 // SILENCED: Mute the terminal spam for databases that don't exist yet on QC

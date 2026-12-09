@@ -5,8 +5,12 @@
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
     <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
     <script src="tna_loader.js?v=20261203sl5"></script>
+    <!-- 2026-12-08 TIME ZONES: this page's date / time code is checked, so it asks for times as clock text (X-TNA-Wall).
+         Right after the loader (which must stay first), before every other script. Safe to remove = times as before. -->
+    <script src="tna_time.js?v=20261209mg1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
     <script src="tna_session.js?v=20261207hr2"></script>
+    <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HR Management</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -19,7 +23,7 @@
             document.documentElement.classList.add("dark-mode");
         }
     </script>
-    <link rel="stylesheet" href="/css/styles.css?v=1.0.13">    
+    <link rel="stylesheet" href="/css/styles.css?v=20261209sk2">    
     <link rel="stylesheet" href="/vendor/cdnjs/font-awesome/6.4.0/css/all.min.css">
     <script src="/vendor/cdnjs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="/vendor/cdnjs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -305,7 +309,6 @@
         body.dark-mode .modal-header h2, body.dark-mode .modal-header h3 { color: #ffffff !important; }
         
         /* Auto-heal: Modal search bar containers in dark mode */
-        body.dark-mode #kpiEmpModal .modal-panel > div:nth-child(2),
         body.dark-mode #hierarchyApproverModal .modal-panel > div:nth-child(2) { 
             background: rgba(0,0,0,0.2) !important; 
             border-bottom: 1px solid rgba(255,255,255,0.1) !important; 
@@ -376,7 +379,8 @@
     <link rel="stylesheet" href="/css/hr_phone_onboarding.css?v=20261208sb2">
     <link rel="stylesheet" href="/css/hr_phone_wizards.css?v=20261208hr1">
     <link rel="stylesheet" href="/css/hr_phone_app.css?v=20261208hr1">
-    <link rel="stylesheet" href="/css/hr_module.css?v=20261208hr1">
+    <link rel="stylesheet" href="/css/hr_module.css?v=20261209if2">
+    <link rel="stylesheet" href="/css/hr_dash.css?v=20261209hd5">   <!-- 2026-12-09 the HR Dashboard (js/hr_dash.js) -->
     <link rel="stylesheet" href="/css/tna_contract_preview.css?v=20261208ct1">   <!-- 2026-12-08 contract preview + signatures pop-up (js/tna_contract_preview.js) -->
     <link rel="stylesheet" href="/css/ess_documents.css?v=20261201sb1">   <!-- 2026-12-08 the shared Filters pop-up look (.ed-fpop) for js/ess_doc_filters.js -->
     <!-- 2026-12-07 the shared parts the HR lists use (tna-ui-design lessons 1, 3, 5, 7, searchable drop-downs). tna_dashboard_v2.css
@@ -384,13 +388,13 @@
     <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261204gl1">
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
-    <link rel="stylesheet" href="/css/tna_dashboard_v2.css?v=20261130fb1">
+    <link rel="stylesheet" href="/css/tna_dashboard_v2.css?v=20261209dr1">
     <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261126md2">
     <link rel="stylesheet" href="/css/tna_select_search.css?v=20261126b">
     <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
     <!-- 2026-12-07 compact mode (View: Compact in the profile menu, per user): every rule in it sits under html.tna-compact; the HR rules under body.hr-page -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261208mb1">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261209if3">
     <!-- 2026-12-07 MODULE TABS (as Fuel): a compact page opened on its own goes into the tabs page (/workspace.html); inside it it is compact. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
@@ -417,8 +421,7 @@
             </div>
 
             <ul class="sidebar-menu" id="sidebarNav" style="flex-grow: 1; overflow-y: auto; margin-top: 10px;">
-                <li><a onclick="showSection('dashboard', this)" class="sidebar-item active" title="Dashboard Overview"><i class="fas fa-chart-pie"></i> <span>Dashboard Overview</span></a></li>
-                <li><a onclick="showSection('kpi', this)" class="sidebar-item" title="Core KPIs"><i class="fas fa-tachometer-alt"></i> <span>Core KPIs</span></a></li>
+                <li><a onclick="showSection('dashboard', this)" class="sidebar-item active" title="Dashboard"><i class="fas fa-chart-pie"></i> <span>Dashboard</span></a></li>
                 <li><a onclick="showSection('infringements', this)" class="sidebar-item" title="Infringements"><i class="fas fa-exclamation-triangle"></i> <span>Infringements</span></a></li>
                 <li><a onclick="showSection('performance', this)" class="sidebar-item" title="Performance Notes"><i class="fas fa-star"></i> <span>Performance Notes</span></a></li>
                 <li><a onclick="showSection('onboarding', this)" class="sidebar-item" title="Contracts & Onboarding"><i class="fas fa-user-plus"></i> <span>Contracts & Onboard</span></a></li>
@@ -452,137 +455,169 @@
 
         <div class="page-header-row">
             <div style="display: flex; align-items: center; gap: 10px;">
-                <h1 class="page-title" id="sectionTitle">Dashboard Overview</h1>
+                <h1 class="page-title" id="sectionTitle">Dashboard</h1>
             </div>
-            <button class="btn btn-secondary" onclick="location.reload()" style="background: rgba(148, 163, 184, 0.1) !important; color: #64748b !important; border-color: rgba(148, 163, 184, 0.3) !important;">
-                <i class="fas fa-sync-alt mr-2"></i> Refresh Data
-            </button>
+            <!-- 2026-12-09 Jarod: "remove this refresh button on hr dashboard" - the top bar's refresh icon does it -->
         </div>
 
         <div style="padding-bottom: 50px;">
             
            <section id="page-dashboard" class="page-section active">
-                <div class="settings-panel" style="border-top-color: #1a4c7b;">
-                    <div class="panel-header" style="margin-bottom: 20px;">
-                        <div><i class="fas fa-chart-pie theme-icon-sync"></i> Dashboard Overview</div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-4 hr-tiles">
-                        <div class="hr-tile" onclick="hrOpenEmployeeMaster()" title="Open Employee Master">
-                            <h3 class="hr-tile-l">Total Staff</h3>
-                            <div id="dashTotalStaff" class="hr-tile-n">--</div>
-                        </div>
-                        <div class="hr-tile" onclick="showSection('infringements', hrNavBtn('infringements'))">
-                            <h3 class="hr-tile-l">Infringements</h3>
-                            <div id="dashInfringements" class="hr-tile-n">--</div>
-                        </div>
-                        <div class="hr-tile" onclick="showSection('performance', hrNavBtn('performance'))">
-                            <h3 class="hr-tile-l">Performance Notes</h3>
-                            <div id="dashPerformance" class="hr-tile-n">--</div>
-                        </div>
-                        <div class="hr-tile" onclick="showSection('onboarding', hrNavBtn('onboarding')); switchOnboardingTab('awaiting');">
-                            <h3 class="hr-tile-l">Pending Onboard</h3>
-                            <div id="dashPendingOnboard" class="hr-tile-n">--</div>
-                        </div>
-                        <div class="hr-tile" onclick="showSection('onboarding', hrNavBtn('onboarding')); switchOnboardingTab('audit'); document.getElementById('auditContractStatus').value = 'missing_doc'; toggleAuditFilters(); fetchContractsAudit();">
-                            <h3 class="hr-tile-l">Missing Contracts</h3>
-                            <div id="dashMissingContracts" class="hr-tile-n">--</div>
-                        </div>
-                        <div class="hr-tile" onclick="showSection('onboarding', hrNavBtn('onboarding')); switchOnboardingTab('expiring');">
-                            <h3 class="hr-tile-l">Expiring Contracts</h3>
-                            <div id="dashExpiringContracts" class="hr-tile-n">--</div>
-                        </div>
-                    </div>
+                <!-- 2026-12-09 THE HR DASHBOARD (Dashboard Overview + Core KPIs in one screen, tabs Visual | High level overview).
+                     Look = the approved mockup (mockups/HRDashboard_mockup.html), css/hr_dash.css; numbers = /api/hr/dashboard
+                     (utils/hrDashboard.js, read-only, the HR lists' scope); screen = js/hr_dash.js (HRDash.show / stale). -->
+                <div class="hrd enter" id="hrDash">
+                <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="hrdGB0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--b0a)"/><stop offset="1" style="stop-color:var(--b0b)"/></linearGradient>
+    <linearGradient id="hrdGB1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--b1a)"/><stop offset="1" style="stop-color:var(--b1b)"/></linearGradient>
+    <linearGradient id="hrdGB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--b2a)"/><stop offset="1" style="stop-color:var(--b2b)"/></linearGradient>
+    <linearGradient id="hrdGArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--s1);stop-opacity:0"/></linearGradient>
+    <linearGradient id="hrdGHero" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs></svg>
+        <div class="hd-sentinel" id="hdSentinel"></div>
+        <div class="hd-stick" id="hdStick">
+            <div class="hd-fbar" id="hdFbar">
+                <div id="hdRange"></div>
+                <div class="hd-dbox"><select id="hdDept" data-tna-multi data-tna-multi-keep1 aria-label="Departments"></select></div>
+                <div class="hd-search"><i class="fas fa-search"></i><input id="hdEmp" type="search" placeholder="Employee..." autocomplete="off" aria-label="Find an employee"></div>
+                <button class="tna-filters-btn" id="hdFiltersBtn" aria-expanded="false"><i class="fas fa-sliders"></i> Filters <span class="tna-filters-n" id="hdFiltersN" hidden>0</span><i class="fas fa-chevron-down tna-filters-caret"></i></button>
+                <div class="hd-fpop" id="hdFpop" hidden>
+                    <label>Employee type</label><select id="hdType" data-tna-multi data-tna-multi-keep1 data-tna-multi-word="type|types" data-tna-multi-icon="fa-id-badge"></select>
+                    <label id="hdCcL">Cost centre</label><select id="hdCc" data-tna-multi data-tna-multi-keep1 data-tna-multi-word="cost centre|cost centres" data-tna-multi-icon="fa-coins"></select>
+                    <div class="ft"><button class="hd-btn" id="hdFclear">Clear</button><button class="hd-btn pri" id="hdFdone">Done</button></div>
+                </div>
+                <span class="hd-scope" id="hdScope"></span>
+                <span class="sp"></span>
+                <div class="hd-tabs" id="hdTabs" role="tablist" aria-label="Dashboard view"><button data-v="vis" class="on" role="tab"><i class="fas fa-chart-pie"></i>Visual</button><button data-v="ov" role="tab"><i class="fas fa-table-cells"></i>High level overview</button></div>
+                <div style="position:relative"> <button class="hd-btn" id="btnReports"><i class="fas fa-print"></i><span>Reports</span><i class="fas fa-chevron-down" style="font-size:10px"></i></button> </div>
+            </div>
+            <div class="hd-navrow">
+                <div class="hd-nav" id="hdNav" role="tablist" aria-label="Jump to a section">
+                    <button data-to="secTop" class="on"><i class="fas fa-house"></i>Overview</button>
+                    <button data-to="secKpi"><i class="fas fa-gauge-high"></i>KPIs</button>
+                    <button data-to="secHours"><i class="fas fa-clock"></i>Hours</button>
+                    <button data-to="secAbs"><i class="fas fa-user-xmark"></i>Absence</button>
+                    <button data-to="secWork"><i class="fas fa-people-group"></i>Workforce</button>
+                    <button data-to="secAttn"><i class="fas fa-bell"></i>Attention</button>
+                </div>
+                <div class="ov-tools ov-only" id="ovTools">
+                    <span class="hd-seg sm" id="ovShow" aria-label="Show"><button data-v="all" class="on">All people</button><button data-v="abs">With absence</button><button data-v="b250">Bradford 250+</button><button data-v="ot">Overtime 10%+</button><button data-v="hr">HR items</button></span>
+                    <div style="position:relative"><button class="hd-btn sm" id="ovColsBtn"><i class="fas fa-table-columns"></i> Columns <i class="fas fa-chevron-down" style="font-size:9px"></i></button></div>
+                    <button class="hd-btn sm" id="ovFold"><i class="fas fa-compress"></i> <span>Fold all</span></button>
+                    <span class="ov-count" id="ovCount"></span>
+                    <span class="sp"></span>
+                    <div style="position:relative"><button class="hd-btn sm" id="ovDtBtn"><i class="fas fa-toolbox"></i> Data Tools <i class="fas fa-chevron-down" style="font-size:9px"></i></button></div>
+                </div>
+                <div class="hd-chips" id="hdChips"></div>
+            </div>
+        </div>
+
+        <!-- High level overview: one row per person, folding department rows, subtotals, pinned headings + totals, paging -->
+        <section class="ov-only" id="ovPane">
+            <div class="hd-card ov-card">
+                <div class="tna-pscroll ov-box" id="ovBox"><table id="ovTbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+                <div class="tna-pager"><span class="tna-pager-info" id="ovInfo"></span><div class="tna-pager-r"><button id="ovPrev"><i class="fas fa-chevron-left"></i> Prev</button><button id="ovNext">Next <i class="fas fa-chevron-right"></i></button></div></div>
+            </div>
+        </section>
+
+        <!-- hero: the four things HR looks at first -->
+        <section class="hd-hero rise" id="secTop" style="--d:0">
+            <div class="hh-cell hh-staff" data-drill="staff">
+                <div class="hh-l"><i class="fas fa-users"></i>Total staff</div>
+                <div class="hh-v" id="hStaff">0</div>
+                <div class="hh-s" id="hStaffS"></div>
+                <div class="hh-spark" id="hSpark"></div>
+            </div>
+            <div class="hh-cell" data-drill="att">
+                <div class="hh-l"><i class="fas fa-chart-pie"></i>Where the days went<span class="tna-info" tabindex="0" role="note"><i class="fas fa-circle-info"></i><span class="tna-tip">The days in the selected dates split into days worked, approved leave and absent - the three add up to 100%. In the middle: the attendance rate (days worked / working days, leave not counted), the same number as the T&amp;A Dashboard.</span></span></div>
+                <div class="hh-ring" style="margin-top:12px">
+                    <div class="ring"><svg viewBox="0 0 120 120"><circle class="rt" cx="60" cy="60" r="48"/><circle id="ringW" cx="60" cy="60" r="48" stroke="#fff"/><circle id="ringL" cx="60" cy="60" r="48" stroke="rgba(255,255,255,.55)"/><circle id="ringA" cx="60" cy="60" r="48" stroke="rgba(169,196,226,.9)"/></svg>
+                        <div class="ring-c"><b id="hAtt">0%</b><small>attendance</small></div></div>
+                    <div class="hh-lg" id="hRingLg" style="flex:1;margin-top:0"></div>
+                </div>
+            </div>
+            <div class="hh-cell" data-drill="today">
+                <div class="hh-l"><i class="fas fa-user-clock"></i>Absent today</div>
+                <div class="hh-v" id="hAbsN">0</div>
+                <div class="av-row" id="hAv"></div>
+                <div class="hh-why" id="hWhy"></div>
+            </div>
+            <div class="hh-cell">
+                <div class="hh-l"><i class="fas fa-inbox"></i>HR desk</div>
+                <div class="hh-desk" id="hDesk"></div>
+            </div>
+        </section>
+
+        <!-- Attendance KPIs (was Core HR KPIs) -->
+        <section class="hd-sec" id="secKpi">
+            <div class="hd-sh"><h2><i class="fas fa-gauge-high"></i>Attendance KPIs<span class="tna-info" tabindex="0" role="note"><i class="fas fa-circle-info"></i><span class="tna-tip">Worked out from T&amp;A for the selected dates, with the T&amp;A Dashboard's own day counting. The pill = change against the period just before (a whole month compares with the month before). The small line follows the Week / Month switch under Hours. Hover the (i) on a tile for its formula.</span></span></h2></div>
+            <div class="hd-kpis" id="tKpi"></div>
+        </section>
+
+        <!-- Hours and rates (was Week-on-Week + Month-on-Month) -->
+        <section class="hd-sec rise" id="secHours" style="--d:5">
+            <div class="hd-sh"><h2><i class="fas fa-clock"></i>Hours and rates<span class="tna-info" tabindex="0" role="note"><i class="fas fa-circle-info"></i><span class="tna-tip">One set of charts with a Week / Month switch (replaces the two Week-on-Week and Month-on-Month blocks). Click a bar or point for the people in that week or month.</span></span></h2><span class="sp"></span>
+                <span class="hd-seg" id="segBucket"><button data-v="week" class="on">Week</button><button data-v="month">Month</button></span></div>
+            <div class="hd-grid g2">
+                <div class="hd-card"><div class="hd-ch"><h3>Labour hours</h3></div><div class="hd-stats" id="stHours"></div><div class="hd-chart" id="cHours"></div></div>
+                <div class="hd-card"><div class="hd-ch"><h3>Attendance and absence rate<span class="tna-info" tabindex="0" role="note"><i class="fas fa-circle-info"></i><span class="tna-tip">Two small charts, each with its own scale, so the absence line is readable (it is a few percent, attendance is over 90).</span></span></h3></div>
+                    <div class="hd-small"><div><div class="sh"><span>Attendance</span><b id="vAttNow" class="hd-lnk" data-drill="att"></b></div><div class="hd-chart" id="cAtt"></div></div><div><div class="sh"><span>Absence</span><b id="vAbsNow" class="hd-lnk" data-drill="abs"></b></div><div class="hd-chart" id="cAbs"></div></div></div></div>
+            </div>
+        </section>
+
+        <!-- Absence (D2) -->
+        <section class="hd-sec rise" id="secAbs" style="--d:6">
+            <div class="hd-sh"><h2><i class="fas fa-user-xmark"></i>Absence<span class="tna-info" tabindex="0" role="note"><i class="fas fa-circle-info"></i><span class="tna-tip">Patterns behind the absence rate: who has the highest absence pattern (Bradford Factor over the last 52 weeks), which weekdays, sick leave with and without a note (a file attached to the leave), leave owed and the departments with the most absence.</span></span></h2></div>
+            <div class="hd-grid g3">
+                <div class="hd-card"><div class="hd-ch"><h3>Highest absence pattern<span class="tna-info" tabindex="0" role="note"><i class="fas fa-circle-info"></i><span class="tna-tip">Bradford Factor = S x S x D. S = separate absence spells, D = total days absent, over the last 52 weeks. Short, frequent absences score highest.</span></span></h3><span class="sp"></span><button class="hd-link" data-drill="bradford">View all<i class="fas fa-arrow-right"></i></button></div>
+                    <div id="hapList"></div></div>
+                <div class="hd-card"><div class="hd-ch"><h3>Days absent by weekday<span class="tna-info" tabindex="0" role="note"><i class="fas fa-circle-info"></i><span class="tna-tip">Days absent (not on approved leave) in the selected dates, per weekday. The darkest bar is the worst day. The pay-day figure compares the absence rate on the first weekday after pay-day (the pay cycle's pay day, else the 25th) with the other working days.</span></span></h3></div>
+                    <div class="hd-chart" id="cWeekday"></div>
+                    <div class="hd-pair" style="margin-top:12px"><div class="hd-mini lift" data-drill="payday"><div class="k">Day after pay-day</div><div class="v num" id="vPayday"></div></div><div class="hd-mini lift" data-drill="monfri"><div class="k">Mondays + Fridays</div><div class="v num" id="vMonFri"></div></div></div></div>
+                <div class="hd-card">
+                    <div class="hd-ch"><h3>Sick days</h3></div>
+                    <div class="split" id="splitSick"></div>
+                    <div class="split-l"><button data-drill="sicknote"><span><i style="background:var(--s1)"></i>With a note</span><b id="vSickNote"></b></button><button data-drill="sicknonote"><span><i style="background:var(--s3)"></i>Without a note</span><b id="vSickNo"></b></button></div>
+                    <div class="hd-div"></div>
+                    <div class="hd-ch"><h3>Leave owed<span class="tna-info" tabindex="0" role="note"><i class="fas fa-circle-info"></i><span class="tna-tip">Annual leave balance today (leave types named Annual or Vacation), in days and in rand (days x 8 hours x the hourly rate on the Employee Master profile).</span></span></h3></div>
+                    <div class="hd-pair"><div class="hd-mini lift" data-drill="owed"><div class="k">Days</div><div class="v num" id="vOwedD"></div></div><div class="hd-mini lift" data-drill="owed"><div class="k">Value</div><div class="v num" id="vOwedR"></div></div></div>
+                    <div class="hd-div"></div>
+                    <div class="hd-ch"><h3>Most absence by department</h3></div>
+                    <div class="hb" id="hbDeptAbs"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workforce (D1) -->
+        <section class="hd-sec rise" id="secWork" style="--d:7">
+            <div class="hd-sh"><h2><i class="fas fa-people-group"></i>Workforce<span class="tna-info" tabindex="0" role="note"><i class="fas fa-circle-info"></i><span class="tna-tip">Head count and movement. Trend charts show the 12 months up to the end of the selected dates. Turnover % = leavers in the period / average head count x 100; average head count = (start + end) / 2.</span></span></h2></div>
+            <div class="hd-card hd-strip" id="wStrip"></div>
+            <div class="hd-grid g2" style="margin-top:14px">
+                <div class="hd-card"><div class="hd-ch"><h3>Head count by month</h3><span class="sp"></span><span class="hd-lg">seasonal peaks show here</span></div><div class="hd-chart" id="cHead"></div></div>
+                <div class="hd-card"><div class="hd-ch"><h3>New hires and leavers</h3><span class="sp"></span><div class="hd-lg" id="lgMove"></div></div><div class="hd-chart" id="cMove"></div></div>
+            </div>
+            <div class="hd-grid g3" style="margin-top:14px">
+                <div class="hd-card"><div class="hd-ch"><h3>Length of service</h3></div><div class="hb" id="hbService"></div></div>
+                <div class="hd-card"><div class="hd-ch"><h3>Employee type</h3></div><div class="hb" id="hbType"></div></div>
+                <div class="hd-card"><div class="hd-ch"><h3>Age and gender</h3></div><div class="hb" id="hbAge"></div><div class="hd-pair" style="margin-top:10px"><div class="hd-mini lift" data-drill="g:F"><div class="k">Female</div><div class="v num" id="vFem"></div></div><div class="hd-mini lift" data-drill="g:M"><div class="k">Male</div><div class="v num" id="vMale"></div></div></div></div>
+            </div>
+        </section>
+        <div class="hd-note" id="secWorkNote" hidden><i class="fas fa-circle-info"></i> Workforce and Needs attention are group numbers - clear the employee to see them.</div>
+
+        <!-- Needs attention (D3 + D4 snapshot) -->
+        <section class="hd-sec rise" id="secAttn" style="--d:8">
+            <div class="hd-sh"><h2><i class="fas fa-bell"></i>Needs attention<span class="tna-info" tabindex="0" role="note"><i class="fas fa-circle-info"></i><span class="tna-tip">A short view of the Compliance (D4) and Discipline (D3) dashboards: documents about to expire, missing tax or bank details, warnings (infringements on the register, last 12 months) and open cases (Phase 2).</span></span></h2></div>
+            <div class="hd-grid g3">
+                <div class="hd-card"><div class="hd-ch"><h3>Documents expiring<span class="tna-info" tabindex="0" role="note"><i class="fas fa-circle-info"></i><span class="tna-tip">Contract end dates, passports and work permits of active employees, by days left. The darkest bar has already expired. Medicals, driver's licences and certificates are added when the system keeps their expiry dates.</span></span></h3></div><div class="hd-chart" id="cExp"></div></div>
+                <div class="hd-card"><div class="hd-ch"><h3>Warnings</h3></div><div class="hb" id="hbWarn"></div>
+                    <div class="hd-pair" style="margin-top:12px"><div class="hd-mini lift" data-drill="taxbank"><div class="k">Missing tax / bank</div><div class="v num" id="vTaxBank"></div></div><div class="hd-mini lift" data-drill="repeat"><div class="k">Repeat offenders</div><div class="v num" id="vRepeat"></div></div></div></div>
+                <div class="hd-card"><div class="hd-ch"><h3>Open discipline cases</h3></div><div class="pipe" id="pipeCases"></div><div class="hd-foot" id="vOldest"></div></div>
+            </div>
+        </section>
                 </div>
             </section>
 
-            <section id="page-kpi" class="page-section">
-                <div class="settings-panel hr-list">
-                    <div class="panel-header hr-head">
-                        <div><i class="fas fa-tachometer-alt theme-icon-sync"></i> Core HR KPIs <span class="tna-info" tabindex="0" role="note" aria-label="About Core HR KPIs"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Attendance, absence, overtime and turnover figures for the dates picked (last week when the screen opens), for the whole company, one department or one person. Click a tile for what it means and how it is worked out; Reports prints them.</span></span></div>
-                    </div>
-                    <!-- 2026-12-07 lessons 1, 3, 10: one floating filter card; the dates = the date range picker (it writes into the hidden
-                         kpiStartDate / kpiEndDate that loadHRKPIs and the reports read, max 365 days); department = searchable drop-down -->
-                    <div class="tna-fbar hr-fbar">
-                        <span class="hr-range" id="kpiRange"></span>
-                        <input type="date" id="kpiStartDate" class="hr-old-date" hidden>
-                        <input type="date" id="kpiEndDate" class="hr-old-date" hidden>
-                        <span class="hr-sel"><select id="kpiDeptFilter" class="form-control" data-tna-search aria-label="Department" onchange="hrListSave(); loadHRKPIs()">
-                            <option value="">All departments</option>
-                        </select></span>
-                        <div class="hr-pick hr-pick-s">
-                            <button type="button" onclick="openKpiEmpModal()" class="hr-pick-btn"><i class="fas fa-search" aria-hidden="true"></i> <span id="kpiEmpSearchDisplay" class="truncate">One employee...</span></button>
-                            <button type="button" onclick="clearKpiEmpSelection(); event.stopPropagation();" id="kpiEmpClearBtn" class="hidden hr-pick-x" title="Clear the employee" aria-label="Clear the employee"><i class="fas fa-times"></i></button>
-                        </div>
-                        <input type="hidden" id="kpiSelectedEmpId">
-                        <button type="button" onclick="loadHRKPIs()" class="hr-clear" title="Work the figures out again"><i class="fas fa-sync-alt" aria-hidden="true"></i> Calculate</button>
-                        <div class="hr-dd-wrap">
-                            <button type="button" id="kpiReportsDropdownBtn" onclick="event.stopPropagation(); document.getElementById('kpiReportsDropdown').classList.toggle('show')" class="hr-clear hidden" aria-haspopup="menu"><i class="fas fa-print" aria-hidden="true"></i> Reports <i class="fas fa-chevron-down hr-caret" aria-hidden="true"></i></button>
-                            <div class="profile-dropdown-menu hr-dd" id="kpiReportsDropdown" role="menu">
-                                <button type="button" id="btnKpiPrint" onclick="printEmployeeKPIReport(); document.getElementById('kpiReportsDropdown').classList.remove('show');" class="dropdown-item"><i class="fas fa-user" aria-hidden="true"></i> Employee report</button>
-                                <button type="button" id="btnDeptPrint" onclick="printDepartmentKPIReport(); document.getElementById('kpiReportsDropdown').classList.remove('show');" class="dropdown-item"><i class="fas fa-building" aria-hidden="true"></i> Department report</button>
-                                <button type="button" id="btnCompanyPrint" onclick="printCompanyKPIReport(); document.getElementById('kpiReportsDropdown').classList.remove('show');" class="dropdown-item"><i class="fas fa-globe" aria-hidden="true"></i> Company report</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- KPI Cards Grid -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 text-center mb-8 hr-tiles">
-                        <div class="hr-tile" id="kpiBradfordCard" onclick="openKpiDetailModal('bradford')">
-                            <p class="hr-tile-l">Bradford Factor <i class="fas fa-info-circle ml-1"></i></p>
-                            <h4 id="kpiBradford" class="hr-tile-n">--</h4>
-                        </div>
-                        <div class="hr-tile" onclick="openKpiDetailModal('attendance')">
-                            <p class="hr-tile-l">Attendance Rate <i class="fas fa-info-circle ml-1"></i></p>
-                            <h4 id="kpiAttRate" class="hr-tile-n">--%</h4>
-                        </div>
-                        <div class="hr-tile" onclick="openKpiDetailModal('absenteeism')">
-                            <p class="hr-tile-l">Absenteeism Rate <i class="fas fa-info-circle ml-1"></i></p>
-                            <h4 id="kpiAbsRate" class="hr-tile-n">--%</h4>
-                        </div>
-                        <div class="hr-tile" onclick="openKpiDetailModal('overtime')">
-                            <p class="hr-tile-l">Overtime % <i class="fas fa-info-circle ml-1"></i></p>
-                            <h4 id="kpiOTRate" class="hr-tile-n">--%</h4>
-                        </div>
-                        <div class="hr-tile" onclick="openKpiDetailModal('ontime')">
-                            <p class="hr-tile-l">On-Time Arrival <i class="fas fa-info-circle ml-1"></i></p>
-                            <h4 id="kpiOnTimeRate" class="hr-tile-n">--%</h4>
-                        </div>
-                        <div class="hr-tile" onclick="openKpiDetailModal('pto')">
-                            <p class="hr-tile-l">PTO Utilized <i class="fas fa-info-circle ml-1"></i></p>
-                            <h4 id="kpiPTORate" class="hr-tile-n">--%</h4>
-                        </div>
-                        <div class="hr-tile" onclick="openKpiDetailModal('coverage')">
-                            <p class="hr-tile-l">Shift Coverage <i class="fas fa-info-circle ml-1"></i></p>
-                            <h4 id="kpiCoverageRate" class="hr-tile-n">--%</h4>
-                        </div>
-                    </div>
-
-                   <div style="border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 20px; margin-bottom: 20px;">
-                        <h4 class="hr-sec-h"><i class="fas fa-calendar-week theme-icon-sync" aria-hidden="true"></i>Week-on-Week Analysis</h4>
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            <div class="hr-chart">
-                                <canvas id="chartWeeklyHours" height="250"></canvas>
-                            </div>
-                            <div class="hr-chart">
-                                <canvas id="chartWeeklyRates" height="250"></canvas>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div style="border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 20px;">
-                        <h4 class="hr-sec-h"><i class="fas fa-calendar-alt theme-icon-sync" aria-hidden="true"></i>Month-on-Month Analysis</h4>
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            <div class="hr-chart">
-                                <canvas id="chartMonthlyHours" height="250"></canvas>
-                            </div>
-                           <div class="hr-chart">
-                                <canvas id="chartMonthlyRates" height="250"></canvas>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </section>
+            <!-- 2026-12-09 Core KPIs is part of the HR Dashboard (above); its old screen is deleted -->
 
 
             <section id="page-infringements" class="page-section">
@@ -601,15 +636,21 @@
                         <input type="date" id="infrEndDate" class="hr-old-date" hidden>
                         <span class="hr-dept"><select id="infrDept" data-tna-multi class="form-control" onchange="hrListApply('infr')"><option value="">All departments</option></select></span>
                         <!-- 2026-12-08 phone offences HR checks first (HR Settings > Phone app > Log an offence): Suggested ones wait here for Accept / Dismiss -->
-                        <span class="hr-seg" id="infrView" role="group" aria-label="Show"><button type="button" data-iv="reg" class="on" aria-pressed="true" onclick="hrInfrView('reg')">In the register</button><button type="button" data-iv="sug" aria-pressed="false" onclick="hrInfrView('sug')">From phones <span class="hr-seg-n" id="infrNSug"></span></button></span>
+                        <span class="hr-seg" id="infrView" role="group" aria-label="Show"><button type="button" data-iv="reg" class="on" aria-pressed="true" onclick="hrInfrView('reg')">In the register</button><button type="button" data-iv="sug" aria-pressed="false" onclick="hrInfrView('sug')">Suggested <span class="hr-seg-n" id="infrNSug"></span></button></span>
+                        <!-- 2026-12-09 I1: register = Filters (warning status) + chip; Suggested = Waiting | Dismissed (js/hr_infringements.js) -->
+                        <span class="hr-ibar" id="infrBar2"></span>
                     </div>
                     <!-- lessons 6, 7, 9: own scroll box with pinned headings, rows grouped under folding department rows, the paging
                          footer locked under it (js/tna_pager.js), shimmer rows while loading (TnaLoading) -->
+                    <!-- 2026-12-09 I1: the bulk strip (compact rule 13) when Suggested rows are ticked: Accept each at its own sanction / Dismiss with one reason -->
+                    <div class="hr-bulk" id="infBulk" hidden><span class="hr-bulk-n" id="infBulkN">0</span><span class="hr-bulk-w">Selected</span>
+                        <button type="button" class="hr-bulk-b pri" onclick="hrInfBulkAccept()"><i class="fas fa-check" aria-hidden="true"></i> Accept</button><button type="button" class="hr-bulk-b" onclick="hrInfDismiss()"><i class="fas fa-ban" aria-hidden="true"></i> Dismiss</button>
+                        <span class="hr-bulk-sp"></span><button type="button" class="hr-bulk-b" onclick="hrInfClearTicks()"><i class="fas fa-times" aria-hidden="true"></i> Clear</button></div>
                     <div class="glass-table-container tna-pscroll hr-pscroll">
                         <table class="glass-table hr-tbl" id="infrTable">
-                            <thead><tr><th>Date</th><th>Employee</th><th>Infringement</th><th class="c">Evidence</th><th class="r">Action</th></tr></thead>
+                            <thead id="infrHead"><tr><th>Date</th><th>Employee</th><th>Infringement</th><th>Sanction</th><th>Valid until</th><th>Signed</th><th class="c">From</th><th class="r">Action</th></tr></thead>
                             <tbody id="infrRows">
-                                <tr data-tnl-skel><td colspan="5">Loading infringement records...</td></tr>
+                                <tr data-tnl-skel><td colspan="8">Loading infringement records...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -657,7 +698,7 @@
                 <div id="onboarding-audit" class="onboarding-tab block">
                     <div class="settings-panel hr-list">
                         <div class="panel-header hr-head">
-                            <div><i class="fas fa-file-signature theme-icon-sync"></i> Contracts Audit <span class="tna-info" tabindex="0" role="note" aria-label="About Contracts Audit"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Everyone and their contract: who has one, who has none, who is missing the signed copy, and whose contract ends in a chosen month. Assign a contract with the Assign button on the row of someone without one; preview, edit, swap or upload the signed copy from the row.</span></span></div>
+                            <div><i class="fas fa-file-signature theme-icon-sync"></i> Contracts Audit <span class="tna-info" tabindex="0" role="note" aria-label="About Contracts Audit"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Everyone and their contract: who has one, who has none, who is missing the signed copy, and whose contract ends in a chosen month or soon (Filters &gt; Ending in the next days - tick them and press <b>Renew</b>; the new contracts go to Awaiting Approval). Assign a contract with the Assign button on the row of someone without one; preview, edit, swap or upload the signed copy from the row.</span></span></div>
                         </div>
                         <div class="tna-fbar hr-fbar">
                             <span class="hr-q"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="auditContractSearch" class="form-control" placeholder="Search name or PIN" autocomplete="off" onkeydown="if(event.key==='Enter'){currentAuditPage=1;fetchContractsAudit();}" oninput="hrAuditSearchSoon()"></span>
@@ -667,6 +708,7 @@
                                 <option value="missing">No contract assigned</option>
                                 <option value="missing_doc">Missing signed copy</option>
                                 <option value="expiring">Ends in month...</option>
+                                <option value="ending">Ending soon</option><!-- 2026-12-09 I4: text = "Ending in the next N days" (N = the first reminder step), js/hr_renewals.js -->
                             </select></span>
                             <div id="auditMonthScroller" class="hidden hr-month">
                                 <button type="button" onclick="changeAuditMonth(-1)" title="Previous month" aria-label="Previous month"><i class="fas fa-chevron-left"></i></button>
@@ -677,11 +719,15 @@
                             <label class="hr-swl" hidden><span class="hrs-sw"><input type="checkbox" id="auditShowTerminated" onchange="currentAuditPage = 1; hrListSave(); fetchContractsAudit()"><span class="yn"></span></span> Show terminated</label>
                             <span id="auditFilterHost" class="hr-fhost"></span>
                         </div>
+                        <!-- 2026-12-09 I4 bulk renew: the bulk strip (compact rule 13) when contracts are ticked; Renew opens the Renew pop-up (js/hr_renewals.js) -->
+                        <div class="hr-bulk" id="auditBulk" hidden><span class="hr-bulk-n" id="auditBulkN">0</span><span class="hr-bulk-w">Selected</span>
+                            <button type="button" class="hr-bulk-b pri" onclick="hrRenOpen()"><i class="fas fa-rotate" aria-hidden="true"></i> Renew</button>
+                            <span class="hr-bulk-sp"></span><button type="button" class="hr-bulk-b" onclick="hrAuditClearTicks()"><i class="fas fa-times" aria-hidden="true"></i> Clear</button></div>
                         <div class="glass-table-container tna-pscroll hr-pscroll">
                             <table class="glass-table hr-tbl" id="auditTable">
-                                <thead><tr><th>PIN</th><th>Employee</th><th class="hr-dcol">Department</th><th class="c">Status</th><th>Contract</th><th>Valid from</th><th>Valid to</th><th class="c">Signed copy</th><th class="r">Actions</th></tr></thead>
+                                <thead><tr><th class="hr-tk"><input type="checkbox" class="hr-cb" id="auditTickAll" onchange="hrAuditTickAll(this.checked)" aria-label="Tick every contract that can be renewed"></th><th>PIN</th><th>Employee</th><th class="hr-dcol">Department</th><th class="c">Status</th><th>Contract</th><th>Signature</th><th>Valid from</th><th>Valid to</th><th class="c">Signed copy</th><th class="r">Actions</th></tr></thead>
                                 <tbody id="auditContractsTableBody">
-                                    <tr data-tnl-skel><td colspan="9">Loading audit data...</td></tr>
+                                    <tr data-tnl-skel><td colspan="11">Loading audit data...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -740,7 +786,7 @@
                 <div id="onboarding-awaiting" class="onboarding-tab hidden">
                     <div class="settings-panel hr-list">
                         <div class="panel-header hr-head">
-                            <div><i class="fas fa-hourglass-half theme-icon-sync"></i> Awaiting Approval <span class="tna-info" tabindex="0" role="note" aria-label="About Awaiting Approval"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Contracts assigned on the phone or here that still need approval. Preview the contract and check the signatures in the row, then Approve or Reject - one at a time, or tick several for the bulk bar. Bulk Approve skips contracts that need answers first (a new PIN, a possible duplicate, no department). A rejected contract keeps its reason, the person who assigned it is emailed, and it can be fixed and sent back from Rejected.</span></span></div>
+                            <div><i class="fas fa-hourglass-half theme-icon-sync"></i> Awaiting Approval <span class="tna-info" tabindex="0" role="note" aria-label="About Awaiting Approval"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Contracts assigned on the phone, here, or made by <b>Renew</b> on Contracts Audit, that still need approval. Approving a renewal makes it active from its start date; the old contract runs until its own end date and the person stays active. A renewal can be undone from its strip while its contracts are still waiting. Preview the contract and check the signatures in the row, then Approve or Reject - one at a time, or tick several for the bulk bar. Bulk Approve skips contracts that need answers first (a new PIN, a possible duplicate, no department). A rejected contract keeps its reason, the person who assigned it is emailed, and it can be fixed and sent back from Rejected.</span></span></div>
                             <button type="button" onclick="fetchAwaitingContracts()" class="hr-clear" title="Load the list again"><i class="fas fa-sync-alt" aria-hidden="true"></i> Refresh</button>
                         </div>
                         <div class="tna-fbar hr-fbar">
@@ -749,6 +795,8 @@
                             <span class="hr-range" id="awaitRange"></span>
                             <span class="hr-dept"><select id="awaitDept" data-tna-multi class="form-control" onchange="hrListApply('await')"><option value="">All departments</option></select></span>
                         </div>
+                        <!-- 2026-12-09 I4: one strip per renewal that still has waiting contracts (Undo this renewal), js/hr_renewals.js -->
+                        <div id="awaitBatches" class="hr-ren-batches"></div>
                         <!-- 2026-12-08 bulk strip (the User Access strip, compact rule 13) - shown when rows are ticked -->
                         <div class="hr-bulk" id="awaitBulk" hidden><span class="hr-bulk-n" id="awaitBulkN">0</span><span class="hr-bulk-w">Selected</span>
                             <button type="button" class="hr-bulk-b pri" onclick="hrBulkApprove()"><i class="fas fa-check" aria-hidden="true"></i> Approve</button>
@@ -800,9 +848,11 @@
                     <div class="pps-group first"><span class="pps-n">1</span>Conduct</div>
                     <button type="button" class="pps-nav-btn" data-pane="categories"><i class="fas fa-tags"></i><span>Categories</span></button>
                     <button type="button" class="pps-nav-btn" data-pane="rules"><i class="fas fa-list-check"></i><span>HR Rules</span></button>
+                    <button type="button" class="pps-nav-btn" data-pane="tnarules"><i class="fas fa-clock"></i><span>T&amp;A rules</span></button>
 
                     <div class="pps-group"><span class="pps-n">2</span>Contracts</div>
                     <button type="button" class="pps-nav-btn" data-pane="templates"><i class="fas fa-file-contract"></i><span>Contract Templates</span></button>
+                    <button type="button" class="pps-nav-btn" data-pane="renewals"><i class="fas fa-bell"></i><span>Renewal reminders</span></button>
 
                     <div class="pps-group"><span class="pps-n">3</span>Workflows</div>
                     <button type="button" class="pps-nav-btn" data-pane="workflows"><i class="fas fa-project-diagram"></i><span>Workflows</span></button>
@@ -845,13 +895,21 @@
                         </div>
                         <div class="fs-tbl hrs-tbl">
                             <table>
-                                <thead><tr><th style="width: 110px;">Code</th><th>Details</th><th style="width: 230px;">Severity</th><th class="ta-r" style="width: 110px;">Action</th></tr></thead>
-                                <tbody id="typesTableBody"><tr data-tnl-skel><td colspan="4">Loading configurations...</td></tr></tbody>
+                                <thead><tr><th style="width: 110px;">Code</th><th>Details</th><th style="width: 230px;">Severity (starts at)</th><th style="width: 150px;">Stays active <span class="tna-info" tabindex="0" role="note" aria-label="About Stays active"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">How many months a warning for this rule stays active. After that it shows as Expired and no longer counts for step-up. Empty = it never expires (as before).</span></span></th><th style="width: 100px;">Step-up <span class="tna-info" tabindex="0" role="note" aria-label="About Step-up"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">On = when the person already has an active warning in the same category, the next one is suggested one level higher (verbal, written, final written, hearing). Off = always the rule&#39;s own level.</span></span></th><th class="ta-r" style="width: 110px;">Action</th></tr></thead>
+                                <tbody id="typesTableBody"><tr data-tnl-skel><td colspan="6">Loading configurations...</td></tr></tbody>
                             </table>
                         </div>
                     </div>
 
                     <!-- ======================= 2 CONTRACTS ======================= -->
+                    <!-- 2026-12-09 I1 T&A rules (js/hr_infringements.js hrTnaRulesLoad, server utils/hrInfrTnaRules.js): switch OFF by default -->
+                    <div class="pps-pane" data-pane="tnarules" data-words="t&a rules late absent awol early leave missing punch suggest infringement nightly attendance">
+                        <div class="hrs-top">
+                            <div><div class="pps-crumb">Settings<span>›</span>Conduct</div>
+                            <h2 class="pps-h">T&amp;A rules<span class="tna-info" tabindex="0" role="note" aria-label="About T&amp;A rules"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Repeat time offences found in Time &amp; Attendance (late, absent without leave, left early, missing punches) become <b>suggested</b> infringements in Infringements &gt; Suggested. Nothing goes into the register by itself: HR accepts or dismisses each one.</span></span></h2></div>
+                        </div>
+                        <div id="hrTnaBody" class="hpo-l"></div>
+                    </div>
                     <div class="pps-pane" data-pane="templates" data-words="contract template pdf import mapper onboarding">
                         <div class="hrs-top">
                             <div><div class="pps-crumb">Settings<span>›</span>Contracts</div>
@@ -860,6 +918,14 @@
                         <input type="file" id="hiddenTemplateUploadV2" accept=".pdf" class="hidden" hidden onchange="uploadFileTemplateV2(this)">
                         <!-- 2026-12-08 the F&D template cards (js/hr_contract_template_cards.js): tabs, Create New Template, Import contract PDF. The old table is deleted. -->
                         <div id="hrTplCards"></div>
+                    </div>
+                    <!-- 2026-12-09 I4 renewal reminders (js/hr_renewals.js hrRenLoad, server utils/hrContractRenewals.js): switch OFF by default -->
+                    <div class="pps-pane" data-pane="renewals" data-words="renewal reminder email contract ending expiring days hr notify renew">
+                        <div class="hrs-top">
+                            <div><div class="pps-crumb">Settings<span>›</span>Contracts</div>
+                            <h2 class="pps-h">Renewal reminders<span class="tna-info" tabindex="0" role="note" aria-label="About Renewal reminders"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">HR gets <b>one email a morning</b> (06:00) listing the fixed-term contracts that reached the reminder day. Each contract is in it once. Renew them on Contracts Audit (Filters &gt; Ending in the next days).</span></span></h2></div>
+                        </div>
+                        <div id="hrRenBody" class="hpo-l"></div>
                     </div>
 
                     <!-- ======================= 3 WORKFLOWS ======================= -->
@@ -1334,6 +1400,8 @@
                                     
                                     <button type="button" class="cursor-pointer px-3 py-2 rounded shadow-sm transition font-bold placeholder-sig-emp" onclick="navigator.clipboard.writeText('[Employee Signature]')"><i class="fas fa-signature text-gray-400 mr-2 w-3"></i> [Employee Signature]</button>
                                     <button type="button" class="cursor-pointer px-3 py-2 rounded shadow-sm transition font-bold placeholder-sig-mgr" onclick="navigator.clipboard.writeText('[Manager Signature]')"><i class="fas fa-signature text-gray-400 mr-2 w-3"></i> [Manager Signature]</button>
+                                    <button type="button" class="cursor-pointer px-3 py-2 rounded shadow-sm transition font-bold placeholder-sig-mgr" onclick="navigator.clipboard.writeText('[Witness Signature]')"><i class="fas fa-user-check text-gray-400 mr-2 w-3"></i> [Witness Signature]</button>
+                                    <button type="button" class="cursor-pointer px-3 py-2 rounded shadow-sm transition font-bold placeholder-sig-mgr" onclick="navigator.clipboard.writeText('[Witness Name]')"><i class="fas fa-user text-gray-400 mr-2 w-3"></i> [Witness Name]</button>
                                 </div>
                             </div>
                         </div>
@@ -1427,216 +1495,11 @@
       </div>
     </div>
 
-    <div style="display:none;">
-        <div id="kpiReportContent" style="background-color: #ffffff; padding: 40px; color: #1f2937; font-family: sans-serif; width: 794px; max-width: none; position: relative; margin: 0 auto;">
-        
-            
-            <div style="border-bottom: 2px solid #111827; padding-bottom: 15px; margin-bottom: 20px;">
-                <h1 id="kpiRepTenantName" style="font-size: 24px; font-weight: 900; color: #111827; margin: 0; text-transform: uppercase;">TNA AFRICA</h1>
-                <p style="font-size: 12px; font-weight: bold; color: #6b7280; text-transform: uppercase; margin: 5px 0 0 0;">HR Performance & KPI Report</p>
-                <div style="margin-top: 10px; font-size: 11px; color: #4b5563;">
-                    <p style="margin: 0;" id="kpiRepGenDate">Generated: ...</p>
-                    <p style="margin: 0;" id="kpiRepPeriod">Period: ...</p>
-                </div>
-            </div>
+    
 
-            <div style="border: 2px solid #e5e7eb; padding: 15px; background-color: #f9fafb; margin-bottom: 25px; border-radius: 4px;">
-                <h3 style="font-size: 12px; font-weight: 900; color: #9ca3af; text-transform: uppercase; margin: 0 0 10px 0; border-bottom: 1px solid #e5e7eb; padding-bottom: 5px;">Employee Details</h3>
-                <table style="width: 100%; font-size: 14px; text-align: left;">
-                    <tr>
-                        <th style="color: #4b5563; width: 80px; padding: 4px 0;">Name:</th><td style="font-weight: bold; color: #111827;" id="kpiRepEmpName">...</td>
-                        <th style="color: #4b5563; width: 80px; padding: 4px 0;">PIN:</th><td style="font-family: monospace; color: #1f2937;" id="kpiRepEmpPin">...</td>
-                    </tr>
-                    <tr>
-                        <th style="color: #4b5563; padding: 4px 0;">Dept:</th><td style="color: #1f2937;" id="kpiRepEmpDept">...</td>
-                        <td colspan="2"></td>
-                    </tr>
-                </table>
-            </div>
+    
 
-            <h3 style="font-size: 16px; font-weight: 900; color: #1f2937; text-transform: uppercase; background-color: #e5e7eb; padding: 8px; border-left: 4px solid #4f46e5; margin-bottom: 15px;">Detailed KPI Breakdown</h3>
-            
-            <div id="kpiRepDetailedList">
-                </div>
-
-            <div style="margin-top: 40px; text-align: center; font-size: 11px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 15px;">
-                <p style="margin: 0 0 5px 0;">This document is an official record generated by the TNA Africa HR System.</p>
-                <p style="font-weight: bold; color: #9ca3af; margin: 0;">Powered by TNA AFRICA</p>
-            </div>
-        </div>
-    </div>
-
-    <div style="display:none;">
-        <div id="deptReportContent" style="background-color: #ffffff; padding: 40px; color: #1f2937; font-family: sans-serif; width: 794px; max-width: none; position: relative; margin: 0 auto;">
-            
-            <div style="border-bottom: 2px solid #111827; padding-bottom: 15px; margin-bottom: 20px;">
-                <h1 id="deptRepTenantName" style="font-size: 24px; font-weight: 900; color: #111827; margin: 0; text-transform: uppercase;">TNA AFRICA</h1>
-                <p style="font-size: 12px; font-weight: bold; color: #6b7280; text-transform: uppercase; margin: 5px 0 0 0;">Departmental Analytics & Ranking Report</p>
-                <div style="margin-top: 10px; font-size: 11px; color: #4b5563;">
-                    <p style="margin: 0;" id="deptRepGenDate">Generated: ...</p>
-                    <p style="margin: 0;" id="deptRepPeriod">Period: ...</p>
-                </div>
-            </div>
-
-            <div style="border: 2px solid #e5e7eb; padding: 15px; background-color: #f9fafb; margin-bottom: 20px; border-radius: 4px;">
-                <h3 style="font-size: 12px; font-weight: 900; color: #9ca3af; text-transform: uppercase; margin: 0 0 10px 0; border-bottom: 1px solid #e5e7eb; padding-bottom: 5px;">Department Details</h3>
-                <table style="width: 100%; font-size: 14px; text-align: left;">
-                    <tr>
-                        <th style="color: #4b5563; width: 120px; padding: 4px 0;">Department:</th><td style="font-weight: bold; color: #111827;" id="deptRepName">...</td>
-                    </tr>
-                    <tr>
-                        <th style="color: #4b5563; padding: 4px 0;">Head of Dept:</th><td style="color: #4f46e5; font-weight: bold;" id="deptRepHOD">...</td>
-                    </tr>
-                </table>
-            </div>
-
-            <h3 style="font-size: 14px; font-weight: 900; color: #1f2937; text-transform: uppercase; background-color: #e5e7eb; padding: 6px; border-left: 4px solid #4f46e5; margin-bottom: 10px;">Overall Department Trend</h3>
-            <table style="width: 100%; font-size: 12px; text-align: center; border-collapse: collapse; margin-bottom: 20px;">
-                <thead>
-                    <tr style="background-color: #f3f4f6; color: #4b5563; text-transform: uppercase;">
-                        <th style="padding: 8px; border: 1px solid #d1d5db;">Bradford Factor</th>
-                        <th style="padding: 8px; border: 1px solid #d1d5db;">Attendance Rate</th>
-                        <th style="padding: 8px; border: 1px solid #d1d5db;">Absenteeism Rate</th>
-                        <th style="padding: 8px; border: 1px solid #d1d5db;">Overtime %</th>
-                        <th style="padding: 8px; border: 1px solid #d1d5db;">Shift Coverage</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold; font-size: 16px;" id="deptRepBradford">--</td>
-                        <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold; font-size: 16px;" id="deptRepAtt">--</td>
-                        <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold; font-size: 16px;" id="deptRepAbs">--</td>
-                        <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold; font-size: 16px;" id="deptRepOT">--</td>
-                        <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold; font-size: 16px;" id="deptRepCov">--</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h3 style="font-size: 14px; font-weight: 900; color: #1f2937; text-transform: uppercase; background-color: #e5e7eb; padding: 6px; border-left: 4px solid #4f46e5; margin-bottom: 10px;">Detailed KPI Breakdown</h3>
-            <div id="deptKpiDetailedList" style="margin-bottom: 20px;">
-                </div>
-
-            <div style="page-break-before: always; padding-top: 20px;"></div>
-            
-            <h3 style="font-size: 14px; font-weight: 900; color: #1f2937; text-transform: uppercase; background-color: #e5e7eb; padding: 6px; border-left: 4px solid #4f46e5; margin-bottom: 10px;">Employee Rankings</h3>
-            <div style="display: flex; justify-content: space-between; gap: 15px; margin-bottom: 15px;">
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #16a34a; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Performers</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="deptTopPerformers"></table>
-                </div>
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #ca8a04; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Tardiness</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="deptTopTardy"></table>
-                </div>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; gap: 15px;">
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #ea580c; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Absentees</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="deptTopAbsents"></table>
-                </div>
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #dc2626; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Abusers (Overall)</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="deptTopAbusers"></table>
-                </div>
-            </div>
-
-            <div style="margin-top: 30px; text-align: center; font-size: 10px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 10px;">
-                <p style="margin: 0;">Powered by TNA AFRICA HR Analytics</p>
-            </div>
-        </div>
-    </div>
-
-    <div style="display:none;">
-        <div id="companyReportContent" style="background-color: #ffffff; padding: 40px; color: #1f2937; font-family: sans-serif; width: 794px; max-width: none; position: relative; margin: 0 auto;">
-            
-            <div style="border-bottom: 2px solid #111827; padding-bottom: 15px; margin-bottom: 20px;">
-                <h1 id="compRepTenantName" style="font-size: 24px; font-weight: 900; color: #111827; margin: 0; text-transform: uppercase;">TNA AFRICA</h1>
-                <p style="font-size: 12px; font-weight: bold; color: #6b7280; text-transform: uppercase; margin: 5px 0 0 0;">Company-Wide Analytics & Ranking Report</p>
-                <div style="margin-top: 10px; font-size: 11px; color: #4b5563;">
-                    <p style="margin: 0;" id="compRepGenDate">Generated: ...</p>
-                    <p style="margin: 0;" id="compRepPeriod">Period: ...</p>
-                </div>
-            </div>
-
-            <h3 style="font-size: 14px; font-weight: 900; color: #1f2937; text-transform: uppercase; background-color: #e5e7eb; padding: 6px; border-left: 4px solid #3b82f6; margin-bottom: 10px;">Overall Company Trend</h3>
-            <table style="width: 100%; font-size: 12px; text-align: center; border-collapse: collapse; margin-bottom: 20px;">
-                <thead>
-                    <tr style="background-color: #f3f4f6; color: #4b5563; text-transform: uppercase;">
-                        <th style="padding: 8px; border: 1px solid #d1d5db;">Bradford Factor</th>
-                        <th style="padding: 8px; border: 1px solid #d1d5db;">Attendance Rate</th>
-                        <th style="padding: 8px; border: 1px solid #d1d5db;">Absenteeism Rate</th>
-                        <th style="padding: 8px; border: 1px solid #d1d5db;">Overtime %</th>
-                        <th style="padding: 8px; border: 1px solid #d1d5db;">Shift Coverage</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold; font-size: 16px;" id="compRepBradford">--</td>
-                        <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold; font-size: 16px;" id="compRepAtt">--</td>
-                        <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold; font-size: 16px;" id="compRepAbs">--</td>
-                        <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold; font-size: 16px;" id="compRepOT">--</td>
-                        <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold; font-size: 16px;" id="compRepCov">--</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h3 style="font-size: 14px; font-weight: 900; color: #1f2937; text-transform: uppercase; background-color: #e5e7eb; padding: 6px; border-left: 4px solid #3b82f6; margin-bottom: 10px;">Detailed KPI Breakdown</h3>
-            <div id="compKpiDetailedList" style="margin-bottom: 20px;"></div>
-
-            <div style="page-break-before: always; padding-top: 20px;"></div>
-
-            <!-- Department Rankings -->
-            <h3 style="font-size: 14px; font-weight: 900; color: #1f2937; text-transform: uppercase; background-color: #e5e7eb; padding: 6px; border-left: 4px solid #3b82f6; margin-bottom: 10px;">Department Rankings</h3>
-            <div style="display: flex; justify-content: space-between; gap: 15px; margin-bottom: 15px;">
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #16a34a; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Performing Depts</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="compTopDeptPerformers"></table>
-                </div>
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #ca8a04; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Tardy Depts</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="compTopDeptTardy"></table>
-                </div>
-            </div>
-            <div style="display: flex; justify-content: space-between; gap: 15px; margin-bottom: 25px;">
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #ea580c; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Absent Depts</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="compTopDeptAbsents"></table>
-                </div>
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #dc2626; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Abusing Depts</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="compTopDeptAbusers"></table>
-                </div>
-            </div>
-
-            <!-- Employee Rankings -->
-            <h3 style="font-size: 14px; font-weight: 900; color: #1f2937; text-transform: uppercase; background-color: #e5e7eb; padding: 6px; border-left: 4px solid #3b82f6; margin-bottom: 10px;">Individual Employee Rankings</h3>
-            <div style="display: flex; justify-content: space-between; gap: 15px; margin-bottom: 15px;">
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #16a34a; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Performers</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="compTopEmpPerformers"></table>
-                </div>
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #ca8a04; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Tardiness</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="compTopEmpTardy"></table>
-                </div>
-            </div>
-            <div style="display: flex; justify-content: space-between; gap: 15px;">
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #ea580c; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Absentees</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="compTopEmpAbsents"></table>
-                </div>
-                <div style="flex: 1; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden;">
-                    <h4 style="font-size: 11px; font-weight: bold; color: #ffffff; background-color: #dc2626; padding: 6px; margin: 0; text-transform: uppercase; text-align: center;">Top 5 Abusers (Overall)</h4>
-                    <table style="width: 100%; font-size: 10px; border-collapse: collapse;" id="compTopEmpAbusers"></table>
-                </div>
-            </div>
-
-            <div style="margin-top: 30px; text-align: center; font-size: 10px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 10px;">
-                <p style="margin: 0;">Powered by TNA AFRICA HR Analytics</p>
-            </div>
-        </div>
-    </div>
+    
 
     <!-- ONBOARDING EMPLOYEE SELECTION MODAL -->
     <div id="obEmpModal" class="modal-backdrop z-[150]">
@@ -1679,63 +1542,9 @@
             </div>
         </div>
     </div>
+    
 
-    <!-- KPI EMPLOYEE SELECTION MODAL -->
-    <div id="kpiEmpModal" class="modal-backdrop z-[150]">
-        <div data-drag-box class="modal-panel flex flex-col max-h-[85vh]" style="width: 95%; max-width: 650px; padding: 0; background: #ffffff; border-radius: 12px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e5e7eb; overflow: hidden;">
-            <div data-drag-handle class="modal-header flex justify-between items-center flex-shrink-0" style="padding: 20px 30px; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                <h3 class="font-bold" style="font-size: 20px; color: #1a4c7b; margin: 0;"><i class="fas fa-user-check mr-2"></i> Select Employee</h3>
-                <button onclick="closeModal('kpiEmpModal')" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #94a3b8;"><i class="fas fa-times"></i></button>
-            </div>
-            <div style="padding: 20px 30px; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; gap: 15px; flex-wrap: wrap;">
-                <div style="flex: 1; min-width: 150px;">
-                    <select id="kpiModalDeptFilter" onchange="renderKpiModalEmps()" class="form-control w-full">
-                        <option value="">-- Select Department --</option>
-                    </select>
-                </div>
-                <div style="flex: 2; min-width: 200px; position: relative;">
-                    <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-                    <input type="text" id="kpiModalSearch" oninput="renderKpiModalEmps()" placeholder="Search Name, Surname, PIN..." class="form-control w-full" style="padding-left: 38px;">
-                </div>
-            </div>
-            <div class="glass-table-container flex-1 overflow-auto" style="border-radius: 0; border: none; margin: 0; box-shadow: none;">
-                <table class="glass-table w-full">
-                    <thead style="position: sticky; top: 0; z-index: 10;">
-                        <tr>
-                            <th style="width: 20%;">PIN</th>
-                            <th style="width: 40%;">Name</th>
-                            <th style="width: 25%;">Department</th>
-                            <th style="width: 15%; text-align: right;">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="kpiModalEmpBody">
-                        <tr data-tnl-skel><td colspan="4" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer flex justify-end items-center flex-shrink-0" style="padding: 16px 30px; background-color: #f8fafc; border-top: 1px solid #e2e8f0; gap: 12px;">
-                <button type="button" onclick="closeModal('kpiEmpModal')" class="btn btn-secondary" style="font-weight: bold;">Cancel</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="kpiDetailModal" class="modal-backdrop z-[150]">
-        <div data-drag-box class="modal-panel flex flex-col hr-kd" style="width: 95%; max-width: 460px; padding: 0; overflow: hidden;">
-            <div id="kpiDetailHeaderColor" class="hr-kd-strip"></div>
-            <div data-drag-handle class="modal-header flex justify-between items-start flex-shrink-0 hr-kd-head">
-                <div>
-                    <h3 id="kpiDetailTitle" class="hr-kd-title">KPI Details</h3>
-                    <p id="kpiDetailValue" class="hr-kd-val">--</p>
-                </div>
-                <button type="button" onclick="closeModal('kpiDetailModal')" class="hr-ib" title="Close" aria-label="Close"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="hr-kd-body">
-                <div><h4 class="hr-kd-h"><i class="fas fa-book-open" aria-hidden="true"></i> Definition</h4><p id="kpiDetailDesc" class="hr-kd-p"></p></div>
-                <div class="hr-kd-box"><h4 class="hr-kd-h"><i class="fas fa-calculator" aria-hidden="true"></i> Data &amp; formula</h4><p id="kpiDetailFormula" class="hr-kd-f"></p></div>
-                <div><h4 class="hr-kd-h"><i class="fas fa-chart-line" aria-hidden="true"></i> Conclusion</h4><p id="kpiDetailConclusion" class="hr-kd-p hr-kd-c"></p></div>
-            </div>
-        </div>
-    </div>
+    
 
     <div id="viewModal" class="modal-backdrop overflow-x-auto py-10">
         <div class="relative mx-auto bg-gray-800 rounded shadow-2xl p-2">
@@ -2287,30 +2096,33 @@
         }
     </script>
            <!-- 2026-12-07 shared parts for the HR lists, before the page script: paging footer, date range picker, several departments, search inside drop-downs -->
-           <script src="tna_pager.js?v=20261129rc2"></script>
-           <script src="tna_range_picker.js?v=20261128tv3"></script>
+           <script src="tna_pager.js?v=20261209fit2"></script>
+           <script src="tna_range_picker.js?v=20261209mg1"></script>
            <script src="tna_dept_multi.js?v=20261129lv1"></script>
            <script src="tna_select_search.js?v=20261126rn1"></script>
            <script src="ess_doc_filters.js?v=20261126df3"></script>   <!-- 2026-12-08 the shared Filters button + pop-up (EdFilter), lesson 3 - Contracts Audit -->
-           <script src="tna_contract_preview.js?v=20261208ct1"></script>   <!-- 2026-12-08 contract preview (Download / Print inside) + signatures pop-up -->
-           <script src="hr_dashboard.js?v=20261208hr2"></script>
+           <script src="tna_contract_preview.js?v=20261209ev2"></script>   <!-- 2026-12-08 contract preview (Download / Print inside) + signatures pop-up -->
+           <script src="hr_dashboard.js?v=20261209mg3"></script>
+           <script src="hr_renewals.js?v=20261209rn3"></script>   <!-- 2026-12-09 I4 contract renewals: Renew pop-up, renewal strips, HR Settings > Renewal reminders -->
+           <script src="hr_infringements.js?v=20261209if2"></script>   <!-- 2026-12-09 I1 infringements: register status / Void / Appeal, Suggested Accept (step-up) / Dismiss / bulk / Put back -->
+           <script src="hr_dash.js?v=20261209hd9"></script>   <!-- 2026-12-09 the HR Dashboard: Visual + High level overview (/api/hr/dashboard) -->
            <!-- 2026-12-08 Contract templates 1:1 with F&D: HR copies (own routes /api/hr/contracts) + the F&D look file unchanged. AUTO-HEAL: remove these 4 and the old table comes back (no mapper). -->
            <script src="hr_contract_mapper.js?v=20261208hm3"></script>
            <script src="hr_contract_template_cards.js?v=20261208hm3"></script>
            <script src="contract_mapper_look.js?v=20261103a"></script>
            <script src="hr_contract_pdf_swap.js?v=20261208hm3"></script>
            <!-- 2026-12-07 HR Settings window (open / close, menu, search) + drag by heading (lesson 4) + menu groups (Overview / People, both views) -->
-           <script src="hr_settings_popup.js?v=20261208hr1"></script>
+           <script src="hr_settings_popup.js?v=20261209if1"></script>
            <!-- 2026-12-07 HR settings > Phone onboarding: the shared wizard (also copied into the phone app) + the settings pane -->
-           <script src="onboard_wizard_core.js?v=20261207ob2"></script>
-           <script src="hr_phone_onboarding.js?v=20261208sb2"></script>
+           <script src="onboard_wizard_core.js?v=20261209nx2"></script>
+           <script src="hr_phone_onboarding.js?v=20261209sw1"></script>
            <!-- 2026-12-08 HR settings > Phone app (the HR wizards on the phone): the shared wizard (also copied into the phone app) + the panes -->
-           <script src="hr_phone_wizards_core.js?v=20261208hr2"></script>
-           <script src="hr_phone_app.js?v=20261208hr2"></script>
-           <script src="tna_popup_drag.js?v=20261126a"></script>
-           <script src="tna_sidebar_groups.js?v=20261208nem1"></script>
+           <script src="hr_phone_wizards_core.js?v=20261209nx2"></script>
+           <script src="hr_phone_app.js?v=20261209sw1"></script>
+           <script src="tna_popup_drag.js?v=20261209sd1"></script>
+           <script src="tna_sidebar_groups.js?v=20261209mg1"></script>
           <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-          <script src="tna_topbar.js?v=20261208nw1"></script>
+          <script src="tna_topbar.js?v=20261209es2"></script>
 
           <!-- Guided tours, how-to guides + What's new (content in /tours/hr_dashboard_tours.json). AUTO-HEAL: safe to remove. -->
           <script src="tna_tour.js?v=20261201mt1" data-tour-page="hr_dashboard" data-tour-help-position="right-raised"></script>

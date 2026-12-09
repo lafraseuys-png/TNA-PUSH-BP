@@ -8,8 +8,13 @@
     <script src="tna_loader.js?v=20261203sl5"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
     <script src="tna_session.js?v=20261207hr2"></script>
+    <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <script src="tna_demo.js?v=20261201mt1"></script>
+    <!-- 2026-12-08 TIME ZONES: this page's date / time code was checked, so it asks for times as the employee's own clock
+         (X-TNA-Wall), offers "Employee time / My time" when zones differ, and gives TNA.today() / TNA.zoneTag() / TNA.holidayApplies().
+         A South African company with one zone sees no change. AUTO-HEAL: safe to remove = the old answers, exactly as before. -->
+    <script src="tna_time.js?v=20261209mg1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Time &amp; Attendance</title>
     <!-- 2026-10-23: TNA Africa app icon (browser tab) -->
@@ -29,7 +34,7 @@
             document.documentElement.setAttribute("data-theme", v);
         })();
     </script>
-    <link rel="stylesheet" href="/css/styles.css?v=1.0.5">
+    <link rel="stylesheet" href="/css/styles.css?v=20261209sk2">
     <script src="/vendor/cdnjs/exceljs/4.3.0/exceljs.min.js"></script>
     <link rel="stylesheet" href="/vendor/cdnjs/font-awesome/6.4.0/css/all.min.css">
     
@@ -156,10 +161,10 @@
     <link rel="stylesheet" href="/css/tna_reports.css?v=20261128l7b">
     <link rel="stylesheet" href="/css/tna_report_builder.css?v=20261204rb13"><!-- 2026-12-04 Report Builder (Enterprise) -->
     <!-- 2026-11-14 the Dashboard (was injected by tna_dashboard_v2.js) -->
-    <link rel="stylesheet" href="/css/tna_dashboard_v2.css?v=20261130fb1">
+    <link rel="stylesheet" href="/css/tna_dashboard_v2.css?v=20261209dr1">
     <link rel="stylesheet" href="/css/tna_level_overview.css?v=20261129lv5"><!-- 2026-11-29 Hungry Lion B3 Level Overview tab -->
     <!-- 2026-11-14 Team View: date range boxes, view switch, Visual + Overview tabs (were injected by their scripts) -->
-    <link rel="stylesheet" href="/css/tna_team_view.css?v=20261204ta1">
+    <link rel="stylesheet" href="/css/tna_team_view.css?v=20261209if3">
     <!-- 2026-11-15 Weekly Timesheet (#page-attendance) in the Weekly Roster look -->
     <link rel="stylesheet" href="/css/tna_attendance.css?v=20261129tl1">
     <!-- 2026-11-16 one look for every list of IN / OUT clockings: Timesheet pop-up, Fix pop-up, Dashboard Map pin bubble -->
@@ -182,7 +187,7 @@
     <link rel="stylesheet" href="/css/tna_planned_breaks.css?v=20261129pb12"><!-- 2026-11-29 planned breaks (B6, js/tna_planned_breaks.js) -->
     <link rel="stylesheet" href="/css/tna_time_box.css?v=20261129tb1">
     <link rel="stylesheet" href="/css/tna_recollect.css?v=20261129of1"><!-- 2026-11-29 B4 re-collect punches (js/tna_recollect.js) --><!-- 2026-11-29 the time box (js/tna_time_box.js) -->
-    <link rel="stylesheet" href="/css/tna_store_plan.css?v=20261203tx3"><!-- 2026-11-30 Store plan tab (Hungry Lion B5, js/tna_store_plan.js) -->
+    <link rel="stylesheet" href="/css/tna_store_plan.css?v=20261209if5"><!-- 2026-11-30 Store plan tab (Hungry Lion B5, js/tna_store_plan.js) -->
     <link rel="stylesheet" href="/css/tna_roster_publish.css?v=20261128lk1"><!-- 2026-11-28 Weekly Roster publish week + locked days (Hungry Lion B1, js/tna_roster_publish.js) -->
     <link rel="stylesheet" href="/css/tna_payroll_readiness.css?v=20261204pd2">
     <!-- 2026-11-26 Shift Rules & Thresholds (#page-shifts): summary cards (KPI strip) + the white card page look -->
@@ -199,7 +204,7 @@
     <link rel="stylesheet" href="/css/org_sheet.css?v=20261126fb4">
     <link rel="stylesheet" href="/css/workflow_routing.css?v=20261124wr8">
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261208mb1">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261209if3">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
@@ -2161,7 +2166,8 @@
                                         <p class="text-[10px] text-gray-500 mt-1 max-w-xl">People earning more than this a year would not get overtime (the BCEA earnings threshold).</p>
                                     </div>
                                     <div class="flex items-center gap-2 flex-shrink-0">
-                                        <span class="text-gray-400">R</span>
+                                        <!-- 2026-12-08 CURRENCY: the company's symbol (tna_money.js fills data-tna-cur); SA = 'R' as before -->
+                                        <span class="text-gray-400" data-tna-cur>R</span>
                                         <input type="number" id="otEarningsThreshold" step="0.01" required class="w-32 bg-gray-800 border border-gray-600 rounded p-1.5 text-sm text-white text-right focus:outline-none focus:border-yellow-500">
                                     </div>
                                 </div>
@@ -2712,6 +2718,38 @@
                                 </div>
                                 <label class="flex items-center gap-2 flex-shrink-0 cursor-pointer"><span class="text-[10px] text-gray-500">Default: off</span>
                                     <input type="checkbox" id="engLabelClampedIgnored" onchange="if (window.tnaSaveEngineOptions) window.tnaSaveEngineOptions()" class="w-5 h-5 text-blue-600 bg-gray-900 border-gray-600 rounded"></label>
+                            </div>
+                            </div>
+                            <!-- 2026-12-08 TIME ZONES: two company choices (routes/settings.js dstNightRule, phoneDateMode). Each saves on its own
+                                 (tnaSaveTimeZoneOptions). Not inside #engineOptionsBlock, which is hidden while the shift wizard is off. -->
+                            <div id="timeZoneOptionsBlock">
+                            <div class="p-4 bg-gray-900/50">
+                                <h4 class="text-sm font-bold text-indigo-300"><i class="fas fa-globe-africa mr-2"></i>Time Zones</h4>
+                                <p class="text-[10px] text-gray-500 mt-1 max-w-3xl">Time zones per site, department or person are set in Employee Master &gt; Work Locations. The defaults below suit most companies.</p>
+                            </div>
+                            <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-gray-800/50 transition">
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-300"><i class="fas fa-clock text-sky-400 mr-2"></i>Night the Clocks Change (Daylight Saving)</h4>
+                                    <p class="text-[10px] text-gray-500 mt-1 max-w-xl">Only for people in a time zone with daylight saving (not South Africa or its neighbours). When the clocks go back, a 22:00&ndash;06:00 shift lasts 9 real hours. When they go forward, it lasts 7 hours either way.</p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <select id="tzDstNightRule" onchange="if (window.tnaSaveTimeZoneOptions) window.tnaSaveTimeZoneOptions()" class="w-56 bg-gray-900 border border-gray-600 rounded p-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                                        <option value="shift">8 normal + 1 overtime (Default)</option>
+                                        <option value="real">9 normal hours</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-gray-800/50 transition">
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-300"><i class="fas fa-mobile-alt text-emerald-400 mr-2"></i>Phone App: Today's Date</h4>
+                                    <p class="text-[10px] text-gray-500 mt-1 max-w-xl">Which date the phone app treats as "today". The old way used the UTC date, so in South Africa it still showed yesterday between 00:00 and 02:00.</p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <select id="tzPhoneDateMode" onchange="if (window.tnaSaveTimeZoneOptions) window.tnaSaveTimeZoneOptions()" class="w-56 bg-gray-900 border border-gray-600 rounded p-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                                        <option value="phone">The phone's own date (Default)</option>
+                                        <option value="utc">The old way (UTC date)</option>
+                                    </select>
+                                </div>
                             </div>
                             </div>
                             <!-- ⚡ 2026-10-26 PUBLIC HOLIDAYS & LEAVE, EASIER TO READ: plain wording, an add bar per list (Enter adds, the result
@@ -3285,7 +3323,8 @@
                         
                         <div id="nsFixedContainer" class="hidden flex items-center mt-2">
                             <label class="text-[10px] text-gray-400 w-24">Fixed Amount:</label>
-                            <span class="bg-gray-700 border border-gray-600 border-r-0 rounded-l px-2 py-1.5 text-xs text-gray-300">R</span>
+                            <!-- 2026-12-08 CURRENCY: the company's symbol (tna_money.js fills data-tna-cur); SA = 'R' as before -->
+                            <span class="bg-gray-700 border border-gray-600 border-r-0 rounded-l px-2 py-1.5 text-xs text-gray-300" data-tna-cur>R</span>
                             <input type="number" id="nightShiftAllowanceFixed" step="0.01" min="0" value="0" class="flex-1 bg-gray-800 border border-gray-600 rounded-r p-1.5 text-xs text-white focus:outline-none focus:border-blue-500">
                         </div>
                         
@@ -3312,7 +3351,8 @@
 
                             <div id="standbyFixedContainer" class="hidden flex items-center mb-2">
                                 <label class="text-[10px] text-gray-400 w-24">Fixed Amount:</label>
-                                <span class="bg-gray-700 border border-gray-600 border-r-0 rounded-l px-2 py-1.5 text-xs text-gray-300">R</span>
+                                <!-- 2026-12-08 CURRENCY: the company's symbol (tna_money.js fills data-tna-cur); SA = 'R' as before -->
+                                <span class="bg-gray-700 border border-gray-600 border-r-0 rounded-l px-2 py-1.5 text-xs text-gray-300" data-tna-cur>R</span>
                                 <input type="number" id="standbyAllowanceFixed" step="0.01" min="0" value="0" class="flex-1 bg-gray-800 border border-gray-600 rounded-r p-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
                             </div>
                             
@@ -4472,71 +4512,72 @@
    <!-- Shared Team View hours rule (also used by Employee Costs). Required by Team View (traditional). -->
    <script src="tna_hours.js"></script>
    <!-- Report preview column sorting (shared with Employee Master). Safe to remove: headers just stop sorting. -->
-   <script src="report_sort.js"></script>
+   <script src="report_sort.js?v=20261209mg1"></script>
    <script src="tna_styled_pdf.js?v=20261125b"></script>
-   <script src="tna_pager.js?v=20261129rc2"></script><!-- 2026-11-28 the paging footer on every list (before the page scripts) -->
+   <script src="tna_pager.js?v=20261209fit2"></script><!-- 2026-11-28 the paging footer on every list (before the page scripts) -->
    <script src="/contractors_header_search.js?v=20261006a"></script><!-- 2026-11-28 the search box under every report column (window.tnaHeaderSearch, same as Employee Master) -->
-   <script src="tna_dashboard.js?v=20261204rb13"></script>
+   <script src="tna_dashboard.js?v=20261209es2"></script>
    <!-- 2026-11-24 Workflow Routing screen (shared with ESS Master) -->
-   <script src="workflow_routing.js?v=20261130wr14"></script>
+   <script src="workflow_routing.js?v=20261209mg1"></script>
    <!-- 2026-11-17 Settings > Payroll Periods: "PaySpace" button + Send hours pop-up (logic_payspace.js section 5). Safe to remove: no PaySpace button. -->
    <script src="payspace_send.js?v=20261204pn2"></script>
    <!-- 2026-11-26 Payroll readiness. Safe to remove: Payroll Periods + its PaySpace button work as before (no line, no gate). -->
-   <script src="tna_range_picker.js?v=20261128tv3"></script>
+   <script src="tna_range_picker.js?v=20261209mg1"></script>
    <script src="tna_select_search.js?v=20261126rn1"></script><!-- 2026-11-26 search box inside marked drop-downs (Weekly Timesheet Department) -->
    <script src="tna_dept_multi.js?v=20261129lv1"></script><!-- 2026-11-26 pick several departments (Team View, Weekly Roster, Weekly Timesheet: select[data-tna-multi]) -->
-   <script src="tna_focus_mode.js?v=20261203sl5"></script><!-- 2026-11-26 Focus mode button (T&A Settings > Display, default off). AUTO-HEAL: safe to remove = no button -->
-   <script src="tna_work_tabs.js?v=20261204rb13"></script><!-- 2026-11-26 work tabs like Farmers, always on. AUTO-HEAL: safe to remove = no tabs. FOLD-IN: n/a (own feature, not a layer) -->
-   <script src="tna_store_plan.js?v=20261203tx3"></script><!-- 2026-11-30 Store plan tab (switch storeTransfers). AUTO-HEAL: safe to remove = no Store plan tab -->
+   <script src="tna_focus_mode.js?v=20261209mg1"></script><!-- 2026-11-26 Focus mode button (T&A Settings > Display, default off). AUTO-HEAL: safe to remove = no button -->
+   <script src="tna_work_tabs.js?v=20261209mg1"></script><!-- 2026-11-26 work tabs like Farmers, always on. AUTO-HEAL: safe to remove = no tabs. FOLD-IN: n/a (own feature, not a layer) -->
+   <script src="tna_store_plan.js?v=20261209mg1"></script><!-- 2026-11-30 Store plan tab (switch storeTransfers). AUTO-HEAL: safe to remove = no Store plan tab -->
    <script src="tna_roster_publish.js?v=20261129lk1"></script><!-- 2026-11-28 Roster publish & lock (switch rosterPublishLock). AUTO-HEAL: safe to remove = no publishing UI (the server still enforces a published week) -->
-   <script src="tna_screen_flow.js?v=20261203sl5"></script><!-- 2026-11-26 smooth screen switching, always on. AUTO-HEAL: safe to remove = screens load as before -->
-   <script src="tna_popup_drag.js?v=20261126a"></script>
-   <script src="tna_payroll_readiness.js?v=20261204pn1"></script>
+   <script src="tna_screen_flow.js?v=20261209mg1"></script><!-- 2026-11-26 smooth screen switching, always on. AUTO-HEAL: safe to remove = screens load as before -->
+   <script src="tna_popup_drag.js?v=20261209mg1"></script>
+   <script src="tna_tv_escalate.js?v=20261209if5"></script><!-- 2026-12-09 HR I1: Team View "Escalate to HR" pop-up, shared with the Essential page -->
+   <script src="tna_payroll_readiness.js?v=20261209mg1"></script>
    <!-- The T&A dashboard (Manager | HR | Map | Overview tabs). Since the 14 Nov 2026 clean-up this is the only dashboard:
         the old dashboards and the "New dashboard" switch are gone, so this file is needed. -->
-   <script src="tna_level_overview.js?v=20261204dy1"></script><!-- 2026-11-29 Hungry Lion B3: dashboard Level Overview tab (before tna_dashboard_v2.js, which draws the tabs) -->
-   <script src="tna_dashboard_v2.js?v=20261204dy1"></script>
+   <script src="tna_level_overview.js?v=20261209es2"></script><!-- 2026-11-29 Hungry Lion B3: dashboard Level Overview tab (before tna_dashboard_v2.js, which draws the tabs) -->
+   <script src="tna_dashboard_v2.js?v=20261209es2"></script>
    <!-- 2026-11-28 Create / Edit shift as a spreadsheet (canvas "Create shift v2", sheets 6 + 7) - replaces the classic form and
         the old steps pop-up (tna_shift_steps.js, deleted) for everyone on V2; it fills and saves that same form ("Classic form"
         link inside). Also the Preset shifts and delete-a-shift-in-use pop-ups. Look: css/tna_shift_sheet.css.
         AUTO-HEAL: safe to remove = the classic form. -->
    <script src="tna_shift_sheet.js?v=20261202sg2"></script>
    <script src="tna_time_box.js?v=20261129tb1"></script><!-- 2026-11-29 the time box (type + pick list) - Break pop-up From / Until. AUTO-HEAL: safe to remove = plain time boxes -->
-   <script src="tna_planned_breaks.js?v=20261203bp2"></script><!-- 2026-11-29 planned breaks (Hungry Lion B6): Roster pop-up break rows, Break plan tab, pattern lunches. AUTO-HEAL: safe to remove = no breaks part -->
+   <script src="tna_planned_breaks.js?v=20261209mg1"></script><!-- 2026-11-29 planned breaks (Hungry Lion B6): Roster pop-up break rows, Break plan tab, pattern lunches. AUTO-HEAL: safe to remove = no breaks part -->
    <!-- 2026-10-28 Bulk assign shifts popup. Since 28 Nov 2026 not in V2's Fill roster any more: here it only lends its .tba-* styles and
         helpers to Create shift pattern (tna_shift_patterns.js) - keep it. -->
-   <script src="tna_bulk_assign.js?v=20261203dm1"></script>
+   <script src="tna_bulk_assign.js?v=20261209mg1"></script>
    <!-- 2026-10-28 Shift patterns popup (Fill roster > Create shift pattern). Needs tna_bulk_assign.js. AUTO-HEAL: remove this line and the old popup is back -->
-   <script src="tna_shift_patterns.js?v=20261203wk5"></script>
+   <script src="tna_shift_patterns.js?v=20261209mg1"></script>
    <script src="tna_photo_push.js?v=20261019a"></script>
     <!-- Team View > Visual tab (timeline, drag punches, approvals). AUTO-HEAL: safe to remove, Traditional keeps working. -->
-   <script src="tna_tv_range.js?v=20261128tv2"></script>
-   <script src="tna_team_visual.js?v=20261204pn1"></script>
+   <script src="tna_tv_range.js?v=20261209es2"></script>
+   <script src="tna_team_visual.js?v=20261209es2"></script>
     <!-- Team View > Overview tab. Needs tna_team_visual.js. AUTO-HEAL: safe to remove, the other tabs keep working. -->
-   <script src="tna_team_overview.js?v=20261127b"></script>
+   <script src="tna_team_overview.js?v=20261209mg1"></script>
    <!-- ⚡ 2026-10-13 Shift Setup Wizard + "recalculate the affected days" pop-up (window.tnaShiftWizard, window.tnaRecalcPrompt).
         Loaded only while TNA_SHIFT_WIZARD_ENABLED (top of the page) is true. Not loaded = no wizard, no pop-up, as before. -->
-   <script>if (window.TNA_SHIFT_WIZARD_ENABLED) document.write('<script src="tna_shift_wizard.js?v=2"><\/script>');</script>
+   <script>if (window.TNA_SHIFT_WIZARD_ENABLED) document.write('<script src="tna_shift_wizard.js?v=20261209mg1"><\/script>');</script>
     <!-- Sage Push Queue page (AUTO-HEAL: if this file is missing, only that page is empty) -->
    <!-- System Settings: left menu, one section at a time, (i) help, Save moves with the section. Safe to remove. -->
    <!-- Pre-approved overtime settings section: must load BEFORE tna_settings_ui.js. AUTO-HEAL: safe to remove. -->
-   <script src="tna_ot_preapproval.js?v=20261202sg1"></script>
+   <script src="tna_ot_preapproval.js?v=20261209mg1"></script>
    <!-- (2026-11-15: the CVS Employee Mapping Settings section, tna_cvs_mapping.js, was removed - user) -->
    <!-- 2026-11-29 B4: "Compare with CVS" folded into Re-collect punches (Jarod) - its button, panel and mount code removed from this page;
         Settings > Connectivity still loads cvs_range_sync.js on its own page. -->
-   <script src="tna_recollect.js?v=20261203sl5"></script>
+   <script src="tna_recollect.js?v=20261209mg1"></script>
    <script src="tna_logs_bar.js?v=20261129lb1"></script><!-- 2026-11-29 Time Logs filter bar to the skill (range picker + department multi-picker) --><!-- 2026-11-29 B4 Re-collect punches + clock health (Time Logs). AUTO-HEAL: missing = the old 30-day sync -->
    <!-- 2026-10-30 "Recalculate the affected days?" after a shift edit or a calculation setting change (switch: Settings > Hours & Calculation >
         Recalculation > Ask to recalculate after a change, default on). Must load BEFORE tna_settings_ui.js. AUTO-HEAL: safe to remove = no pop-up, as before. -->
    <!-- 2026-10-30 instant dark tooltips on buttons and the closed sidebar (like User Access). AUTO-HEAL: safe to remove = the browser tooltips. -->
-   <script src="tna_quick_tips.js?v=20261202tip2"></script>
-   <script src="tna_recalc_ask.js?v=20261130rc1"></script>
-   <script src="tna_settings_ui.js?v=20261204pn1"></script>
+   <script src="tna_quick_tips.js?v=20261209mg1"></script>
+   <script src="tna_recalc_ask.js?v=20261209mg1"></script>
+   <script src="tna_settings_ui.js?v=20261209mg1"></script>
    <!-- Pre-approved overtime: the "Pre-approved Overtime" screen (Planner | Authorisations | Report) and Team View figures - nothing on
         the weekly roster (28 Nov 2026, the roster tab / badges / Fill roster item run on version 1 only). Only active while switched on. Styles: css/tna_ot_auth.css. AUTO-HEAL: safe to remove. -->
-   <script src="tna_ot_auth.js?v=20261203sl5"></script>
+   <script src="tna_ot_auth.js?v=20261209mg1"></script>
    <!-- Shared top bar: search + quick access + profile menu (same as Employee Master). Safe to remove. -->
-   <script src="tna_topbar.js?v=20261208nw1"></script>
+   <script src="tna_topbar.js?v=20261209es2"></script>
    <!-- Guided tours, how-to guides + What's new (content in /tours/tna_dashboard_tours.json). AUTO-HEAL: safe to remove. -->
    <script src="tna_tour.js?v=20261201mt1" data-tour-page="tna_dashboard" data-tour-help-position="right"></script>
    <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
@@ -4546,7 +4587,7 @@
    <!-- Audit Trail: tags every change with the TNA tab, records tab opens / reports / exports, and runs the Audit Trail tab. Safe to remove. -->
    <script src="tna_audit.js?v=20261203sl1"></script>
    <!-- Keep the last department / dates / employee when switching TNA tabs (TNA Settings > Keep filters when switching tabs) -->
-   <script src="tna_filter_memory.js?v=20261129kp4"></script>
+   <script src="tna_filter_memory.js?v=20261209mg1"></script>
    <!-- 2026-10-26: resize grip (bottom-right) on every T&A pop-up, also the ones built later by JavaScript. Drag to resize,
         double-click to reset, size remembered per pop-up. AUTO-HEAL: safe to remove (both lines). -->
    <script src="tna_modal_resize.js?v=20261026b"></script>
@@ -4567,9 +4608,9 @@
    <!-- 2026-10-27 Reopen the last screen used after a refresh / browser restart (per user). AUTO-HEAL: safe to remove. -->
    <script src="tna_last_screen.js?v=20261129kp2"></script>
    <!-- Built-in public holiday calendar (Settings > Public Holidays). AUTO-HEAL: safe to remove; server without it = no change. -->
-   <script src="tna_holiday_calendar.js?v=20261026d"></script>
+   <script src="tna_holiday_calendar.js?v=20261209mg1"></script>
    <!-- 2026-10-27 Sidebar groups (same as Contractors & Distribution): Overview, Shifts & Rosters, Daily Attendance,
         Approvals & Overtime, Reports & Payroll, Setup. Moves the existing items only. AUTO-HEAL: safe to remove - flat menu again. -->
-   <script src="tna_sidebar_groups.js?v=20261208nem1"></script>
+   <script src="tna_sidebar_groups.js?v=20261209mg1"></script>
 </body>
 </html>
