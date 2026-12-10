@@ -471,7 +471,7 @@
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
     <!-- 2026-11-30 the Dashboard in the T&A dashboard look: the T&A dashboard's own stylesheet + the department picker + ESS-only lines -->
     <link rel="stylesheet" href="/css/tna_dashboard_v2.css?v=20261209dr1">
-    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261126md2">
+    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261210tf2">
     <link rel="stylesheet" href="/css/ess_dashboard_v2.css?v=20261130ed5">
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
     <!-- 2026-11-30 Reports in the T&A report screen look: the T&A Reports styles, searchable drop-downs, paging footer (all shared, not copied) -->
@@ -482,16 +482,18 @@
     <link rel="stylesheet" href="/vendor/fonts/nunito.css">
     <link rel="stylesheet" href="/css/ess_settings.css?v=20261130sp2">
     <!-- 2026-11-24 Settings > Approval routing = the shared Workflow Routing screen (js/workflow_routing.js): the Org Hierarchy look + its own styles -->
-    <link rel="stylesheet" href="/css/org_sheet.css?v=20261126fb4">
+    <link rel="stylesheet" href="/css/org_sheet.css?v=20261210rz1">
     <link rel="stylesheet" href="/css/workflow_routing.css?v=20261124wr8">
     <!-- 2026-12-01 Locate Employees + Mobile Requests in the T&A look (lessons 1, 3, 5, 6, 7) -->
-    <link rel="stylesheet" href="/css/ess_locate.css?v=20261201ck1">
+    <link rel="stylesheet" href="/css/ess_locate.css?v=20261210lp1">
+    <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
+    <link rel="stylesheet" href="/css/ess_leave_policies.css?v=20261210lp4">   <!-- 2026-12-10 Leave Policies new screen (js/ess_leave_policies.js). AUTO-HEAL: safe to remove -->
     <!-- 2026-11-30 COMPACT MODE on ESS Master too (Jarod: "build a compact view for ess master like the tna modules compact view"): profile menu >
          View: Normal | Compact, per user (the same switch as T&A / Employee Master / F&D). The look + the class before the page paints.
          js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. AUTO-HEAL: remove these 3 lines = Normal only. -->
     <link rel="stylesheet" href="/css/tna_work_tabs.css?v=20261130cg5"><!-- 2026-11-30 compact work tabs (js/tna_work_tabs.js) -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261209if3">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261210lp1">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
@@ -533,7 +535,7 @@
                 <button data-permission="ess_requests" onclick="showSection('requests', this)" class="sidebar-item" title="Mobile Requests">
                     <i class="fas fa-inbox"></i> <span>Mobile Requests</span>
                 </button>
-                <!-- ⚡ LEAVE: one screen with tabs (ess_leave_hub.js). The 8 leave items below are hidden, not removed:
+                <!-- ⚡ LEAVE: folds open in the sidebar with its screens under it (ess_leave_hub.js, 2026-12-10). The 8 leave items below are hidden, not removed:
                      deep links, dashboard buttons and reports still click them and land on the matching tab.
                      Shown when the role can view at least one Leave tab (Settings > Roles > ESS Master > Leave screen tabs). -->
                 <button onclick="showSection('leavehub', this)" class="sidebar-item" title="Leave" style="display: none;">
@@ -669,25 +671,15 @@
             <!-- ⚡ LEAVE SCREEN (ess_leave_hub.js): the 8 leave sections are moved into #lhBody at load, unchanged. -->
             <section id="page-leavehub" class="page-section">
                 <div class="settings-panel" id="lhRoot">
-                    <div class="lh-head">
-                        <div>
-                            <h2><i class="fas fa-umbrella-beach"></i> Leave</h2>
-                            <p>Calendar, transactions, bulk capture and leave setup in one place.</p>
-                        </div>
-                        <span class="lh-ro" title="Your role can see this tab but not change it"><i class="fas fa-eye"></i> View only</span>
-                    </div>
-                    <div class="lh-tabs" id="lhTabs" role="tablist" aria-label="Leave"></div>
+                    <!-- 2026-12-10 no heading / tab row: the screens fold open under Leave in the sidebar (ess_leave_hub.js) -->
+                    <span class="lh-ro" title="Your role can see this screen but not change it"><i class="fas fa-eye"></i> View only</span>
                     <div id="lhBody"></div>
                 </div>
             </section>
 
             <section id="page-leavepolicies" class="page-section">
                 <div class="settings-panel" style="border-top-color: #1a4c7b;">
-                    <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
-                        <div>
-                            <i class="fas fa-calendar-check theme-icon-sync mr-2"></i> Leave Types
-                            <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">The catalogue of leave types. Entitlement, accrual and negative-balance rules live on Leave Policies.</p>
-                        </div>
+                    <div class="panel-header" style="justify-content: flex-end; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <button onclick="openLeaveTypeModal()" class="btn">
                             <i class="fas fa-plus mr-1"></i> Add Leave Type
                         </button>
@@ -717,11 +709,7 @@
                 <!-- ======================= LIST VIEW ======================= -->
                 <div id="lpListView">
                     <div class="settings-panel" style="border-top-color: #1a4c7b;">
-                        <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
-                            <div>
-                                <i class="fas fa-layer-group theme-icon-sync mr-2"></i> Leave Policies
-                                <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">Effective-dated rule packs. Changes never overwrite history &mdash; they create a new version from a date you choose.</p>
-                            </div>
+                        <div class="panel-header" style="justify-content: flex-end; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                             <button onclick="openNewPolicyModal()" class="btn"><i class="fas fa-plus mr-1"></i> New Policy</button>
                         </div>
 
@@ -863,12 +851,6 @@
 
             <section id="page-leavelinkage" class="page-section">
                 <div class="settings-panel" style="border-top-color: #1a4c7b;">
-                    <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
-                        <div>
-                            <i class="fas fa-link theme-icon-sync mr-2"></i> Pack Linkage
-                            <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">Attach a leave policy to departments. Everyone in a linked department inherits it, including new starters.</p>
-                        </div>
-                    </div>
 
                     <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px;">
                         <div class="form-group" style="flex: 2 1 260px; margin: 0;">
@@ -957,94 +939,92 @@
                 </div>
             </section>
 
+            <!-- 2026-12-10 BULK LEAVE REDESIGN (Jarod: "modernize this leave screen in ess to our theme and look for any bugs", all grades).
+                 Mobile Requests look (css/ess_locate.css :is(#page-locate, #page-requests, #page-bulkleave)). Lessons: date range picker (1),
+                 filter card (3), movable pop-up (4), several units (5), unit groups, Unit column hidden (6), pinned headings + paging
+                 footer (7), shimmer rows (9), search icon (10), (i) next to the title (11). Ticks are kept while searching / changing units;
+                 "Who can go" is a pop-up, so nothing can change between the check and Submit (Submit sends exactly what was checked).
+                 Behaviour: js/ess_master.js "BULK LEAVE". Ids kept for the tours and the Leave hub (blType, blDept, blApply, blPreview). -->
             <section id="page-bulkleave" class="page-section">
-                <div class="settings-panel" style="border-top-color: #1a4c7b;">
-                    <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
-                        <div>
-                            <i class="fas fa-users theme-icon-sync mr-2"></i> Bulk Leave
-                            <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">A shutdown, a company day, or unpaid time between contracts. One action, individual requests underneath.</p>
+                <div class="settings-panel lr-panel bl-panel">
+                    <div class="tna-fbar ts-fbar elo-bar bl-bar">
+                        <div class="ed-search ts-q">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                            <input type="search" id="blSearch" placeholder="Name or number..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search people" oninput="blSearchTyped()">
                         </div>
+                        <div id="blRangeHost" class="ts-range"></div>
+                        <input type="hidden" id="blStart"><input type="hidden" id="blEnd">
+                        <div class="ts-dept" id="blUnitBox">
+                            <select id="blDept" data-tna-multi data-tna-multi-word="unit|units" class="form-control" aria-label="Units" onchange="blLoadCandidates()"><option value="">All my staff</option></select>
+                        </div>
+                        <span class="bl-sep" aria-hidden="true"></span>
+                        <div class="bl-type">
+                            <select id="blType" data-tna-search class="form-control" aria-label="Leave type"><option value="">Loading leave types...</option></select>
+                        </div>
+                        <div class="bl-reason">
+                            <input type="text" id="blReason" class="form-control" maxlength="200" placeholder="Reason, e.g. Kitchen shutdown" aria-label="Reason">
+                        </div>
+                        <span id="blSelectedCount" class="ed-count ts-count">Nobody selected</span>
+                        <button type="button" id="blClearTicks" class="bl-clear" onclick="blClearTicks()" hidden>Clear</button>
+                        <button type="button" id="blCheckBtn" onclick="blPreview()" class="ed-go bl-go"><i class="fas fa-eye"></i> Check Who Can Go</button>
                     </div>
+                    <div id="blNote" class="bl-note" hidden></div>
 
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 18px;">
-                        <div class="form-group" style="flex: 1 1 200px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Leave Type <span style="color: #ef4444;">*</span></label>
-                            <select id="blType" class="form-control w-full"><option value="">Loading...</option></select>
-                        </div>
-                        <div class="form-group" style="flex: 1 1 150px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">From <span style="color: #ef4444;">*</span></label>
-                            <input type="date" id="blStart" class="form-control w-full">
-                        </div>
-                        <div class="form-group" style="flex: 1 1 150px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">To <span style="color: #ef4444;">*</span></label>
-                            <input type="date" id="blEnd" class="form-control w-full">
-                        </div>
-                        <div class="form-group" style="flex: 2 1 220px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Reason</label>
-                            <input type="text" id="blReason" class="form-control w-full" placeholder="e.g. Kitchen shutdown">
-                        </div>
-                    </div>
-
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px;">
-                        <div class="form-group" style="flex: 1 1 220px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Unit</label>
-                            <select id="blDept" class="form-control w-full" onchange="blLoadCandidates()"><option value="">All my staff</option></select>
-                        </div>
-                        <div class="form-group" style="flex: 1 1 180px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Filter</label>
-                            <input type="text" id="blSearch" class="form-control w-full" placeholder="Name or number..." oninput="blRenderCandidates()">
-                        </div>
-                        <button onclick="blPreview()" class="btn" style="margin: 0; padding: 10px 18px;"><i class="fas fa-eye mr-1"></i> Check Who Can Go</button>
-                    </div>
-
-                    <div class="glass-table-container" style="max-height: 400px; overflow: auto;">
-                        <table class="glass-table" style="min-width: 640px;">
+                    <div class="tna-pscroll lr-pscroll" data-no-sticky-heads>
+                        <table class="elo-tbl lr-tbl bl-tbl">
                             <thead>
                                 <tr>
-                                    <th style="width: 40px;"><input type="checkbox" id="blCheckAll" onchange="blToggleAll()" style="width: 14px; height: 14px; accent-color: #1a4c7b;"></th>
+                                    <th class="lr-chk"><input type="checkbox" id="blCheckAll" onchange="blToggleAll()" aria-label="Tick everyone on this page" title="Tick everyone on this page"></th>
                                     <th>Employee</th>
                                     <th>Number</th>
-                                    <th>Unit</th>
                                     <th>Job Title</th>
                                 </tr>
                             </thead>
                             <tbody id="blCandidateBody">
-                                <tr><td colspan="5" style="text-align: center; color: #64748b; padding: 20px;">Loading employees...</td></tr>
+                                <tr data-tnl-skel><td colspan="4" class="elo-none">Loading employees...</td></tr>
                             </tbody>
                         </table>
                     </div>
-                    <p id="blSelectedCount" style="font-size: 11px; color: #64748b; margin-top: 10px;">Nobody selected.</p>
+                    <div class="tna-pager">
+                        <span class="tna-pager-info" id="blPageInfo">Showing 0 of 0</span>
+                        <div class="tna-pager-r">
+                            <button type="button" id="blBtnPrev" onclick="blPage(-1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                            <button type="button" id="blBtnNext" onclick="blPage(1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
                 </div>
 
-                <div id="blPreviewPanel" class="settings-panel" style="border-top-color: #1a4c7b; display: none; margin-top: 20px;">
-                    <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
-                        <div>
-                            <i class="fas fa-clipboard-check theme-icon-sync mr-2"></i> Who Can Go
-                            <p id="blPreviewSub" style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">&nbsp;</p>
-                        </div>
-                        <button onclick="blClosePreview()" class="btn btn-secondary" style="margin: 0; padding: 6px 12px; font-size: 12px;"><i class="fas fa-times" style="margin: 0;"></i></button>
-                    </div>
-
-                    <div id="blTotals" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;"></div>
-
-                    <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start;">
-                        <div style="flex: 1 1 340px;">
-                            <h4 style="font-size: 11px; font-weight: 700; color: #1a4c7b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Going Ahead</h4>
-                            <div class="glass-table-container" style="max-height: 300px; overflow: auto;">
-                                <table class="glass-table"><thead><tr><th>Employee</th><th style="text-align:center;">Days</th><th style="text-align:center;">Balance After</th></tr></thead><tbody id="blOkBody"></tbody></table>
+                <!-- Who can go: the check before anything is sent. A pop-up (moved by its heading, lesson 4), so the ticks and dates
+                     cannot change underneath it. Inside the section: the Leave hub hides [onclick*="blApply"] here on a View-only tab. -->
+                <div id="blPreviewPanel" class="modal-backdrop z-[60] bl-modal" onclick="if (event.target === this) blClosePreview()">
+                    <div class="ed-box ed-box-wide bl-box" data-drag-box role="dialog" aria-modal="true" aria-labelledby="blPreviewTitle">
+                        <div class="ed-hd" data-drag-handle>
+                            <div>
+                                <h3 id="blPreviewTitle">Who can go</h3>
+                                <p id="blPreviewSub"></p>
                             </div>
+                            <button type="button" onclick="blClosePreview()" class="ed-x" aria-label="Close"><i class="fas fa-times"></i></button>
                         </div>
-                        <div style="flex: 1 1 340px;">
-                            <h4 style="font-size: 11px; font-weight: 700; color: var(--tnb-navy-fg, #1a4c7b); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Left Out</h4>
-                            <div class="glass-table-container" style="max-height: 300px; overflow: auto;">
-                                <table class="glass-table"><thead><tr><th>Employee</th><th>Why</th></tr></thead><tbody id="blBlockedBody"></tbody></table>
+                        <div class="ed-sb">
+                            <div id="blTotals" class="bl-totals"></div>
+                            <div class="bl-cols">
+                                <div class="bl-col">
+                                    <span class="ed-mini">Going ahead</span>
+                                    <div class="bl-tblbox"><table class="elo-tbl"><thead><tr><th>Employee</th><th class="elo-c">Days</th><th class="elo-c">Balance after</th></tr></thead><tbody id="blOkBody"></tbody></table></div>
+                                </div>
+                                <div class="bl-col">
+                                    <span class="ed-mini">Left out</span>
+                                    <div class="bl-tblbox"><table class="elo-tbl"><thead><tr><th>Employee</th><th>Why</th></tr></thead><tbody id="blBlockedBody"></tbody></table></div>
+                                </div>
                             </div>
+                            <div id="blPreviewErr" class="ed-formerr" hidden></div>
+                            <div id="blDone" class="bl-done" hidden></div>
                         </div>
-                    </div>
-
-                    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
-                        <button onclick="blClosePreview()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                        <button onclick="blApply()" id="blApplyBtn" class="btn" style="margin: 0; padding: 10px 20px; background: #1a4c7b !important; border-color: #163f66 !important; color: #fff !important;"><i class="fas fa-check-double mr-1"></i> Submit Requests</button>
+                        <div class="ed-ft">
+                            <span class="bl-ftnote" id="blFtNote">Each person gets their own request, through normal approval.</span>
+                            <button type="button" id="blCancelBtn" onclick="blClosePreview()" class="ed-btn">Cancel</button>
+                            <button type="button" onclick="blApply()" id="blApplyBtn" class="ed-go"><i class="fas fa-check-double"></i> Submit Requests</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1053,12 +1033,6 @@
             <section id="page-leavebalances" class="page-section">
                 <style>#page-leavebalances .lb-note { margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(217, 119, 6, 0.35); background: rgba(217, 119, 6, 0.08); font-size: 12px; line-height: 1.5; }</style>
                 <div class="settings-panel" style="border-top-color: #1a4c7b;">
-                    <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
-                        <div>
-                            <i class="fas fa-balance-scale theme-icon-sync mr-2"></i> Leave Balances
-                            <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">Each person's leave balance and every line behind it. Add an adjustment with a reason, or undo a line. Lines are never deleted.</p>
-                        </div>
-                    </div>
                     <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 18px;">
                         <div class="form-group" style="flex: 1 1 200px; margin: 0;">
                             <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Find</label>
@@ -1075,11 +1049,7 @@
 
             <section id="page-leaveimport" class="page-section">
                 <div class="settings-panel" style="border-top-color: #1a4c7b;">
-                    <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
-                        <div>
-                            <i class="fas fa-file-import theme-icon-sync mr-2"></i> Leave Take-On
-                            <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">Load opening balances and historic transactions. Every file is checked before anything is written.</p>
-                        </div>
+                    <div class="panel-header" style="justify-content: flex-end; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                         <button onclick="liTemplate()" class="btn btn-secondary" style="margin: 0; padding: 8px 14px; font-size: 12px;"><i class="fas fa-download mr-1"></i> Template</button>
                     </div>
 
@@ -1467,11 +1437,7 @@
 
             <section id="page-leavecalendar" class="page-section">
                 <div class="settings-panel" style="border-top-color: #1a4c7b;">
-                    <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
-                        <div>
-                            <i class="fas fa-calendar-alt theme-icon-sync mr-2"></i> Leave Calendar
-                            <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">Can this site run on Friday? Solid is approved, outlined is still waiting.</p>
-                        </div>
+                    <div class="panel-header" style="justify-content: flex-end; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
                         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                             <select id="lcDept" class="form-control" style="width: auto; min-width: 180px;" onchange="lcLoad()"><option value="">All my units</option></select>
                             <button onclick="lcMove(-1)" class="btn btn-secondary" style="margin: 0; padding: 8px 12px;"><i class="fas fa-chevron-left" style="margin: 0;"></i></button>
@@ -1961,12 +1927,6 @@
 
             <section id="page-leavetrans" class="page-section">
                 <div class="settings-panel" style="border-top-color: #1a4c7b;">
-                    <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
-                        <div>
-                            <i class="fas fa-calendar-times theme-icon-sync mr-2" style="color: #1a4c7b !important;"></i> Official Leave Transactions
-                            <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">View and manage approved leave. Canceling a record here refunds the balance<span data-pay-show="sage" data-pay-text=" and updates {sage}"> and updates Sage 300</span>.</p>
-                        </div>
-                    </div>
 
                     <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; align-items: flex-end; background: rgba(148, 163, 184, 0.05); padding: 15px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2);">
                         <div class="form-group" style="width: 140px; margin-bottom: 0;">
@@ -3701,7 +3661,7 @@
             } catch(e) {}
         });
     </script>
-    <script src="ess_master.js?v=20261209es2"></script>
+    <script src="ess_master.js?v=20261210bl3"></script>
     <!-- 2026-11-30 Reports (T&A look): searchable drop-downs, paging footer, search under each column (all shared). AUTO-HEAL: each one
          missing = that part falls back (plain drop-down / all rows / no column search) - ess_master.js checks for each first -->
     <script src="tna_select_search.js?v=20261126rn1"></script>
@@ -3715,22 +3675,25 @@
     <script src="ess_tsign.js?v=20261209mg1"></script>
     <script src="em_job_lists.js?v=20261209mg1"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
     <!-- 2026-11-30 the Dashboard (T&A look) + the department picker it uses. AUTO-HEAL: safe to remove - the old dashboard below comes back. -->
-    <script src="tna_dept_multi.js?v=20261129lv1"></script>
+    <script src="tna_dept_multi.js?v=20261210tf1"></script>
     <script src="ess_dashboard_v2.js?v=20261209mg1"></script>
     <!-- ESS Master Overview (the old dashboard - now only the fall-back of ess_dashboard_v2.js). AUTO-HEAL: safe to remove - the old Pending Requests card comes back. -->
     <script src="ess_overview.js?v=20261209mg1"></script>
     <!-- ⚡ Claims: Register (search, Filters, Columns, Data Tools, detail + receipt, PDF, Mark paid, charts) and Claim Types
          (was Expense Policies). AUTO-HEAL: safe to remove - the old Claims Register screen comes back. -->
     <script src="ess_claims.js?v=20261209es1"></script>
-    <script src="ess_leave_hub.js?v=20261209mg2"></script>
+    <!-- 2026-12-10 Leave Policies: list + the policy in a big pop-up + rules / wizard / change from a date / settings pop-ups. Same routes, same
+         saves as the old screen. Must load BEFORE ess_leave_hub.js (the hub wraps these functions for view only). AUTO-HEAL: safe to remove = the old screen. -->
+    <script src="ess_leave_policies.js?v=20261210lp4"></script>
+    <script src="ess_leave_hub.js?v=20261210lp3"></script>
     <script src="workflow_routing.js?v=20261209mg1"></script>
     <script src="ess_settings_hub.js?v=20261209mg2"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-      <script src="tna_work_tabs.js?v=20261130ac2"></script><!-- 2026-11-30 compact mode: drag an ESS screen up under the top bar to keep it as a tab (compact only). AUTO-HEAL: safe to remove = no tabs -->
+      <script src="tna_work_tabs.js?v=20261210lf4"></script><!-- 2026-11-30 compact mode: drag an ESS screen up under the top bar to keep it as a tab (compact only). AUTO-HEAL: safe to remove = no tabs -->
       <script src="tna_sidebar_groups.js?v=20261209es2"></script><!-- 2026-11-30 compact mode: the ESS menu under Every day / Pay & documents / Reports & tracking (Normal unchanged). AUTO-HEAL: safe to remove = no groups -->
-      <script src="tna_topbar.js?v=20261209es2"></script>
+      <script src="tna_topbar.js?v=20261210ac1"></script>
     <!-- Guided tours, how-to guides + What's new (content in /tours/essmaster_tours.json). AUTO-HEAL: safe to remove. -->
-    <script src="tna_tour.js?v=20261201mt1" data-tour-page="essmaster" data-tour-help-position="right"></script>
+    <script src="tna_tour.js?v=20261210tf1" data-tour-page="essmaster" data-tour-help-position="right"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="ESS Master" data-help-anchor="#tnaTourHelpBtn"></script>
     <!-- Guided setup in Demo / Setup mode (plan in /tours/essmaster_setup.json). AUTO-HEAL: safe to remove. -->

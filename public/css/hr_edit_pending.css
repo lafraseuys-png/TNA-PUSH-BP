@@ -1,0 +1,76 @@
+/* hr_edit_pending.css - "Edit before approving" pop-up (js/hr_edit_pending.js), 10 Dec 2026, mockup HRApproveEdit_mockup.html (A).
+   The Create shift sheet look (compact rule 14): light grey window, white header + footer bars, white body boxes, square corners,
+   30px boxes, navy only. Normal view keeps soft corners like the other HR pop-ups. Speed (tna-fast-ui): classes only, no :has(). */
+/* the overlay scrolls (not the body - the date picker hangs over the edge): on a short screen Save stays reachable; margin auto centres */
+.hep-ov { position: fixed; inset: 0; z-index: 1070; background: rgba(15, 23, 42, .55); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 12px 0; box-sizing: border-box; }
+.hep-ov[hidden] { display: none; }
+.hep-win { position: relative; width: min(600px, 94vw); margin: auto 0; background: #f1f5f9; display: flex; flex-direction: column; box-shadow: 0 30px 90px rgba(0, 0, 0, .45); font-size: 12.5px; color: #334155; text-align: left; }
+.hep-hd { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: #fff; border-bottom: 1px solid #e2e8f0; cursor: move; }
+.hep-hd > i { color: #1a4c7b; font-size: 15px; }
+.hep-ttl b { font-size: 13.5px; color: #0f172a; }
+.hep-ttl .sub { display: block; font-size: 11.5px; color: #64748b; }
+.hep-x { margin-left: auto; border: 0; background: transparent; color: #64748b; font-size: 15px; cursor: pointer; width: 28px; height: 28px; }
+.hep-x:hover { color: #1a4c7b; }
+.hep-bd { padding: 12px 14px; }   /* not a scroll box: the date picker hangs over the pop-up's edge (like hr-swal-vis) */
+.hep-box { background: #fff; border: 1px solid #e2e8f0; padding: 10px 12px; margin-bottom: 10px; }
+.hep-box h4 { margin: 0 0 8px; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: #1a4c7b; font-weight: 800; }
+.hep-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 10px; margin-bottom: 7px; }
+.hep-row > label { color: #64748b; font-weight: 600; }
+.hep-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hep-in { height: 30px; width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; padding: 0 8px; font: inherit; border-radius: 0; margin: 0; }
+.hep-in:focus { outline: 2px solid rgba(26, 76, 123, .35); outline-offset: 0; border-color: #1a4c7b; }
+.hep-money { position: relative; display: block; }
+.hep-money > span { position: absolute; left: 8px; top: 7px; color: #64748b; pointer-events: none; }
+.hep-money .hep-in { padding-left: 22px; }
+.hep-sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.hep-sw input { appearance: none; -webkit-appearance: none; width: 40px; height: 22px; border-radius: 11px; background: #cbd5e1; position: relative; margin: 0; cursor: pointer; transition: background .15s; flex-shrink: 0; }
+.hep-sw input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.hep-sw input:checked { background: #1a4c7b; }
+.hep-sw input:checked::after { transform: translateX(18px); }
+.hep-sw input:focus-visible { outline: 2px solid rgba(26, 76, 123, .45); outline-offset: 2px; }
+.hep-tabs { display: flex; margin: -2px 0 10px; border-bottom: 1px solid #e2e8f0; overflow-x: auto; }
+.hep-tabs button { border: 0; background: transparent; padding: 6px 12px; font: inherit; font-weight: 600; color: #64748b; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.hep-tabs button.on { color: #1a4c7b; border-bottom-color: #1a4c7b; }
+.hep-tabs .n { display: inline-flex; width: 18px; height: 18px; border-radius: 50%; background: #1a4c7b; color: #fff; font-size: 10.5px; align-items: center; justify-content: center; margin-right: 5px; }
+.hep-note { padding: 7px 10px; border: 1px solid #c6d6e8; background: rgba(26, 76, 123, .05); font-size: 11.5px; margin-top: 8px; display: flex; gap: 8px; }
+.hep-note i { color: #1a4c7b; margin-top: 2px; }
+.hep-diff { margin: 0; padding: 0; list-style: none; }
+.hep-diff li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px; padding: 4px 0; border-top: 1px solid #eef2f6; }
+.hep-diff li:first-child { border-top: 0; }
+.hep-diff s { color: #94a3b8; }
+.hep-diff .ar { color: #94a3b8; margin: 0 6px; }
+.hep-diff .chg { font-weight: 700; color: #1a4c7b; }
+.hep-none { color: #94a3b8; }
+.hep-err { color: #b91c1c; font-size: 11.5px; min-height: 0; }
+.hep-err:empty { display: none; }
+.hep-ft { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: #fff; border-top: 1px solid #e2e8f0; }
+.hep-ft .msg { font-size: 11px; color: #64748b; margin-right: auto; }
+.hep-ft button { height: 30px; padding: 0 12px; border: 1px solid #cbd5e1; background: #fff; color: #1a4c7b; cursor: pointer; font: inherit; font-weight: 700; border-radius: 0; }
+.hep-ft button.pri { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+.hep-ft button:disabled { opacity: .45; cursor: not-allowed; }
+#hepRange .tdr-wrap { display: block; width: 100%; position: relative; }
+#hepRange .drp-trigger { min-height: 30px; height: 30px; border-radius: 0; width: 100%; justify-content: flex-start; }
+#hepRange .drp-pop { z-index: 5; }
+#hepRange .drp-side { display: none; }   /* contract dates: no quick ranges (they all look back), so no empty QUICK PICK column */
+/* the searchable list (tna_select_search.js) fills its cell */
+.hep-row .tna-ss-trigger { width: 100%; height: 30px; }
+
+/* normal view: soft corners like the other HR pop-ups (compact keeps them square, rule 14) */
+html:not(.tna-compact) .hep-win { border-radius: 12px; overflow: visible; }
+html:not(.tna-compact) .hep-hd { border-radius: 12px 12px 0 0; }
+html:not(.tna-compact) .hep-ft { border-radius: 0 0 12px 12px; }
+html:not(.tna-compact) .hep-box { border-radius: 8px; }
+html:not(.tna-compact) .hep-in, html:not(.tna-compact) .hep-ft button, html:not(.tna-compact) #hepRange .drp-trigger { border-radius: 6px; }
+
+.dark-mode .hep-win { background: #111827; color: #e2e8f0; }
+.dark-mode .hep-hd, .dark-mode .hep-ft, .dark-mode .hep-box { background: #1a212c; border-color: rgba(255, 255, 255, .1); }
+.dark-mode .hep-ttl b { color: #f8fafc; }
+.dark-mode .hep-box h4, .dark-mode .hep-hd > i, .dark-mode .hep-note i, .dark-mode .hep-tabs button.on, .dark-mode .hep-diff .chg { color: #93c5fd; }
+.dark-mode .hep-tabs button.on { border-bottom-color: #93c5fd; }
+.dark-mode .hep-in, .dark-mode .hep-ft button:not(.pri) { background: #0f172a; color: #e2e8f0; border-color: rgba(255, 255, 255, .18); }
+.dark-mode .hep-note { border-color: rgba(147, 197, 253, .3); background: rgba(147, 197, 253, .07); }
+.dark-mode .hep-diff li, .dark-mode .hep-tabs { border-color: rgba(255, 255, 255, .08); }
+.dark-mode .hep-sw input:checked, .dark-mode .hep-tabs .n { background: #3b6ea5; }
+.dark-mode .hep-err { color: #fca5a5; }
+/* the "Edited" tag on the Awaiting row (hr-note look, help cursor for the hover list) */
+.hep-tag { cursor: help; }

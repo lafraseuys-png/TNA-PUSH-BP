@@ -34,7 +34,7 @@
         })();
     </script>
     <link rel="stylesheet" href="/css/styles.css?v=20261209sk2">
-    <link rel="stylesheet" href="/css/em_v2.css?v=20261209sk2">   <!-- 2026-11-19 new employee profile pop-up + Settings pop-up (only used when switched on) -->
+    <link rel="stylesheet" href="/css/em_v2.css?v=20261210lp1">   <!-- 2026-11-19 new employee profile pop-up + Settings pop-up (only used when switched on) -->
     <link rel="stylesheet" href="/css/em_job_lists.css?v=20261204lt2">
     <link rel="stylesheet" href="/css/tna_file_cards.css?v=20261125fc">   <!-- 2026-11-25 Docs & History > Payslips cards with a picture of page 1 -->
     <link rel="stylesheet" href="/css/em_export.css?v=20261120b">   <!-- 2026-11-20 Custom Blank Template / Custom Data Export pop-up, new look (employeemaster.js EXPORT_GROUPS) -->   <!-- 2026-11-20 Job Title / Grade / Occupation drop-downs + Settings > Job lists (em_job_lists.js) -->
@@ -45,7 +45,7 @@
     <link rel="stylesheet" href="/css/em_pay_cycles.css?v=20261207pl2">   <!-- 2026-12-04 PAYROLL > Pay cycles (js/em_pay_cycles.js) -->
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
     <link rel="stylesheet" href="/css/em_import_sheet.css?v=20261209is8">   <!-- 2026-12-09 Data Tools > Import (staging sheet), js/em_import_sheet.js -->
-    <link rel="stylesheet" href="/css/tna_contract_preview.css?v=20261208ct1">   <!-- 2026-12-08 the contract preview pop-up (profile > Employment Contracts) -->   <!-- 2026-12-04 drag pop-ups by their heading (lesson 4) - the Pay cycle pop-up -->
+    <link rel="stylesheet" href="/css/tna_contract_preview.css?v=20261210hf1">   <!-- 2026-12-08 the contract preview pop-up (profile > Employment Contracts) -->   <!-- 2026-12-04 drag pop-ups by their heading (lesson 4) - the Pay cycle pop-up -->
     <link rel="stylesheet" href="/css/country_leave.css?v=20261204cl7">   <!-- 2026-12-04 country leave types (Leave Types filters + columns, profile Country of work) -->
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">   <!-- 2026-11-28 the shared paging footer (Team View look) under Active, Terminated, Reports, Audit -->
     <link rel="stylesheet" href="/vendor/cdnjs/font-awesome/6.4.0/css/all.min.css">
@@ -849,7 +849,8 @@
    </style>
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css"><!-- 2026-11-28 Inter for the compact pop-ups (tna_compact.css section 35) -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261209if3">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261210lp1">
+    <link rel="stylesheet" href="/css/em_work_locations.css?v=20261210wl3"><!-- 2026-12-10 Work Locations new look (js/em_work_locations.js), every class wl2-*. AUTO-HEAL: missing = the screen shows unstyled, nothing else changes -->
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
@@ -2767,6 +2768,8 @@
                 </div>
 
                 <h4 style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 4px;">Attachments & Documents</h4>
+                <!-- 2026-12-10 returning worker: a new face photo from HR onboarding waits here until HR picks (js/em_hr_files.js) -->
+                <div id="emHrNewPhoto" style="display: none;"></div>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px;">
                     <div style="background: rgba(148, 163, 184, 0.05); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 15px;">
                         <label style="display: block; font-size: 10px; font-weight: 700; color: #475569; margin-bottom: 6px;">ID/Passport Document</label>
@@ -2795,6 +2798,17 @@
                             <button type="button" onclick="viewDocument('hiddenBankProofBase64')" style="background: none; border: none; font-size: 9px; color: #3b82f6; font-weight: bold; text-decoration: underline; cursor: pointer;">View</button>
                         </div>
                     </div>
+                </div>
+
+                <!-- 2026-12-10 FROM HR: every HR file of this person (onboarding, contracts, infringements, performance) - js/em_hr_files.js,
+                     read-only, files open through the login-checked /api/hr/person-files route -->
+                <h4 data-emhf-h style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 4px;"><i class="fas fa-folder-open" style="margin-right: 6px;"></i>From HR</h4>
+                <div id="emHrFiles">
+                    <div class="emhf-tools">
+                        <div class="emhf-search"><i class="fas fa-search" aria-hidden="true"></i><input type="text" data-emhf-q placeholder="Search documents" aria-label="Search the HR documents"></div>
+                        <div class="emhf-show" data-emhf-show role="group" aria-label="Show"></div>
+                    </div>
+                    <div class="emhf-list" data-emhf-list><div class="emhf-empty">Open a profile to see its HR files.</div></div>
                 </div>
 
                 <!-- ⚡ 2026-11-25 PAYSLIPS of this employee + Upload payslip (PDF / photo, the month). Not part of the employee save:
@@ -4428,8 +4442,10 @@
     <script src="country_leave.js?v=20261204cl4"></script>   <!-- 2026-12-04 country leave types: shared (window.CountryLeave). AUTO-HEAL: safe to remove -->
     <script src="em_leave_country.js?v=20261204pn2"></script>
     <script src="em_profile_country.js?v=20261204cl3"></script>   <!-- 2026-12-04 profile Country of work. AUTO-HEAL: safe to remove (fields stay hidden) -->   <!-- 2026-12-04 Leave Types Filters + Country / code columns. AUTO-HEAL: safe to remove -->
-    <script src="/js/tna_contract_preview.js?v=20261209ev2"></script>
-    <script src="employeemaster.js?v=20261209es2"></script>
+    <script src="/js/tna_contract_preview.js?v=20261210hf3"></script>
+    <link rel="stylesheet" href="/css/em_hr_files.css?v=20261210hf5">
+    <script src="/js/em_hr_files.js?v=20261210hf5"></script>   <!-- 2026-12-10 HR files in the profile (Documents) -->
+    <script src="employeemaster.js?v=20261210hf1"></script>
     <!-- GA licence banner (AUTO-HEAL: shows nothing unless GA licence enforcement is ON) -->
     <script src="ga_licence.js?v=20261125ga"></script>
      <!-- Contacts/addresses rows, Scheduled End Date, Date Engaged, full Create save. AUTO-HEAL: safe to remove. -->
@@ -4458,14 +4474,14 @@
     <!-- ⚡ Custom Attributes in our style: Search + Filters + Data Tools + Add, Edit / Deactivate / Reactivate (new file). AUTO-HEAL: safe to remove. -->
     <script src="em_attributes.js?v=20261204gl2"></script>
     <!-- 2026-12-08 Work Locations (sites + time zones) for EHS Safety: menu item shown only with EHS. AUTO-HEAL: safe to remove. -->
-    <script src="em_work_locations.js?v=20261209es1"></script>
+    <script src="em_work_locations.js?v=20261210wl3"></script>
     <!-- 2026-11-29 sidebar groups like Team View (People / Setup / Reports) - the T&A file, GROUPS_EM. AUTO-HEAL: safe to remove (flat list comes back). -->
     <script src="tna_sidebar_groups.js?v=20261209mg1"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-      <script src="tna_topbar.js?v=20261209es2"></script>
+      <script src="tna_topbar.js?v=20261210ac1"></script>
 
     <!-- Guided tours + What's new (content in /tours/employeemaster_tours.json). AUTO-HEAL: safe to remove. -->
-    <script src="tna_tour.js?v=20261201mt1" data-tour-page="employeemaster" data-tour-help-position="right-raised"></script>
+    <script src="tna_tour.js?v=20261210tf1" data-tour-page="employeemaster" data-tour-help-position="right-raised"></script>
     <!-- ⚡ Help as a side panel with a search, opened from a "?" in the top bar. Now the shared tna_help_panel.js (same panel,
          same ids); em_help_panel.js was archived on 2026-11-13 (C:\Apps\_archive\2026-11-13\public\js, also in git history) - copy it back if ever needed. AUTO-HEAL: safe to remove. -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="Employee Master" data-help-placeholder="What do you want to do? e.g. terminate, import" data-help-examples="employee, terminate, import"></script>

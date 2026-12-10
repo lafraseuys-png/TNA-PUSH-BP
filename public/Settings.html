@@ -44,6 +44,7 @@
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
     <!-- 2026-11-24 Connectivity > Payroll Systems (was Legacy Systems): the PaySpace sheet (payroll_connections.js) -->
     <link rel="stylesheet" href="/css/payspace_sheet.css?v=20261208fd5">
+    <link rel="stylesheet" href="/css/payroll_import.css?v=20261210pi3"><!-- 2026-12-10 Import from payroll window (js/payroll_import.js) -->
    <link rel="stylesheet" href="/vendor/npm/leaflet@1.9.4/dist/leaflet.css" />
     <script src="/vendor/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     
@@ -530,7 +531,7 @@
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css"><!-- 2026-11-28 Inter for the compact pop-ups (tna_compact.css section 35) -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261209if3">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261210lp1">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <link rel="stylesheet" href="/css/hw_terminals.css?v=20261129hf6"><!-- 2026-11-29 Hardware terminals in the theme -->
@@ -1239,6 +1240,8 @@
                                     <span id="payspaceTestResult" class="pss-msg"></span>
                                     <span id="psError" class="pss-msg" role="status"></span>
                                     <button type="button" onclick="testPayspaceApi()" class="btn-primary pss-btn"><i class="fas fa-plug"></i> Test connection</button>
+                                    <!-- 2026-12-10 Import from payroll: shows only when the switch is on and the user may use it (js/payroll_import.js) -->
+                                    <button type="button" onclick="window.PayrollImport && PayrollImport.open()" class="btn-primary pss-btn pss-view hidden" id="psImportBtn"><i class="fas fa-file-import"></i> Import</button>
                                     <button type="button" onclick="togglePayspaceEditMode(true)" class="btn-primary pss-btn pss-view" id="psEditBtn"><i class="fas fa-pen"></i> Edit</button>
                                     <button type="button" onclick="togglePayspaceEditMode(false)" class="btn-primary pss-btn pss-edit">Cancel</button>
                                     <button type="submit" form="payspaceSettingsForm" class="btn-primary pss-btn is-main pss-edit" id="psSaveBtn"><i class="fas fa-check"></i> Save</button>
@@ -1305,6 +1308,20 @@
                                                     <td class="pss-rn"></td>
                                                     <th scope="row" class="pss-k"><i class="fas fa-forward pss-ki"></i>Late approvals go to the next pay run<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="A period already sent to a pay run that is now closed can be sent to the next open run - only the hours approved since. Off: those dates stay blocked."></i></th>
                                                     <td class="pss-v pss-e"><span class="pss-view" id="viewPsLateNextRun">-</span><div class="pss-edit"><label class="pss-chk"><input type="checkbox" id="psLateNextRun"><span class="pss-yn"></span></label></div></td>
+                                                    <td><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                                </tr>
+                                                <!-- 2026-12-10 PaySpace import templates report (T&A > Reports), off unless switched on -->
+                                                <tr data-pss-f="psImportTemplates">
+                                                    <td class="pss-rn"></td>
+                                                    <th scope="row" class="pss-k"><i class="fas fa-file-excel pss-ki"></i>Import templates report<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Adds &quot;PaySpace import templates&quot; to T&amp;A &gt; Reports: the approved hours and the leave of a period as PaySpace upload files (Hours import and Leave applications), for payroll to upload in PaySpace by hand. The same lines as Send. Nothing is sent from TNA."></i></th>
+                                                    <td class="pss-v pss-e"><span class="pss-view" id="viewPsImportTemplates">-</span><div class="pss-edit"><label class="pss-chk"><input type="checkbox" id="psImportTemplates"><span class="pss-yn"></span></label></div></td>
+                                                    <td><span class="pss-b is-chg pss-chgb">Changed</span></td>
+                                                </tr>
+                                                <!-- 2026-12-10 Import from payroll (PaySpace is the master): the Import button on this bar, off unless switched on -->
+                                                <tr data-pss-f="psImportFromPayroll">
+                                                    <td class="pss-rn"></td>
+                                                    <th scope="row" class="pss-k"><i class="fas fa-file-import pss-ki"></i>Import from payroll<i class="fas fa-circle-info pss-tip" tabindex="0" data-tip="Shows an Import button on this bar for company administrators and users who may edit T&amp;A Settings. It reads PaySpace into a staging sheet (employees, wage &amp; rate, job &amp; reporting, personal, leave types, pay codes, pay runs, leave taken) and imports only the rows you tick, with an undo. Nothing runs by itself and nothing is sent to PaySpace."></i></th>
+                                                    <td class="pss-v pss-e"><span class="pss-view" id="viewPsImportFromPayroll">-</span><div class="pss-edit"><label class="pss-chk"><input type="checkbox" id="psImportFromPayroll"><span class="pss-yn"></span></label></div></td>
                                                     <td><span class="pss-b is-chg pss-chgb">Changed</span></td>
                                                 </tr>
                                                 <tr data-pss-f="psLeaveHoursPerDay">
@@ -4244,7 +4261,8 @@
     <!-- ⚡ 2026-10-20 Hardware, Mobile Errors, Audit Trail, Mobile Transactions in the theme (tables, navy pills, theme buttons). Look only. AUTO-HEAL: safe to remove. -->
     <script src="settings_hw_theme.js?v=20261129dm2"></script>
     <!-- ⚡ 2026-10-12 Connections: active payroll system + PaySpace (Deel Local Payroll). AUTO-HEAL: safe to remove. -->
-    <script src="payroll_connections.js?v=20261208fd4"></script>
+    <script src="payroll_connections.js?v=20261210pi2"></script>
+    <script src="/js/payroll_import.js?v=20261210pi4" defer></script><!-- 2026-12-10 Import from payroll window -->
     <script src="settings_leave_tabs.js?v=20261008b"></script>
   <!-- ⚡ Settings > Notifications: clock reminder emails per 5 minutes (new file). AUTO-HEAL: safe to remove. -->
   <script src="clock_reminder_limit.js?v=20261005a"></script>
@@ -4267,7 +4285,7 @@
       })();
   </script>
    <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-   <script src="tna_topbar.js?v=20261209es2"></script>
+   <script src="tna_topbar.js?v=20261210ac1"></script>
     <script src="csvimport.js?v=20261020a"></script>
     <!-- Contractors screen/action permissions (role editor + overrides). Safe to remove. -->
    <script src="contractor_perms.js?v=20261209mg1"></script>
@@ -4275,9 +4293,9 @@
    <script src="roles_v2.js?v=20261209mg1"></script>
    <!-- 2026-11-09 Audit Trail: every module in one list (js/company_audit.js + /api/audit/all) -->
    <script src="company_audit.js?v=20261203sl1"></script>
-   <script src="tna_work_tabs.js?v=20261130ac2"></script><!-- 2026-11-28 work tabs (drag a Settings screen or an audit preset up into the tab row). AUTO-HEAL: safe to remove = no tabs -->
+   <script src="tna_work_tabs.js?v=20261210lf4"></script><!-- 2026-11-28 work tabs (drag a Settings screen or an audit preset up into the tab row). AUTO-HEAL: safe to remove = no tabs -->
    <!-- 2026-11-03 Org Hierarchy sheet. AUTO-HEAL: without the file the menu item opens an empty section, nothing else changes. -->
-   <script src="org_sheet.js?v=20261209mg1"></script>
+   <script src="org_sheet.js?v=20261210rz1"></script>
    <!-- 2026-11-23 User Access: the new Create / Edit User pop-up, opened with "Try new" (remembered per user). AUTO-HEAL: without the file the
         old pop-ups are unchanged and there is no Try new button. -->
    <script src="ua_user_v2.js?v=20261209mg1"></script>
@@ -4451,7 +4469,7 @@
     <script src="ad_identity.js?v=20261126fc"></script>
     <!-- ⚡ 2026-10-20 Connectivity > Login Setup as a pop-up window (SSO Client + AD Integration). AUTO-HEAL: safe to remove (the two tabs show instead). -->
     <script src="login_setup_popup.js?v=20261126b"></script>
-    <script src="tna_tour.js?v=20261201mt1" data-tour-page="settings" data-tour-help-position="right-raised"></script>
+    <script src="tna_tour.js?v=20261210tf1" data-tour-page="settings" data-tour-help-position="right-raised"></script>
     <!-- ⚡ Help as a side panel with a search, opened from a "?" in the top bar (shared with Employee Master). "Tour an area"
          opens any Settings area from the sidebar, then tours it. AUTO-HEAL: safe to remove - the round "?" comes back. -->
     <script src="tna_help_panel.js?v=20261123r" data-help-module="Settings" data-help-placeholder="What do you want to do? e.g. add a user, schedule" data-help-examples="user, role, sync, notification" data-help-btn-class="btn-primary" data-help-areas="#sidebarNav"></script>

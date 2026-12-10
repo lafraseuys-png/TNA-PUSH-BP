@@ -379,9 +379,9 @@
     <link rel="stylesheet" href="/css/hr_phone_onboarding.css?v=20261209mc2">
     <link rel="stylesheet" href="/css/hr_phone_wizards.css?v=20261208hr1">
     <link rel="stylesheet" href="/css/hr_phone_app.css?v=20261208hr1">
-    <link rel="stylesheet" href="/css/hr_module.css?v=20261209if2">
+    <link rel="stylesheet" href="/css/hr_module.css?v=20261210hf2">
     <link rel="stylesheet" href="/css/hr_dash.css?v=20261209hd5">   <!-- 2026-12-09 the HR Dashboard (js/hr_dash.js) -->
-    <link rel="stylesheet" href="/css/tna_contract_preview.css?v=20261208ct1">   <!-- 2026-12-08 contract preview + signatures pop-up (js/tna_contract_preview.js) -->
+    <link rel="stylesheet" href="/css/tna_contract_preview.css?v=20261210hf1">   <!-- 2026-12-08 contract preview + signatures pop-up (js/tna_contract_preview.js) -->
     <link rel="stylesheet" href="/css/ess_documents.css?v=20261201sb1">   <!-- 2026-12-08 the shared Filters pop-up look (.ed-fpop) for js/ess_doc_filters.js -->
     <!-- 2026-12-07 the shared parts the HR lists use (tna-ui-design lessons 1, 3, 5, 7, searchable drop-downs). tna_dashboard_v2.css
          = the department pop-up look the department picker borrows (as ESS Master does). -->
@@ -389,12 +389,14 @@
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
     <link rel="stylesheet" href="/css/tna_dashboard_v2.css?v=20261209dr1">
-    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261126md2">
+    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261210tf2">
     <link rel="stylesheet" href="/css/tna_select_search.css?v=20261126b">
     <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
+    <link rel="stylesheet" href="/css/hr_edit_pending.css?v=20261210ep3"><!-- 2026-12-10 Edit before approving pop-up -->
+
     <!-- 2026-12-07 compact mode (View: Compact in the profile menu, per user): every rule in it sits under html.tna-compact; the HR rules under body.hr-page -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261209if3">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261210lp1">
     <!-- 2026-12-07 MODULE TABS (as Fuel): a compact page opened on its own goes into the tabs page (/workspace.html); inside it it is compact. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
@@ -721,11 +723,11 @@
                         </div>
                         <!-- 2026-12-09 I4 bulk renew: the bulk strip (compact rule 13) when contracts are ticked; Renew opens the Renew pop-up (js/hr_renewals.js) -->
                         <div class="hr-bulk" id="auditBulk" hidden><span class="hr-bulk-n" id="auditBulkN">0</span><span class="hr-bulk-w">Selected</span>
-                            <button type="button" class="hr-bulk-b pri" onclick="hrRenOpen()"><i class="fas fa-rotate" aria-hidden="true"></i> Renew</button>
+                            <button type="button" class="hr-bulk-b pri" id="auditBulkRen" onclick="hrRenOpen()"><i class="fas fa-rotate" aria-hidden="true"></i> Renew <span id="auditBulkRenN">(0)</span></button><button type="button" class="hr-bulk-b pri" id="auditBulkAsg" hidden onclick="if (window.hrBulkAssignOpen) hrBulkAssignOpen()"><i class="fas fa-plus" aria-hidden="true"></i> Assign contract <span id="auditBulkAsgN">(0)</span></button>
                             <span class="hr-bulk-sp"></span><button type="button" class="hr-bulk-b" onclick="hrAuditClearTicks()"><i class="fas fa-times" aria-hidden="true"></i> Clear</button></div>
                         <div class="glass-table-container tna-pscroll hr-pscroll">
                             <table class="glass-table hr-tbl" id="auditTable">
-                                <thead><tr><th class="hr-tk"><input type="checkbox" class="hr-cb" id="auditTickAll" onchange="hrAuditTickAll(this.checked)" aria-label="Tick every contract that can be renewed"></th><th>PIN</th><th>Employee</th><th class="hr-dcol">Department</th><th class="c">Status</th><th>Contract</th><th>Signature</th><th>Valid from</th><th>Valid to</th><th class="c">Signed copy</th><th class="r">Actions</th></tr></thead>
+                                <thead><tr><th class="hr-tk"><input type="checkbox" class="hr-cb" id="auditTickAll" onchange="hrAuditTickAll(this.checked)" aria-label="Tick every row shown (contracts to renew, people to assign a contract to)"></th><th>PIN</th><th>Employee</th><th class="hr-dcol">Department</th><th class="c">Status</th><th>Contract</th><th>Signature</th><th>Valid from</th><th>Valid to</th><th class="c">Signed copy</th><th class="r">Actions</th></tr></thead>
                                 <tbody id="auditContractsTableBody">
                                     <tr data-tnl-skel><td colspan="11">Loading audit data...</td></tr>
                                 </tbody>
@@ -791,7 +793,7 @@
                         </div>
                         <div class="tna-fbar hr-fbar">
                             <span class="hr-q"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="awaitSearch" class="form-control" placeholder="Search name or PIN" autocomplete="off" oninput="HRL.await.page = 1; hrRenderAwaiting()"></span>
-                            <span class="hr-seg" id="awaitView" role="group" aria-label="Show"><button type="button" data-av="wait" class="on" aria-pressed="true" onclick="hrAwaitView('wait')">Waiting <span class="hr-seg-n" id="awaitNWait"></span></button><button type="button" data-av="rej" aria-pressed="false" onclick="hrAwaitView('rej')">Rejected <span class="hr-seg-n" id="awaitNRej"></span></button></span>
+                            <span class="hr-seg" id="awaitView" role="group" aria-label="Show"><button type="button" data-av="wait" class="on" aria-pressed="true" onclick="hrAwaitView('wait')">Waiting <span class="hr-seg-n" id="awaitNWait"></span></button><button type="button" data-av="rej" aria-pressed="false" onclick="hrAwaitView('rej')">Rejected <span class="hr-seg-n" id="awaitNRej"></span></button><button type="button" data-av="cand" aria-pressed="false" onclick="hrAwaitView('cand')" title="Everyone captured as a new hire: waiting, rejected, approved and cut back">All candidates <span class="hr-seg-n" id="awaitNCand"></span></button></span>
                             <span class="hr-range" id="awaitRange"></span>
                             <span class="hr-dept"><select id="awaitDept" data-tna-multi class="form-control" onchange="hrListApply('await')"><option value="">All departments</option></select></span>
                         </div>
@@ -853,6 +855,7 @@
                     <div class="pps-group"><span class="pps-n">2</span>Contracts</div>
                     <button type="button" class="pps-nav-btn" data-pane="templates"><i class="fas fa-file-contract"></i><span>Contract Templates</span></button>
                     <button type="button" class="pps-nav-btn" data-pane="renewals"><i class="fas fa-bell"></i><span>Renewal reminders</span></button>
+                    <button type="button" class="pps-nav-btn" data-pane="candidates"><i class="fas fa-user-shield"></i><span>Candidates &amp; POPIA</span></button>
 
                     <div class="pps-group"><span class="pps-n">3</span>Workflows</div>
                     <button type="button" class="pps-nav-btn" data-pane="workflows"><i class="fas fa-project-diagram"></i><span>Workflows</span></button>
@@ -926,6 +929,14 @@
                             <h2 class="pps-h">Renewal reminders<span class="tna-info" tabindex="0" role="note" aria-label="About Renewal reminders"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">HR gets <b>one email a morning</b> (06:00) listing the fixed-term contracts that reached the reminder day. Each contract is in it once. Renew them on Contracts Audit (Filters &gt; Ending in the next days).</span></span></h2></div>
                         </div>
                         <div id="hrRenBody" class="hpo-l"></div>
+                    </div>
+                    <!-- 2026-12-10 candidates (js/hr_candidates.js hrCandLoad, server utils/hrCandidates.js): POPIA clean-up switch OFF by default -->
+                    <div class="pps-pane" data-pane="candidates" data-words="candidates popia consent clean up purge retention days new hire personal information delete">
+                        <div class="hrs-top">
+                            <div><div class="pps-crumb">Settings<span>›</span>Contracts</div>
+                            <h2 class="pps-h">Candidates &amp; POPIA<span class="tna-info" tabindex="0" role="note" aria-label="About Candidates and POPIA"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">New hires captured on the phone are <b>candidates</b> until HR approves them; only then are they added to Employee Master. Here you choose how long candidates who were never employed are kept. The consent wording is set by TNA Africa and is the same for every company.</span></span></h2></div>
+                        </div>
+                        <div id="hrCandBody" class="hpo-l"></div>
                     </div>
 
                     <!-- ======================= 3 WORKFLOWS ======================= -->
@@ -2098,12 +2109,14 @@
            <!-- 2026-12-07 shared parts for the HR lists, before the page script: paging footer, date range picker, several departments, search inside drop-downs -->
            <script src="tna_pager.js?v=20261209fit2"></script>
            <script src="tna_range_picker.js?v=20261209mg1"></script>
-           <script src="tna_dept_multi.js?v=20261129lv1"></script>
+           <script src="tna_dept_multi.js?v=20261210tf1"></script>
            <script src="tna_select_search.js?v=20261126rn1"></script>
            <script src="ess_doc_filters.js?v=20261126df3"></script>   <!-- 2026-12-08 the shared Filters button + pop-up (EdFilter), lesson 3 - Contracts Audit -->
-           <script src="tna_contract_preview.js?v=20261209ev2"></script>   <!-- 2026-12-08 contract preview (Download / Print inside) + signatures pop-up -->
-           <script src="hr_dashboard.js?v=20261209dp2"></script>
-           <script src="hr_renewals.js?v=20261209rn3"></script>   <!-- 2026-12-09 I4 contract renewals: Renew pop-up, renewal strips, HR Settings > Renewal reminders -->
+           <script src="tna_contract_preview.js?v=20261210hf3"></script>   <!-- 2026-12-08 contract preview (Download / Print inside) + signatures pop-up -->
+           <script src="hr_edit_pending.js?v=20261210ep2"></script>   <!-- 2026-12-10 Edit before approving (Awaiting Approval pencil + Approve pop-up Edit link); before hr_dashboard.js so the first list draw shows the pencil -->
+           <script src="hr_dashboard.js?v=20261210ep2"></script>
+           <script src="hr_renewals.js?v=20261210ba2"></script>   <!-- 2026-12-09 I4 contract renewals: Renew pop-up, renewal strips, HR Settings > Renewal reminders -->
+           <script src="hr_bulk_assign.js?v=20261210ba2"></script>   <!-- 2026-12-10 Contracts Audit: tick people without a contract + Assign contract in the bulk bar -->
            <script src="hr_infringements.js?v=20261209if2"></script>   <!-- 2026-12-09 I1 infringements: register status / Void / Appeal, Suggested Accept (step-up) / Dismiss / bulk / Put back -->
            <script src="hr_dash.js?v=20261209hd9"></script>   <!-- 2026-12-09 the HR Dashboard: Visual + High level overview (/api/hr/dashboard) -->
            <!-- 2026-12-08 Contract templates 1:1 with F&D: HR copies (own routes /api/hr/contracts) + the F&D look file unchanged. AUTO-HEAL: remove these 4 and the old table comes back (no mapper). -->
@@ -2112,7 +2125,8 @@
            <script src="contract_mapper_look.js?v=20261103a"></script>
            <script src="hr_contract_pdf_swap.js?v=20261208hm3"></script>
            <!-- 2026-12-07 HR Settings window (open / close, menu, search) + drag by heading (lesson 4) + menu groups (Overview / People, both views) -->
-           <script src="hr_settings_popup.js?v=20261209if1"></script>
+           <script src="hr_settings_popup.js?v=20261210cd1"></script>
+           <script src="hr_candidates.js?v=20261210ba3"></script>   <!-- 2026-12-10 candidates: Candidate label, All candidates view + pop-up, HR Settings > Candidates & POPIA -->
            <!-- 2026-12-07 HR settings > Phone onboarding: the shared wizard (also copied into the phone app) + the settings pane -->
            <script src="onboard_wizard_core.js?v=20261209mc2"></script>
            <script src="hr_phone_onboarding.js?v=20261209mc1"></script>
@@ -2122,10 +2136,10 @@
            <script src="tna_popup_drag.js?v=20261209sd1"></script>
            <script src="tna_sidebar_groups.js?v=20261209mg1"></script>
           <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-          <script src="tna_topbar.js?v=20261209es2"></script>
+          <script src="tna_topbar.js?v=20261210ac1"></script>
 
           <!-- Guided tours, how-to guides + What's new (content in /tours/hr_dashboard_tours.json). AUTO-HEAL: safe to remove. -->
-          <script src="tna_tour.js?v=20261201mt1" data-tour-page="hr_dashboard" data-tour-help-position="right-raised"></script>
+          <script src="tna_tour.js?v=20261210tf1" data-tour-page="hr_dashboard" data-tour-help-position="right-raised"></script>
           <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
           <script src="tna_help_panel.js?v=20261123r" data-help-module="HR" data-help-anchor="#tnaTourHelpBtn"></script>
     <!-- 2026-10-26: resize grip (six dots, same as the ticket system) on every pop-up. Drag to resize, double-click to reset. Safe to remove. -->

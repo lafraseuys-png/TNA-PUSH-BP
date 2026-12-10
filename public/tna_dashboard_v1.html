@@ -157,9 +157,13 @@
     <link id="tspFont" rel="stylesheet" href="/vendor/fonts/nunito.css">
     <link rel="stylesheet" href="/tna_v1/css/tna_reports.css?v=20261127v1a">
     <!-- 2026-11-14 the Dashboard (was injected by tna_dashboard_v2.js) -->
-    <link rel="stylesheet" href="/tna_v1/css/tna_dashboard_v2.css?v=20261209dr1">
+    <link rel="stylesheet" href="/tna_v1/css/tna_dashboard_v2.css?v=20261210lv1">
+    <!-- 2026-12-10 the dashboard's Level Overview tab, copied from the Standard page (same shared files; the pager is used only by that tab here) -->
+    <link rel="stylesheet" href="/css/tna_level_overview.css?v=20261210tf2">
+    <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
+    <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261204gl1"><!-- the Filters buttons of Level Overview and (2026-12-10) Team View (lesson 3) -->
     <!-- 2026-11-14 Team View: date range boxes, view switch, Visual + Overview tabs (were injected by their scripts) -->
-    <link rel="stylesheet" href="/tna_v1/css/tna_team_view.css?v=20261209if3">
+    <link rel="stylesheet" href="/tna_v1/css/tna_team_view.css?v=20261210tf2">
     <!-- 2026-12-09 HR I1 (all grades): Team View "Escalate to HR" - the shared pop-up (js/tna_tv_escalate.js) uses the Transfers pop-up look,
          the searchable drop-down and the move-by-heading files, the same ones the Standard page loads -->
     <link rel="stylesheet" href="/css/tna_store_plan.css?v=20261209if5">
@@ -173,11 +177,11 @@
     <link rel="stylesheet" href="/css/tna_violations.css?v=20261115d">
     <!-- 2026-11-15 Settings > Departments work patterns (+ the Weekly Roster "Auto" source line) -->
     <link rel="stylesheet" href="/css/tna_departments.css?v=20261115b">
-    <link rel="stylesheet" href="/tna_v1/css/tna_payroll_periods.css?v=20261127v1a">
+    <link rel="stylesheet" href="/tna_v1/css/tna_payroll_periods.css?v=20261210fd3">
     <!-- 2026-11-24 Pre-approved Overtime screen + the module's pop-ups (only drawn while the module is switched on) -->
     <link rel="stylesheet" href="/tna_v1/css/tna_ot_auth.css?v=20261130rt8">
     <!-- 2026-11-24 Workflow Routing: the Org Hierarchy look (org_sheet.css) + the screen's own styles -->
-    <link rel="stylesheet" href="/css/org_sheet.css?v=20261126fb4">
+    <link rel="stylesheet" href="/css/org_sheet.css?v=20261210rz1">
     <link rel="stylesheet" href="/css/workflow_routing.css?v=20261124wr8">
     <!-- 2026-12-02 WORK TABS on the Essential T&A module too (Jarod: "even on essential sidebar screens should still get dragged to the top on compact mode") - compact only -->
     <link rel="stylesheet" href="/css/tna_stab.css?v=20261126a">
@@ -185,10 +189,11 @@
     <!-- 2026-12-02 ESSENTIAL T&A in COMPACT MODE (Jarod: "do v1 compact now" - the Essential grade T&A module): the same compact look
          + start-up class as the Standard page (copied block below); Essential-only fixes are scoped to body.tna-essential (tna_compact.css section 48). -->
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261209if3">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261210lp1">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
-    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261126md2"><!-- 2026-12-03 department box that picks several (Bulk assign / Shift patterns) -->
+    <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3"><!-- 2026-12-10 Team View calendar, as on the Standard page -->
+    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261210tf2"><!-- 2026-12-03 department box that picks several (Bulk assign / Shift patterns) -->
     <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
     <script src="tna_payroll_name.js?v=20261204pn5"></script>
 </head>
@@ -326,6 +331,8 @@
                     <div class="dv-pane" id="dv2HrBody"></div>
                     </div>
                     <div class="dv-pane" id="dv2PMap" style="display:none"></div>
+                    <!-- 2026-12-10 Level Overview (copied from the Standard page): one row per Org Hierarchy unit, worst first (js/tna_level_overview.js) -->
+                    <div class="dv-pane" id="dv2PLvo" style="display:none"></div>
                     <div class="dv-pane" id="dv2PHlo" style="display:none">
                         <!-- 2026-11-14 (legacy clean-up, Dashboard part 2): the High Level Overview, written here. It was its own screen
                              (#page-high-level) that tna_dashboard_v2.js moved in and re-arranged at start-up. Its table code is in tna_dashboard.js. -->
@@ -418,23 +425,34 @@
                             </div>
                             <div class="form-group" style="width: auto;">
                                 <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Date range</label>
-                                <div id="tvRangeTrad"></div>
+                                <div id="tvRangeTrad" data-tv-picker="1"></div><!-- 2026-12-10 (Standard's Team View filters on Essential) the skill calendar, up to 31 days (tna_tv_range.js) -->
                                 <div style="display: none;">
                                     <input type="date" id="tvStartDate">
                                     <input type="date" id="tvEndDate">
                                 </div>
                             </div>
+                            <!-- 2026-12-10 data-tna-multi = pick several departments (js/tna_dept_multi.js), as on the Standard page -->
                             <div class="form-group" style="width: 200px;">
                                 <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Department</label>
-                                <select id="tvDeptFilter" onchange="if(typeof tvDeptChanged === 'function') tvDeptChanged(); else if(typeof renderTeamView === 'function') renderTeamView()" class="form-control" style="appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 36px; background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%2364748b%22%3E%3Cpath d=%22M7 10l5 5 5-5z%22/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 10px center; background-size: 24px;">
+                                <select id="tvDeptFilter" data-tna-multi aria-label="Department" onchange="if(typeof tvDeptChanged === 'function') tvDeptChanged(); else if(typeof renderTeamView === 'function') renderTeamView()" class="form-control" style="appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 36px; background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%2364748b%22%3E%3Cpath d=%22M7 10l5 5 5-5z%22/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 10px center; background-size: 24px;">
                                     <option value="">All Departments</option>
                                 </select>
                             </div>
+                            <!-- 2026-12-10 (Jarod: "all the filtering functionality we got in the standard and enterprise grade we need to pull to essential
+                                 for team view"): the Standard page's Filters button (status pop-up with search + counts, and the Days ticks) and Refresh
+                                 button. tvxFiltersMove (tna_v1/js/tna_dashboard.js) parks the Status box in #tvxStatusHold - the pop-up sets it.
+                                 AUTO-HEAL: without that script the Status box stays on the row and the buttons stay hidden (tna_v1/css/tna_team_view.css). -->
+                            <div id="tvxFiltersWrap">
+                                <button type="button" id="tvxFiltersBtn" class="tna-filters-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Filters" onclick="if (window.tvxFiltersToggle) window.tvxFiltersToggle()"><i class="fas fa-sliders" aria-hidden="true"></i><span class="tna-filters-lbl">Filters</span><span class="tna-filters-n" hidden></span><i class="fas fa-chevron-down tna-filters-caret" aria-hidden="true"></i></button>
+                                <button type="button" id="tvRefreshBtn" class="tna-filters-btn" title="Refresh Team View" aria-label="Refresh Team View" onclick="if (window.tvRefreshClick) window.tvRefreshClick(this); else if (typeof loadTeamView === 'function') loadTeamView()"><i class="fas fa-rotate-right" aria-hidden="true"></i></button>
+                            </div>
+                            <div id="tvxStatusHold" hidden></div>
                             <div class="form-group" style="width: 210px;">
                                 <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Status Filter</label>
                                 <select id="tvStatusFilter" onchange="if(typeof renderTeamView === 'function') renderTeamView()" class="form-control" style="appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 36px; background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%2364748b%22%3E%3Cpath d=%22M7 10l5 5 5-5z%22/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 10px center; background-size: 24px;">
                                     <option value="">All Statuses</option>
                                     <option value="Action Required">Action Required</option>
+                                    <option value="Not approved">Not approved</option>
                                     <option value="No Shift Allocated">No Shift Allocated (Worked)</option>
                                     <option value="Complete">Complete</option>
                                     <option value="Pending Overtime">Pending Overtime</option>
@@ -443,6 +461,7 @@
                                     <option value="Missing Punch">Missing Punch</option>
                                     <option value="Late Entry">Late Entry</option>
                                     <option value="Early Leave">Early Leave</option>
+                                    <option value="Break Issues">Break Issues</option>
                                     <option value="Absent">Absent</option>
                                     <option value="Off">Off / Rest Day</option>
                                     <option value="Approved">Approved</option>
@@ -4230,29 +4249,34 @@
    <script src="report_sort.js?v=20261209mg1"></script>
    <script src="tna_styled_pdf.js?v=20261125b"></script>
    <script src="/contractors_header_search.js?v=20261006a"></script><!-- 2026-11-28 the search box under every report column (window.tnaHeaderSearch, same as Employee Master) -->
-   <script src="/tna_v1/js/tna_dashboard.js?v=20261209mg3"></script>
+   <script src="/tna_v1/js/tna_dashboard.js?v=20261210tf3"></script>
    <script src="/js/tna_select_search.js?v=20261126rn1"></script>
    <script src="/js/tna_popup_drag.js?v=20261209mg1"></script>
    <script src="/js/tna_tv_escalate.js?v=20261209if5"></script><!-- 2026-12-09 HR I1: Team View "Escalate to HR" (shared with the Standard page) -->
    <!-- 2026-11-24 Workflow Routing screen (shared with ESS Master) -->
    <script src="workflow_routing.js?v=20261209mg1"></script>
    <!-- 2026-11-17 Settings > Payroll Periods: "PaySpace" button + Send hours pop-up (logic_payspace.js section 5). Safe to remove: no PaySpace button. -->
-   <script src="payspace_send.js?v=20261204pn2"></script>
+   <script src="payspace_send.js?v=20261210fd3"></script>
    <!-- The T&A dashboard (Manager | HR | Map | Overview tabs). Since the 14 Nov 2026 clean-up this is the only dashboard:
         the old dashboards and the "New dashboard" switch are gone, so this file is needed. -->
-   <script src="/tna_v1/js/tna_dashboard_v2.js?v=20261209mg1"></script>
+   <!-- 2026-12-10 the dashboard's Level Overview tab, copied from the Standard page (before tna_dashboard_v2.js, which draws the tabs).
+        AUTO-HEAL: remove these two lines = no Level Overview tab, the dashboard as before. -->
+   <script src="tna_pager.js?v=20261209fit2"></script>
+   <script src="tna_level_overview.js?v=20261210tf5"></script>
+   <script src="/tna_v1/js/tna_dashboard_v2.js?v=20261210tf2"></script>
    <!-- 2026-10-28 Shifts pop-up, step by step (the Scheduled reports look) - replaces the classic Create / Edit Shift form for
         everyone; it fills and saves that same form ("Classic form" link inside). AUTO-HEAL: safe to remove = the classic form. -->
    <script src="/tna_v1/js/tna_shift_steps.js?v=20261127v1a"></script>
    <!-- 2026-10-28 Bulk assign shifts popup (Fill roster). AUTO-HEAL: remove this line and the old Advanced Bulk Assignment popup is back -->
-   <script src="tna_dept_multi.js?v=20261129lv1"></script><!-- 2026-12-03 pick several departments in Bulk assign / Shift patterns (Who). AUTO-HEAL: remove = plain department box -->
+   <script src="tna_dept_multi.js?v=20261210tf1"></script><!-- 2026-12-03 pick several departments in Bulk assign / Shift patterns (Who). AUTO-HEAL: remove = plain department box -->
    <script src="tna_bulk_assign.js?v=20261209mg1"></script>
    <!-- 2026-10-28 Shift patterns popup (Fill roster > Create shift pattern). Needs tna_bulk_assign.js. AUTO-HEAL: remove this line and the old popup is back -->
    <script src="tna_shift_patterns.js?v=20261209mg1"></script>
    <script src="tna_photo_push.js?v=20261019a"></script>
     <!-- Team View > Visual tab (timeline, drag punches, approvals). AUTO-HEAL: safe to remove, Traditional keeps working. -->
+   <script src="tna_range_picker.js?v=20261209mg1"></script><!-- 2026-12-10 Team View calendar up to 31 days (before tna_tv_range.js, as on the Standard page) -->
    <script src="tna_tv_range.js?v=20261209es2"></script>
-   <script src="tna_team_visual.js?v=20261209es2"></script>
+   <script src="tna_team_visual.js?v=20261210tf1"></script>
     <!-- Team View > Overview tab. Needs tna_team_visual.js. AUTO-HEAL: safe to remove, the other tabs keep working. -->
    <script src="tna_team_overview.js?v=20261209mg1"></script>
    <!-- ⚡ 2026-10-13 Shift Setup Wizard + "recalculate the affected days" pop-up (window.tnaShiftWizard, window.tnaRecalcPrompt).
@@ -4295,14 +4319,31 @@
    <script src="/tna_v1/js/tna_settings_ui.js?v=20261209mg1"></script>
    <!-- Pre-approved overtime: the "Pre-approved Overtime" screen (Planner | Authorisations | Report), roster "Authorise OT" tab and badges,
         Team View figures. Only active while switched on. Styles: css/tna_ot_auth.css. AUTO-HEAL: safe to remove. -->
-   <script src="tna_ot_auth.js?v=20261209mg1"></script>
+   <script src="tna_ot_auth.js?v=20261210tf2"></script>
    <!-- Shared top bar: search + quick access + profile menu (same as Employee Master). Safe to remove. -->
-   <script src="tna_work_tabs.js?v=20261130ac2"></script><!-- 2026-12-02 work tabs (compact only), same file + saved list as the Standard T&A page -->
-   <script src="tna_topbar.js?v=20261209es2"></script>
+   <script src="tna_work_tabs.js?v=20261210lf4"></script><!-- 2026-12-02 work tabs (compact only), same file + saved list as the Standard T&A page -->
+   <script src="tna_topbar.js?v=20261210ac1"></script>
    <!-- Guided tours, how-to guides + What's new (content in /tours/tna_dashboard_tours.json). AUTO-HEAL: safe to remove. -->
-   <script src="tna_tour.js?v=20261201mt1" data-tour-page="tna_dashboard" data-tour-help-position="right"></script>
+   <script src="tna_tour.js?v=20261210tf1" data-tour-page="tna_dashboard" data-tour-help-position="right"></script>
    <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
    <script src="tna_help_panel.js?v=20261123r" data-help-module="Time &amp; Attendance" data-help-anchor="#tnaTourHelpBtn"></script>
+   <!-- 2026-12-10 What's new on Essential Team View (Jarod: "when they log into team view it shows that whats new video popup"): the shared
+        release notes pop-up (js/tna_releases.js, notes in /releases.json with "pages": ["tna_essential"]). The notes ask for
+        #page-team-view.active, so they show when Team View is open: checked again each time Team View opens (one element watched).
+        Each note shows once per user. AUTO-HEAL: remove both tags = no pop-up. -->
+   <script src="tna_releases.js?v=20261210tf3" data-release-page="tna_essential"></script>
+   <script>
+       (function () {
+           var pg = document.getElementById('page-team-view');
+           if (!pg || !window.MutationObserver) return;
+           var was = pg.classList.contains('active');
+           new MutationObserver(function () {
+               var on = pg.classList.contains('active');
+               if (on && !was && window.TnaReleases) setTimeout(function () { window.TnaReleases.check(); }, 1500);
+               was = on;
+           }).observe(pg, { attributes: true, attributeFilter: ['class'] });
+       })();
+   </script>
    <!-- Guided setup in Demo / Setup mode (plan in /tours/tna_dashboard_setup.json). AUTO-HEAL: safe to remove. -->
    <script src="tna_setup.js" data-setup-page="tna_dashboard"></script>
    <!-- Audit Trail: tags every change with the TNA tab, records tab opens / reports / exports, and runs the Audit Trail tab. Safe to remove. -->
@@ -4324,6 +4365,7 @@
    <script src="tna_ot_limits.js?v=20261027d"></script>
    <!-- 2026-10-27 Attendance Reports: tidier screen, report groups + description, the Automated Emailer as a pop-up. AUTO-HEAL: safe to remove. -->
    <script src="/tna_v1/js/tna_reports_ui.js?v=20261127v1a"></script>
+   <script src="payspace_templates.js?v=20261210pt3"></script><!-- 2026-12-10 T&A Reports: PaySpace import templates (only when its switch is on). AUTO-HEAL: safe to remove. -->
    <script src="report_unsubs.js?v=20261031a"></script>
    <!-- 2026-10-27 Reopen the last screen used after a refresh / browser restart (per user). AUTO-HEAL: safe to remove. -->
    <script src="tna_last_screen.js?v=20261129kp2"></script>
