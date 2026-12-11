@@ -480,7 +480,10 @@
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
     <!-- 2026-11-30 Settings as a pop-up window in the T&A Settings pop-up look (js/ess_settings_hub.js) + its font -->
     <link rel="stylesheet" href="/vendor/fonts/nunito.css">
-    <link rel="stylesheet" href="/css/ess_settings.css?v=20261130sp2">
+    <link rel="stylesheet" href="/css/ess_settings.css?v=20261211gl4">
+    <link rel="stylesheet" href="/css/ess_whatsapp.css?v=20261211wa1">
+    <link rel="stylesheet" href="/css/ess_whatsapp_flows.css?v=20261211wf19"><!-- 2026-12-11 ESS Settings > WhatsApp bot -->
+
     <!-- 2026-11-24 Settings > Approval routing = the shared Workflow Routing screen (js/workflow_routing.js): the Org Hierarchy look + its own styles -->
     <link rel="stylesheet" href="/css/org_sheet.css?v=20261210rz1">
     <link rel="stylesheet" href="/css/workflow_routing.css?v=20261124wr8">
@@ -1992,7 +1995,8 @@
             <section id="page-esssettings" class="page-section">
                 <div class="esp-win" id="shRoot" role="dialog" aria-modal="true" aria-labelledby="espTitle">
                     <div class="esp-hdr">
-                        <div class="esp-title"><i class="fas fa-cog" aria-hidden="true"></i><div><b id="espTitle">ESS Settings</b><small>How ESS works for your company: employees, emails, approvals, payroll, leave and claims.</small></div></div>
+                        <!-- 2026-12-11 GLOW-UP (mockups/ess_settings_glowup_mockup.html): navy icon tile, the explaining line moved into the (i) (lesson 11) -->
+                        <div class="esp-title"><span class="esp-ic" aria-hidden="true"><i class="fas fa-sliders"></i></span><b id="espTitle">ESS Settings<span class="tna-info" tabindex="0" role="note" aria-label="About ESS Settings"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">How ESS works for your company: where employees come from, emails, who approves, pay periods, leave, claims and the WhatsApp bot.</span></span></b></div>
                         <button type="button" class="esp-close" id="shClose" title="Close (Esc)" aria-label="Close"><i class="fas fa-times"></i></button>
                     </div>
                     <div class="sh-layout">
@@ -2015,47 +2019,32 @@
                         </div>
                     </div>
                     
-                    <form id="essNotificationSettingsForm" class="space-y-6 max-w-3xl">
-                        
-                        <div style="background: rgba(148, 163, 184, 0.05); padding: 20px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2);">
-                            <h4 style="font-size: 12px; font-weight: bold; color: #f8fafc; text-transform: uppercase; margin-bottom: 15px; border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 8px;"><i class="fas fa-paper-plane mr-2 text-blue-400"></i> Dispatch Mode</h4>
-                            
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div class="form-group" style="margin-bottom: 0;">
-                                    <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Email Dispatch Frequency</label>
-                                    <select id="essMailerMode" onchange="toggleMailerMode()" class="form-control w-full mt-1">
-                                        <option value="instant">Instant (Send immediately on request)</option>
-                                        <option value="daily">Daily Batch (Send a digest once a day)</option>
-                                    </select>
-                                </div>
-                                <div class="form-group hidden" id="essMailerDailyTimeContainer" style="margin-bottom: 0;">
-                                    <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Daily Batch Time</label>
-                                    <input type="time" id="essMailerDailyTime" class="form-control w-full mt-1">
-                                </div>
+                    <!-- 2026-12-11 GLOW-UP: the T&A Settings box look (heading over a box, bold title + grey line, the control on the right,
+                         a switch instead of the tick box). LOOK ONLY: every id, the onchange and the Save button are the same (js/ess_master.js). -->
+                    <form id="essNotificationSettingsForm" class="esp-form">
+                        <div class="esp-sec" data-jump="How emails go out">
+                            <div class="esp-sec-h">How emails go out</div>
+                            <div class="esp-box">
+                                <div class="esp-row"><div class="tx"><b>Send emails</b><p>Straight away when a request comes in, or collected and sent once a day.</p></div>
+                                    <div class="ctl"><select id="essMailerMode" onchange="toggleMailerMode()" class="form-control esp-in wide" aria-label="Send emails">
+                                        <option value="instant">Instant</option>
+                                        <option value="daily">Daily batch</option>
+                                    </select></div></div>
+                                <div class="esp-row sub hidden" id="essMailerDailyTimeContainer"><div class="tx"><b>Batch time</b><p>When the daily batch goes out.</p></div>
+                                    <div class="ctl"><input type="time" id="essMailerDailyTime" class="form-control esp-in" aria-label="Batch time"></div></div>
                             </div>
                         </div>
 
-                        <div style="background: rgba(148, 163, 184, 0.05); padding: 20px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2);">
-                            <h4 style="font-size: 12px; font-weight: bold; color: #f8fafc; text-transform: uppercase; margin-bottom: 15px; border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 8px;"><i class="fas fa-moon mr-2 text-blue-400"></i> Do Not Disturb (DND) Window</h4>
-                            <p style="font-size: 11px; color: #64748b; margin-bottom: 15px;">Mails generated during this window will be queued and sent when the period ends.</p>
-                            
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                <div class="form-group" style="margin-bottom: 0;">
-                                    <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">DND Starts At (After Hours)</label>
-                                    <input type="time" id="essMailerDndStart" class="form-control w-full mt-1">
-                                </div>
-                                <div class="form-group" style="margin-bottom: 0;">
-                                    <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">DND Ends At (Next Morning)</label>
-                                    <input type="time" id="essMailerDndEnd" class="form-control w-full mt-1">
-                                </div>
+                        <div class="esp-sec" data-jump="Quiet hours">
+                            <div class="esp-sec-h">Quiet hours<span class="tna-info" tabindex="0" role="note" aria-label="About quiet hours"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Emails made between these times wait in a queue and go out when the quiet hours end.</span></span></div>
+                            <div class="esp-box">
+                                <div class="esp-row"><div class="tx"><b>No emails between</b><p>After hours until the next morning.</p></div>
+                                    <div class="ctl"><input type="time" id="essMailerDndStart" class="form-control esp-in" aria-label="Quiet hours start"><span class="esp-lbl">and</span><input type="time" id="essMailerDndEnd" class="form-control esp-in" aria-label="Quiet hours end"></div></div>
+                                <div class="esp-row"><div class="tx"><b>Skip weekends</b><p>Emails from Friday afternoon wait until Monday morning.</p></div>
+                                    <div class="ctl"><label class="esp-sw"><input type="checkbox" id="essMailerSkipWeekends"><span class="yn"></span></label></div></div>
                             </div>
-                            
-                            <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: inherit; padding-top: 10px; border-top: 1px solid rgba(148,163,184,0.1);">
-                                <input type="checkbox" id="essMailerSkipWeekends" style="width: 16px; height: 16px; accent-color: #3b82f6;"> 
-                                Skip Weekends (Queue Friday afternoon mails for Monday morning)
-                            </label>
                         </div>
-                        
+
                         <div class="flex items-center gap-4 pt-2">
                             <button type="submit" class="btn">
                                 <i class="fas fa-save mr-1"></i> Save Mailer Rules
@@ -2089,35 +2078,36 @@
                             <div><i class="fas fa-globe theme-icon-sync mr-2"></i> Global System Preferences</div>
                         </div>
                         
-                        <form id="essGlobalSettingsForm" class="space-y-6 max-w-2xl">
-                            <div style="background: rgba(148, 163, 184, 0.05); padding: 20px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2);">
-                                <label style="display: block; font-size: 11px; font-weight: bold; color: #1a4c7b; text-transform: uppercase; margin-bottom: 5px;"><i class="fas fa-database mr-1"></i> Employee Data Source</label>
-                                <p style="font-size: 11px; color: #64748b; margin-bottom: 10px;">Determine how the ESS portal receives employee records.</p>
-                                <select id="essEmployeeSource" class="form-control w-full">
-                                    <option value="local">Internal (Local DB Master)</option>
-                                    <option value="api">External (API Sync)</option>
-                                    <option value="csv">External (CSV Upload)</option>
-                                </select>
+                        <!-- 2026-12-11 GLOW-UP: the T&A Settings box look, switches instead of tick boxes. LOOK ONLY: same ids (js/ess_master.js, ess_settings_hub.js save). -->
+                        <form id="essGlobalSettingsForm" class="esp-form">
+                            <div class="esp-sec" data-jump="Employee records">
+                                <div class="esp-sec-h">Employee records</div>
+                                <div class="esp-box">
+                                    <div class="esp-row"><div class="tx"><b>Where ESS gets its employees</b><p>Internal = the employees in this system's Employee Master.</p></div>
+                                        <div class="ctl"><select id="essEmployeeSource" class="form-control esp-in wide" aria-label="Where ESS gets its employees">
+                                            <option value="local">Internal (Employee Master)</option>
+                                            <option value="api">External (API sync)</option>
+                                            <option value="csv">External (CSV upload)</option>
+                                        </select></div></div>
+                                </div>
                             </div>
 
                             <!-- 2026-11-18: phone shift change requests (utils/shiftChange.js); on by default -->
-                            <div style="background: rgba(148, 163, 184, 0.05); padding: 20px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2);">
-                                <label style="display: block; font-size: 11px; font-weight: bold; color: #1a4c7b; text-transform: uppercase; margin-bottom: 5px;"><i class="fas fa-exchange-alt mr-1"></i> Shift Change Requests</label>
-                                <p style="font-size: 11px; color: #64748b; margin-bottom: 10px;">Employees can ask for another shift or a day off on a future day from the phone timesheet. When the manager approves, the roster changes for that day.</p>
-                                <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: inherit;">
-                                    <input type="checkbox" id="essShiftChangeEnabled" style="width: 16px; height: 16px; accent-color: #3b82f6;">
-                                    Allow shift change requests from the phone
-                                </label>
+                            <div class="esp-sec" data-jump="Phone requests">
+                                <div class="esp-sec-h">Phone requests</div>
+                                <div class="esp-box">
+                                    <div class="esp-row"><div class="tx"><b>Shift change requests<span class="tna-info" tabindex="0" role="note" aria-label="About shift change requests"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">From the phone timesheet, employees ask for another shift or a day off on a future day. When the manager approves, the roster changes for that day.</span></span></b><p>Employees can ask for another shift or a day off from the phone.</p></div>
+                                        <div class="ctl"><label class="esp-sw"><input type="checkbox" id="essShiftChangeEnabled"><span class="yn"></span></label></div></div>
+                                </div>
                             </div>
 
                             <!-- 2026-11-26: timesheet sign-off (routes/timesheetSignoff.js, js/ess_tsign.js); off unless switched on -->
-                            <div style="background: rgba(148, 163, 184, 0.05); padding: 20px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2);">
-                                <label style="display: block; font-size: 11px; font-weight: bold; color: #1a4c7b; text-transform: uppercase; margin-bottom: 5px;"><i class="fas fa-file-signature mr-1"></i> Timesheet Sign-off</label>
-                                <p style="font-size: 11px; color: #64748b; margin-bottom: 10px;">Send people their hours for a date range to sign (Document Center > Timesheet sign-off). They agree or query on the phone; supervisors can sign for workers without a phone with a face scan (phone tile "Timesheet sign-off").</p>
-                                <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: inherit;">
-                                    <input type="checkbox" id="essTimesheetSignoff" style="width: 16px; height: 16px; accent-color: #3b82f6;">
-                                    Use timesheet sign-off
-                                </label>
+                            <div class="esp-sec" data-jump="Timesheet sign-off">
+                                <div class="esp-sec-h">Timesheet sign-off</div>
+                                <div class="esp-box">
+                                    <div class="esp-row"><div class="tx"><b>Use timesheet sign-off<span class="tna-info" tabindex="0" role="note" aria-label="About timesheet sign-off"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Document Center &gt; Timesheet sign-off sends people their hours for a date range. They agree or query on the phone; supervisors can sign for workers without a phone with a face scan (phone tile "Timesheet sign-off").</span></span></b><p>Send people their hours to sign on the phone.</p></div>
+                                        <div class="ctl"><label class="esp-sw"><input type="checkbox" id="essTimesheetSignoff"><span class="yn"></span></label></div></div>
+                                </div>
                             </div>
 
                             <div class="flex justify-start">
@@ -3686,12 +3676,15 @@
          saves as the old screen. Must load BEFORE ess_leave_hub.js (the hub wraps these functions for view only). AUTO-HEAL: safe to remove = the old screen. -->
     <script src="ess_leave_policies.js?v=20261210lp4"></script>
     <script src="ess_leave_hub.js?v=20261210lp3"></script>
-    <script src="workflow_routing.js?v=20261209mg1"></script>
-    <script src="ess_settings_hub.js?v=20261209mg2"></script>
+    <script src="workflow_routing.js?v=20261211pg4"></script>
+    <!-- 2026-12-11 ESS Settings > WhatsApp bot (Connection, People & consent). Must load BEFORE ess_settings_hub.js. AUTO-HEAL: missing = sections hidden. -->
+    <script src="ess_whatsapp_settings.js?v=20261211wa5"></script>
+    <script src="ess_whatsapp_flows.js?v=20261211wf10"></script>
+    <script src="ess_settings_hub.js?v=20261211gl3"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
       <script src="tna_work_tabs.js?v=20261210lf4"></script><!-- 2026-11-30 compact mode: drag an ESS screen up under the top bar to keep it as a tab (compact only). AUTO-HEAL: safe to remove = no tabs -->
-      <script src="tna_sidebar_groups.js?v=20261209es2"></script><!-- 2026-11-30 compact mode: the ESS menu under Every day / Pay & documents / Reports & tracking (Normal unchanged). AUTO-HEAL: safe to remove = no groups -->
-      <script src="tna_topbar.js?v=20261210ac1"></script>
+      <script src="tna_sidebar_groups.js?v=20261211ap1"></script><!-- 2026-11-30 compact mode: the ESS menu under Every day / Pay & documents / Reports & tracking (Normal unchanged). AUTO-HEAL: safe to remove = no groups -->
+      <script src="tna_topbar.js?v=20261211wa2"></script>
     <!-- Guided tours, how-to guides + What's new (content in /tours/essmaster_tours.json). AUTO-HEAL: safe to remove. -->
     <script src="tna_tour.js?v=20261210tf1" data-tour-page="essmaster" data-tour-help-position="right"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->

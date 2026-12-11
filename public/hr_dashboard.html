@@ -308,12 +308,6 @@
         body.dark-mode .modal-header, body.dark-mode .modal-footer { background: rgba(0,0,0,0.2) !important; border-color: rgba(255,255,255,0.1) !important; }
         body.dark-mode .modal-header h2, body.dark-mode .modal-header h3 { color: #ffffff !important; }
         
-        /* Auto-heal: Modal search bar containers in dark mode */
-        body.dark-mode #hierarchyApproverModal .modal-panel > div:nth-child(2) { 
-            background: rgba(0,0,0,0.2) !important; 
-            border-bottom: 1px solid rgba(255,255,255,0.1) !important; 
-        }
-        
         body.dark-mode ::-webkit-scrollbar-thumb { background: #475569; }
         body.dark-mode ::-webkit-scrollbar-thumb:hover { background: #64748b; }
 
@@ -373,14 +367,18 @@
     <!-- 2026-12-07 HR Settings window = the Fuel / Production Pay Settings window (fuel_settings.css pps-* look) + HR parts (hr_settings.css); (i) icons (lesson 11); pop-ups move by their heading (lesson 4) -->
     <link rel="stylesheet" href="/vendor/fonts/nunito.css">
     <link rel="stylesheet" href="/css/fuel_settings.css?v=20261130b">
-    <link rel="stylesheet" href="/css/hr_settings.css?v=20261208fa2">
+    <link rel="stylesheet" href="/css/hr_settings.css?v=20261211ta3">
     <!-- 2026-12-07 HR settings > Phone onboarding (the phone's New hire wizard setup + live preview) -->
     <link rel="stylesheet" href="/css/onboard_wizard.css?v=20261209mc1">
     <link rel="stylesheet" href="/css/hr_phone_onboarding.css?v=20261209mc2">
     <link rel="stylesheet" href="/css/hr_phone_wizards.css?v=20261208hr1">
     <link rel="stylesheet" href="/css/hr_phone_app.css?v=20261208hr1">
-    <link rel="stylesheet" href="/css/hr_module.css?v=20261210hf2">
-    <link rel="stylesheet" href="/css/hr_dash.css?v=20261209hd5">   <!-- 2026-12-09 the HR Dashboard (js/hr_dash.js) -->
+    <link rel="stylesheet" href="/css/hr_module.css?v=20261211sw2">
+    <!-- 2026-12-11 Workflow & Approvals: the shared T&A approvers screen (Org Hierarchy look) + the HR screen's own styles -->
+    <link rel="stylesheet" href="/css/org_sheet.css?v=20261210rz1">
+    <link rel="stylesheet" href="/css/workflow_routing.css?v=20261124wr8">
+    <link rel="stylesheet" href="/css/hr_approvals.css?v=20261211ap3">
+    <link rel="stylesheet" href="/css/hr_dash.css?v=20261211air2">   <!-- 2026-12-09 the HR Dashboard (js/hr_dash.js) -->
     <link rel="stylesheet" href="/css/tna_contract_preview.css?v=20261210hf1">   <!-- 2026-12-08 contract preview + signatures pop-up (js/tna_contract_preview.js) -->
     <link rel="stylesheet" href="/css/ess_documents.css?v=20261201sb1">   <!-- 2026-12-08 the shared Filters pop-up look (.ed-fpop) for js/ess_doc_filters.js -->
     <!-- 2026-12-07 the shared parts the HR lists use (tna-ui-design lessons 1, 3, 5, 7, searchable drop-downs). tna_dashboard_v2.css
@@ -427,6 +425,7 @@
                 <li><a onclick="showSection('infringements', this)" class="sidebar-item" title="Infringements"><i class="fas fa-exclamation-triangle"></i> <span>Infringements</span></a></li>
                 <li><a onclick="showSection('performance', this)" class="sidebar-item" title="Performance Notes"><i class="fas fa-star"></i> <span>Performance Notes</span></a></li>
                 <li><a onclick="showSection('onboarding', this)" class="sidebar-item" title="Contracts & Onboarding"><i class="fas fa-user-plus"></i> <span>Contracts & Onboard</span></a></li>
+                <li><a onclick="showSection('approvals', this)" class="sidebar-item" data-hr-screen="approvals" title="Workflow & Approvals"><i class="fas fa-diagram-project"></i> <span>Workflow &amp; Approvals</span></a></li>
                 <li><a onclick="showSection('settings', this)" class="sidebar-item" title="HR Settings"><i class="fas fa-cogs"></i> <span>HR Settings</span></a></li>
             </ul>
             <!-- Profile Block at Bottom of Sidebar -->
@@ -650,9 +649,9 @@
                         <span class="hr-bulk-sp"></span><button type="button" class="hr-bulk-b" onclick="hrInfClearTicks()"><i class="fas fa-times" aria-hidden="true"></i> Clear</button></div>
                     <div class="glass-table-container tna-pscroll hr-pscroll">
                         <table class="glass-table hr-tbl" id="infrTable">
-                            <thead id="infrHead"><tr><th>Date</th><th>Employee</th><th>Infringement</th><th>Sanction</th><th>Valid until</th><th>Signed</th><th class="c">From</th><th class="r">Action</th></tr></thead>
+                            <thead id="infrHead"><tr><th>Offence date</th><th>Employee</th><th>Infringement</th><th>Submitted</th><th>Sanction</th><th>Valid until</th><th>Signed</th><th class="c">From</th><th class="r">Action</th></tr></thead>
                             <tbody id="infrRows">
-                                <tr data-tnl-skel><td colspan="8">Loading infringement records...</td></tr>
+                                <tr data-tnl-skel><td colspan="9">Loading infringement records...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -823,6 +822,20 @@
 
             </section>
 
+            <!-- 2026-12-11 HR WORKFLOW & APPROVALS (js/hr_approvals.js, server utils/hrApprovals.js; all grades). Setup only: who approves each
+                 HR request (Request types), the shared T&A approvers + stand-ins (js/workflow_routing.js, embedded) and the HR desk + named
+                 structures. Approving stays in Contracts & Onboard > Awaiting, Infringements > Suggested and the Inbox. -->
+            <section id="page-approvals" class="page-section">
+                <div class="hr-tabs" id="hrApTabs" role="tablist" aria-label="Workflow and approvals">
+                    <button type="button" class="hr-tab on" data-tab="types" role="tab"><i class="fas fa-list-check" aria-hidden="true"></i> Request types</button>
+                    <button type="button" class="hr-tab" data-tab="appr" role="tab"><i class="fas fa-sitemap" aria-hidden="true"></i> Approvers &amp; stand-ins</button>
+                    <button type="button" class="hr-tab" data-tab="desk" role="tab"><i class="fas fa-user-shield" aria-hidden="true"></i> HR desk &amp; structures</button>
+                </div>
+                <div id="hrApTypes"></div>
+                <div id="hrApAppr" class="hr-ap-appr" hidden></div>
+                <div id="hrApDesk" hidden></div>
+            </section>
+
             
             <!-- 2026-11-26 the page footer is drawn here by js/tna_footer.js (one shared footer, loaded by tna_topbar.js) -->
             <footer data-tna-footer></footer>
@@ -857,16 +870,11 @@
                     <button type="button" class="pps-nav-btn" data-pane="renewals"><i class="fas fa-bell"></i><span>Renewal reminders</span></button>
                     <button type="button" class="pps-nav-btn" data-pane="candidates"><i class="fas fa-user-shield"></i><span>Candidates &amp; POPIA</span></button>
 
-                    <div class="pps-group"><span class="pps-n">3</span>Workflows</div>
-                    <button type="button" class="pps-nav-btn" data-pane="workflows"><i class="fas fa-project-diagram"></i><span>Workflows</span></button>
-                    <button type="button" class="pps-nav-btn" data-pane="wfassign"><i class="fas fa-tasks"></i><span>Assign Workflow</span></button>
-
-                    <div class="pps-group"><span class="pps-n">4</span>Approval Routing</div>
-                    <button type="button" class="pps-nav-btn" data-pane="hierarchies"><i class="fas fa-sitemap"></i><span>Approval Hierarchies</span></button>
-                    <button type="button" class="pps-nav-btn" data-pane="standins"><i class="fas fa-people-arrows"></i><span>Stand-ins</span></button>
+                    <div class="pps-group"><span class="pps-n">3</span>Approvals</div>
+                    <button type="button" class="pps-nav-btn" data-pane="approvals"><i class="fas fa-route"></i><span>Approvals</span></button>
 
                     <!-- 2026-12-08 the phone app's HR (js/hr_phone_app.js). General was removed: its one setting (auto-approve) is in Assign a contract. -->
-                    <div class="pps-group"><span class="pps-n">5</span>Phone app</div>
+                    <div class="pps-group"><span class="pps-n">4</span>Phone app</div>
                     <button type="button" class="pps-nav-btn" data-pane="hpapp"><i class="fas fa-mobile-screen-button"></i><span>Phone app</span></button>
                     <button type="button" class="pps-nav-btn" data-pane="hpoff"><i class="fas fa-triangle-exclamation"></i><span>Log an offence</span></button>
                     <button type="button" class="pps-nav-btn" data-pane="hpperf"><i class="fas fa-star"></i><span>Performance note</span></button>
@@ -898,8 +906,8 @@
                         </div>
                         <div class="fs-tbl hrs-tbl">
                             <table>
-                                <thead><tr><th style="width: 110px;">Code</th><th>Details</th><th style="width: 230px;">Severity (starts at)</th><th style="width: 150px;">Stays active <span class="tna-info" tabindex="0" role="note" aria-label="About Stays active"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">How many months a warning for this rule stays active. After that it shows as Expired and no longer counts for step-up. Empty = it never expires (as before).</span></span></th><th style="width: 100px;">Step-up <span class="tna-info" tabindex="0" role="note" aria-label="About Step-up"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">On = when the person already has an active warning in the same category, the next one is suggested one level higher (verbal, written, final written, hearing). Off = always the rule&#39;s own level.</span></span></th><th class="ta-r" style="width: 110px;">Action</th></tr></thead>
-                                <tbody id="typesTableBody"><tr data-tnl-skel><td colspan="6">Loading configurations...</td></tr></tbody>
+                                <thead><tr><th style="width: 110px;">Code</th><th>Details</th><th style="width: 230px;">Severity (starts at)</th><th style="width: 150px;">Stays active <span class="tna-info" tabindex="0" role="note" aria-label="About Stays active"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">How many months a warning for this rule stays active. After that it shows as Expired and no longer counts for step-up. Empty = it never expires (as before).</span></span></th><th style="width: 100px;">Step-up <span class="tna-info" tabindex="0" role="note" aria-label="About Step-up"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">On = when the person already has an active warning in the same category, the next one is suggested one level higher (verbal, written, final written, hearing). Off = always the rule&#39;s own level.</span></span></th><th class="hrs-bl-th" style="width: 150px;">Blacklist <span class="tna-info" tabindex="0" role="note" aria-label="About Blacklist"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">On = after this many <b>accepted</b> warnings of this rule within the months set, a <b>Blacklist</b> row waits in Infringements &gt; Suggested for HR to confirm. Confirmed = terminated + blacklisted: no reinstating (web or phone) and no hiring again with the same ID or passport until someone with the Lift blacklist right lifts it. Voided, appealed and still-waiting warnings never count. Switching it on never blacklists anyone by itself.</span></span></th><th class="ta-r" style="width: 110px;">Action</th></tr></thead>
+                                <tbody id="typesTableBody"><tr data-tnl-skel><td colspan="7">Loading configurations...</td></tr></tbody>
                             </table>
                         </div>
                     </div>
@@ -939,78 +947,15 @@
                         <div id="hrCandBody" class="hpo-l"></div>
                     </div>
 
-                    <!-- ======================= 3 WORKFLOWS ======================= -->
-                    <div class="pps-pane" data-pane="workflows" data-words="workflow steps approval escalation attachment deactivated">
+                    <!-- ======================= 3 APPROVALS (2026-12-11, js/hr_approvals.js hrApprSettingsLoad, server utils/hrApprovals.js) =======================
+                         Jarod 11 Dec: the old Workflows / Assign Workflow / Approval Hierarchies / Stand-ins items are replaced by this ONE pane with the switches;
+                         who approves what = HR > Workflow & Approvals. -->
+                    <div class="pps-pane" data-pane="approvals" data-words="approvals approval routing workflow override managers direct reports stand-ins hierarchy">
                         <div class="hrs-top">
-                            <div><div class="pps-crumb">Settings<span>›</span>Workflows</div>
-                            <h2 class="pps-h">Workflows<span class="tna-info" tabindex="0" role="note" aria-label="About Workflows"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Step-by-step HR processes (for example onboarding). Each step can ask for an attachment and escalate after a number of days. Deactivated workflows can be switched back on.</span></span></h2></div>
-                            <div class="hrs-acts">
-                                <span class="hrs-seg" role="group" aria-label="Show"><button type="button" id="tab-wf-active" class="on" onclick="switchWorkflowTab('active')">Active</button><button type="button" id="tab-wf-inactive" onclick="switchWorkflowTab('inactive')">Deactivated</button></span>
-                                <button type="button" class="pps-btn pri" onclick="openWorkflowModal()"><i class="fas fa-plus"></i>Create Workflow</button>
-                            </div>
+                            <div><div class="pps-crumb">Settings<span>›</span>Approvals</div>
+                            <h2 class="pps-h">Approvals<span class="tna-info" tabindex="0" role="note" aria-label="About Approvals"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">The switches for HR approval routing. Who approves each request type is set on the Workflow &amp; Approvals screen in the HR menu.</span></span></h2></div>
                         </div>
-                        <div id="workflow-active" class="workflow-tab"><div id="workflowListContainer"><div data-tnl-skel>Loading workflows...</div></div></div>
-                        <div id="workflow-inactive" class="workflow-tab hidden" hidden><div id="deactivatedWorkflowListContainer"></div></div>
-                    </div>
-
-                    <div class="pps-pane" data-pane="wfassign" data-words="assign workflow employees department global individual pin">
-                        <div class="pps-crumb">Settings<span>›</span>Workflows</div>
-                        <h2 class="pps-h">Assign Workflow<span class="tna-info" tabindex="0" role="note" aria-label="About Assign Workflow"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Start an active workflow for everyone, one department or one employee.</span></span></h2>
-                        <form id="assignWorkflowForm" class="fs-card">
-                            <div class="hrs-form">
-                                <div>
-                                    <label class="l" for="assignWfSelect">Workflow <span class="req">*</span></label>
-                                    <select id="assignWfSelect" required class="pps-in" data-tna-search aria-label="Workflow"><option value="">-- Loading Workflows --</option></select>
-                                </div>
-                                <div>
-                                    <label class="l" for="assignWfTargetType">Who <span class="req">*</span></label>
-                                    <select id="assignWfTargetType" required onchange="handleWfTargetChange()" class="pps-in" data-tna-search aria-label="Applies to">
-                                        <option value="Global">Global (All Active Employees)</option>
-                                        <option value="Department">Specific Department</option>
-                                        <option value="Individual">Specific Employee (PIN)</option>
-                                    </select>
-                                </div>
-                                <div id="assignWfTargetValueContainer" class="hidden full">
-                                    <label id="assignWfTargetValueLabel" class="l">Select Target <span class="req">*</span></label>
-                                    <span class="hr-wfd hidden"><select id="assignWfTargetDept" class="pps-in" data-tna-search aria-label="Department"></select></span>
-                                    <div id="assignWfTargetIndivContainer" class="rel hidden">
-                                        <input type="text" id="assignWfTargetIndivSearch" oninput="filterAssignWfEmp()" onfocus="showAssignWfEmpDropdown()" placeholder="Search Name or PIN..." class="pps-in">
-                                        <input type="hidden" id="assignWfTargetIndivValue">
-                                        <div id="assignWfTargetIndivDropdown" class="hidden absolute z-50 w-full bg-white border border-gray-300 rounded mt-1 max-h-48 overflow-y-auto shadow-2xl"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="hrs-form-foot"><button type="submit" id="btnAssignWfSubmit" class="pps-btn pri"><i class="fas fa-paper-plane"></i>Assign Workflow</button></div>
-                        </form>
-                    </div>
-
-                    <!-- ======================= 4 APPROVAL ROUTING ======================= -->
-                    <div class="pps-pane" data-pane="hierarchies" data-words="routing hierarchy approver levels approval">
-                        <div class="hrs-top">
-                            <div><div class="pps-crumb">Settings<span>›</span>Approval Routing</div>
-                            <h2 class="pps-h">Approval Hierarchies<span class="tna-info" tabindex="0" role="note" aria-label="About Approval Hierarchies"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Who approves HR requests, level by level, and the standing approver who always gets them.</span></span></h2></div>
-                            <div class="hrs-acts"><button type="button" class="pps-btn pri" onclick="openHierarchyModal()"><i class="fas fa-plus"></i>Create Hierarchy</button></div>
-                        </div>
-                        <div class="fs-tbl hrs-tbl">
-                            <table>
-                                <thead><tr><th>Hierarchy Name</th><th>Levels Defined</th><th>Standing Approver</th><th class="ta-r">Action</th></tr></thead>
-                                <tbody id="hierarchiesTableBody"><tr data-tnl-skel><td colspan="4">Loading hierarchies...</td></tr></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="pps-pane" data-pane="standins" data-words="stand-in standin delegation leave manager away">
-                        <div class="hrs-top">
-                            <div><div class="pps-crumb">Settings<span>›</span>Approval Routing</div>
-                            <h2 class="pps-h">Stand-ins<span class="tna-info" tabindex="0" role="note" aria-label="About Stand-ins"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">While a manager is away, the stand-in gets their approvals between the start and end date.</span></span></h2></div>
-                            <div class="hrs-acts"><button type="button" class="pps-btn pri" onclick="openStandInModal()"><i class="fas fa-user-clock"></i>Assign Stand-in</button></div>
-                        </div>
-                        <div class="fs-tbl hrs-tbl">
-                            <table>
-                                <thead><tr><th>Original Manager</th><th>Stand-in Manager</th><th>Start Date</th><th>End Date</th><th class="ta-r">Action</th></tr></thead>
-                                <tbody id="standInsTableBody"><tr data-tnl-skel><td colspan="5">Loading stand-ins...</td></tr></tbody>
-                            </table>
-                        </div>
+                        <div id="hrApprBody" class="hpo-l"></div>
                     </div>
 
                     <!-- ======================= 5 PHONE APP (2026-12-08, js/hr_phone_app.js + the moved Phone onboarding pane) ======================= -->
@@ -1719,199 +1664,7 @@
         </div>
     </div>
 
-   <!-- ONBOARDING WORKFLOW MODALS -->
-    <div id="workflowBuilderModal" class="modal-backdrop z-[150]">
-        <div data-drag-box class="modal-panel flex flex-col" style="width: 95%; max-width: 450px; padding: 0; background: #ffffff; border-radius: 12px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e5e7eb; overflow: hidden;">
-            <div data-drag-handle class="modal-header flex justify-between items-center flex-shrink-0" style="padding: 20px 30px; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                <h3 class="font-bold" style="font-size: 20px; color: #1a4c7b; margin: 0;"><i class="fas fa-project-diagram mr-2"></i> Workflow Details</h3>
-                <button type="button" onclick="closeModal('workflowBuilderModal')" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #94a3b8;"><i class="fas fa-times"></i></button>
-            </div>
-            <form id="workflowBuilderForm" style="display: flex; flex-direction: column; height: 100%;">
-                <div style="padding: 30px; display: flex; flex-direction: column; gap: 20px;">
-                    <input type="hidden" id="editWfId">
-                    <div>
-                        <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Workflow Name</label>
-                        <input type="text" id="wfName" class="form-control w-full" required>
-                    </div>
-                    <div>
-                        <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Description</label>
-                        <textarea id="wfDesc" class="form-control w-full" style="height: 80px;"></textarea>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Routing Mode</label>
-                            <select id="wfRoutingMode" onchange="toggleWfRoutingMode()" class="form-control w-full" required>
-                                <option value="Custom">Custom / Dynamic</option>
-                                <option value="System">System Hierarchy</option>
-                            </select>
-                        </div>
-                        <div id="wfHierarchyContainer" class="hidden">
-                            <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Select Hierarchy</label>
-                            <select id="wfHierarchySelect" class="form-control w-full"></select>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer flex justify-end items-center flex-shrink-0" style="padding: 16px 30px; background-color: #f8fafc; border-top: 1px solid #e2e8f0; gap: 12px;">
-                    <button type="button" onclick="closeModal('workflowBuilderModal')" class="btn btn-secondary" style="font-weight: bold;">Cancel</button>
-                    <button type="submit" class="btn" style="font-weight: bold;">Save Workflow</button>
-                </div>
-            </form>
-        </div>
-    </div>
-   <div id="workflowStepModal" class="modal-backdrop z-[160]">
-        <div data-drag-box class="modal-panel flex flex-col" style="width: 95%; max-width: 500px; padding: 0; background: #ffffff; border-radius: 12px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e5e7eb; overflow: hidden;">
-            <div data-drag-handle class="modal-header flex justify-between items-center flex-shrink-0" style="padding: 20px 30px; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                <h3 class="font-bold" style="font-size: 20px; color: #1a4c7b; margin: 0;"><i class="fas fa-tasks mr-2"></i> Manage Step</h3>
-                <button type="button" onclick="closeModal('workflowStepModal')" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #94a3b8;"><i class="fas fa-times"></i></button>
-            </div>
-            <form id="workflowStepForm" style="display: flex; flex-direction: column; height: 100%;">
-                <div style="padding: 30px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; max-h: 60vh;">
-                    <input type="hidden" id="editStepId">
-                    <input type="hidden" id="editStepWfId">
-                    <input type="hidden" id="editStepRoutingMode">
-                    <div>
-                        <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Step Name (Task)</label>
-                        <input type="text" id="stepName" class="form-control w-full" required>
-                    </div>
-                    <div>
-                        <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Instructions / Description</label>
-                        <textarea id="stepDesc" class="form-control w-full" style="height: 80px;"></textarea>
-                    </div>
-
-                    <div style="background: rgba(148, 163, 184, 0.05); padding: 15px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2);">
-                        <label style="display: block; font-size: 10px; font-weight: bold; color: #64748b; text-transform: uppercase; margin-bottom: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 5px;">Task Assignment</label>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div>
-                                <label id="stepAssigneeLabel" class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px;">Responsible Party</label>
-                                <select id="stepAssigneeType" onchange="toggleStepAssigneeValue()" class="form-control w-full" required></select>
-                            </div>
-                            <div id="stepAssigneeValueContainer" class="hidden relative">
-                                <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Select Individual</label>
-                                <input type="text" id="stepAssigneeSearch" oninput="filterStepAssignee()" onfocus="showStepAssigneeDropdown()" placeholder="Search Name/PIN..." class="form-control w-full">
-                                <input type="hidden" id="stepAssigneeValue">
-                                <div id="stepAssigneeDropdown" class="hidden absolute z-50 w-full bg-white border border-gray-300 rounded mt-1 max-h-32 overflow-y-auto shadow-lg text-xs" style="color: #334155;"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Step Sequence</label>
-                            <input type="number" id="stepOrder" class="form-control w-full" required>
-                        </div>
-                        <div>
-                            <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Escalation Days</label>
-                            <input type="number" id="stepEscalation" class="form-control w-full" placeholder="0 = None">
-                        </div>
-                    </div>
-                    <div style="display: flex; align-items: center; margin-top: 5px;">
-                        <span class="hrs-sw"><input type="checkbox" id="stepReqAttachment"><span class="yn"></span></span>
-                        <label for="stepReqAttachment" style="margin-left: 8px; font-size: 12px; font-weight: bold; color: #1a4c7b; cursor: pointer;">Require Document Upload</label>
-                    </div>
-                </div>
-                <div class="modal-footer flex justify-end items-center flex-shrink-0" style="padding: 16px 30px; background-color: #f8fafc; border-top: 1px solid #e2e8f0; gap: 12px;">
-                    <button type="button" onclick="closeModal('workflowStepModal')" class="btn btn-secondary" style="font-weight: bold;">Cancel</button>
-                    <button type="submit" class="btn" style="font-weight: bold;">Save Step</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- NEW: HIERARCHY MODAL (DYNAMIC) -->
-    <div id="hierarchyModal" class="modal-backdrop z-[150]">
-        <div data-drag-box class="modal-panel flex flex-col max-h-[90vh]" style="width: 95%; max-width: 500px; padding: 0; background: #ffffff; border-radius: 12px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e5e7eb; overflow: hidden;">
-            <div data-drag-handle class="modal-header flex justify-between items-center flex-shrink-0" style="padding: 20px 30px; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                <h3 class="font-bold" style="font-size: 20px; color: #1a4c7b; margin: 0;"><i class="fas fa-sitemap mr-2"></i> Hierarchy Details</h3>
-                <button type="button" onclick="closeModal('hierarchyModal')" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #94a3b8;"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="flex-1 overflow-y-auto" style="padding: 30px;">
-                <form id="hierarchyForm" style="display: flex; flex-direction: column; gap: 20px;">
-                    <input type="hidden" id="editHierarchyId">
-                    <div>
-                        <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Hierarchy Name <span style="color: #1a4c7b;">*</span></label>
-                        <input type="text" id="hierarchyName" class="form-control w-full" required>
-                    </div>
-                    
-                    <div style="border-top: 1px solid #e2e8f0; padding-top: 15px;">
-                        <div class="flex justify-between items-center mb-3">
-                            <label style="display: block; font-size: 10px; font-weight: bold; color: #64748b; text-transform: uppercase;">Dynamic Approval Levels</label>
-                            <button type="button" onclick="addHierarchyLevel()" class="btn btn-secondary" style="padding: 4px 8px; font-size: 10px;"><i class="fas fa-plus mr-1"></i> Add Level</button>
-                        </div>
-                        <div id="dynamicLevelsContainer" class="space-y-3">
-                            <!-- Dynamic levels injected here -->
-                        </div>
-                    </div>
-
-                    <div style="border-top: 1px solid #e2e8f0; padding-top: 15px;">
-                        <label style="display: block; font-size: 10px; font-weight: bold; color: #1a4c7b; text-transform: uppercase; margin-bottom: 5px;">Standing Approver (Optional Fallback)</label>
-                        <select id="hStanding" class="form-control w-full"></select>
-                    </div>
-                </form>
-            </div>
-           <div class="modal-footer flex justify-end items-center flex-shrink-0" style="padding: 16px 30px; background-color: #f8fafc; border-top: 1px solid #e2e8f0; gap: 12px;">
-                    <button type="button" onclick="closeModal('hierarchyModal')" class="btn btn-secondary" style="font-weight: bold;">Cancel</button>
-                    <button type="submit" class="btn" style="font-weight: bold;">Save Hierarchy</button>
-                </div>
-        </div>
-    </div>
-
-   <!-- HIERARCHY APPROVER SEARCH MODAL -->
-    <div id="hierarchyApproverModal" class="modal-backdrop z-[160]">
-        <div data-drag-box class="modal-panel flex flex-col max-h-[85vh]" style="width: 95%; max-width: 600px; padding: 0; background: #ffffff; border-radius: 12px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e5e7eb; overflow: hidden;">
-            <div data-drag-handle class="modal-header flex justify-between items-center flex-shrink-0" style="padding: 20px 30px; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                <h3 class="font-bold" style="font-size: 20px; color: #1a4c7b; margin: 0;"><i class="fas fa-search mr-2"></i> Select Approver</h3>
-                <button onclick="closeModal('hierarchyApproverModal')" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #94a3b8;"><i class="fas fa-times"></i></button>
-            </div>
-            <div style="padding: 20px 30px; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                <div style="position: relative;">
-                    <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-                    <input type="text" id="hierarchyApproverSearch" oninput="renderHierarchyApproverList()" placeholder="Search Departments or Active Users..." class="form-control w-full" style="padding-left: 38px;">
-                </div>
-            </div>
-            <div class="glass-table-container flex-1 overflow-auto" style="border-radius: 0; border: none; margin: 0;">
-                <table class="glass-table w-full">
-                    <tbody id="hierarchyApproverTableBody">
-                        <tr data-tnl-skel><td colspan="2" style="text-align: center; color: #64748b; padding: 20px;">Loading...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer flex justify-end items-center flex-shrink-0" style="padding: 16px 30px; background-color: #f8fafc; border-top: 1px solid #e2e8f0; gap: 12px;">
-                <button type="button" onclick="closeModal('hierarchyApproverModal')" class="btn btn-secondary" style="font-weight: bold;">Cancel</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- STAND-IN MODAL -->
-    <div id="standInModal" class="modal-backdrop z-[150]">
-        <div data-drag-box class="modal-panel flex flex-col" style="width: 95%; max-width: 500px; padding: 0; background: #ffffff; border-radius: 12px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e5e7eb; overflow: hidden;">
-            <div data-drag-handle class="modal-header flex justify-between items-center flex-shrink-0" style="padding: 20px 30px; background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                <h3 class="font-bold" style="font-size: 20px; color: #1a4c7b; margin: 0;"><i class="fas fa-user-clock mr-2"></i> Assign Manager Stand-in</h3>
-                <button type="button" onclick="closeModal('standInModal')" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #94a3b8;"><i class="fas fa-times"></i></button>
-            </div>
-            <form id="standInForm" style="display: flex; flex-direction: column; height: 100%;">
-                <div style="padding: 30px; display: flex; flex-direction: column; gap: 20px;">
-                    <div>
-                        <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Original Manager (Who is absent?)</label>
-                        <select id="standInOriginal" class="form-control w-full" required></select>
-                    </div>
-                    <div>
-                        <label style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; color: #1a4c7b;">Stand-in Manager (Who is taking over?)</label>
-                        <select id="standInTarget" class="form-control w-full" required></select>
-                    </div>
-                    <div>
-                        <label class="hr-mlbl" style="display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; ">Away from - to</label>
-                        <span class="hr-range hr-range-wide" id="siRange"></span>
-                        <input type="date" id="standInStart" class="hr-old-date" hidden>
-                        <input type="date" id="standInEnd" class="hr-old-date" hidden>
-                    </div>
-                </div>
-                <div class="modal-footer flex justify-end items-center flex-shrink-0" style="padding: 16px 30px; background-color: #f8fafc; border-top: 1px solid #e2e8f0; gap: 12px;">
-                    <button type="button" onclick="closeModal('standInModal')" class="btn btn-secondary" style="font-weight: bold;">Cancel</button>
-                    <button type="submit" class="btn" style="font-weight: bold; background: #1a4c7b !important; border-color: #1a4c7b !important; color: #fff !important;">Assign Stand-in</button>
-                </div>
-            </form>
-        </div>
-    </div>
+    <!-- 2026-12-11 the old Workflow / Hierarchy / Stand-in pop-ups were removed with their HR Settings items (stand-ins are on Workflow & Approvals) -->
 
    <script>
         // Auto-heal: Sync body class with the theme loaded in the head
@@ -2114,19 +1867,21 @@
            <script src="ess_doc_filters.js?v=20261126df3"></script>   <!-- 2026-12-08 the shared Filters button + pop-up (EdFilter), lesson 3 - Contracts Audit -->
            <script src="tna_contract_preview.js?v=20261210hf3"></script>   <!-- 2026-12-08 contract preview (Download / Print inside) + signatures pop-up -->
            <script src="hr_edit_pending.js?v=20261210ep2"></script>   <!-- 2026-12-10 Edit before approving (Awaiting Approval pencil + Approve pop-up Edit link); before hr_dashboard.js so the first list draw shows the pencil -->
-           <script src="hr_dashboard.js?v=20261210ep2"></script>
+           <script src="hr_dashboard.js?v=20261211bl2"></script>
            <script src="hr_renewals.js?v=20261210ba2"></script>   <!-- 2026-12-09 I4 contract renewals: Renew pop-up, renewal strips, HR Settings > Renewal reminders -->
            <script src="hr_bulk_assign.js?v=20261210ba2"></script>   <!-- 2026-12-10 Contracts Audit: tick people without a contract + Assign contract in the bulk bar -->
-           <script src="hr_infringements.js?v=20261209if2"></script>   <!-- 2026-12-09 I1 infringements: register status / Void / Appeal, Suggested Accept (step-up) / Dismiss / bulk / Put back -->
-           <script src="hr_dash.js?v=20261209hd9"></script>   <!-- 2026-12-09 the HR Dashboard: Visual + High level overview (/api/hr/dashboard) -->
+           <script src="hr_infringements.js?v=20261211bl1"></script>   <!-- 2026-12-09 I1 infringements: register status / Void / Appeal, Suggested Accept (step-up) / Dismiss / bulk / Put back -->
+           <script src="hr_dash.js?v=20261211nv1"></script>   <!-- 2026-12-09 the HR Dashboard: Visual + High level overview (/api/hr/dashboard) -->
            <!-- 2026-12-08 Contract templates 1:1 with F&D: HR copies (own routes /api/hr/contracts) + the F&D look file unchanged. AUTO-HEAL: remove these 4 and the old table comes back (no mapper). -->
            <script src="hr_contract_mapper.js?v=20261208hm3"></script>
            <script src="hr_contract_template_cards.js?v=20261208hm3"></script>
            <script src="contract_mapper_look.js?v=20261103a"></script>
            <script src="hr_contract_pdf_swap.js?v=20261208hm3"></script>
            <!-- 2026-12-07 HR Settings window (open / close, menu, search) + drag by heading (lesson 4) + menu groups (Overview / People, both views) -->
-           <script src="hr_settings_popup.js?v=20261210cd1"></script>
-           <script src="hr_candidates.js?v=20261210ba3"></script>   <!-- 2026-12-10 candidates: Candidate label, All candidates view + pop-up, HR Settings > Candidates & POPIA -->
+           <script src="hr_settings_popup.js?v=20261211ap1"></script>
+           <script src="workflow_routing.js?v=20261211pg4"></script>   <!-- 2026-12-11 the shared approvers + stand-ins screen (T&A / ESS), embedded in Workflow & Approvals -->
+           <script src="hr_approvals.js?v=20261211ap3"></script>   <!-- 2026-12-11 Workflow & Approvals screen + HR Settings > Approvals (server utils/hrApprovals.js) -->
+           <script src="hr_candidates.js?v=20261211bl1"></script>   <!-- 2026-12-10 candidates: Candidate label, All candidates view + pop-up, HR Settings > Candidates & POPIA -->
            <!-- 2026-12-07 HR settings > Phone onboarding: the shared wizard (also copied into the phone app) + the settings pane -->
            <script src="onboard_wizard_core.js?v=20261209mc2"></script>
            <script src="hr_phone_onboarding.js?v=20261209mc1"></script>
@@ -2134,9 +1889,9 @@
            <script src="hr_phone_wizards_core.js?v=20261209nx2"></script>
            <script src="hr_phone_app.js?v=20261209sw1"></script>
            <script src="tna_popup_drag.js?v=20261209sd1"></script>
-           <script src="tna_sidebar_groups.js?v=20261209mg1"></script>
+           <script src="tna_sidebar_groups.js?v=20261211ap1"></script>
           <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-          <script src="tna_topbar.js?v=20261210ac1"></script>
+          <script src="tna_topbar.js?v=20261211wa2"></script>
 
           <!-- Guided tours, how-to guides + What's new (content in /tours/hr_dashboard_tours.json). AUTO-HEAL: safe to remove. -->
           <script src="tna_tour.js?v=20261210tf1" data-tour-page="hr_dashboard" data-tour-help-position="right-raised"></script>

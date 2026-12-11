@@ -83,6 +83,8 @@ html:not(.tna-compact) body.dark-mode .hr-tab.on { color: #ffffff; background: #
 .hr-pin { margin-left: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #64748b; }
 td > .hr-pin:first-child { margin-left: 0; }
 .hr-1l { max-width: 380px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 2026-12-11 Infringements got a Submitted column: the text cells take only the room that is left (cut with ..., full text on hover) so the row fits the screen */
+html.tna-compact #infrRows td.hr-1l { max-width: 0; width: 30%; }
 .hr-sub { margin-left: 8px; font-size: 12px; color: #64748b; }
 .hr-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid rgba(26, 76, 123, .35); color: #1a4c7b; background: #ffffff; font-size: 11px; font-weight: 700; white-space: nowrap; margin-left: 6px; }
 td > .hr-pill:first-child { margin-left: 0; }
@@ -201,8 +203,6 @@ body.dark-mode .hr-sec-h { color: #cbd5e1; }
 .hr-mlbl { color: #334155; }
 body.dark-mode .hr-mlbl { color: #cbd5e1; }
 .hr-note.hr-note-i { display: inline; margin: 0 0 0 10px; }
-.hr-wfd { display: block; }
-.hr-wfd.hidden { display: none; }
 /* normal view: slimmer cells so the HR lists fit 1366 without cutting off the Action column (look-checker 7 Dec) */
 table.hr-tbl th, table.hr-tbl td { padding: 10px 12px; }
 /* normal view: the contract-date picker sits low on the Assign form - open it upwards so the page footer (fixed, z 40) never covers Apply */
@@ -479,3 +479,30 @@ body.dark-mode .hr-cand-word { border-color: #2d3748; background: rgba(255, 255,
 html.tna-compact body.hr-page .hr-cand-word { border-radius: 0; }
 .hr-asg-chk-n { margin-top: 8px; font-size: 12px; color: #475569; text-align: left; } .hr-asg-chk-n i { color: #1a4c7b; margin-right: 4px; }
 body.dark-mode .hr-asg-chk-n { color: #cbd5e1; } body.dark-mode .hr-asg-chk-n i { color: #93c5fd; }
+
+/* 2026-12-11 BLACKLISTING (Infringements > Suggested, js/hr_infringements.js) - navy only: the Blacklist tag is solid dark navy */
+.hr-bltag, .hr-blpill { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; margin-right: 6px; border-radius: 4px; background: #0f2f52; color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.hr-blpill { border-radius: 10px; }
+.hr-bltag i, .hr-blpill i { font-size: 10px; }
+body.dark-mode .hr-bltag, body.dark-mode .hr-blpill { background: #8fb8e8; color: #0b1220; }
+#infrRows tr.hr-blrow > td { background: rgba(15, 47, 82, .05); }
+#infrRows tr.hr-blrow > td:first-child { box-shadow: inset 3px 0 0 #0f2f52; }
+body.dark-mode #infrRows tr.hr-blrow > td { background: rgba(143, 184, 232, .06); }
+body.dark-mode #infrRows tr.hr-blrow > td:first-child { box-shadow: inset 3px 0 0 #8fb8e8; }
+.if-hint.hr-blhint { background: #0f2f52; border-color: #0f2f52; } .if-hint.hr-blhint > i, .if-hint.hr-blhint b { color: #fff; } .if-hint.hr-blhint span { color: #dbe6f3; }
+body.dark-mode .if-hint.hr-blhint { background: #8fb8e8; border-color: #8fb8e8; } body.dark-mode .if-hint.hr-blhint > i, body.dark-mode .if-hint.hr-blhint b, body.dark-mode .if-hint.hr-blhint span { color: #0b1220; }
+.if-hint.quiet { background: none; margin-top: 6px; }
+.hr-bllist { margin: 2px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; color: #334155; } body.dark-mode .hr-bllist { color: #cbd5e1; }
+.hr-bl-day { max-width: 190px; }
+html.tna-compact body.hr-page :is(.hr-bltag, .if-hint.hr-blhint) { border-radius: 0; }
+
+/* 2026-12-11 COMPACT "BLOCK SWITCHES" in HR (Jarod: "put the block switches on compact mode in HR"; ticked earlier "Like T&A:
+   square, no text"): every HR switch in compact = the T&A Settings switch - 38 x 22, square track + square knob, no Yes / No
+   words (a label beside the switch stays). Normal view unchanged. Colours unchanged (navy on, grey off, own dark colours).
+   .hrs-sw = HR Settings (incl. the Phone section's step switches) + HR pop-ups, .hep-sw = Edit before approving, .hd-sw = dashboard
+   columns. NOT .ow-sw: that is the switch inside the phone PREVIEW, which shows what the real phone shows. */
+html.tna-compact body.hr-page :is(.hrs-sw, .hep-sw) input, html.tna-compact body.hr-page .hd-sw { width: 38px; min-width: 38px; height: 22px; border-radius: 0; }
+html.tna-compact body.hr-page :is(.hrs-sw, .hep-sw) input::before, html.tna-compact body.hr-page :is(.hrs-sw, .hep-sw) input::after, html.tna-compact body.hr-page .hd-sw::after { border-radius: 0; }
+html.tna-compact body.hr-page .hrs-sw input:checked::before, html.tna-compact body.hr-page .hep-sw input:checked::after { transform: translateX(16px); }
+html.tna-compact body.hr-page .hd-sw:checked::after { transform: translateX(16px); }
+html.tna-compact body.hr-page .hrs-sw .yn { display: none; }

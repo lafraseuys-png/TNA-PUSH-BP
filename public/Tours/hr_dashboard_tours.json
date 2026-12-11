@@ -73,12 +73,21 @@
       "placement": "right"
     },
     {
+      "id": "hr-nav-approvals",
+      "target": [
+        "#sidebarNav a[onclick*='approvals']"
+      ],
+      "title": "Workflow & Approvals",
+      "text": "Who approves each HR request (new hires, contracts, renewals, suggested infringements), the approvers and stand-ins shared with T&amp;A, and the HR person for each department.",
+      "placement": "right"
+    },
+    {
       "id": "hr-nav-settings",
       "target": [
         "#sidebarNav a[onclick*='settings']"
       ],
       "title": "HR Settings",
-      "text": "Everything you set up once: general HR settings, the categories and HR rules, contract templates, workflows and approval routing. The gear in the top bar opens it.",
+      "text": "Everything you set up once: the categories and HR rules, contract templates, renewal reminders, the approval switches and the phone app. The gear in the top bar opens it.",
       "placement": "right"
     },
     {
@@ -519,7 +528,7 @@
             "#infrStartDate"
           ],
           "title": "Date range",
-          "text": "Show records between two dates.",
+          "text": "Show records between two dates: a record shows when its offence date or the date it was submitted falls in the range.",
           "placement": "bottom",
           "climb": 1
         },
@@ -599,171 +608,6 @@
       ]
     },
     {
-      "key": "hr_dashboard.workflows",
-      "title": "Workflows",
-      "trigger": "#page-settings.fs-open .pps-pane[data-pane='workflows'].on",
-      "reset": [
-        {
-          "call": "switchWorkflowTab",
-          "args": [
-            "active"
-          ]
-        }
-      ],
-      "steps": [
-        {
-          "id": "hrw-tabs",
-          "target": [
-            "#tab-wf-active"
-          ],
-          "title": "Workflows",
-          "text": "A workflow is a checklist of steps for onboarding, done in order. Each step is a task for someone: the new employee, their HOD, an approver from an approval hierarchy, or a specific person.",
-          "placement": "bottom",
-          "climb": 1,
-          "before": [
-            {
-              "call": "switchWorkflowTab",
-              "args": [
-                "active"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "hrw-create",
-          "target": [
-            "#page-settings .pps-pane[data-pane='workflows'] button[onclick='openWorkflowModal()']"
-          ],
-          "title": "Create a workflow",
-          "text": "Name it and choose how its steps are routed. Then add its steps from the workflow's card with <b>Add Step</b>.",
-          "placement": "left",
-          "before": [
-            {
-              "call": "switchWorkflowTab",
-              "args": [
-                "active"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "hrw-list",
-          "target": [
-            "#workflowListContainer"
-          ],
-          "title": "Your workflows",
-          "text": "Each card shows the workflow's steps in order, with buttons to edit or delete a step, edit the workflow, or deactivate it.",
-          "placement": "top",
-          "before": [
-            {
-              "call": "switchWorkflowTab",
-              "args": [
-                "active"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "hrw-inactive",
-          "target": [
-            "#tab-wf-inactive"
-          ],
-          "title": "Deactivated",
-          "text": "Workflows you've switched off show under <b>Deactivated</b>. Reactivate one to use it again.",
-          "placement": "top",
-          "before": [
-            {
-              "call": "switchWorkflowTab",
-              "args": [
-                "inactive"
-              ]
-            }
-          ],
-          "after": [
-            {
-              "call": "switchWorkflowTab",
-              "args": [
-                "active"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "hrw-assign",
-          "target": [
-            "#assignWfSelect"
-          ],
-          "title": "Assign Workflow",
-          "text": "On <b>Assign Workflow</b> (its own item in Settings), choose a workflow and who it applies to: <b>everyone</b>, a <b>department</b> or <b>one employee</b>.",
-          "placement": "bottom",
-          "climb": 1,
-          "before": [
-            {
-              "call": "hrSettingsGo",
-              "args": [
-                "wfassign"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "key": "hr_dashboard.hierarchies",
-      "title": "Approval routing",
-      "trigger": "#page-settings.fs-open .pps-pane[data-pane='hierarchies'].on",
-      "steps": [
-        {
-          "id": "hrr-tabs",
-          "target": [
-            "#page-settings .pps-nav-btn[data-pane='hierarchies']"
-          ],
-          "title": "Approval routing",
-          "text": "<b>Approval Hierarchies</b> decide who approves, level by level. <b>Stand-ins</b> (the next item) cover for managers who are away.",
-          "placement": "bottom",
-          "climb": 1,
-          "before": []
-        },
-        {
-          "id": "hrr-create",
-          "target": [
-            "#page-settings .pps-pane[data-pane='hierarchies'] button[onclick='openHierarchyModal()']"
-          ],
-          "title": "Create a hierarchy",
-          "text": "Set up approval levels (Level 1, Level 2, and so on), each approved by a department or a specific user, plus an optional standing approver as a fallback.",
-          "placement": "left",
-          "before": []
-        },
-        {
-          "id": "hrr-list",
-          "target": [
-            "#hierarchiesTableBody"
-          ],
-          "title": "Your hierarchies",
-          "text": "Each hierarchy with its number of levels and its standing approver. Workflows set to <b>System Hierarchy</b> send their steps to these levels.",
-          "placement": "top",
-          "before": []
-        },
-        {
-          "id": "hrr-standins",
-          "target": [
-            "#standInsTableBody"
-          ],
-          "title": "Stand-ins",
-          "text": "Who takes over a manager's approvals, and from when to when. When the dates pass, approvals go back to the original manager.",
-          "placement": "top",
-          "before": [
-            {
-              "call": "hrSettingsGo",
-              "args": [
-                "standins"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
       "key": "hr_dashboard.settings",
       "title": "HR Settings",
       "trigger": "#page-settings.fs-open .pps-pane[data-pane='categories'].on",
@@ -774,7 +618,7 @@
             "#page-settings .pps-nav"
           ],
           "title": "HR Settings",
-          "text": "Everything in one window, by job: <b>Conduct</b> (categories and HR rules), <b>Contracts</b> (templates), <b>Workflows</b>, <b>Approval Routing</b> and <b>Phone app</b> (what managers capture on the phone). <b>Search settings</b> (or press /) finds any of them.",
+          "text": "Everything in one window, by job: <b>Conduct</b> (categories and HR rules), <b>Contracts</b> (templates), <b>Approvals</b> (the approval switches) and <b>Phone app</b> (what managers capture on the phone). <b>Search settings</b> (or press /) finds any of them.",
           "placement": "bottom",
           "climb": 1,
           "before": [
@@ -856,36 +700,6 @@
           "placement": "top"
         }
       ]
-    },
-    {
-      "key": "hr_dashboard.workflow-form",
-      "title": "Workflow details",
-      "trigger": "#workflowBuilderModal.active",
-      "overlay": true,
-      "autoStart": "offer",
-      "stepsFrom": "hr_dashboard.guide.workflow",
-      "skipSteps": 2,
-      "stepSuffix": "form"
-    },
-    {
-      "key": "hr_dashboard.step-form",
-      "title": "Workflow step",
-      "trigger": "#workflowStepModal.active",
-      "overlay": true,
-      "autoStart": "offer",
-      "stepsFrom": "hr_dashboard.guide.workflow",
-      "skipSteps": 8,
-      "stepSuffix": "stepform"
-    },
-    {
-      "key": "hr_dashboard.hierarchy-form",
-      "title": "Approval hierarchy",
-      "trigger": "#hierarchyModal.active",
-      "overlay": true,
-      "autoStart": "offer",
-      "stepsFrom": "hr_dashboard.guide.hierarchy",
-      "skipSteps": 2,
-      "stepSuffix": "form"
     },
     {
       "key": "hr_dashboard.template-form",

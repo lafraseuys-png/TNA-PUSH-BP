@@ -22,6 +22,7 @@
 .hrs-sw input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .15s; }
 .hrs-sw input:checked { background: #1a4c7b; }
 .hrs-sw input:checked::before { transform: translateX(18px); }
+.hrs-sw input:disabled { opacity: .45; cursor: not-allowed; }   /* 2026-12-11: a switch that can't be used yet looks it (like T&A Settings) */
 .hrs-sw input:focus-visible { box-shadow: 0 0 0 3px rgba(26, 76, 123, .25); outline: none; }
 .hrs-sw .yn { min-width: 24px; font-size: 13px; font-weight: 800; color: #64748b; }
 .hrs-sw .yn::before { content: 'No'; }
@@ -130,3 +131,36 @@ body.dark-mode .hrs-fold:hover { background: rgba(148, 163, 184, .12); border-co
 body.dark-mode .pps-win.hrs-folded .pps-group { background: rgba(255, 255, 255, .12); }
 html.tna-compact body.hr-page #page-settings.fs-open .hrs-fold { border-radius: 0; }   /* compact: square corners, same size and colours */
 html.tna-compact body.hr-page #page-settings.fs-open .pps-win.hrs-folded .pps-group { background: var(--ts7-line); }
+
+/* 2026-12-11 BLACKLISTING: HR Rules > Blacklist cell - the switch, then "after [n] times / in [m] months" under it (only while on) */
+.hrs-bl { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.hrs-bl-in { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #475569; }
+.hrs-bl-in > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.hrs-bl-in > span:last-child { padding-left: 13px; }
+.hrs-bl-in .hpo-in { width: 46px; height: 24px; padding: 0 4px; text-align: center; }
+#page-settings .pps-pane[data-pane="rules"] .hrs-tbl :is(th, td) { padding-left: 9px; padding-right: 9px; }   /* the 7 columns fit with a Blacklist rule on (normal view) */
+body.dark-mode .hrs-bl-in { color: #94a3b8; }
+
+/* 2026-12-11 COMPACT: HR Settings panes get the T&A Settings look (Jarod: "apply the style of the time and attendance module
+   compact mode settings to the HR module"). Ticked: compact only, all grades, square switch without Yes / No (like T&A - those
+   switches are HR-wide now, css/hr_module.css "block switches");
+   Contract Templates and the Phone app section stay as they are. LOOK ONLY: the same controls, ids and saves.
+   - group heading above its box: navy caps (the T&A section heading), the (i) stays (lesson 11)
+   - roomy rows: bold 15px title, grey 13.5px line under it, switch on the right (T&A padding 22px 28px)
+   - the box frame: the heading covers the card's top edge and draws the box's top line itself
+   Colours = the compact window's --ts7-* (light + dark). Speed: attribute tests only, no :has(). */
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="categories"], [data-pane="rules"], [data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hrs-top { margin-bottom: 34px; }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-l { gap: 34px; }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-card { border: 1px solid var(--ts7-line); overflow: visible; }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-card-h { position: relative; margin: -1px -1px 0; padding: 0 2px 14px; background: var(--ts7-card); border-bottom: 1px solid var(--ts7-line); }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-card-h > b { color: var(--ts7-acc); font-size: 11.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-card-h > b > i { display: none; }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-card-h > b .tna-tip { text-transform: none; letter-spacing: normal; font-weight: 400; }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-row { padding: 22px 28px; gap: 16px; min-height: 0; border-bottom-color: #efefef; }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-tx2 b { font-size: 15px; font-weight: 800; color: var(--ts7-text); }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-tx2 .hpo-muted { margin-top: 4px; font-size: 13.5px; line-height: 1.65; color: var(--ts7-mut); }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-card > .fs-tbl { border: 0; }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane[data-pane="candidates"] .hr-cand-word { margin: 0 28px 22px; }
+html.tna-compact body.hr-page #page-settings.fs-open .pps-pane[data-pane="rules"] .hrs-tbl :is(th, td) { padding-left: 8px; padding-right: 8px; }   /* 7 columns fit with a Blacklist rule on */
+html.tna-compact body.hr-page.dark-mode #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-row,
+html.tna-compact.dark-mode body.hr-page #page-settings.fs-open .pps-pane:is([data-pane="tnarules"], [data-pane="renewals"], [data-pane="candidates"], [data-pane="approvals"]) .hpo-row { border-bottom-color: rgba(255, 255, 255, .06); }
