@@ -490,15 +490,18 @@
     <!-- 2026-12-01 Locate Employees + Mobile Requests in the T&A look (lessons 1, 3, 5, 6, 7) -->
     <link rel="stylesheet" href="/css/ess_locate.css?v=20261210lp1">
     <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
-    <link rel="stylesheet" href="/css/ess_leave_policies.css?v=20261210lp4">   <!-- 2026-12-10 Leave Policies new screen (js/ess_leave_policies.js). AUTO-HEAL: safe to remove -->
+    <link rel="stylesheet" href="/css/ess_leave_roster.css?v=20261212lr6">   <!-- 2026-12-12 Leave Calendar roster look (js/ess_leave_roster.js). AUTO-HEAL: safe to remove -->
+    <link rel="stylesheet" href="/css/ess_leave_policies.css?v=20261213lm1">   <!-- 2026-12-10 Leave Policies new screen (js/ess_leave_policies.js). AUTO-HEAL: safe to remove -->
     <!-- 2026-11-30 COMPACT MODE on ESS Master too (Jarod: "build a compact view for ess master like the tna modules compact view"): profile menu >
          View: Normal | Compact, per user (the same switch as T&A / Employee Master / F&D). The look + the class before the page paints.
          js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. AUTO-HEAL: remove these 3 lines = Normal only. -->
     <link rel="stylesheet" href="/css/tna_work_tabs.css?v=20261130cg5"><!-- 2026-11-30 compact work tabs (js/tna_work_tabs.js) -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261210lp1">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261212sb4">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
+    <!-- 2026-12-13 EMPLOYEE MASTER LEAVE TABS (em_leave_tabs.js): ?emleave=1 inside a frame = only the leave screen shows (ess_leave_hub.js EMB). Before the first paint. -->
+    <script>try { if (window.parent !== window && /[?&]emleave=1(&|$)/.test(location.search)) { document.documentElement.classList.add('ess-emleave'); if (window.parent.document.documentElement.classList.contains('tna-compact')) document.documentElement.classList.add('tna-compact'); } } catch (e) { }</script>
     <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
     <script src="tna_payroll_name.js?v=20261204pn5"></script>
 </head>
@@ -535,8 +538,8 @@
                 </button>
                 -->
 
-                <button data-permission="ess_requests" onclick="showSection('requests', this)" class="sidebar-item" title="Mobile Requests">
-                    <i class="fas fa-inbox"></i> <span>Mobile Requests</span>
+                <button data-permission="ess_requests" onclick="showSection('requests', this)" class="sidebar-item" title="Inbox">
+                    <i class="fas fa-inbox"></i> <span>Inbox</span>
                 </button>
                 <!-- ⚡ LEAVE: folds open in the sidebar with its screens under it (ess_leave_hub.js, 2026-12-10). The 8 leave items below are hidden, not removed:
                      deep links, dashboard buttons and reports still click them and land on the matching tab.
@@ -1878,7 +1881,7 @@
             <section id="page-requests" class="page-section">
                 <div class="settings-panel lr-panel">
                     <div class="elo-head">
-                        <h3 class="elo-title"><i class="fas fa-inbox theme-icon-sync"></i> Mobile Requests</h3>
+                        <h3 class="elo-title"><i class="fas fa-inbox theme-icon-sync"></i> Inbox</h3>
                         <div class="elo-acts">
                             <button type="button" onclick="bulkWorkflowAction('APPROVE')" class="ed-go"><i class="fas fa-check-double"></i> Bulk Approve</button>
                         </div>
@@ -3651,7 +3654,7 @@
             } catch(e) {}
         });
     </script>
-    <script src="ess_master.js?v=20261210bl3"></script>
+    <script src="ess_master.js?v=20261213bk2"></script>
     <!-- 2026-11-30 Reports (T&A look): searchable drop-downs, paging footer, search under each column (all shared). AUTO-HEAL: each one
          missing = that part falls back (plain drop-down / all rows / no column search) - ess_master.js checks for each first -->
     <script src="tna_select_search.js?v=20261126rn1"></script>
@@ -3668,23 +3671,25 @@
     <script src="tna_dept_multi.js?v=20261210tf1"></script>
     <script src="ess_dashboard_v2.js?v=20261209mg1"></script>
     <!-- ESS Master Overview (the old dashboard - now only the fall-back of ess_dashboard_v2.js). AUTO-HEAL: safe to remove - the old Pending Requests card comes back. -->
-    <script src="ess_overview.js?v=20261209mg1"></script>
+    <script src="ess_overview.js?v=20261212ib1"></script>
     <!-- ⚡ Claims: Register (search, Filters, Columns, Data Tools, detail + receipt, PDF, Mark paid, charts) and Claim Types
          (was Expense Policies). AUTO-HEAL: safe to remove - the old Claims Register screen comes back. -->
     <script src="ess_claims.js?v=20261209es1"></script>
     <!-- 2026-12-10 Leave Policies: list + the policy in a big pop-up + rules / wizard / change from a date / settings pop-ups. Same routes, same
          saves as the old screen. Must load BEFORE ess_leave_hub.js (the hub wraps these functions for view only). AUTO-HEAL: safe to remove = the old screen. -->
-    <script src="ess_leave_policies.js?v=20261210lp4"></script>
-    <script src="ess_leave_hub.js?v=20261210lp3"></script>
+    <script src="ess_leave_policies.js?v=20261213lm1"></script>
+    <script src="ess_leave_roster.js?v=20261213lr7"></script>   <!-- 2026-12-12 Leave Calendar as a monthly leave roster. AUTO-HEAL: missing = the old calendar -->
+
+    <script src="ess_leave_hub.js?v=20261213lm7"></script>
     <script src="workflow_routing.js?v=20261211pg4"></script>
-    <!-- 2026-12-11 ESS Settings > WhatsApp bot (Connection, People & consent). Must load BEFORE ess_settings_hub.js. AUTO-HEAL: missing = sections hidden. -->
+    <!-- 2026-12-11 ESS Settings > WhatsApp bot (Connection, People & consent). Must load BEFORE ess_settings_hub.js. AUTO-HEAL: missing = the rows still show; opening one loads it again or says it did not load. -->
     <script src="ess_whatsapp_settings.js?v=20261211wa5"></script>
     <script src="ess_whatsapp_flows.js?v=20261211wf10"></script>
-    <script src="ess_settings_hub.js?v=20261211gl3"></script>
+    <script src="ess_settings_hub.js?v=20261212wa2"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
       <script src="tna_work_tabs.js?v=20261210lf4"></script><!-- 2026-11-30 compact mode: drag an ESS screen up under the top bar to keep it as a tab (compact only). AUTO-HEAL: safe to remove = no tabs -->
       <script src="tna_sidebar_groups.js?v=20261211ap1"></script><!-- 2026-11-30 compact mode: the ESS menu under Every day / Pay & documents / Reports & tracking (Normal unchanged). AUTO-HEAL: safe to remove = no groups -->
-      <script src="tna_topbar.js?v=20261211wa2"></script>
+      <script src="tna_topbar.js?v=20261212ib1"></script>
     <!-- Guided tours, how-to guides + What's new (content in /tours/essmaster_tours.json). AUTO-HEAL: safe to remove. -->
     <script src="tna_tour.js?v=20261210tf1" data-tour-page="essmaster" data-tour-help-position="right"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->

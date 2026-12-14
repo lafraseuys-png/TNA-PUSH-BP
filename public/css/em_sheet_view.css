@@ -1,0 +1,235 @@
+/* em_sheet_view.css - 2026-12-12 Employee Master people tabs + the person sheet split in two halves (Standard + Enterprise).
+   From the approved mockups in public/mockups/em_*sheet*. Everything is scoped under .ems-* so nothing else on the page changes.
+   Navy only; tabs = compact rule 5 (open tab plain white, no line). Speed (tna-fast-ui): no :has(), no attribute-contains
+   selectors. AUTO-HEAL: remove the link = the List as before. */
+.ems{--n:#1a4c7b;--n2:#245d93;--nD:#0f2f4f;--wash:#eaf1f9;--wash2:#d7e5f4;--pan:#fff;--ln:#e1e6ee;--gr:#e7ebf1;--tx:#1f2a37;--mu:#6b7686;
+  --hd:#f5f7fa;--ro:#f8f9fb;--sel:rgba(26,76,123,.09);--err:#c0392b;--fill:#f1f4f8;--hov:rgba(15,23,42,.05);--tabin:#f1f3f6;--sh:0 10px 30px rgba(15,30,50,.18);
+  color:var(--tx);font-size:12.5px}
+body.dark-mode .ems,html.dark-mode .ems{--n:#3f7fc0;--n2:#5590cc;--nD:#2a5f93;--wash:#1b2c40;--wash2:#22384f;--pan:#141d27;--ln:#24303d;--gr:#1f2a36;--tx:#e3e8ef;--mu:#8a96a6;
+  --hd:#18222e;--ro:#111922;--sel:rgba(110,160,220,.16);--err:#e06b5f;--fill:#222b38;--hov:rgba(255,255,255,.05);--tabin:#131922;--sh:0 10px 30px rgba(0,0,0,.5)}
+
+/* ---- List | person tabs (in-screen tab row) ---- */
+.ems-tabs{display:flex;align-items:center;margin:0 0 -1px;max-width:100%}
+.ems-tabs button{background:var(--tabin)!important;border-top:1px solid var(--ln)!important}
+.ems-tabs button:first-child{border-left:1px solid var(--ln)!important;border-radius:10px 0 0 0}
+.ems-tabs button.on{background:var(--pan)!important}
+.ems-tinf{padding:0 8px}
+html.tna-compact .ems-tabs{background:var(--tabin);border-bottom:1px solid var(--ln);margin:0}
+html.tna-compact .ems-tabs button{border-radius:0!important;border-top:0!important;border-left:0!important}
+.ems-tabs button{height:32px;min-width:120px;display:flex;align-items:center;gap:7px;padding:0 14px;font:inherit;font-size:12.5px;border:0;border-right:1px solid var(--ln);background:transparent;color:var(--mu);cursor:pointer;white-space:nowrap}
+.ems-tabs button:last-child{border-right:0}
+.ems-tabs button:hover{background:var(--hov)}
+.ems-tabs button.on{background:var(--pan);color:var(--tx)}
+.ems-tabs button i{color:var(--n);font-size:12px}
+.ems-tabs .ems-dot{width:6px;height:6px;border-radius:50%;background:var(--n);display:inline-block;visibility:hidden}
+.ems-tabs .ems-dot.ems-on{visibility:visible}   /* own class + visibility: no re-layout, no shared :has() rule wakes (speed) */
+html.tna-compact .ems-tabs{border-radius:0;border-left:0;border-right:0;width:auto;margin:0}
+#page-employees.ems-sheet-on>.settings-panel,#page-terminated.ems-sheet-on>.settings-panel{display:none}
+
+/* ---- the sheet ---- */
+.ems-host{display:flex;flex-direction:column;background:var(--pan);border:1px solid var(--ln);border-radius:0 10px 10px 10px;overflow:hidden;min-height:420px}
+html.tna-compact .ems-host{border-radius:0;border-left:0;border-right:0}
+.ems-hdr{display:flex;align-items:center;gap:12px;padding:6px 14px;border-bottom:1px solid var(--ln);min-height:46px}
+.ems-av{width:30px;height:30px;border-radius:50%;background:var(--n);color:#fff;display:grid;place-items:center;font-weight:800;font-size:11.5px;flex:none;overflow:hidden}
+.ems-av img{width:100%;height:100%;object-fit:cover}
+.ems-who{display:flex;align-items:center;gap:10px;min-width:0}
+.ems-who b{font-size:13.5px;font-weight:800;white-space:nowrap}
+.ems-meta{color:var(--mu);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ems-pill{display:inline-block;border:1px solid var(--n);color:var(--n);border-radius:20px;padding:0 8px;font-size:10px;font-weight:700;line-height:16px;margin-left:6px;vertical-align:middle}
+.ems-sp{flex:1}
+.ems-search{position:relative;width:280px}
+.ems-search>i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mu)}
+.ems-search input{width:100%;height:28px;border:1px solid transparent;border-radius:6px;padding:0 50px 0 28px;font:inherit;font-size:12px;background:var(--fill);color:var(--tx);outline:none}
+.ems-search input:focus{border-color:var(--n)}
+.ems-search kbd{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:700 10px inherit;border:1px solid var(--ln);border-radius:4px;padding:1px 5px;color:var(--mu);background:var(--pan)}
+.ems-sres{position:absolute;top:32px;left:0;right:0;background:var(--pan);border:1px solid var(--ln);border-radius:8px;box-shadow:var(--sh);z-index:60;max-height:320px;overflow:auto;display:none;padding:4px}
+.ems-sres div{padding:6px 9px;border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.ems-sres div span{color:var(--mu);font-size:11px}
+.ems-sres div.on,.ems-sres div:hover{background:var(--wash)}
+.ems-btn{height:28px;border:1px solid var(--ln);background:var(--pan);color:var(--tx);border-radius:6px;padding:0 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ems-btn:hover{background:var(--wash)}
+.ems-btn.pri{background:var(--n);border-color:var(--n);color:#fff}
+.ems-btn.pri:hover{background:var(--n2)}
+.ems-btn:disabled{opacity:.45;cursor:default}
+.ems-ib{width:26px;height:24px;border:1px solid var(--ln);background:var(--pan);color:var(--tx);border-radius:5px;cursor:pointer;display:grid;place-items:center;font-size:11.5px;padding:0}
+.ems-ib:hover{background:var(--wash)}
+.ems-ib:disabled{opacity:.4;cursor:default;background:var(--pan)}
+.ems-inf{position:relative;display:inline-flex;color:var(--mu);font-size:11px;margin-left:5px;cursor:help;outline:none;vertical-align:middle}
+.ems-inf .ems-tip{display:none;position:absolute;left:50%;top:18px;transform:translateX(-50%);width:280px;background:var(--nD);color:#fff;font-size:11.5px;font-weight:600;line-height:1.45;padding:8px 10px;border-radius:7px;z-index:70;white-space:normal;text-align:left;box-shadow:var(--sh)}
+.ems-inf:hover .ems-tip,.ems-inf:focus-visible .ems-tip{display:block}   /* hover, or Tab from the keyboard - a mouse click never leaves it stuck open (12 Dec) */
+.ems-inf .ems-tip{pointer-events:none}   /* the tip never catches a click meant for the cells under it */
+.ems-inf .ems-tip{text-transform:none;letter-spacing:normal;text-align:left;white-space:normal}   /* inside a column heading it kept the heading caps */
+
+.ems-main{flex:1;display:flex;min-height:0}
+
+.ems-sheet{flex:1;display:flex;flex-direction:column;min-width:0}
+.ems-fbar{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--ln)}
+.ems-sep{width:1px;height:20px;background:var(--ln);margin:0 4px}
+.ems-name{width:140px;height:24px;border:1px solid var(--ln);border-radius:4px;display:flex;align-items:center;padding:0 8px;font-weight:800;font-size:11.5px;color:var(--n);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.ems-fx{font-style:italic;font-weight:800;color:var(--mu);padding:0 4px;font-family:Georgia,serif}
+.ems-fval{flex:1;height:24px;border:1px solid var(--ln);border-radius:4px;display:flex;align-items:center;padding:0 9px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;min-width:0}
+.ems-fval .lab{color:var(--mu);margin-right:8px;font-weight:700}
+.ems-fval .ff{color:var(--n);font-weight:700}
+.ems-fsrc{max-width:330px;color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.ems-params{display:flex;align-items:center;gap:14px;padding:5px 12px;border-bottom:1px solid var(--ln);background:var(--hd);flex-wrap:wrap}
+.ems-params:empty{display:none}
+.ems-prm{display:flex;align-items:center;gap:7px}
+.ems-prm label{font-weight:700;color:var(--mu);font-size:11.5px;margin:0}
+.ems-pbox{height:26px;min-width:220px;border:1px solid var(--ln);border-radius:5px;background:var(--pan);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 9px;cursor:pointer;font-weight:600;color:var(--tx)}
+.ems-pbox:hover{border-color:var(--n)}
+.ems-pbox.chg{background:var(--wash);border-color:var(--n)}
+.ems-pbox.dis{opacity:.6;cursor:default;border-color:var(--ln)}
+.ems-pbox i{font-size:10px;color:var(--mu)}
+.ems-pnote{color:var(--mu);font-size:11.5px}
+.ems-pnote b{color:var(--tx)}
+
+.ems-gwrap{flex:1;overflow:auto;position:relative;outline:none;scroll-padding-top:52px}
+.ems-grid{min-height:100%}
+table.ems-xg{border-collapse:separate;border-spacing:0;table-layout:fixed;font-variant-numeric:tabular-nums}
+.ems-xg th,.ems-xg td{border-right:1px solid var(--gr);border-bottom:1px solid var(--gr);height:27px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:12px}
+.ems-xg thead th{position:sticky;background:var(--hd);z-index:3;font-weight:800;font-size:11.5px}
+.ems-xg tr.let th{top:0;height:20px;font-size:10px;color:var(--mu);text-align:center;font-weight:700}
+.ems-xg tr.hd th{top:20px;height:28px;border-bottom:2px solid var(--ln)}
+html.tna-compact .ems-xg tr.hd th{font-size:10px;text-transform:uppercase;color:var(--n);letter-spacing:.3px}
+.ems-xg th.rn,.ems-xg td.rn{position:sticky;left:0;width:42px;background:var(--hd);color:var(--mu);text-align:center;font-size:10.5px;font-weight:700;z-index:2;padding:0}
+.ems-xg thead th.rn{z-index:5}
+.ems-xg td.c0,.ems-xg th.c0{position:sticky;left:42px;z-index:1}
+.ems-xg thead th.c0{z-index:4}
+.ems-xg td{background:var(--pan);cursor:cell;position:relative;color:var(--tx)}
+.ems-xg td.lbl{font-weight:700}
+.ems-xg td.req::after{content:'*';color:var(--n);margin-left:3px;font-weight:800}
+.ems-xg td.ro{background:var(--ro);color:var(--mu)}
+.ems-xg td.num,.ems-xg th.num{text-align:right}
+.ems-xg td.fml{font-weight:800}
+.ems-xg td .car{float:right;font-size:9px;color:var(--mu);opacity:0;margin-left:6px;line-height:27px}
+.ems-xg td.lst:hover .car,.ems-xg td.act .car{opacity:1}
+.ems-xg td.in{background-image:linear-gradient(var(--sel),var(--sel))}
+.ems-xg td.act{outline:2px solid var(--n);outline-offset:-2px;z-index:2}
+.ems-xg td.chg{background-color:var(--wash)}
+.ems-xg td.chg::before{content:'';position:absolute;top:0;right:0;border-style:solid;border-width:0 7px 7px 0;border-color:transparent var(--n) transparent transparent}
+.ems-xg td.bad{box-shadow:inset 0 -2px 0 var(--err)}
+.ems-xg tr.grp td{background:var(--hd);font-weight:800;cursor:pointer;color:var(--n)}
+.ems-xg tr.grp td:not(.rn){position:sticky;left:42px}
+.ems-xg tr.grp td i{font-size:10px;margin-right:7px;transition:transform .12s}
+.ems-xg tr.grp.fold td i{transform:rotate(-90deg)}
+.ems-gp{display:inline-block;margin-left:7px;background:var(--wash);color:var(--n);border-radius:10px;padding:0 7px;font-size:10px;line-height:16px;font-weight:700}
+.ems-lk{font-size:10px;margin-right:5px;color:var(--mu)}
+.ems-mut{color:var(--mu)}
+.ems-sw{display:inline-block;width:30px;height:16px;border-radius:9px;background:#c9d1dc;position:relative;vertical-align:middle;margin-right:7px}
+.ems-sw i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .12s}
+.ems-sw.on{background:var(--n)}
+.ems-sw.on i{left:16px}
+body.dark-mode .ems .ems-sw,html.dark-mode .ems .ems-sw{background:#3a4756}
+body.dark-mode .ems .ems-sw.on,html.dark-mode .ems .ems-sw.on{background:var(--n)}
+/* shift cells - navy shades only */
+.ems-xg td.shc{padding-left:16px;padding-right:4px}
+.ems-xg td.shc .car{float:none;position:absolute;right:4px;bottom:0;line-height:14px}
+.ems-dn{position:absolute;left:3px;top:1px;font-size:8.5px;color:var(--mu);line-height:1}
+.ems-chip{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;border-radius:4px;font-weight:700;font-size:10.5px;line-height:17px;padding:0 6px;background:var(--n);color:#fff}
+.ems-chip.off{background:transparent;color:var(--mu);padding:0}
+.ems-chip.auto{background:var(--wash);color:var(--n);font-weight:600}
+.ems-chip.lv{background:var(--wash2);color:var(--n);font-style:italic}
+.ems-ph{display:inline-block;border:1px dashed var(--n);color:var(--n);border-radius:3px;font-size:9px;font-weight:800;line-height:12px;padding:0 3px;margin-left:4px;vertical-align:middle}
+/* cell editor + searchable list */
+.ems-ced{position:absolute;z-index:20;border:2px solid var(--n);background:var(--pan);color:var(--tx);font:inherit;font-size:12px;padding:0 7px;outline:none;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.ems-lpop{position:fixed;z-index:200;background:var(--pan);border:1px solid var(--ln);border-radius:8px;box-shadow:var(--sh);width:270px;padding:6px;display:none}
+.ems-lpop .ls{position:relative;margin-bottom:5px}
+.ems-lpop .ls i{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mu)}
+.ems-lpop input{width:100%;height:28px;border:1px solid var(--ln);border-radius:5px;padding:0 8px 0 26px;font:inherit;font-size:12px;background:var(--pan);color:var(--tx);outline:none}
+.ems-lpop .lo{max-height:250px;overflow:auto}
+.ems-lpop .lo div{padding:5px 8px;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--tx)}
+.ems-lpop .lo div.on{background:var(--wash)}
+.ems-lpop .lo div.cur{font-weight:800;color:var(--n)}
+.ems-lpop .lh{font-size:10.5px;color:var(--mu);padding:4px 8px 2px}
+/* sheet tabs under the profile header (compact rule 5: no line on top, open tab white) + status bar at the bottom */
+.ems-ttabs{display:flex;align-items:stretch;border-bottom:1px solid var(--ln);background:var(--tabin);height:30px;flex:none}
+.ems-ttabs .ems-tab{margin-top:0;margin-bottom:-1px}
+.ems-btabs{display:flex;align-items:stretch;border-top:1px solid var(--ln);background:var(--tabin);height:24px;flex:none}
+.ems-tabrow{display:flex;overflow-x:auto;overflow-y:hidden;min-width:0}
+.ems-tab{padding:0 11px;border:0;border-right:1px solid var(--ln);background:transparent;color:var(--mu);font:inherit;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;margin-top:-1px}
+.ems-tab:hover{background:var(--hov)}
+.ems-tab.on{background:var(--pan);color:var(--tx)}
+.ems-tab i{font-size:11px;color:var(--n)}
+.ems-stat{margin-left:auto;display:flex;align-items:center;gap:14px;padding:0 12px;font-size:11px;color:var(--mu);white-space:nowrap}
+.ems-stat .m{background:var(--n);color:#fff;border-radius:3px;padding:0 6px;font-weight:800;letter-spacing:.4px;font-size:10px}
+.ems-stat b{color:var(--tx)}
+/* old -> new list in the Save pop-up */
+.ems-ctab{width:100%;border-collapse:collapse;margin-bottom:22px}
+.ems-ctab th{text-align:left;font-size:11px;color:var(--mu);font-weight:800;border-bottom:2px solid var(--ln);padding:6px 8px}
+.ems-ctab td{border-bottom:1px solid var(--gr);padding:6px 8px;vertical-align:middle;color:var(--tx)}
+.ems-ctab td.old{color:var(--mu);text-decoration:line-through}
+.ems-ctab td.new{font-weight:800;color:var(--n)}
+.ems-msg{padding:40px;text-align:center;color:var(--mu)}
+/* shimmer while a person loads (lesson 9: grey rows, no spinner) */
+.ems-shim{height:27px;margin:6px 12px;border-radius:4px;background:linear-gradient(90deg,var(--hd) 0%,var(--gr) 50%,var(--hd) 100%);background-size:200% 100%;animation:emsShim 1.2s linear infinite}
+@keyframes emsShim{to{background-position:-200% 0}}
+/* review / ask pop-up (Create shift sheet look in compact: square corners, grey window) */
+.ems-back{position:fixed;inset:0;background:rgba(10,20,35,.35);display:none;align-items:center;justify-content:center;z-index:300}
+.ems-modal{background:var(--pan);border-radius:10px;box-shadow:var(--sh);width:640px;max-width:92vw;max-height:80vh;display:flex;flex-direction:column;border:1px solid var(--ln);position:relative;color:var(--tx)}
+html.tna-compact .ems-modal{border-radius:0;background:var(--hd)}
+.ems-modal .mh{padding:12px 16px;border-bottom:1px solid var(--ln);font-weight:800;font-size:14px;display:flex;align-items:center;cursor:move;user-select:none;background:var(--pan)}
+.ems-modal .mb{padding:12px 16px;overflow:auto}
+html.tna-compact .ems-modal .mb{background:var(--pan);margin:8px;border:1px solid var(--ln)}
+.ems-modal .mf{padding:10px 16px;border-top:1px solid var(--ln);display:flex;justify-content:flex-end;gap:8px;align-items:center;background:var(--pan)}
+.ems-modal .mf .l{margin-right:auto;display:flex;align-items:center;gap:8px;color:var(--mu);font-weight:700}
+.ems-modal input[type=date],.ems-modal input[type=text]{height:28px;border:1px solid var(--ln);border-radius:5px;padding:0 6px;font:inherit;background:var(--pan);color:var(--tx)}
+html.tna-compact .ems-btn,html.tna-compact .ems-modal input{border-radius:0}
+.ems-toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);background:var(--nD);color:#fff;padding:8px 14px;border-radius:7px;font-weight:700;box-shadow:var(--sh);z-index:400;display:none;pointer-events:none;font-size:12.5px}
+.ems-tabs button:not(.on):hover{background:linear-gradient(var(--hov),var(--hov)),var(--tabin)!important}
+/* formula bar: fixed parts, only their text changes (speed - see setBar in em_sheet_view.js) */
+.ems .ems-fval .ff,.ems .ems-fval .fa2{display:none}
+.ems .ems-fval.hasf .ff{display:inline}
+.ems .ems-fval.hasf .fa2{display:inline;color:var(--mu);margin:0 7px}
+.ems .ems-fval.hasf .fv{color:var(--mu)}
+.ems .ems-fsrc i{display:none}
+.ems .ems-fsrc.k-lock .fa-lock,.ems .ems-fsrc.k-link .fa-link,.ems .ems-fsrc.k-err .fa-exclamation-circle{display:inline-block}
+.ems .ems-fsrc.k-err,.ems .ems-fsrc.k-err i{color:var(--err)}
+.ems .ems-fsrc .fs{overflow:hidden;text-overflow:ellipsis}
+.ems .ems-ced.off{display:none}
+/* bottom bar at 1366: the tabs keep their room, the status words give way first (12 Dec) */
+.ems .ems-tabrow{flex:1 1 auto;scrollbar-width:none}
+.ems .ems-stat{flex:0 100 auto;min-width:0;overflow:hidden}
+.ems .ems-stat .ems-st-sheet{display:none}
+/* compact: a shared tna_compact.css rule makes spans in a page section display:inline, which kept every (i) tip open (12 Dec) */
+#page-employees .ems .ems-inf .ems-tip,#page-terminated .ems .ems-inf .ems-tip,#page-leave .ems .ems-inf .ems-tip{display:none!important}
+#page-employees .ems .ems-inf:hover .ems-tip,#page-employees .ems .ems-inf:focus-visible .ems-tip,#page-terminated .ems .ems-inf:hover .ems-tip,#page-terminated .ems .ems-inf:focus-visible .ems-tip,#page-leave .ems .ems-inf:hover .ems-tip,#page-leave .ems .ems-inf:focus-visible .ems-tip{display:block!important}
+/* ---- people tabs (12 Dec 2026): one tab per person dragged from the List ---- */
+.ems-tabs .ems-ptabs{display:contents}
+.ems-tabs button.ems-ptab{min-width:0;max-width:190px;padding:0 5px 0 10px;gap:6px}
+.ems-ptab .ems-pav,.ems-pmi .ems-pav{width:18px;height:18px;border-radius:50%;background:var(--n);color:#fff;font-size:8.5px;font-weight:800;display:inline-grid;place-items:center;flex:none;font-style:normal}
+.ems-ptab .ems-pnm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ems-ptab .ems-px{width:18px;height:18px;border-radius:4px;display:grid;place-items:center;color:var(--mu);font-size:10px;visibility:hidden;flex:none}
+.ems-ptab:hover .ems-px,.ems-ptab.on .ems-px{visibility:visible}
+.ems-ptab .ems-px:hover{background:var(--hov);color:var(--tx)}
+.ems-ptab .ems-px i{color:inherit;font-size:10px}
+.ems-ptab.ems-moving{opacity:.45}
+.ems-tabs button.ems-pmore{min-width:0;padding:0 10px;gap:5px;color:var(--n);font-weight:700}
+.ems-tabs button.ems-pmore[hidden]{display:none}
+.ems-tabs .ems-drop{display:none;align-items:center;gap:7px;margin:3px 6px;padding:0 12px;border:1.5px dashed var(--n);border-radius:6px;color:var(--n);font-weight:700;background:var(--wash);white-space:nowrap;font-size:12px}
+.ems-tabs.ems-dragon .ems-drop{display:flex}
+.ems-tabs.ems-over .ems-drop{background:var(--n);color:#fff;border-style:solid}
+.ems-tabs.ems-over .ems-drop i{color:#fff}
+#empTableBody.ems-nosel,#termTableBody.ems-nosel{user-select:none}
+/* terminated = view only: no Save / Cancel, grey pill */
+.ems-host.ems-ro .ems-save,.ems-host.ems-ro .ems-cancel{display:none}
+.ems .ems-pill.ems-pill-t{border-color:var(--mu);color:var(--mu)}
+.ems-pmenu{position:fixed;z-index:1400;min-width:200px;max-height:320px;overflow:auto;background:var(--pan);border:1px solid var(--ln);box-shadow:var(--sh);padding:4px 0;border-radius:6px}
+html.tna-compact .ems-pmenu{border-radius:0}
+.ems-pmenu[hidden]{display:none}
+.ems-pmi{display:flex;align-items:center;gap:8px;padding:6px 12px;cursor:pointer;color:var(--tx);font-size:12.5px}
+.ems-pmi:hover{background:var(--hov)}
+.ems-pmi .ems-dot{width:6px;height:6px;border-radius:50%;background:var(--n);visibility:visible}
+
+/* 12 Dec 2026 split: two halves side by side, each with its own half of the sheet tabs; the line between them resizes */
+.ems .ems-split{flex:1;display:flex;min-height:0}
+.ems .ems-pane{display:flex;flex-direction:column;min-width:0;flex:1 1 0}
+.ems .ems-pl{flex:0 0 50%}
+.ems .ems-div{flex:none;width:7px;margin:0 -3px;cursor:col-resize;position:relative;z-index:6}
+.ems .ems-div::after{content:'';position:absolute;left:3px;top:0;bottom:0;width:1px;background:var(--ln)}
+.ems .ems-div:hover::after,.ems .ems-div.ems-divon::after{left:2px;width:2px;background:var(--n)}
+.ems .ems-host.ems-resizing{cursor:col-resize;user-select:none}
+.ems .ems-pane:not(.ems-pact) .ems-tab.on{color:var(--mu)}
+.ems .ems-pane:not(.ems-pact) .ems-xg td.act{outline:1px dashed var(--mu)}
+.ems .ems-btabs .ems-stat{padding-right:70px}   /* the floating support button sits over the bottom-right corner */
+/* 2026-12-14 Countries phase 6: the Country of work rows - the value now, struck through, until Save (js/em_sheet_view.js disp) */
+.ems .ems-was{color:var(--mu);text-decoration:line-through;margin-right:6px}

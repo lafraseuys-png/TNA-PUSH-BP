@@ -1,0 +1,184 @@
+/* =====================================================================
+   ESS Leave Calendar as a monthly leave roster (js/ess_leave_roster.js) - 2026-12-12
+   Look = the Enterprise Weekly Roster's Month tab (tna_dashboard.html #page-roster .rs-month) and the approved mockup
+   public/mockups/LeaveRoster_mockup.html: people rows x every day, pinned headings / Employee / Days / count rows, navy only.
+   AUTO-HEAL: safe to remove (the script then draws without its look; the old calendar is the script's fallback).
+   ===================================================================== */
+/* the panel's own border and padding are !important elsewhere (the hub, the base panel): only those two need it here */
+#page-leavecalendar .settings-panel.lrx-panel { padding: 0 !important; background: transparent; border: 0 !important; box-shadow: none; backdrop-filter: none; }
+#lrxRoot { --lrx-card: #fff; --lrx-line: #e2e8f0; --lrx-grid: #edf1f5; --lrx-head: #f8fafc; --lrx-txt: #0f172a; --lrx-mut: #64748b; --lrx-hover: #f2f5f8;
+    --lrx-we: #fafbfc; --lrx-today: #f3f6fa; --lrx-navy: #1a4c7b; --lrx-fg: #1a4c7b;
+    display: flex; flex-direction: column; gap: 10px; color: var(--lrx-txt); }
+:is(html, body).dark-mode #lrxRoot { --lrx-card: #1a212c; --lrx-line: #2a3442; --lrx-grid: #232c38; --lrx-head: #1f2733; --lrx-txt: #e2e8f0; --lrx-mut: #94a3b8;
+    --lrx-hover: #232a35; --lrx-we: #1d242f; --lrx-today: #1f2938; --lrx-navy: #2563a8; --lrx-fg: #93c5fd; }
+
+/* ---- the bar (lesson 3: one floating card, search + filters left, month + actions right) ---- */
+#lrxRoot .lrx-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; background: var(--lrx-card); border: 1px solid var(--lrx-line); border-radius: 12px; padding: 8px 10px; box-shadow: 0 2px 10px rgba(15, 23, 42, .05); }
+#lrxRoot .lrx-search { display: flex; align-items: center; gap: 7px; height: 32px; width: 170px; padding: 0 10px; border: 1px solid var(--lrx-line); border-radius: 8px; background: var(--lrx-card); margin: 0; }
+#lrxRoot .lrx-search i { color: #94a3b8; font-size: 11px; }
+#lrxRoot .lrx-search input { border: 0; outline: 0; background: transparent; color: var(--lrx-txt); font: inherit; font-size: 12.5px; width: 100%; padding: 0; margin: 0; box-shadow: none; height: auto; }
+#lrxRoot .lrx-slot { display: inline-flex; }
+#lrxRoot .lrx-sel, #lrxRoot .tna-ss-trigger { height: 32px; min-width: 140px; max-width: 190px; border: 1px solid var(--lrx-line); border-radius: 8px; background: var(--lrx-card); color: var(--lrx-txt); font-size: 12.5px; font-weight: 600; padding: 0 10px; margin: 0; }
+#lrxRoot .lrx-sw { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--lrx-mut); cursor: pointer; user-select: none; margin: 0; }
+#lrxRoot .lrx-sw input { appearance: none; -webkit-appearance: none; width: 40px; height: 22px; border-radius: 11px; background: #cbd5e1; position: relative; cursor: pointer; margin: 0; transition: background .15s; flex-shrink: 0; }
+#lrxRoot .lrx-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+#lrxRoot .lrx-sw input:checked { background: var(--lrx-navy); }
+#lrxRoot .lrx-sw input:checked::after { transform: translateX(18px); }
+#lrxRoot .lrx-sw input:focus-visible { outline: 2px solid var(--lrx-navy); outline-offset: 2px; }
+#lrxRoot .lrx-grow { flex: 1; }
+#lrxRoot .lrx-mnav { display: inline-flex; align-items: center; gap: 6px; }
+#lrxRoot .lrx-ib { width: 32px; height: 32px; border: 1px solid var(--lrx-line); border-radius: 8px; background: var(--lrx-card); color: var(--lrx-fg); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; margin: 0; box-shadow: none; }
+#lrxRoot .lrx-ib i { margin: 0; font-size: 12px; }
+#lrxRoot .lrx-month { min-width: 118px; text-align: center; font-weight: 800; font-size: 14px; color: var(--lrx-fg); }
+#lrxRoot .lrx-btn, .lrx-pop .lrx-btn { height: 32px; border: 1px solid var(--lrx-line, #e2e8f0); border-radius: 8px; background: var(--lrx-card, #fff); color: var(--lrx-fg, #1a4c7b); font: inherit; font-size: 12px; font-weight: 700; padding: 0 12px; cursor: pointer; margin: 0; box-shadow: none; }
+#lrxRoot .lrx-ib:hover, #lrxRoot .lrx-btn:hover { border-color: #c6d6e8; }
+
+/* ---- legend ---- */
+#lrxRoot .lrx-legend { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 11px; color: var(--lrx-mut); padding: 0 2px; }
+#lrxRoot .lrx-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.lrx-lg { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 16px; border-radius: 4px; font-size: 9.5px; font-weight: 800; padding: 0 4px; color: #fff; flex-shrink: 0; }
+.lrx-lg.lrx-lgw { background: transparent; border: 1.5px dashed #1a4c7b; color: #1a4c7b; }
+:is(html, body).dark-mode .lrx-lg.lrx-lgw { border-color: #93c5fd; color: #93c5fd; }
+.lrx-cov { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 18px; border-radius: 5px; font-size: 10px; font-weight: 800; }
+.lrx-cov.lrx-thin { background: #1a4c7b; color: #fff; }
+.lrx-cov.lrx-risk { border: 1.5px dashed #1a4c7b; color: #1a4c7b; }
+:is(html, body).dark-mode .lrx-cov.lrx-thin { background: #2563a8; }
+:is(html, body).dark-mode .lrx-cov.lrx-risk { border-color: #93c5fd; color: #93c5fd; }
+
+/* ---- the sheet (the roster's Month table) ---- */
+#lrxRoot .lrx-sheet { background: var(--lrx-card); border: 1px solid var(--lrx-line); border-radius: 12px; box-shadow: 0 2px 10px rgba(15, 23, 42, .05); overflow: hidden; }
+#lrxRoot .lrx-scroll { min-height: 240px; }
+#lrxRoot .lrx-tbl { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; font-size: 12.5px; }
+/* the days share the width left over (about 26 px beside the ESS sidebar at 1366); they never go under 23 px (then the box scrolls sideways) */
+#lrxRoot .lrx-tbl.lrx-n28 { min-width: 872px; } #lrxRoot .lrx-tbl.lrx-n29 { min-width: 895px; } #lrxRoot .lrx-tbl.lrx-n30 { min-width: 918px; } #lrxRoot .lrx-tbl.lrx-n31 { min-width: 941px; }
+#lrxRoot .lrx-tbl th, #lrxRoot .lrx-tbl td { border-bottom: 1px solid var(--lrx-grid); border-right: 1px solid var(--lrx-grid); padding: 0; height: 34px; background-color: var(--lrx-card); }
+#lrxRoot .lrx-scroll > .lrx-tbl > thead > tr > th { position: sticky; top: 0; z-index: 5; height: 44px; background-color: var(--lrx-head); color: var(--lrx-mut); box-shadow: 0 2px 4px rgba(15, 23, 42, .06); text-transform: none; letter-spacing: 0; }
+#lrxRoot .lrx-tbl .lrx-emp { position: sticky; left: 0; z-index: 3; width: 170px; text-align: left; padding: 0 12px; border-right: 1px solid var(--lrx-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lrxRoot .lrx-scroll > .lrx-tbl > thead > tr > th.lrx-emp { z-index: 7; font-size: 10px; color: var(--lrx-fg); text-transform: uppercase; letter-spacing: .06em; font-weight: 800; }
+#lrxRoot .lrx-tbl th.lrx-d { text-align: center; cursor: pointer; padding: 3px 0; }
+/* compact puts things in a cell on one line (!important); the weekday stays above the date here */
+#lrxRoot .lrx-scroll > .lrx-tbl > thead > tr > th.lrx-d > :is(b, span) { display: block !important; }
+#lrxRoot .lrx-tbl th.lrx-d b { display: block; font-size: 9.5px; color: var(--lrx-mut); font-weight: 700; }
+#lrxRoot .lrx-tbl th.lrx-d span { display: block; font-size: 12.5px; font-weight: 800; color: #334155; }
+:is(html, body).dark-mode #lrxRoot .lrx-tbl th.lrx-d span { color: #e2e8f0; }
+#lrxRoot .lrx-tbl th.lrx-d:hover span { color: var(--lrx-fg); text-decoration: underline; }
+#lrxRoot .lrx-tbl th.lrx-d.lrx-today span { color: #fff; background: var(--lrx-navy); border-radius: 6px; width: 22px; margin: 1px auto 0; line-height: 19px; text-decoration: none; }
+#lrxRoot .lrx-tbl td.lrx-we { background-color: var(--lrx-we); }
+#lrxRoot .lrx-tbl td.lrx-tc { background-color: var(--lrx-today); }
+#lrxRoot .lrx-tbl tbody tr:hover > td { background-color: var(--lrx-hover); }
+#lrxRoot .lrx-en { display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; }
+#lrxRoot .lrx-en b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+#lrxRoot .lrx-en small { color: var(--lrx-mut); font-size: 11px; }
+#lrxRoot .lrx-av { width: 22px; height: 22px; border-radius: 50%; background: #e8eef5; color: #1a4c7b; font-size: 9.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+:is(html, body).dark-mode #lrxRoot .lrx-av { background: #243247; color: #93c5fd; }
+/* a person's days = ONE cell (a lane): day lines + weekend / today shading are its background (--lrx-shade, --d set by the script) */
+#lrxRoot .lrx-tbl td.lrx-lane { position: relative; background-image: var(--lrx-shade, none), repeating-linear-gradient(to right, transparent 0, transparent calc(100% / var(--d, 31) - 1px), var(--lrx-grid) calc(100% / var(--d, 31) - 1px), var(--lrx-grid) calc(100% / var(--d, 31))); }
+/* a leave run = one bar from its first to its last day, its code at the start and the day count when there is room; dashed = waiting */
+#lrxRoot .lrx-lv { position: absolute; top: 7px; bottom: 7px; left: calc(var(--a) * 100% / var(--d, 31) + 3px); width: calc(var(--n, 1) * 100% / var(--d, 31) - 6px); display: flex; align-items: center; gap: 4px; padding: 0 4px; border-radius: 6px; font-size: 9.5px; font-weight: 800; cursor: pointer; color: var(--lrx-t, #fff); background: var(--lrx-c, #1a4c7b); white-space: nowrap; overflow: hidden; z-index: 1; }
+#lrxRoot .lrx-lv i { font-style: normal; font-weight: 700; margin-left: auto; opacity: .85; }
+#lrxRoot .lrx-lv.lrx-w { background: transparent; border: 1.5px dashed var(--lrx-c, #1a4c7b); color: var(--lrx-c, #1a4c7b); }
+:is(html, body).dark-mode #lrxRoot .lrx-lv.lrx-w { border-color: #93c5fd; color: #93c5fd; }
+#lrxRoot .lrx-lv.lrx-half { bottom: 16px; }
+#lrxRoot .lrx-lv:hover { filter: brightness(1.12); }
+#lrxRoot .lrx-lv.lrx-pk { box-shadow: 0 0 0 2px var(--lrx-card), 0 0 0 4px var(--lrx-navy); z-index: 2; }
+/* department heading rows (lesson 6) */
+#lrxRoot .lrx-tbl tr.lrx-grp > td { height: 30px; background-color: var(--lrx-head); cursor: pointer; }
+#lrxRoot .lrx-tbl tr.lrx-grp > td.lrx-emp b { font-weight: 800; color: var(--lrx-fg); }
+#lrxRoot .lrx-chev { font-size: 10px; width: 12px; margin-right: 4px; color: var(--lrx-mut); transition: transform .15s; }
+#lrxRoot tr.lrx-fold .lrx-chev { transform: rotate(-90deg); }
+#lrxRoot .lrx-gh { display: flex; align-items: center; min-width: 0; }
+#lrxRoot .lrx-gh b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lrxRoot .lrx-pill { flex-shrink: 0; display: inline-flex; white-space: nowrap; font-size: 10px; font-weight: 700; color: var(--lrx-fg); border: 1px solid #c6d6e8; border-radius: 999px; padding: 0 7px; margin-left: 8px; vertical-align: 1px; }
+:is(html, body).dark-mode #lrxRoot .lrx-pill { border-color: #34507a; }
+#lrxRoot .lrx-gn { position: absolute; top: 50%; transform: translateY(-50%); left: calc(var(--a) * 100% / var(--d, 31) + 2px); width: calc(100% / var(--d, 31) - 4px); display: flex; align-items: center; justify-content: center; height: 17px; border-radius: 5px; font-size: 10px; font-weight: 800; color: var(--lrx-mut); }
+#lrxRoot .lrx-gn.lrx-gthin { background: var(--lrx-navy); color: #fff; }
+#lrxRoot .lrx-gn.lrx-grisk { border: 1.5px dashed var(--lrx-fg); color: var(--lrx-fg); }
+/* Days pinned on the right (solid colours: lesson from the roster - every pinned cell needs a solid hover colour) */
+#lrxRoot .lrx-tbl .lrx-tot { position: sticky; right: 0; z-index: 3; width: 58px; text-align: center; border-left: 1px solid var(--lrx-line); }
+#lrxRoot .lrx-scroll > .lrx-tbl > thead > tr > th.lrx-tot { z-index: 7; font-size: 10px; color: var(--lrx-fg); text-transform: uppercase; font-weight: 800; }
+#lrxRoot .lrx-tbl td.lrx-tot b { font-weight: 800; color: var(--lrx-fg); }
+#lrxRoot .lrx-tbl td.lrx-tot small { display: block; font-size: 9.5px; color: var(--lrx-mut); margin-top: -2px; white-space: nowrap; }
+#lrxRoot .lrx-tbl td.lrx-none { text-align: center; color: var(--lrx-mut); padding: 30px 10px; height: auto; }
+#lrxRoot .lrx-tbl td.lrx-err { color: var(--lrx-fg); font-weight: 700; }
+/* count rows pinned at the bottom */
+#lrxRoot .lrx-tbl tfoot td { position: sticky; z-index: 4; background-color: var(--lrx-head); height: 30px; text-align: center; font-size: 11px; font-weight: 800; color: #334155; }
+:is(html, body).dark-mode #lrxRoot .lrx-tbl tfoot td { color: #cbd5e1; }
+#lrxRoot .lrx-tbl tfoot tr.lrx-f1 td { bottom: 30px; border-top: 1px solid var(--lrx-line); }
+#lrxRoot .lrx-tbl tfoot tr.lrx-f2 td { bottom: 0; }
+#lrxRoot .lrx-tbl tfoot td.lrx-emp { z-index: 6; font-size: 11px; color: var(--lrx-mut); font-weight: 700; }
+#lrxRoot .lrx-tbl tfoot td.lrx-tot { z-index: 6; }
+#lrxRoot .lrx-ok { color: var(--lrx-mut); font-weight: 600; }
+/* pager glued under the sheet */
+#lrxRoot .lrx-sheet .tna-pager { border-top: 1px solid var(--lrx-line); margin: 0; }
+
+/* ---- pop-ups: a bar, a day (moved by the heading: tna_popup_drag.js) ---- */
+.lrx-pop { position: fixed; z-index: 10050; width: 330px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 16px 40px rgba(15, 23, 42, .22); color: #0f172a; font-size: 12.5px; }
+:is(html, body).dark-mode .lrx-pop { background: #1a212c; border-color: #2a3442; color: #e2e8f0; }
+.lrx-pop .lrx-pop-hd { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; cursor: move; }
+.lrx-pop .lrx-pop-hd > b { flex: 1; font-size: 14px; color: #1a4c7b; }
+:is(html, body).dark-mode .lrx-pop .lrx-pop-hd { border-color: #2a3442; }
+:is(html, body).dark-mode .lrx-pop .lrx-pop-hd > b { color: #93c5fd; }
+.lrx-pop .lrx-x { border: 0; background: transparent; color: #64748b; cursor: pointer; font-size: 14px; padding: 2px 4px; margin: 0; box-shadow: none; }
+.lrx-pop .lrx-pop-bd { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow: auto; }
+.lrx-pop .lrx-pop-ft { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 14px; border-top: 1px solid #e2e8f0; }
+:is(html, body).dark-mode .lrx-pop .lrx-pop-ft { border-color: #2a3442; }
+.lrx-pop .lrx-row { display: flex; justify-content: space-between; gap: 10px; }
+.lrx-pop .lrx-row span { color: #64748b; }
+.lrx-pop .lrx-row b { font-weight: 700; text-align: right; }
+.lrx-pop .lrx-btn.lrx-go { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+:is(html, body).dark-mode .lrx-pop .lrx-btn { background: #1a212c; border-color: #2a3442; color: #93c5fd; }
+:is(html, body).dark-mode .lrx-pop .lrx-btn.lrx-go { background: #2563a8; border-color: #2563a8; color: #fff; }
+.lrx-pop .lrx-unit { font-size: 12px; padding: 6px 8px; border-radius: 8px; background: #f8fafc; }
+.lrx-pop .lrx-unit em { font-style: normal; font-weight: 800; color: #1a4c7b; }
+.lrx-pop .lrx-unit.lrx-unit-thin { border: 1px solid #1a4c7b; }
+:is(html, body).dark-mode .lrx-pop .lrx-unit { background: #1f2733; }
+:is(html, body).dark-mode .lrx-pop .lrx-unit em { color: #93c5fd; }
+:is(html, body).dark-mode .lrx-pop .lrx-unit.lrx-unit-thin { border-color: #93c5fd; }
+.lrx-pop .lrx-note { font-size: 11px; color: #64748b; }
+:is(html, body).dark-mode .lrx-pop .lrx-note, :is(html, body).dark-mode .lrx-pop .lrx-row span { color: #94a3b8; }
+.lrx-pop .lrx-who { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #edf1f5; }
+:is(html, body).dark-mode .lrx-pop .lrx-who { border-color: #232c38; }
+.lrx-pop .lrx-who > span { flex: 1; min-width: 0; }
+.lrx-pop .lrx-who > span b { display: block; font-weight: 600; }
+.lrx-pop .lrx-who > span small { display: block; font-size: 10.5px; color: #64748b; }
+:is(html, body).dark-mode .lrx-pop .lrx-who > span small { color: #94a3b8; }
+.lrx-pop .lrx-wt { font-style: normal; font-size: 10px; font-weight: 700; color: #1a4c7b; }
+:is(html, body).dark-mode .lrx-pop .lrx-wt { color: #93c5fd; }
+
+/* ---- compact (tna-compact-mode): square corners, 26px boxes, ~29px rows ---- */
+html.tna-compact #lrxRoot { gap: 6px; }
+html.tna-compact #lrxRoot .lrx-bar { border-radius: 0; box-shadow: none; padding: 4px 8px; }
+html.tna-compact #lrxRoot :is(.lrx-search, .lrx-sel, .tna-ss-trigger, .lrx-ib, .lrx-btn) { height: 26px; border-radius: 0; }
+html.tna-compact #lrxRoot .lrx-search { background: rgba(15, 23, 42, .04); }
+html.tna-compact #lrxRoot .lrx-sheet { border-radius: 0; box-shadow: none; }
+html.tna-compact #lrxRoot .lrx-tbl :is(th, td) { height: 29px; }
+html.tna-compact #lrxRoot .lrx-scroll > .lrx-tbl > thead > tr > th { height: 38px; }
+html.tna-compact #lrxRoot .lrx-lv { top: 6px; bottom: 6px; }
+html.tna-compact #lrxRoot .lrx-lv { border-radius: 0; }
+html.tna-compact #lrxRoot .lrx-lv.lrx-half { bottom: 14px; }
+html.tna-compact .lrx-pop, html.tna-compact .lrx-pop .lrx-btn, html.tna-compact .lrx-pop .lrx-unit { border-radius: 0; }
+
+/* ---- 2026-12-12 drag a box over people x days -> the Inbox (js/ess_leave_roster.js) ---- */
+#lrxRoot .lrx-tbl td.lrx-lane, #lrxRoot .lrx-tbl th.lrx-d { user-select: none; -webkit-user-select: none; }
+body.lrx-picking, body.lrx-picking #lrxRoot * { cursor: crosshair; user-select: none; }
+#lrxRoot .lrx-pickbox { position: absolute; z-index: 2; pointer-events: none; border: 2px solid var(--lrx-navy); background: rgba(26, 76, 123, .10); border-radius: 4px; }
+:is(html, body).dark-mode #lrxRoot .lrx-pickbox { border-color: #93c5fd; background: rgba(147, 197, 253, .12); }
+#lrxRoot .lrx-sheet { position: relative; }
+#lrxRoot .lrx-pickbar { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 9; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; background: var(--lrx-card); border: 1px solid var(--lrx-line); border-radius: 12px; box-shadow: 0 12px 32px rgba(15, 23, 42, .22); font-size: 12.5px; white-space: nowrap; }
+#lrxRoot .lrx-pickbar > b { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--lrx-navy); color: #fff; font-size: 12px; font-weight: 800; padding: 0 7px; }
+#lrxRoot .lrx-pickbar > span { color: var(--lrx-txt); font-weight: 600; }
+#lrxRoot .lrx-pickbar .lrx-go { background: var(--lrx-navy); border-color: var(--lrx-navy); color: #fff; display: inline-flex; align-items: center; gap: 6px; }
+#lrxRoot .lrx-pickbar .lrx-x { border: 0; background: transparent; color: var(--lrx-mut); cursor: pointer; font-size: 14px; padding: 2px 4px; margin: 0; box-shadow: none; }
+html.tna-compact #lrxRoot .lrx-pickbar, html.tna-compact #lrxRoot .lrx-pickbox { border-radius: 0; }
+/* the Inbox strip while it shows the picked requests */
+.lrx-istrip { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px 12px; border: 1px solid #c6d6e8; border-radius: 10px; background: #f3f7fb; color: #1a4c7b; font-size: 12.5px; }
+.lrx-istrip > i { font-size: 14px; }
+.lrx-istrip > span { flex: 1; }
+.lrx-istrip .lrx-btn { height: 30px; border: 1px solid #c6d6e8; border-radius: 8px; background: #fff; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 700; padding: 0 12px; cursor: pointer; margin: 0; box-shadow: none; }
+:is(html, body).dark-mode .lrx-istrip { background: #1f2938; border-color: #34507a; color: #93c5fd; }
+:is(html, body).dark-mode .lrx-istrip .lrx-btn { background: #1a212c; border-color: #34507a; color: #93c5fd; }
+html.tna-compact .lrx-istrip, html.tna-compact .lrx-istrip .lrx-btn { border-radius: 0; }
+
+/* dark: the deepest navy bars get a thin light edge so they stand off the dark card */
+:is(html, body).dark-mode #lrxRoot .lrx-lv:not(.lrx-w) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+:is(html, body).dark-mode #lrxRoot .lrx-lv.lrx-pk { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 0 0 2px var(--lrx-card), 0 0 0 4px #93c5fd; }

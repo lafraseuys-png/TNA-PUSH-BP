@@ -88,7 +88,16 @@ install steps. When it is installed, use its skills. The short version:
 
 _Update this section at the end of every session, on whichever side you worked, and commit it._
 
-Last updated: 11 Dec 2026 (dev PC)
+Last updated: 14 Dec 2026 (dev PC)
+
+- **Push 34** (14 Dec): everything on QC since Push 33 except phone files, NOSCIO web, demo/fake/sync scripts and backups. Headline:
+  Farmsuite duplicate employees fix (all grades, no switch): approve refuses a candidate's temporary 99 PIN (bulk approve skips it,
+  pop-up box starts empty) and offers "approve onto that employee" for the same ID number; one ACTIVE employee per ID number
+  (utils/employeeIdGuard.js: Add 409, Excel row refused, profile save 409); terminate needs a date; start-date activations write a
+  history line; a merged duplicate frees its number as a Display PIN; Change PIN / merge tool logic_employee_pin_tool.js
+  (/api/employee-pin-tool/*, admin only, preview/run/undo/remove-old/repush) + EmployeePinAlias read by the logic_tna.js sweeper.
+  NEVER run the PIN tool on a DB the production app serves before production has Push 34 (its old sweeper drops old-PIN punches).
+  Farmsuite: pull + restart, then the option B console prompt (move to the short PIN). Also in Push 34: Countries P1-P6, payroll lock.
 
 - **Push 33** (this commit): everything on QC since Push 32 except phone files, NOSCIO web and stray/dev files. Headline: ESS WhatsApp bot
   phases 1-3 (logic_whatsapp.js, services/wa*.js, server.js mount in try/catch; OFF per tenant and without the WA_* keys): Connection,
@@ -99,4 +108,17 @@ Last updated: 11 Dec 2026 (dev PC)
   phone files (android/, www/, phone readmes), demo/fake/sync scripts, services/_nightlyAnalyzer_before_listmode.js (backup copy).
 - WhatsApp bot still owed: Jarod's Meta set-up, the webhook https address (DNS not chosen), phone part (www/mobile.js) not published.
 - Open: in compact mode any redraw on ESS Settings costs ~15-25 ms (tna_compact.css, spread over many rules, existed before).
+- Countries (Company Settings, Std+Ent, switch `countryRules` OFF by default): P1 time zones, P2 holidays + holiday pay, P3 overtime +
+  legal limits per country (13 Dec: shared rule pop-up js/tna_ot_rule_popup.js, CustomOvertimeRules.Country, warn-only law notes on
+  pre-approvals, Employee Costs country rates + payslip prints the rate paid), P4 leave per country (types list, country leave policy in the ladder person > dept > country > default, dept chips; LIVE QC 14 Dec) - all LIVE on QC, NOT committed, prod owed. Do not set a country leave policy on a DB prod serves before prod has P4.
+  P5 Work Locations (14 Dec, LIVE QC after restart): Country column from Org; with the switch on no raw zone box on a site /
+  Company rules; "Move site zones to Countries" (preview, region zones, refused if anyone's clock would move; WorkLocations.CountryZone
+  + TenantSettings countrySiteZones); after the move a site picks a country / region zone (pick-list, live after the 2nd restart);
+  clocks + geofences follow the site's Countries zone; switch off = sites' own zones again. Do not press Move or pick site zones on a DB prod serves before prod has P5 (prod reads only the site TimeZone).
+- Countries P6 (14 Dec, LIVE QC after restart, not committed, prod owed): own country on the EM profile pop-up + Sheet view
+  (Own country switch, country, region zone, "What they get" card; Employees.WorkRegion). Zone order: own TimeZone > own country
+  > site > dept > Org country; holidays / overtime / leave always follow the own country. Do not set an own country on a DB prod
+  serves before prod has P6 (prod's zone refresh ignores it).
+- Payroll lock (14 Dec, front end, QC, not committed): "No payroll system" saved on purpose = EM Payroll sync + Payroll system
+  locked (lock note + Open Payroll Systems), Pay runs open without Send / "Sent to"; Std+Ent.
 - TNAProdApp: restart after the Push 33 encrypted build, with Jarod's OK (11 Dec).

@@ -38,12 +38,14 @@
     <link rel="stylesheet" href="/css/ua_user_v2.css?v=20261126h">
     <!-- 2026-11-26 the shared filter bar (floating card + navy Filters button with count badge + arrow) - User Access -->
     <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261204gl1">
-    <link rel="stylesheet" href="/css/country_leave.css?v=20261204cl7">   <!-- 2026-12-04 Company Settings > Countries -->
+    <link rel="stylesheet" href="/css/country_leave.css?v=20261214p6d">   <!-- 2026-12-04 country leave types (pickers, profile) -->
+    <link rel="stylesheet" href="/css/country_rules.css?v=20261213cp6">
+    <link rel="stylesheet" href="/css/tna_ot_rule_popup.css?v=20261213cp4">   <!-- 2026-12-13 the overtime rule pop-up look on Company Settings (Countries > Overtime). AUTO-HEAL: safe to remove -->   <!-- 2026-12-13 Company Settings > Countries (tabs, time zones per country) -->
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a"><!-- 2026-11-26 drag pop-ups by their heading (lesson 4) -->
     <!-- 2026-11-26 the date range picker (tna-ui-design lesson 1) - Mobile Transactions -->
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
     <!-- 2026-11-24 Connectivity > Payroll Systems (was Legacy Systems): the PaySpace sheet (payroll_connections.js) -->
-    <link rel="stylesheet" href="/css/payspace_sheet.css?v=20261208fd5">
+    <link rel="stylesheet" href="/css/payspace_sheet.css?v=20261212pb2">
     <link rel="stylesheet" href="/css/payroll_import.css?v=20261210pi3"><!-- 2026-12-10 Import from payroll window (js/payroll_import.js) -->
    <link rel="stylesheet" href="/vendor/npm/leaflet@1.9.4/dist/leaflet.css" />
     <script src="/vendor/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -531,7 +533,7 @@
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css"><!-- 2026-11-28 Inter for the compact pop-ups (tna_compact.css section 35) -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261210lp1">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261212sb4">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <link rel="stylesheet" href="/css/hw_terminals.css?v=20261129hf6"><!-- 2026-11-29 Hardware terminals in the theme -->
@@ -629,9 +631,9 @@
 
         <div class="flex-1 overflow-y-auto p-6 relative">
             
-            <!-- 2026-12-04 Company Settings > Countries (js/country_settings.js, css/country_leave.css) -->
+            <!-- 2026-12-04 Company Settings > Countries (js/country_settings.js, css/country_rules.css) -->
             <section id="page-countries" class="page-section" data-permission="set_profile,settings_all">
-                <div class="glass-panel p-6 rounded-lg border-t-[3px] border-t-[#1a4c7b] mb-6"><div id="cstRoot"></div></div>
+                <div id="cstRoot"></div>   <!-- 2026-12-13 no glass card around it: the tab strip + its own page box are the card (compact styles a card's first box as its heading row) -->
             </section>
 
             <section id="page-profile" class="page-section active" data-permission="set_profile,settings_all"><!-- 2026-11-27 company section needs set_profile (page guard) -->
@@ -3192,7 +3194,7 @@
                             </label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_overview" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Overview</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_employees" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Employee Master</label>
-                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_requests" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Mobile Requests</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_requests" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Inbox (requests)</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer" style="display:none;" title="Replaced by Settings screen sections below; kept so roles saved before keep their access"><input type="checkbox" value="ess_app_settings" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: App Settings</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer" style="display:none;" title="Replaced by Settings screen sections below; kept so roles saved before keep their access"><input type="checkbox" value="ess_global_settings" class="perm-chk-ess accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Global Settings</label>
                             <!-- ESS Master > Settings: View / Edit per section (settings_leave_tabs.js). ess_settings_v2 marks a role saved with this grid. -->
@@ -3576,7 +3578,7 @@
                         <div class="pl-6 space-y-2 border-l border-dotted border-gray-400 ml-1.5 pb-2">
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_overview" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Overview</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_employees" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Employee Master</label>   
-                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_requests" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Mobile Requests</label>
+                            <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer"><input type="checkbox" value="ess_requests" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Inbox (requests)</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer" style="display:none;" title="Replaced by Settings screen sections below; kept so roles saved before keep their access"><input type="checkbox" value="ess_app_settings" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: App Settings</label>
                             <label class="flex items-center text-xs text-gray-800 hover:bg-gray-100 p-0.5 cursor-pointer" style="display:none;" title="Replaced by Settings screen sections below; kept so roles saved before keep their access"><input type="checkbox" value="ess_global_settings" class="operm-chk accent-orange-500 mr-2 w-3.5 h-3.5"> Tab: Global Settings</label>
                             <!-- ESS Master > Settings: View / Edit per section (settings_leave_tabs.js). ess_settings_v2 marks a role saved with this grid. -->
@@ -4247,10 +4249,11 @@
   <script src="contractors_modern_popups.js?v=20261117cdn"></script>
   <script src="tna_range_picker.js?v=20261209mg1"></script><!-- 2026-11-26 the date range picker (tna-ui-design lesson 1) -->
   <script src="tna_pager.js?v=20261209fit2"></script><!-- 2026-11-28 the shared paging footer (window.TnaPager), before settings.js -->
-  <script src="country_leave.js?v=20261204cl4"></script>   <!-- 2026-12-04 country leave types (shared). AUTO-HEAL: safe to remove -->
-  <script src="country_settings.js?v=20261204cl1"></script>   <!-- 2026-12-04 Company Settings > Countries. AUTO-HEAL: safe to remove -->
+  <script src="country_leave.js?v=20261214p6a"></script>   <!-- 2026-12-04 country leave types (shared). AUTO-HEAL: safe to remove -->
+  <script src="/js/tna_ot_rule_popup.js?v=20261213cp3"></script>   <!-- 2026-12-13 the overtime rule pop-up (shared with T&A), for Countries > Overtime. AUTO-HEAL: safe to remove -->
+  <script src="country_settings.js?v=20261214cp7"></script>   <!-- 2026-12-04 / 2026-12-13 Company Settings > Countries (+ time zones per country). AUTO-HEAL: safe to remove -->
   <script src="js/noscio_licences.js?v=20261208b"></script>   <!-- 2026-12-08 NOSCIO codes in Facial AI Licenses (only when the tenant has them). AUTO-HEAL: safe to remove -->
-  <script src="settings.js?v=20261209mg1"></script>
+  <script src="settings.js?v=20261213lm1"></script>
   <script src="settings_zone_wizard.js?v=20261129dm2"></script><!-- 2026-11-29 Access Zones: Add / Edit zone = 2-step wizard -->
   <script src="settings_device_sheet.js?v=20261129dm2"></script><!-- 2026-11-29 Hardware > Manage = Device Management sheet -->
     <!-- 2026-11-23 sidebar groups (user: "categorised like the Farmers module does it"): the Farmers module's script with the Settings list -->
@@ -4267,7 +4270,7 @@
     <!-- ⚡ 2026-10-12 Connections: active payroll system + PaySpace (Deel Local Payroll). AUTO-HEAL: safe to remove. -->
     <script src="payroll_connections.js?v=20261210pi2"></script>
     <script src="/js/payroll_import.js?v=20261210pi4" defer></script><!-- 2026-12-10 Import from payroll window -->
-    <script src="settings_leave_tabs.js?v=20261008b"></script>
+    <script src="settings_leave_tabs.js?v=20261213lm2"></script>
   <!-- ⚡ Settings > Notifications: clock reminder emails per 5 minutes (new file). AUTO-HEAL: safe to remove. -->
   <script src="clock_reminder_limit.js?v=20261005a"></script>
   <!-- ⚡ Settings > Notifications: scheduled notifications (phone + email) (new file). AUTO-HEAL: safe to remove. -->
@@ -4289,7 +4292,7 @@
       })();
   </script>
    <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-   <script src="tna_topbar.js?v=20261211wa2"></script>
+   <script src="tna_topbar.js?v=20261212ib1"></script>
     <script src="csvimport.js?v=20261020a"></script>
     <!-- Contractors screen/action permissions (role editor + overrides). Safe to remove. -->
    <script src="contractor_perms.js?v=20261209mg1"></script>
@@ -4299,7 +4302,7 @@
    <script src="company_audit.js?v=20261203sl1"></script>
    <script src="tna_work_tabs.js?v=20261210lf4"></script><!-- 2026-11-28 work tabs (drag a Settings screen or an audit preset up into the tab row). AUTO-HEAL: safe to remove = no tabs -->
    <!-- 2026-11-03 Org Hierarchy sheet. AUTO-HEAL: without the file the menu item opens an empty section, nothing else changes. -->
-   <script src="org_sheet.js?v=20261210rz1"></script>
+   <script src="org_sheet.js?v=20261213cp3"></script>
    <!-- 2026-11-23 User Access: the new Create / Edit User pop-up, opened with "Try new" (remembered per user). AUTO-HEAL: without the file the
         old pop-ups are unchanged and there is no Try new button. -->
    <script src="ua_user_v2.js?v=20261209mg1"></script>

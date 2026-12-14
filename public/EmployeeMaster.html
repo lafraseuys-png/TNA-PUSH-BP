@@ -40,13 +40,15 @@
     <link rel="stylesheet" href="/css/em_export.css?v=20261120b">   <!-- 2026-11-20 Custom Blank Template / Custom Data Export pop-up, new look (employeemaster.js EXPORT_GROUPS) -->   <!-- 2026-11-20 Job Title / Grade / Occupation drop-downs + Settings > Job lists (em_job_lists.js) -->
     <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261204gl1">   <!-- 2026-12-04 lesson 3 Filters button (Leave Types) -->
     <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
+    <link rel="stylesheet" href="/css/em_sheet_view.css?v=20261214p6a">
+    <link rel="stylesheet" href="/css/em_leave_tabs.css?v=20261213lm3">   <!-- 2026-12-13 Leave Management: every leave screen as a tab (Standard + Enterprise, company without ESS; js/em_leave_tabs.js). AUTO-HEAL: remove = as before -->   <!-- 2026-12-12 Active Personnel + Terminated Records: people tabs, each a split profile sheet (Standard + Enterprise). AUTO-HEAL: safe to remove -->
     <link rel="stylesheet" href="/css/tna_select_search.css?v=20261126b">
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">   <!-- 2026-12-04 Audit dates = the date range picker (grade look, lesson 1) -->   <!-- 2026-12-04 searchable drop-downs (grade look) -->   <!-- 2026-12-04 lesson 11: explaining text in an (i) next to a title -->
-    <link rel="stylesheet" href="/css/em_pay_cycles.css?v=20261207pl2">   <!-- 2026-12-04 PAYROLL > Pay cycles (js/em_pay_cycles.js) -->
+    <link rel="stylesheet" href="/css/em_pay_cycles.css?v=20261214lk2">   <!-- 2026-12-04 PAYROLL > Pay cycles (js/em_pay_cycles.js) -->
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
     <link rel="stylesheet" href="/css/em_import_sheet.css?v=20261209is8">   <!-- 2026-12-09 Data Tools > Import (staging sheet), js/em_import_sheet.js -->
     <link rel="stylesheet" href="/css/tna_contract_preview.css?v=20261210hf1">   <!-- 2026-12-08 the contract preview pop-up (profile > Employment Contracts) -->   <!-- 2026-12-04 drag pop-ups by their heading (lesson 4) - the Pay cycle pop-up -->
-    <link rel="stylesheet" href="/css/country_leave.css?v=20261204cl7">   <!-- 2026-12-04 country leave types (Leave Types filters + columns, profile Country of work) -->
+    <link rel="stylesheet" href="/css/country_leave.css?v=20261214p6d">   <!-- 2026-12-04 country leave types (Leave Types filters + columns, profile Country of work) -->
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">   <!-- 2026-11-28 the shared paging footer (Team View look) under Active, Terminated, Reports, Audit -->
     <link rel="stylesheet" href="/vendor/cdnjs/font-awesome/6.4.0/css/all.min.css">
      <script src="/vendor/cdnjs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -849,8 +851,8 @@
    </style>
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css"><!-- 2026-11-28 Inter for the compact pop-ups (tna_compact.css section 35) -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261210lp1">
-    <link rel="stylesheet" href="/css/em_work_locations.css?v=20261210wl3"><!-- 2026-12-10 Work Locations new look (js/em_work_locations.js), every class wl2-*. AUTO-HEAL: missing = the screen shows unstyled, nothing else changes -->
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261212sb4">
+    <link rel="stylesheet" href="/css/em_work_locations.css?v=20261214p5a"><!-- 2026-12-10 Work Locations new look (js/em_work_locations.js), every class wl2-*. AUTO-HEAL: missing = the screen shows unstyled, nothing else changes -->
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
@@ -1047,7 +1049,7 @@
                                     <div class="dropdown-divider"></div>
                                     <a href="#" onclick="generateMissingLogins()" class="dropdown-item"><i class="fas fa-key" style="color: #eab308;"></i> Generate Missing Logins</a>
                                     <div class="dropdown-divider"></div>
-                                    <a href="#" onclick="document.getElementById('dataToolsDropdownMenu').classList.remove('show'); openSageSyncModal(); return false;" class="dropdown-item"><i class="fas fa-exchange-alt" style="color: #1a4c7b;"></i> Payroll Sync</a>
+                                    <a href="#" onclick="document.getElementById('dataToolsDropdownMenu').classList.remove('show'); if (!(window.EmPayCycles && window.EmPayCycles.route('paysync'))) openSageSyncModal(); return false;" class="dropdown-item"><i class="fas fa-exchange-alt" style="color: #1a4c7b;"></i> Payroll Sync</a>
                                 </div>
                             </div>
 
@@ -2477,8 +2479,12 @@
                     <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Occupation (Legacy)</label><input type="text" id="editEmpOccupation" class="form-control"></div>
                     <!-- 2026-12-04 Country of work (country leave types, Standard + Enterprise, shown only with the switch ON - css/country_leave.css
                          .clt-prof, js/em_profile_country.js). The home-address Country stays as it is. Profile v2 puts these in its own group. -->
-                    <div class="form-group clt-prof" id="editEmpWorkCountryGroup"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Country of work</label><input type="hidden" id="editEmpWorkCountry"><div id="editEmpWorkCountryBox"></div><div class="clt-from" id="editEmpWorkCountryFrom"></div></div>
-                    <div class="form-group clt-prof" id="editEmpWorkCountryGetsGroup" style="grid-column: span 2;"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Leave types they get</label><div class="clt-gets" id="editEmpWorkCountryGets"></div></div>
+                    <!-- 2026-12-14 Countries phase 6 (Country rules ON, Standard + Enterprise): Own country switch, the Org country when off, the
+                         region zone of a country with more than one zone, Since, and "What they get". .cr6-only = only with Country rules on. -->
+                    <div class="form-group clt-prof cr6-only" id="editEmpOwnCountryGroup"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Own country <span class="tna-info" tabindex="0" aria-label="More information"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip" role="tooltip">Off = the person gets the country of their department in Org Hierarchy (the usual case). Switch it on only for someone who works in another country than their department, for example seconded to another branch.</span></span></label><label class="cr6-swl"><input type="checkbox" id="editEmpOwnCountry"><span id="editEmpOwnCountryTxt">No - follows Org Hierarchy</span></label></div>
+                    <div class="form-group clt-prof" id="editEmpWorkCountryGroup"><label id="editEmpWorkCountryLbl" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Country of work</label><input type="hidden" id="editEmpWorkCountry"><div id="editEmpWorkCountryBox"></div><div class="cr6-org" id="editEmpWorkCountryOrg" hidden></div><div class="clt-from" id="editEmpWorkCountryFrom"></div></div>
+                    <div class="form-group clt-prof cr6-only" id="editEmpWorkRegionGroup"><label id="editEmpWorkRegionLbl" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Since</label><input type="hidden" id="editEmpWorkRegion"><div id="editEmpWorkRegionBox"></div><div class="cr6-ro" id="editEmpWorkCountrySince"></div></div>
+                    <div class="form-group clt-prof" id="editEmpWorkCountryGetsGroup" style="grid-column: span 2;"><label id="editEmpWorkCountryGetsLbl" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Leave types they get</label><div class="clt-gets" id="editEmpWorkCountryGets"></div></div>
                     <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Group Start Date <span style="color: #ef4444;">*</span></label><input type="date" id="editEmpStartDate" required class="form-control"></div>
                     <div class="form-group profile-menu-container" style="position: relative; z-index: 109;">
                         <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Employee Type</label>
@@ -4440,14 +4446,14 @@
     <script src="report_sort.js?v=20261209mg1"></script>
     <script src="tna_file_cards.js?v=20261125fc"></script>
     <script src="tna_pager.js?v=20261209fit2"></script>   <!-- 2026-11-28 the shared paging footer (window.TnaPager). AUTO-HEAL: safe to remove = the old footers -->
-    <script src="country_leave.js?v=20261204cl4"></script>   <!-- 2026-12-04 country leave types: shared (window.CountryLeave). AUTO-HEAL: safe to remove -->
+    <script src="country_leave.js?v=20261214p6a"></script>   <!-- 2026-12-04 country leave types: shared (window.CountryLeave). AUTO-HEAL: safe to remove -->
     <script src="em_leave_country.js?v=20261204pn2"></script>
-    <script src="em_profile_country.js?v=20261204cl3"></script>   <!-- 2026-12-04 profile Country of work. AUTO-HEAL: safe to remove (fields stay hidden) -->   <!-- 2026-12-04 Leave Types Filters + Country / code columns. AUTO-HEAL: safe to remove -->
+    <script src="em_profile_country.js?v=20261214p6d"></script>   <!-- 2026-12-04 profile Country of work. AUTO-HEAL: safe to remove (fields stay hidden) -->   <!-- 2026-12-04 Leave Types Filters + Country / code columns. AUTO-HEAL: safe to remove -->
     <script src="/js/tna_contract_preview.js?v=20261210hf3"></script>
     <link rel="stylesheet" href="/css/em_hr_files.css?v=20261210hf5">
     <script src="/js/em_hr_files.js?v=20261211sv2"></script>
     <script src="/js/em_blacklist.js?v=20261211bl1"></script>   <!-- 2026-12-11 blacklisting: status, lock, Lift blacklist (Terminated Records) -->   <!-- 2026-12-10 HR files in the profile (Documents) -->
-    <script src="employeemaster.js?v=20261211bl1"></script>
+    <script src="employeemaster.js?v=20261214p6a"></script>
     <!-- GA licence banner (AUTO-HEAL: shows nothing unless GA licence enforcement is ON) -->
     <script src="ga_licence.js?v=20261125ga"></script>
      <!-- Contacts/addresses rows, Scheduled End Date, Date Engaged, full Create save. AUTO-HEAL: safe to remove. -->
@@ -4455,7 +4461,7 @@
     <script src="tna_range_picker.js?v=20261209mg1"></script>   <!-- 2026-12-04 Audit dates (grade look, employeemaster.js emAuditRange) -->
     <script src="tna_select_search.js?v=20261126rn1"></script>   <!-- 2026-12-04 search box inside drop-downs marked data-em2-search (grade look, em_settings.js emSearchSelects) -->
     <script src="em_settings.js?v=20261207mt1"></script>   <!-- 2026-11-19 Employee Master Settings pop-up (switches, Display, Lists - one item with a tab per list since 4 Dec) -->
-    <script src="em_pay_cycles.js?v=20261207pl3"></script>   <!-- 2026-12-04 PAYROLL group: Pay cycles / Payroll sync / Payroll system (Standard + Enterprise). AUTO-HEAL: safe to remove = the group stays hidden -->
+    <script src="em_pay_cycles.js?v=20261214lk2"></script>   <!-- 2026-12-04 PAYROLL group: Pay cycles / Payroll sync / Payroll system (Standard + Enterprise). AUTO-HEAL: safe to remove = the group stays hidden -->
     <script src="tna_popup_drag.js?v=20261209sd1"></script>   <!-- 2026-12-04 shared: drag a pop-up by its heading (the Pay cycle pop-up) -->
     <script src="em_display.js?v=20261128pg1"></script>   <!-- 2026-11-20 Settings > Display switches on the lists (photo, compact, pinned, tiles, cards, ...). AUTO-HEAL: safe to remove = the plain lists -->
     <script src="em_job_lists.js?v=20261207mt1"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
@@ -4463,7 +4469,9 @@
     <script src="em_quick_add.js?v=20261126dd1"></script>   <!-- 2026-11-20 right-click / "+ New ..." quick add on the profile (department, job title ...). AUTO-HEAL: safe to remove -->
 
 
-    <script src="em_profile_v2.js?v=20261207az2"></script>   <!-- 2026-11-19 the new employee profile pop-up - only when Settings has it ON -->
+    <script src="em_profile_v2.js?v=20261214p6b"></script>
+    <script src="/js/em_sheet_view.js?v=20261214p6a"></script>
+    <script src="/js/em_leave_tabs.js?v=20261213lm9"></script>   <!-- 2026-12-13 Leave Management tabs: Leave types | calendar | transactions | policies | pack linking - the ESS Master leave screens in one frame (Standard + Enterprise, no ESS). AUTO-HEAL: remove = Leave types only, as before -->   <!-- 2026-12-12 Active Personnel + Terminated Records: people tabs - each person's profile as a split spreadsheet (Standard + Enterprise; saves through the profile + roster routes). AUTO-HEAL: safe to remove = the List as before -->   <!-- 2026-11-19 the new employee profile pop-up - only when Settings has it ON -->
     <!-- ⚡ Columns (choose, order, drag), sort, a search under every heading, Export This View - the Farmers & Distribution
          column logic on Active and Terminated (new files). AUTO-HEAL: remove these three lines and the lists are as before. -->
     <script src="contractors_header_search.js?v=20261006a"></script>
@@ -4476,11 +4484,11 @@
     <!-- ⚡ Custom Attributes in our style: Search + Filters + Data Tools + Add, Edit / Deactivate / Reactivate (new file). AUTO-HEAL: safe to remove. -->
     <script src="em_attributes.js?v=20261204gl2"></script>
     <!-- 2026-12-08 Work Locations (sites + time zones) for EHS Safety: menu item shown only with EHS. AUTO-HEAL: safe to remove. -->
-    <script src="em_work_locations.js?v=20261210wl3"></script>
+    <script src="em_work_locations.js?v=20261214p5d"></script>
     <!-- 2026-11-29 sidebar groups like Team View (People / Setup / Reports) - the T&A file, GROUPS_EM. AUTO-HEAL: safe to remove (flat list comes back). -->
     <script src="tna_sidebar_groups.js?v=20261211ap1"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-      <script src="tna_topbar.js?v=20261211wa2"></script>
+      <script src="tna_topbar.js?v=20261212ib1"></script>
 
     <!-- Guided tours + What's new (content in /tours/employeemaster_tours.json). AUTO-HEAL: safe to remove. -->
     <script src="tna_tour.js?v=20261210tf1" data-tour-page="employeemaster" data-tour-help-position="right-raised"></script>
