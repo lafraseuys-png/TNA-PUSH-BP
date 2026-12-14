@@ -90,6 +90,11 @@ _Update this section at the end of every session, on whichever side you worked, 
 
 Last updated: 14 Dec 2026 (dev PC)
 
+- **Push 35** (14 Dec): logic_employee_pin_tool.js only. The PIN tool no longer counts a timesheet / Team View day with no hours,
+  no overtime, no leave name, no proof and no clock-in as data on the set-aside duplicate (Farmsuite: 88 twins each had 7 empty
+  Absent/Off days 7-13 Dec). The days stay on the DUP record (change record + history line say how many). Farmsuite: pull + restart,
+  then the preview again (expect 88 ready), then `await pinRun()`. 3 people with BOTH records active wait for the client's choice.
+
 - **Push 34** (14 Dec): everything on QC since Push 33 except phone files, NOSCIO web, demo/fake/sync scripts and backups. Headline:
   Farmsuite duplicate employees fix (all grades, no switch): approve refuses a candidate's temporary 99 PIN (bulk approve skips it,
   pop-up box starts empty) and offers "approve onto that employee" for the same ID number; one ACTIVE employee per ID number
