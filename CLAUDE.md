@@ -88,7 +88,31 @@ install steps. When it is installed, use its skills. The short version:
 
 _Update this section at the end of every session, on whichever side you worked, and commit it._
 
-Last updated: 14 Dec 2026 (dev PC)
+Last updated: 15 Dec 2026 (dev PC)
+
+- **Push 38** (15 Dec): logic_employee_pin_tool.js only (all grades, no switch). PIN tool "remove copy" may now take a copy's approval
+  lines (TNA_WorkflowEntries) when the copy holds nothing real (Farmsuite: 46 terminated 3-digit copies each held back by one line);
+  a copy with real data still refuses, the lines are backed up / restored like the rest. A pending Leave Request / Leave Cancel Request /
+  Expense Claim day now counts as real data (refuses remove-copy AND the PIN move). Farmsuite: pull + restart, then the console prompt
+  (Jarod: remove the copy completely, its 3-digit number becomes the live 99 record's Display PIN, real PIN stays 99; empty fields of the
+  live record filled from the copy first, wage / bank / address / tax only as whole groups; anyone already sent to PaySpace held back).
+
+- **Push 37** (15 Dec): logic_employees.js, public/js/em_import_sheet.js + css, EmployeeMaster.html (all grades, no switch). The Excel
+  import UPDATES an active employee whose PIN is in the file (Jarod: "the system is supposed to see the pin number and know that this
+  employee is getting updated"): only filled-in cells change, IsTerminated / TerminationDate / ActivationDate stay as stored, a
+  terminated person is skipped, someone else's PIN / Display PIN / ID number is still refused, no login made, a history line old -> new
+  + department transfer line. Staging sheet: Update n / No change / Terminated / New number (a person on a temporary 99 PIN with the
+  same ID: Import moves them with the PIN tool first, admin only). The old wizards use the same rule. Owed: wage history row + clock
+  sync for import updates (Jarod: "push now, fix later"). Server change: QC restarted; prod + clients need pull + restart.
+
+- **Push 36** (14 Dec): logic_employee_pin_tool.js, utils/employeeIdGuard.js, logic_employees.js (all grades, no switch). PIN tool
+  "remove copy" (/api/employee-pin-tool/remove-copy/preview|run|restore|list, admin only): an EMPTY duplicate of a person with an
+  ACTIVE real record is deleted (Jarod: "nowhere to be found") with its rows in a SAFE table list only (empty days, history, team /
+  zone links, roster, accruals, its own ESS login); rows in any other table refuse and name the table (pay / hours / clock / leave
+  taken never, other tables only with allowTables); refuses if someone reports to it; name-only matches need byName. Backup in
+  EmployeePurgeBackup for 30 days (restore; deleted for good the next time the tool is opened). Lost leading zeros: an all-digit ID
+  without its zeros = the same ID (PIN tool + ID guard), the Excel import puts the zeros back (valid SA ID shapes only). Farmsuite:
+  pull + restart, then the Chrome cleanup script (A = 88 DUPs, B = 68 active 99 + short pairs: remove copy, then move 99 -> short).
 
 - **Push 35** (14 Dec): logic_employee_pin_tool.js only. The PIN tool no longer counts a timesheet / Team View day with no hours,
   no overtime, no leave name, no proof and no clock-in as data on the set-aside duplicate (Farmsuite: 88 twins each had 7 empty
