@@ -1,257 +1,504 @@
 /* =====================================================================
-   css/tna_store_plan.css - STORE PLAN tab (Hungry Lion B5, js/tna_store_plan.js), 2026-11-30
-   The look of public/mockups/B5_StorePlan_mockup.html on top of the Weekly Roster's own sheet (#page-roster .rs-* in
-   tna_dashboard.html): only the new bits live here - store rows with the day's cover, "-> 204" / "From 201" cells, the bulk strip,
-   the Scheduled transfers list and the pop-up (the Roster Management pop-up's values, css/tna_roster_modal.css). Navy only.
+   css/tna_store_plan.css - SHIFT TRANSFERS tab (Hungry Lion B5, js/tna_store_plan.js), 2026-11-30 / 2026-12-21
+   21 Dec: the look of public/mockups/ShiftTransfers_mockup.html (Jarod approved pages 1, 2, 3+4, 7) on top of the Weekly Roster's own
+   sheet (#page-roster .rs-* in tna_dashboard.html): tiles, department heading rows with the day's cover, "-> Drive-Thru" (navy outline)
+   and "From Kitchen" (solid navy) cells, the bulk strip, the 3-step pop-ups with the week strip, the list (Filters pop-up, ... menu),
+   the arrow on a transferred roster shift, the right-click menu and the Roster pop-up's "Transfer this shift" line. Navy only.
+   The base pop-up rules (:is(#spPop, #tvEscPop, #spLPop)) are shared with the Team View "Escalate to HR" pop-up (js/tna_tv_escalate.js).
    Compact mode: css/tna_compact.css section 47. No !important.
    ===================================================================== */
 
+/* ---------- tiles (filter the grid) ---------- */
+#storePlanView .sp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 10px; }
+#storePlanView .sp-tiles.sp-t5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#storePlanView .sp-tiles:empty { display: none; }
+#storePlanView .sp-tile { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 9px 14px; text-align: left; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; cursor: pointer; font: inherit; color: #1e293b; }
+#storePlanView .sp-tile:hover { border-color: #c6d6e8; }
+#storePlanView .sp-tile.on { border-color: #1a4c7b; box-shadow: inset 0 0 0 1px #1a4c7b; }
+#storePlanView .sp-tile small { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #64748b; }
+#storePlanView .sp-tile b { font-size: 19px; font-weight: 800; color: #1a4c7b; }
+#storePlanView .sp-tile span { margin-left: 6px; font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ---------- bar ---------- */
 #storePlanView .sp-bar { flex-wrap: wrap; }
-#storePlanView .sp-bar #spPeriod { min-width: 150px; padding: 0 10px; text-align: center; font-size: 12.5px; font-weight: 700; color: #1e293b; white-space: nowrap; }
-#storePlanView .sp-new { display: inline-flex; align-items: center; gap: 7px; height: 34px; margin-left: auto; padding: 0 14px; border-radius: 9px; border: 1px solid #1a4c7b;
+#page-roster .sp-week #spPeriod { min-width: 112px; padding: 0 6px; text-align: center; font-size: 12px; font-weight: 700; color: #1e293b; white-space: nowrap; }
+/* the heading while this tab is open: its own week arrows + buttons instead of the roster's menus; the filters fit on one row at 1366 */
+#page-roster .rs-head:not(.sp-on) :is(.sp-week, .sp-new) { display: none; }
+@media (max-width: 1440px) { #page-roster .rs-head.sp-on [data-rmode="stores"] > i { display: none; } }
+#page-roster .rs-head.sp-on :is(.rs-dd, #rosterGridControls) { display: none; }
+#page-roster .rs-head.sp-on { gap: 8px; }
+#page-roster .rs-head.sp-on .rs-left { gap: 10px; }
+#page-roster .rs-head.sp-on .rs-tab { padding-left: 10px; padding-right: 10px; }
+#page-roster .rs-head.sp-on .sp-week button { width: 28px; }
+#page-roster .rs-head.sp-on .sp-new { padding: 0 11px; }
+#rosterModeTabs .sp-tabn { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: #1a4c7b; color: #ffffff; font-size: 10px; font-weight: 800; }
+#rosterModeTabs .sp-tabn[hidden] { display: none; }
+#rosterModeTabs .bg-pink-600 .sp-tabn { background: #ffffff; color: #1a4c7b; }
+#page-roster #storePlanView .sp-bar .rs-fld { flex: 1 1 140px; width: auto; min-width: 140px; max-width: 230px; }
+:is(#page-roster, #spLPop) .sp-new { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid #1a4c7b;
     background: #1a4c7b; color: #ffffff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-#storePlanView .sp-new:hover { background: #143f68; border-color: #143f68; }
+:is(#page-roster, #spLPop) .sp-new:hover { background: #143f68; border-color: #143f68; }
+:is(#page-roster, #spLPop) .sp-new.sp-new2 { background: #ffffff; color: #1a4c7b; border-color: #c6d6e8; }
+:is(#page-roster, #spLPop) .sp-new.sp-new2:hover { background: #eaf1f8; border-color: #1a4c7b; }
 
-/* ---------- bulk strip (the days picked by dragging) ---------- */
+/* ---------- bulk strip (the shifts picked) ---------- */
 #storePlanView .sp-bulk { display: flex; align-items: center; gap: 10px; padding: 5px 14px; margin: 0 0 8px; background: #eaf1f8; border: 1px solid #c6d6e8; border-radius: 10px; }
 #storePlanView .sp-bulk[hidden] { display: none; }
 #storePlanView .sp-bulk-n { width: 22px; height: 22px; border-radius: 50%; background: #1a4c7b; color: #ffffff; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
 #storePlanView .sp-bulk-l { font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #1a4c7b; }
 #storePlanView .sp-bulk-who { flex: 1; font-size: 12px; color: #475569; }
-#storePlanView .sp-bb { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #d5dce4; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-#storePlanView .sp-bb.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+.sp-bb { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #d5dce4; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.sp-bb.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+.sp-bb:disabled { opacity: .45; cursor: default; }
 
-/* ---------- the sheet: store rows + cover, the From other stores line ---------- */
-#page-roster #storePlanView .sp-table tr.sp-store td { background: #eaf1f8; padding-top: 6px; padding-bottom: 6px; }
-#page-roster #storePlanView .sp-table tr.sp-store td.rs-emp { background: #eaf1f8; }
-#storePlanView .sp-table tr.sp-store .tvd-grp-b { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0; cursor: pointer; font: inherit; color: #1e293b; }
-#storePlanView .sp-table tr.sp-store .tvd-grp-b b { font-weight: 800; }
-#storePlanView .sp-table tr.sp-store .tvd-grp-b i { color: #1a4c7b; font-size: 11px; transition: transform .15s; }
-#storePlanView .sp-table tr.sp-store .tvd-grp-b[aria-expanded="false"] i { transform: rotate(-90deg); }
-#storePlanView .sp-table tr.sp-store .tvd-grp-b span { font-size: 10.5px; font-weight: 700; color: #64748b; border: 1px solid #d5dce4; border-radius: 999px; padding: 1px 8px; background: #ffffff; }
-#storePlanView td.sp-cov { text-align: center; font-size: 11.5px; font-weight: 700; color: #1e293b; white-space: nowrap; }
+/* ---------- the sheet: store rows, department rows with the day's cover, the From other departments line ---------- */
+#page-roster #storePlanView .sp-table tr.sp-store td, #page-roster #storePlanView .sp-table tr.sp-store td.rs-emp { background: #ffffff; }
+#page-roster #storePlanView .sp-table tr.sp-store .tvd-grp-b b { font-size: 10.5px; letter-spacing: .6px; text-transform: uppercase; color: #64748b; }
+#storePlanView .sp-table tr.tvd-grp .tvd-grp-b { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0; cursor: pointer; font: inherit; color: #1e293b; max-width: 100%; }
+#storePlanView .sp-table tr.tvd-grp .tvd-grp-b b { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#storePlanView .sp-table tr.tvd-grp .tvd-grp-b i.fa-chevron-down { color: #1a4c7b; font-size: 11px; transition: transform .15s; }
+#storePlanView .sp-table tr.tvd-grp .tvd-grp-b[aria-expanded="false"] i.fa-chevron-down { transform: rotate(-90deg); }
+#storePlanView .sp-table tr.tvd-grp .tvd-grp-b span { flex: none; font-size: 10.5px; font-weight: 700; color: #64748b; border: 1px solid #d5dce4; border-radius: 999px; padding: 1px 8px; background: #ffffff; }
+#storePlanView .sp-table .sp-sico { color: #64748b; font-size: 11px; }
+#page-roster #storePlanView .sp-table tr.sp-area td, #page-roster #storePlanView .sp-table tr.sp-area td.rs-emp { background: #eaf1f8; }
+#storePlanView td.sp-cov { text-align: center; font-size: 11px; font-weight: 700; color: #1e293b; white-space: nowrap; }
 #storePlanView td.sp-cov em { font-style: normal; font-weight: 800; color: #1a4c7b; margin-left: 3px; }
 #storePlanView td.sp-cov s { text-decoration: none; font-weight: 600; color: #64748b; margin-left: 3px; }
-#page-roster #storePlanView .sp-table tr.sp-sub td { padding: 4px 14px 4px 30px; background: #f8fafc; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #64748b; text-align: left; }
+#storePlanView td.sp-cov.sp-cov-s { color: #475569; font-weight: 600; }
+#page-roster #storePlanView .sp-table tr.sp-sub td { padding: 3px 14px 3px 40px; background: #f8fafc; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #64748b; text-align: left; }
+#storePlanView .sp-table td.rs-emp .sp-from { margin-left: 6px; font-size: 11px; font-weight: 700; color: #1a4c7b; white-space: nowrap; }
 #storePlanView td.sp-none { text-align: center; color: #cbd5e1; cursor: default; }
 #storePlanView .sp-empty { padding: 24px; text-align: center; color: #64748b; }
 
-/* the transfer cells: at home dashed navy (the hours of that day are worked elsewhere), at the other store solid navy edge */
+/* 22 Dec 2026 the approved mockup's grid (ShiftTransfers_mockup.html page 1): thin rows, ONE line per cell. Own shift = grey block, going out =
+   navy outline (dashed = waiting), coming in = solid navy, picked = navy tint + outline. Shared with the key line under the grid. */
+#page-roster #storePlanView .sp-table:not(.sp-month) :is(td.roster-cell, td.sp-cov, td.sp-none) { height: 34px; padding: 2px 3px; }
+#page-roster #storePlanView .sp-table td.rs-emp { height: 34px; padding: 2px 10px 2px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#page-roster #storePlanView .sp-table tr.sp-store td { height: 28px; }
+#page-roster #storePlanView .sp-table .rs-emp :is(b, .sp-from) { display: inline; margin-top: 0; }
+#page-roster #storePlanView .sp-table .rs-emp b { font-size: 12.5px; }
+.sp-cl { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; justify-content: center; column-gap: 4px; box-sizing: border-box; min-width: 0; height: 28px; padding: 0 3px; border-radius: 6px; font-size: 11.5px; line-height: 28px; white-space: nowrap; overflow: hidden; color: #0f172a; }   /* no room for the times = they wrap out of sight, the place's name stays whole */
+.sp-cl b { min-width: 0; max-width: 100%; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.sp-cl i.n { font-weight: 700; }
+.sp-cl i { flex: none; font-style: normal; font-size: 10.5px; color: #64748b; }
+.sp-cl .g { display: flex; align-items: center; justify-content: center; column-gap: 4px; min-width: 0; max-width: 100%; }
+.sp-cl.lg2 .g { column-gap: 2px; }
+.sp-cl.lg { padding: 0 1px; column-gap: 3px; font-size: 10.5px; letter-spacing: -.1px; }
+.sp-cl.lg2 { font-size: 10px; letter-spacing: -.2px; } .sp-cl.lg2 i.n { font-size: 10px; } .sp-cl.lg2.out b { font-weight: 700; }
+.sp-cl.sh { background: #f1f5f9; }
+.sp-cl.off b { font-weight: 500; color: #64748b; }
+.sp-cl.lv { border: 1px dashed #cbd5e1; line-height: 26px; } .sp-cl.lv b { font-weight: 500; color: #64748b; }
+.sp-cl.out { border: 1.5px solid #1a4c7b; background: #ffffff; line-height: 25px; } .sp-cl.out b { font-weight: 800; color: #1a4c7b; }
+.sp-cl.out.wait { border-style: dashed; }
+.sp-cl.in { background: #1a4c7b; } .sp-cl.in b { color: #ffffff; } .sp-cl.in i { color: #dbeafe; }
+#storePlanView .sp-table td.roster-cell:not(.sp-nopick):hover > .sp-cl { outline: 2px solid #1a4c7b; outline-offset: -1px; }
+#storePlanView .sp-table td.sp-pick > .sp-cl { outline: 2px solid #1a4c7b; outline-offset: -1px; background: #dbe7f3; }
+#storePlanView .sp-key .sp-cl { display: inline-flex; height: 20px; line-height: 18px; padding: 0 8px; margin: 0 4px 0 10px; vertical-align: middle; font-size: 11px; }
+#storePlanView .sp-key > .sp-cl:first-child { margin-left: 0; }
+/* the day headings on one line, today = a navy block */
+#page-roster #storePlanView .sp-table:not(.sp-month) th.rs-day { padding-top: 7px; padding-bottom: 7px; white-space: nowrap; }
+#page-roster #storePlanView .sp-table:not(.sp-month) th.rs-day :is(b, span) { display: inline; font-size: 10.5px; }
+#page-roster #storePlanView .sp-table:not(.sp-month) th.rs-day span { margin-left: 5px; }
+#page-roster #storePlanView .sp-table th.rs-today { background: #1a4c7b; border-bottom-color: #1a4c7b; color: #ffffff; }
+#page-roster #storePlanView .sp-table th.rs-today b { color: #ffffff; } #page-roster #storePlanView .sp-table th.rs-today span { color: #dbeafe; }
+
+/* the transfer tags in the hover card, the pop-ups and on the Roster tab: at home a navy OUTLINE, in the work department SOLID navy */
 .sp-tag { display: inline-flex; align-items: center; max-width: 100%; height: 20px; padding: 0 8px; border-radius: 6px; font-size: 11px; line-height: 1; white-space: nowrap; overflow: hidden; }
 .sp-tag b { font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
-.sp-tag.sp-out { border: 1.5px dashed #1a4c7b; color: #1a4c7b; background: #ffffff; }
-.sp-tag.sp-in { border: 1.5px solid #1a4c7b; color: #1a4c7b; background: #eaf1f8; }
-#storePlanView td.sp-c-in { box-shadow: inset 3px 0 0 #1a4c7b; }
-#page-roster #storePlanView td.sp-pick { outline: 2px solid #1a4c7b; outline-offset: -2px; background: rgba(26, 76, 123, .08); }
+.sp-tag.sp-out { border: 1.5px solid #1a4c7b; color: #1a4c7b; background: #ffffff; }
+.sp-tag.sp-in { border: 1.5px solid #1a4c7b; color: #ffffff; background: #1a4c7b; }
+.sp-tag.sp-out.sp-wait { border-style: dashed; }
+#storePlanView td.sp-c-out, #storePlanView td.sp-c-in { cursor: pointer; }
 #storePlanView .sp-table td.roster-cell { user-select: none; }
+#storePlanView .sp-table td.sp-nopick { cursor: default; }
 
 /* month: narrow days */
 #page-roster #storePlanView table.sp-month { min-width: 0; }
 #page-roster #storePlanView table.sp-month th.rs-day, #page-roster #storePlanView table.sp-month td.roster-cell, #page-roster #storePlanView table.sp-month td.sp-cov, #page-roster #storePlanView table.sp-month td.sp-none { min-width: 34px; padding: 4px 2px; }
-#storePlanView table.sp-month .sp-tag { height: 18px; padding: 0 4px; font-size: 10px; }
-#storePlanView table.sp-month .sp-tag.sp-out { background: #1a4c7b; border-style: solid; color: #ffffff; }
-#storePlanView table.sp-month .rs-chip { padding: 1px 4px; }
-#storePlanView table.sp-month td.sp-cov { font-size: 10.5px; }
+#storePlanView table.sp-month .sp-cl { height: 24px; line-height: 22px; padding: 0 2px; font-size: 10.5px; }
+#storePlanView table.sp-month td.sp-cov { font-size: 10px; }
 #storePlanView table.sp-month td.sp-cov em, #storePlanView table.sp-month td.sp-cov s { display: block; margin: 0; }
 
 /* the key line + the Scheduled transfers list */
-#storePlanView .sp-key .sp-tag { height: 18px; margin: 0 2px; vertical-align: middle; }
 #storePlanView .sp-key em { font-style: normal; font-weight: 700; color: #1a4c7b; }
-#storePlanView .sp-list { margin-top: 12px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
-#storePlanView .sp-list-hd { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; cursor: pointer; }
-#storePlanView .sp-list-hd h4 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: #1e293b; }
-#storePlanView .sp-list-hd h4 i { color: #1a4c7b; }
-#storePlanView .sp-list-hd > i { color: #64748b; transition: transform .15s; }
-#storePlanView .sp-list-n { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid #1a4c7b; color: #1a4c7b; font-size: 11px; font-weight: 800; }
-#storePlanView .sp-list-t { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-#storePlanView .sp-list-t th { padding: 7px 12px; text-align: left; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #1a4c7b; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
-#storePlanView .sp-list-t td { padding: 7px 12px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; color: #1e293b; }
-#storePlanView .sp-list-t tbody tr:hover td { background: rgba(26, 76, 123, .04); }
-#storePlanView .sp-mut { color: #64748b; font-size: 11.5px; }
-#storePlanView .sp-arrow { color: #1a4c7b; }
-#storePlanView .sp-lnk { border: 0; background: transparent; color: #1a4c7b; font: inherit; font-weight: 700; cursor: pointer; padding: 0 4px; }
-#storePlanView .sp-lnk:hover { text-decoration: underline; }
-#storePlanView .sp-none-msg { margin: 0; padding: 12px 14px; font-size: 12.5px; color: #64748b; }
+.sp-list-n { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid #1a4c7b; color: #1a4c7b; font-size: 11px; font-weight: 800; }
+/* 22 Dec: fixed columns, so the status and the ... menu are always in view at 1366 (one line per row, cut with ..., the whole text on hover) */
+#spLPop .sp-list-t { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; }
+#spLPop .sp-list-t th:nth-child(1) { width: 26%; }
+#spLPop .sp-list-t th:nth-child(2) { width: 18.5%; }
+#spLPop .sp-list-t th:nth-child(4) { width: 80px; }
+#spLPop .sp-list-t th:nth-child(5) { width: 142px; }
+#spLPop .sp-list-t th:nth-child(6) { width: 176px; }
+#spLPop .sp-list-t th:nth-child(7) { width: 50px; }
+#spLPop .sp-list-t th { padding: 7px 12px; text-align: left; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #1a4c7b; border-bottom: 1px solid #e2e8f0; background: #f8fafc; white-space: nowrap; }
+#spLPop .sp-list-t th { padding-left: 10px; padding-right: 10px; }
+#spLPop .sp-list-t td { height: 40px; padding: 0 10px; white-space: nowrap; border-bottom: 1px solid #f1f5f9; overflow: hidden; text-overflow: ellipsis; color: #1e293b; }
+#spLPop .sp-list-t tbody tr:hover td { background: rgba(26, 76, 123, .04); }
+#spLPop .sp-list-t .rs-pin { font-style: normal; font-size: 10.5px; font-weight: 700; color: #475569; background: #f1f5f9; border-radius: 5px; padding: 1px 5px; margin-right: 6px; }
+:is(#storePlanView, #spLPop) .sp-mut { color: #64748b; font-size: 11.5px; }
+:is(#storePlanView, #spLPop) .sp-arrow { color: #1a4c7b; margin: 0 7px; font-size: 10px; }
+:is(#storePlanView, #spLPop) .sp-lnk { border: 0; background: transparent; color: #1a4c7b; font: inherit; font-weight: 700; cursor: pointer; padding: 0 4px; }
+:is(#storePlanView, #spLPop) .sp-lnk:hover { text-decoration: underline; }
+:is(#storePlanView, #spLPop) .sp-none-msg { margin: 0; padding: 12px 14px; font-size: 12.5px; color: #64748b; }
+:is(#storePlanView, #spLPop) .sp-st { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid #1a4c7b; color: #1a4c7b; font-size: 11px; font-weight: 800; }
+:is(#storePlanView, #spLPop) .sp-st i { font-size: 9px; }
+#spLPop .sp-dots { width: 28px; height: 26px; border: 1px solid #d5dce4; border-radius: 7px; background: #ffffff; color: #1a4c7b; cursor: pointer; }
+#spLPop .sp-dots:hover { border-color: #1a4c7b; }
+#spLPop #spLPager { padding: 6px 14px; border-top: 1px solid #e2e8f0; }
+#spLPop #spListBox[hidden] { display: none; }
+#spLPop #spList { overflow-x: auto; }   /* 1366 wide: the last columns scroll instead of being cut off */
+/* the list's bar: search, dates, kind, Filters (lesson 3 button + its pop-up) */
+#spLPop .sp-lbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 8px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; border-radius: 0; box-shadow: none; }
+#spLPop .sp-lbar .sp-lsearch { width: 220px; }
+#spLPop .sp-lbar .sp-lsearch input { height: 32px; font-size: 12px; }
+#spLPop .sp-lbar .tna-filters-btn { height: 32px; font-size: 12px; }
+#spLPop .sp-lbar .sp-lnk { margin-left: auto; font-size: 12px; text-decoration: underline; }
+#spLPop .sp-lbar .sp-lnk[hidden] { display: none; }
+#spLPop .sp-fwrap { position: relative; }
+#spLPop .sp-fpop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: 300px; padding: 12px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+    box-shadow: 0 18px 40px -16px rgba(15, 23, 42, .45); }
+#spLPop .sp-fpop[hidden] { display: none; }
+#spLPop .sp-fpop .sp-flbl { display: block; margin: 8px 0 4px; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #64748b; }
+#spLPop .sp-fpop .sp-flbl:first-child { margin-top: 0; }
+#spLPop .sp-fpop > select, #spLPop .sp-fpop .tna-ss-trigger, #spLPop .sp-fpop .tna-md-btn { width: 100%; height: 32px; font-size: 12px; }
+
 #spToast.sp-toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 1200; padding: 10px 16px; border-radius: 10px; background: #1a4c7b; color: #ffffff;
-    font-size: 12.5px; font-weight: 700; box-shadow: 0 10px 30px rgba(15, 23, 42, .3); }
+    font-size: 12.5px; font-weight: 700; box-shadow: 0 10px 30px rgba(15, 23, 42, .3); pointer-events: none; }
 #spToast.sp-toast[hidden] { display: none; }
 
-/* ---------- the pop-up: the Roster Management window ---------- */
-:is(#spPop, #tvEscPop) > .sp-box { position: relative; width: min(520px, calc(100vw - 32px)); max-height: 92vh; display: flex; flex-direction: column; overflow: hidden;
+/* ---------- small menu (list row "...", right-click on a roster shift) - page level ---------- */
+.sp-menu { position: fixed; z-index: 1250; width: 240px; padding: 5px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 18px 40px -16px rgba(15, 23, 42, .45); font-size: 12.5px; }
+.sp-menu[hidden] { display: none; }
+.sp-menu button { width: 100%; display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: #1e293b; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.sp-menu button i { width: 14px; color: #1a4c7b; }
+.sp-menu button:hover, .sp-menu button:focus-visible { background: #eaf1f8; outline: none; }
+.sp-menu hr { border: 0; border-top: 1px solid #e2e8f0; margin: 4px 0; }
+.sp-menu .sp-menu-h { padding: 6px 10px 4px; font-size: 11px; font-weight: 700; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- the normal Roster tab: a transferred shift's arrow + the Roster pop-up's line ---------- */
+#rosterBody td.roster-cell.sp-rtx { position: relative; }
+#rosterBody .sp-rmark { position: absolute; top: 2px; right: 3px; width: 15px; height: 15px; display: grid; place-items: center; border-radius: 4px; background: #1a4c7b; color: #ffffff; font-size: 8px; pointer-events: auto; }
+.sp-rmx { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #c6d6e8; border-radius: 10px; font-size: 12px; color: #475569; }
+.sp-rmx[hidden] { display: none; }
+#drillDownRosterSlot .sp-rmx { display: none; }   /* the Weekly Timesheet borrows the Roster pop-up (ddOpenRoster): no transfer links there */
+.sp-rmx > i { color: #1a4c7b; }
+.sp-rmx > span { flex: 1; min-width: 160px; }
+.sp-rmx-b { height: 28px; padding: 0 10px; border: 1px solid #c6d6e8; border-radius: 7px; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.sp-rmx-b:hover { border-color: #1a4c7b; background: #eaf1f8; }
+
+/* ---------- the pop-up: base (shared with the Team View "Escalate to HR" pop-up) ---------- */
+:is(#spPop, #tvEscPop, #spLPop) > .sp-box { position: relative; width: min(520px, calc(100vw - 32px)); max-height: 92vh; display: flex; flex-direction: column; overflow: hidden;
     background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 20px; box-shadow: 0 30px 70px rgba(15, 23, 42, .25); }
 .modal-backdrop.active > .sp-box { animation: modalScaleIn .3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-:is(#spPop, #tvEscPop) .sp-hd { display: flex; align-items: center; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid #f1f5f9; cursor: move; user-select: none; touch-action: none; }
-:is(#spPop, #tvEscPop) .sp-hd h3 { margin: 0; font-size: 17px; font-weight: 800; color: #1a4c7b; line-height: 1.3; }
-:is(#spPop, #tvEscPop) .sp-hd h3 i { margin-right: 9px; font-size: 15px; }
-:is(#spPop, #tvEscPop) .sp-x { margin-left: auto; flex-shrink: 0; width: 34px; height: 34px; display: inline-grid; place-items: center; border: 0; border-radius: 10px; background: #f1f5f9; color: #64748b; cursor: pointer; }
-:is(#spPop, #tvEscPop) .sp-x:hover { background: #e2e8f0; color: #0f172a; }
-:is(#spPop, #tvEscPop) .sp-bd { padding: 14px 22px 4px; overflow-y: auto; min-height: 0; }
-:is(#spPop, #tvEscPop) .sp-for { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #475569; }
-:is(#spPop, #tvEscPop) .sp-lbl { display: block; margin: 12px 0 5px; font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #64748b; }
-:is(#spPop, #tvEscPop) .sp-in { width: 100%; height: 40px; margin: 0; padding: 0 12px; border-radius: 10px; box-sizing: border-box; font-size: 13px; }
-:is(#spPop, #tvEscPop) .sp-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-:is(#spPop, #tvEscPop) .sp-dates .tdr-wrap, :is(#spPop, #tvEscPop) .sp-dates .drp-trigger { width: 100%; }
-:is(#spPop, #tvEscPop) .sp-msg { margin: 8px 0 0; font-size: 12px; font-weight: 700; color: #143f68; }
-:is(#spPop, #tvEscPop) .sp-msg:empty { display: none; }
-:is(#spPop, #tvEscPop) .sp-ft { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 22px 20px; }
-:is(#spPop, #tvEscPop) .sp-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f1f5f9; color: #334155; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
-:is(#spPop, #tvEscPop) .sp-btn:hover { background: #e2e8f0; }
-:is(#spPop, #tvEscPop) .sp-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
-:is(#spPop, #tvEscPop) .sp-btn.pri:hover { background: #143f68; border-color: #143f68; }
-:is(#spPop, #tvEscPop) .sp-btn.sp-rm { margin-right: auto; background: transparent; border-color: #1a4c7b; color: #1a4c7b; }
-:is(#spPop, #tvEscPop) .sp-btn[hidden] { display: none; }
-:is(#spPop, #tvEscPop) .sp-btn:disabled { opacity: .6; cursor: default; }
-@media (max-width: 560px) { :is(#spPop, #tvEscPop) .sp-g2 { grid-template-columns: 1fr; } }
+:is(#spPop, #tvEscPop, #spLPop) .sp-hd { display: flex; align-items: center; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid #f1f5f9; cursor: move; user-select: none; touch-action: none; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-hd h3 { margin: 0; font-size: 17px; font-weight: 800; color: #1a4c7b; line-height: 1.3; white-space: nowrap; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-hd h3 i { margin-right: 9px; font-size: 15px; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-x { margin-left: auto; flex-shrink: 0; width: 34px; height: 34px; display: inline-grid; place-items: center; border: 0; border-radius: 10px; background: #f1f5f9; color: #64748b; cursor: pointer; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-x:hover { background: #e2e8f0; color: #0f172a; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-bd { padding: 14px 22px 4px; overflow-y: auto; min-height: 0; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-for { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #475569; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-lbl { display: block; margin: 12px 0 5px; font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #64748b; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-in { width: 100%; height: 40px; margin: 0; padding: 0 12px; border-radius: 10px; box-sizing: border-box; font-size: 13px; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-dates .tdr-wrap, :is(#spPop, #tvEscPop, #spLPop) .sp-dates .drp-trigger { width: 100%; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-msg { margin: 8px 0 0; font-size: 12px; font-weight: 700; color: #143f68; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-msg:empty { display: none; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-ft { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 22px 20px; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f1f5f9; color: #334155; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-btn:hover { background: #e2e8f0; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-btn.pri:hover { background: #143f68; border-color: #143f68; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-btn.sp-rm { margin-right: auto; background: transparent; border-color: #1a4c7b; color: #1a4c7b; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-btn[hidden] { display: none; }
+:is(#spPop, #tvEscPop, #spLPop) .sp-btn:disabled { opacity: .6; cursor: default; }
+@media (max-width: 560px) { :is(#spPop, #tvEscPop, #spLPop) .sp-g2 { grid-template-columns: 1fr; } }
+
+/* ---------- 2026-12-21 the 3-step pop-up (Transfer shifts | Swap shifts) ---------- */
+#spPop > .sp-box.sp-big { width: min(1020px, calc(100vw - 32px)); height: min(700px, 92vh); }
+#spPop .sp-big .sp-hd { padding: 14px 20px; }
+#spPop .sp-big .sp-bd { flex: 1; display: flex; flex-direction: column; padding: 16px 20px 8px; }
+#spPop .sp-steps { display: flex; align-items: center; gap: 4px; margin-left: 10px; }
+#spPop .sp-steps button { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 6px; border: 0; border-radius: 999px; background: transparent; color: #64748b; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#spPop .sp-steps button:disabled { cursor: default; opacity: .55; }
+#spPop .sp-steps .sp-sno { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid currentColor; font-size: 10.5px; font-weight: 800; }
+#spPop .sp-steps button.on { background: #eaf1f8; color: #1a4c7b; }
+#spPop .sp-steps button.on .sp-sno { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+#spPop .sp-steps button.done { color: #1a4c7b; }
+#spPop .sp-steps button.done .sp-sno { background: #eaf1f8; }
+#spPop .sp-schev { color: #cbd5e1; font-size: 10px; }
+#spPop #spMove[hidden], #spPop #spSwap[hidden], #spPop .sp-st[hidden] { display: none; }
+#spPop #spMove, #spPop #spSwap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#spPop .sp-st { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#spPop .sp-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
+#spPop .sp-card { min-height: 0; display: flex; flex-direction: column; padding: 12px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; }
+#spPop .sp-card h5 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12.5px; font-weight: 800; color: #1e293b; }
+#spPop .sp-card h5 > i { color: #1a4c7b; }
+#spPop .sp-card h5 .sp-lnk { margin-left: auto; }
+#spPop .sp-lnk { border: 0; background: transparent; padding: 0; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+#spPop .sp-no { width: 20px; height: 20px; flex: none; display: inline-grid; place-items: center; border-radius: 50%; background: #1a4c7b; color: #ffffff; font-size: 10.5px; font-weight: 800; }
+#spPop .sp-g3 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+#spPop .sp-psearch { position: relative; }
+#spPop .sp-psearch i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 11px; pointer-events: none; }
+#spPop .sp-psearch .sp-in { padding-left: 30px; }
+#spPop .sp-pall { display: flex; align-items: center; gap: 8px; margin: 10px 0 6px; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
+#spPop .sp-pall em { font-style: normal; color: #94a3b8; font-weight: 600; }
+#spPop .sp-plist { flex: 1; min-height: 120px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; }
+#spPop .sp-pgrp { position: sticky; top: 0; z-index: 1; padding: 4px 10px; background: #eaf1f8; font-size: 11px; font-weight: 800; color: #1e293b; }
+#spPop .sp-prow { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-top: 1px solid #f1f5f9; cursor: pointer; }
+#spPop .sp-prow:hover { background: rgba(26, 76, 123, .04); }
+#spPop .sp-prow:has(> input:checked) { background: #eaf1f8; }   /* the ticked box lights the row: no class change, so section 35's sibling rule does not restyle every row (tna-fast-ui) */
+#spPop .sp-prow input { accent-color: #1a4c7b; }
+#spPop .rs-pin { font-style: normal; font-size: 10.5px; font-weight: 700; color: #475569; background: #f1f5f9; border-radius: 5px; padding: 1px 6px; }
+#spPop .sp-prow b { font-size: 12.5px; font-weight: 600; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#spPop .sp-pmore { margin: 0; padding: 10px; font-size: 12px; color: #64748b; text-align: center; }
+#spPop .sp-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; flex: 1; min-height: 0; overflow-y: auto; }
+#spPop .sp-chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 4px 0 10px; border-radius: 999px; background: #eaf1f8; color: #1a4c7b; font-size: 12px; font-weight: 700; }
+#spPop .sp-chip button { width: 20px; height: 20px; border: 0; border-radius: 50%; background: transparent; color: #1a4c7b; cursor: pointer; font-size: 10px; }
+#spPop .sp-chip button:hover { background: rgba(26, 76, 123, .12); }
+#spPop .sp-help { margin: 8px 0 0; font-size: 11.5px; line-height: 1.5; color: #64748b; }
+#spPop .sp-why:empty { display: none; }
+#spPop .sp-tip { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-left: 4px; border-radius: 50%; border: 1px solid #94a3b8; color: #94a3b8; font-size: 9px; font-weight: 800; font-style: normal; cursor: help; text-transform: none; letter-spacing: 0; }
+/* the week strip */
+#spPop .sp-wkhd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+#spPop .sp-wkhd .sp-lbl { margin: 0; }
+#spPop .sp-wknav { display: inline-flex; align-items: center; gap: 4px; margin: 0 auto 0 8px; }
+#spPop .sp-wknav button { width: 28px; height: 28px; border: 1px solid #e2e8f0; border-radius: 7px; background: #ffffff; color: #1a4c7b; cursor: pointer; }
+#spPop .sp-wknav span { min-width: 150px; text-align: center; font-size: 12.5px; font-weight: 800; color: #1e293b; }
+#spPop .sp-wkbox { flex: 1; min-height: 0; overflow: auto; margin-top: 8px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; }
+#spPop .sp-wk { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+#spPop .sp-wk th { position: sticky; top: 0; z-index: 1; background: #ffffff; padding: 4px 2px; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #1a4c7b; text-align: center; }
+#spPop .sp-wk th small { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #64748b; }
+#spPop .sp-wk th.sp-wk-td { color: #ffffff; background: #1a4c7b; border-radius: 6px; } #spPop .sp-wk th.sp-wk-td small { color: #dbeafe; }
+#spPop .sp-wk .sp-wk-nm { width: 170px; text-align: left; padding: 0 6px; }
+#spPop .sp-wk td.sp-wk-nm b { display: block; font-size: 12px; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#spPop .sp-wk td.sp-wk-nm small { display: block; font-size: 10.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#spPop .sp-sc { width: 100%; height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 4px; border-radius: 8px; border: 1.5px solid #e2e8f0;
+    background: #f1f5f9; color: #1e293b; font: inherit; font-size: 11.5px; line-height: 1.15; overflow: hidden; box-sizing: border-box; }
+#spPop .sp-sc b { font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#spPop .sp-sc span { font-size: 10px; color: #64748b; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#spPop button.sp-sc { cursor: pointer; }
+#spPop button.sp-sc:hover { border-color: #1a4c7b; }
+#spPop button.sp-sc.off { background: #ffffff; border-style: dashed; }
+#spPop .sp-sc.on { border-color: #1a4c7b; background: #1a4c7b; color: #ffffff; } #spPop .sp-sc.on span { color: #dbeafe; }
+#spPop .sp-sc.no { background: transparent; border-style: dashed; color: #94a3b8; cursor: not-allowed; font-size: 11px; }
+#spPop .sp-sc.busy { background: transparent; border-style: dashed; border-color: #1a4c7b; color: #1a4c7b; cursor: not-allowed; font-size: 11px; font-weight: 700; }
+/* the check */
+#spPop .sp-check { flex: 1; min-height: 0; overflow-y: auto; }
+#spPop .sp-cnone { margin: 8px 0; font-size: 12.5px; color: #64748b; }
+#spPop .sp-ctw { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff; }
+#spPop .sp-ct { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+#spPop .sp-ct th { position: sticky; top: 0; padding: 7px 12px; text-align: left; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #1a4c7b; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+#spPop .sp-ct td { padding: 7px 12px; border-bottom: 1px solid #f1f5f9; color: #1e293b; }
+#spPop .sp-ct tr:last-child td { border-bottom: 0; }
+#spPop .sp-bar { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font-weight: 800; }
+#spPop .sp-bar i { color: #1a4c7b; font-size: 9px; }
+#spPop .sp-mut { color: #94a3b8; }
+#spPop .sp-ms { display: grid; gap: 6px; margin-top: 12px; }
+#spPop .sp-m { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 12.5px; line-height: 1.5; color: #1e293b; background: #ffffff; }
+#spPop .sp-m > i { color: #1a4c7b; margin-top: 3px; width: 14px; flex: none; }
+#spPop .sp-m.warn { border: 1px dashed #1a4c7b; }
+#spPop .sp-m.ok { background: #eaf1f8; border-color: #c6d6e8; }
+#spPop .sp-m b { color: #1a4c7b; }
+/* swap */
+#spPop .sp-sw2 { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); gap: 10px; align-items: stretch; }
+#spPop .sp-swi { display: grid; place-items: center; color: #1a4c7b; font-size: 18px; }
+#spPop .sp-who { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 12px; }
+#spPop .sp-who b { font-size: 13px; color: #1e293b; }
+#spPop .sp-who small { display: block; font-size: 11.5px; color: #64748b; }
+#spPop .sp-av { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #eaf1f8; color: #1a4c7b; font-size: 12px; font-weight: 800; }
+#spPop .sp-opt { display: flex; gap: 8px; margin-top: 12px; }
+#spPop .sp-opt label { flex: 1; display: flex; gap: 9px; align-items: flex-start; padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 12.5px; line-height: 1.4; background: #ffffff; }
+#spPop .sp-opt label small { display: block; color: #64748b; font-size: 11.5px; }
+#spPop .sp-opt label.on { border-color: #1a4c7b; box-shadow: inset 0 0 0 1px #1a4c7b; }
+#spPop .sp-opt input { accent-color: #1a4c7b; margin-top: 3px; }
+/* footer summary */
+#spPop .sp-big .sp-ft { padding: 11px 20px; border-top: 1px solid #e2e8f0; background: #f8fafc; }
+#spPop .sp-ftn { margin-right: auto; font-size: 12.5px; color: #475569; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+#spPop .sp-ftn b { color: #1a4c7b; }
+#spPop .sp-ftn .sp-dot { color: #94a3b8; }
+#spPop .sp-btn.sp-rm:not([hidden]) ~ .sp-ftn { margin-left: 6px; }
+@media (max-width: 900px) { #spPop .sp-cols, #spPop .sp-sw2 { grid-template-columns: 1fr; } #spPop .sp-swi { transform: rotate(90deg); } #spPop .sp-steps { display: none; } }
 
 /* ---------- dark mode ---------- */
-body.dark-mode #storePlanView .sp-bar #spPeriod { color: #e2e8f0; }
+body.dark-mode #storePlanView .sp-tile { background: #1a212c; border-color: rgba(255, 255, 255, .09); color: #e2e8f0; }
+body.dark-mode #storePlanView .sp-tile.on { border-color: #93c5fd; box-shadow: inset 0 0 0 1px #93c5fd; }
+body.dark-mode #storePlanView .sp-tile b { color: #93c5fd; }
+body.dark-mode #storePlanView .sp-tile small, body.dark-mode #storePlanView .sp-tile span { color: #94a3b8; }
+body.dark-mode #page-roster .sp-week #spPeriod { color: #e2e8f0; }
+body.dark-mode :is(#page-roster, #spLPop) .sp-new.sp-new2 { background: transparent; color: #93c5fd; border-color: rgba(147, 197, 253, .35); }
 body.dark-mode #storePlanView .sp-bulk { background: rgba(147, 197, 253, .08); border-color: rgba(147, 197, 253, .25); }
 body.dark-mode #storePlanView .sp-bulk-l { color: #93c5fd; }
 body.dark-mode #storePlanView .sp-bulk-who { color: #cbd5e1; }
-body.dark-mode #storePlanView .sp-bb { background: #20262f; border-color: rgba(255, 255, 255, .12); color: #93c5fd; }
-body.dark-mode #storePlanView .sp-bb.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
-body.dark-mode #page-roster #storePlanView .sp-table tr.sp-store td, body.dark-mode #page-roster #storePlanView .sp-table tr.sp-store td.rs-emp { background: #1d2a3a; }
-body.dark-mode #storePlanView .sp-table tr.sp-store .tvd-grp-b { color: #e2e8f0; }
-body.dark-mode #storePlanView .sp-table tr.sp-store .tvd-grp-b i { color: #93c5fd; }
-body.dark-mode #storePlanView .sp-table tr.sp-store .tvd-grp-b span { background: transparent; border-color: rgba(255, 255, 255, .15); color: #94a3b8; }
+body.dark-mode .sp-bb { background: #20262f; border-color: rgba(255, 255, 255, .12); color: #93c5fd; }
+body.dark-mode .sp-bb.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+body.dark-mode #page-roster #storePlanView .sp-table tr.sp-store td, body.dark-mode #page-roster #storePlanView .sp-table tr.sp-store td.rs-emp { background: #1a212c; }
+body.dark-mode #storePlanView .sp-table tr.sp-store .tvd-grp-b b { color: #94a3b8; }
+body.dark-mode #page-roster #storePlanView .sp-table tr.sp-area td, body.dark-mode #page-roster #storePlanView .sp-table tr.sp-area td.rs-emp { background: #1d2a3a; }
+body.dark-mode #storePlanView .sp-table tr.tvd-grp .tvd-grp-b { color: #e2e8f0; }
+body.dark-mode #storePlanView .sp-table tr.tvd-grp .tvd-grp-b i.fa-chevron-down { color: #93c5fd; }
+body.dark-mode #storePlanView .sp-table tr.tvd-grp .tvd-grp-b span { background: transparent; border-color: rgba(255, 255, 255, .15); color: #94a3b8; }
 body.dark-mode #storePlanView td.sp-cov { color: #e2e8f0; }
-body.dark-mode #storePlanView td.sp-cov em { color: #93c5fd; }
+body.dark-mode #storePlanView td.sp-cov.sp-cov-s { color: #cbd5e1; }
+body.dark-mode #storePlanView td.sp-cov em, body.dark-mode #storePlanView .sp-table td.rs-emp .sp-from { color: #93c5fd; }
 body.dark-mode #storePlanView td.sp-cov s { color: #94a3b8; }
 body.dark-mode #page-roster #storePlanView .sp-table tr.sp-sub td { background: #161c25; color: #94a3b8; }
 body.dark-mode #storePlanView td.sp-none { color: #475569; }
 body.dark-mode .sp-tag.sp-out { border-color: #93c5fd; color: #93c5fd; background: transparent; }
-body.dark-mode .sp-tag.sp-in { border-color: #93c5fd; color: #93c5fd; background: rgba(147, 197, 253, .1); }
-body.dark-mode #storePlanView table.sp-month .sp-tag.sp-out { background: #2563a8; border-color: #2563a8; color: #ffffff; }
-body.dark-mode #storePlanView td.sp-c-in { box-shadow: inset 3px 0 0 #93c5fd; }
-body.dark-mode #page-roster #storePlanView td.sp-pick { outline-color: #93c5fd; background: rgba(147, 197, 253, .1); }
+body.dark-mode .sp-tag.sp-in { border-color: #2563a8; color: #ffffff; background: #2563a8; }
+body.dark-mode .sp-cl { color: #e2e8f0; }
+body.dark-mode .sp-cl i { color: #94a3b8; }
+body.dark-mode .sp-cl.sh { background: #262e39; }
+body.dark-mode .sp-cl:is(.off, .lv) b { color: #94a3b8; }
+body.dark-mode .sp-cl.lv { border-color: rgba(255, 255, 255, .2); }
+body.dark-mode .sp-cl.out { border-color: #93c5fd; background: transparent; } body.dark-mode .sp-cl.out b { color: #93c5fd; }
+body.dark-mode .sp-cl.in { background: #2563a8; } body.dark-mode .sp-cl.in b { color: #ffffff; } body.dark-mode .sp-cl.in i { color: #dbeafe; }
+body.dark-mode #storePlanView .sp-table td.roster-cell:not(.sp-nopick):hover > .sp-cl { outline-color: #93c5fd; }
+body.dark-mode #storePlanView .sp-table td.sp-pick > .sp-cl { outline-color: #93c5fd; background: #24405e; }
+body.dark-mode #page-roster #storePlanView .sp-table th.rs-today { background: #1a4c7b; border-bottom-color: #1a4c7b; }
+body.dark-mode #page-roster #storePlanView .sp-table th.rs-today b { color: #ffffff; } body.dark-mode #page-roster #storePlanView .sp-table th.rs-today span { color: #dbeafe; }
 body.dark-mode #storePlanView .sp-key em { color: #93c5fd; }
-body.dark-mode #storePlanView .sp-list { background: #1a212c; border-color: rgba(255, 255, 255, .09); }
-body.dark-mode #storePlanView .sp-list-hd { border-color: rgba(255, 255, 255, .08); }
-body.dark-mode #storePlanView .sp-list-hd h4 { color: #e2e8f0; }
-body.dark-mode #storePlanView .sp-list-hd h4 i, body.dark-mode #storePlanView .sp-arrow, body.dark-mode #storePlanView .sp-lnk { color: #93c5fd; }
-body.dark-mode #storePlanView .sp-list-n { border-color: #93c5fd; color: #93c5fd; }
-body.dark-mode #storePlanView .sp-list-t th { background: #11151c; color: #93c5fd; border-color: rgba(255, 255, 255, .08); }
-body.dark-mode #storePlanView .sp-list-t td { color: #e2e8f0; border-color: rgba(255, 255, 255, .05); }
-body.dark-mode #storePlanView .sp-mut, body.dark-mode #storePlanView .sp-none-msg, body.dark-mode #storePlanView .sp-empty { color: #94a3b8; }
-body.dark-mode :is(#spPop, #tvEscPop) > .sp-box { background: #1a212c; color: #e2e8f0; border-color: rgba(255, 255, 255, .09); box-shadow: 0 30px 70px rgba(0, 0, 0, .5); color-scheme: dark; }
-body.dark-mode :is(#spPop, #tvEscPop) .sp-hd { border-color: rgba(255, 255, 255, .08); }
-body.dark-mode :is(#spPop, #tvEscPop) .sp-hd h3 { color: #93c5fd; }
-body.dark-mode :is(#spPop, #tvEscPop) .sp-x { background: #20262f; color: #94a3b8; }
-body.dark-mode :is(#spPop, #tvEscPop) .sp-for { color: #cbd5e1; }
-body.dark-mode :is(#spPop, #tvEscPop) .sp-lbl { color: #94a3b8; }
-body.dark-mode :is(#spPop, #tvEscPop) .sp-in { background-color: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); color: #e2e8f0; }
-body.dark-mode :is(#spPop, #tvEscPop) .sp-msg { color: #93c5fd; }
-body.dark-mode :is(#spPop, #tvEscPop) .sp-btn { background: #20262f; border-color: rgba(255, 255, 255, .1); color: #e2e8f0; }
-body.dark-mode :is(#spPop, #tvEscPop) .sp-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
-body.dark-mode :is(#spPop, #tvEscPop) .sp-btn.sp-rm { background: transparent; border-color: #93c5fd; color: #93c5fd; }
-
-/* the week fits at 1366 (the demo's shift names carry their times): fixed columns, one line per name, cut with ... (full text in the tooltip) */
-#page-roster #storePlanView .sp-table td.roster-cell { max-width: 118px; overflow: hidden; }
-#storePlanView .sp-table td.roster-cell .rs-tname { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#storePlanView .sp-table td.roster-cell .rs-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#storePlanView .sp-table tr.sp-store .tvd-grp-b b { white-space: nowrap; }
-#page-roster #storePlanView table.sp-table:not(.sp-month) { table-layout: fixed; width: 100%; min-width: 760px; }
-#page-roster #storePlanView table.sp-table:not(.sp-month) th.rs-emp-h { width: 210px; }
-#page-roster #storePlanView table.sp-table:not(.sp-month) :is(th.rs-day, td.roster-cell, td.sp-cov, td.sp-none) { min-width: 0; }
-
-/* 2026-12-03 department heading rows under each store (lesson 6 look from tna_team_view.css), set in under the store row */
-#storePlanView .sp-table tr.sp-area .tvd-grp-b { padding: 5px 15px 5px 30px; font-size: 12.5px; }
-
-/* ---------- 2026-12-03 the big Transfer pop-up: Move people (tick many) | Swap two people ---------- */
-#spPop > .sp-box.sp-big { width: min(1120px, calc(100vw - 32px)); height: min(760px, 92vh); }
-#spPop .sp-big .sp-bd { flex: 1; display: flex; flex-direction: column; padding: 14px 22px 6px; background: #f8fafc; }
-#spPop .sp-mtabs { display: inline-flex; gap: 2px; margin-left: 18px; padding: 3px; border-radius: 10px; background: #f1f5f9; }
-#spPop .sp-mtabs[hidden] { display: none; }
-#spPop .sp-mtabs button { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #475569; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-#spPop .sp-mtabs button.on { background: #1a4c7b; color: #ffffff; }
-#spPop .sp-for[hidden] { display: none; }
-#spPop .sp-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 14px; }
-#spPop .sp-cols.sp-one { grid-template-columns: 1fr; }
-#spPop .sp-cols[hidden], #spPop .sp-swap[hidden], #spPop .sp-card[hidden] { display: none; }
-#spPop .sp-card { min-height: 0; display: flex; flex-direction: column; padding: 12px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; }
-#spPop .sp-card h5 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 13px; font-weight: 800; color: #1e293b; }
-#spPop .sp-card h5.sp-h5b { margin-top: 14px; }
-#spPop .sp-no { width: 20px; height: 20px; flex: none; display: inline-grid; place-items: center; border-radius: 50%; background: #1a4c7b; color: #ffffff; font-size: 10.5px; font-weight: 800; }
-#spPop .sp-card h5 .sp-list-n { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid #1a4c7b; color: #1a4c7b; font-size: 11px; font-weight: 800; }
-#spPop .sp-card h5 .sp-lnk { margin-left: auto; }
-#spPop .sp-lnk { border: 0; background: transparent; padding: 0; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; }
-#spPop .sp-g3 { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 8px; }
-#spPop .sp-psearch { position: relative; }
-#spPop .sp-psearch i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 12px; pointer-events: none; }
-#spPop .sp-psearch .sp-in { padding-left: 32px; }
-#spPop .sp-pall { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
-#spPop .sp-pall em { font-style: normal; color: #94a3b8; font-weight: 600; }
-#spPop .sp-plist { flex: 1; min-height: 120px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; }
-#spPop .sp-prow { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 6px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
-#spPop .sp-prow:hover { background: rgba(26, 76, 123, .04); }
-#spPop .sp-prow.on { background: #eaf1f8; }
-#spPop .sp-prow input { grid-row: 1 / span 2; accent-color: #1a4c7b; }
-#spPop .sp-prow .rs-pin { grid-row: 1 / span 2; font-style: normal; font-size: 10.5px; font-weight: 700; color: #475569; background: #f1f5f9; border-radius: 6px; padding: 2px 6px; }
-#spPop .sp-prow b { font-size: 12.5px; font-weight: 700; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#spPop .sp-prow span { grid-column: 3; font-size: 11px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#spPop .sp-pmore { margin: 0; padding: 10px; font-size: 12px; color: #64748b; text-align: center; }
-#spPop .sp-check { flex: 1; min-height: 0; overflow-y: auto; margin-top: 6px; }
-#spPop .sp-cnone { margin: 8px 0; font-size: 12.5px; color: #64748b; }
-#spPop .sp-cnone i { color: #1a4c7b; margin-right: 4px; }
-#spPop .sp-ct { width: 100%; border-collapse: collapse; font-size: 12px; }
-#spPop .sp-ct th { position: sticky; top: 0; padding: 6px 8px; text-align: left; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #1a4c7b; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
-#spPop .sp-ct td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; color: #1e293b; }
-#spPop .sp-ct td.sp-cn { font-weight: 800; color: #1a4c7b; }
-#spPop .sp-cw { display: flex; gap: 6px; align-items: baseline; color: #334155; line-height: 1.5; }
-#spPop .sp-cw i { color: #1a4c7b; flex: none; }
-#spPop .sp-cok { color: #1a4c7b; font-weight: 700; }
-#spPop .sp-mut { color: #94a3b8; }
-#spPop .sp-unpick { width: 24px; height: 24px; border: 1px solid #e2e8f0; border-radius: 6px; background: #ffffff; color: #64748b; cursor: pointer; }
-#spPop .sp-unpick:hover { color: #1a4c7b; border-color: #1a4c7b; }
-#spPop .sp-swap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-#spPop .sp-sw2 { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
-#spPop .sp-swi { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #1a4c7b; color: #ffffff; font-size: 15px; }
-#spPop .sp-swap > .sp-check { padding: 10px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; }
-#spPop .sp-sline { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; font-size: 13px; color: #1e293b; }
-#spPop .sp-sline i { color: #1a4c7b; width: 14px; flex: none; }
-#spPop .sp-ftn { margin-right: auto; font-size: 12.5px; font-weight: 700; color: #1a4c7b; }
-#spPop .sp-btn.sp-rm + .sp-ftn { margin-left: 4px; }
-#spPop .sp-btn.sp-rm:not([hidden]) ~ .sp-ftn { margin-right: auto; }
-@media (max-width: 900px) { #spPop .sp-cols, #spPop .sp-sw2 { grid-template-columns: 1fr; } #spPop .sp-swi { justify-self: center; transform: rotate(90deg); } #spPop > .sp-box.sp-big { height: 92vh; } }
-
-/* the Scheduled transfers list: its own filter bar, the Type pill, the pager */
-#storePlanView #spListBox[hidden] { display: none; }
-#storePlanView .sp-lbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 8px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; border-radius: 0; box-shadow: none; }
-#storePlanView .sp-lbar > select, #storePlanView .sp-lbar .tna-ss-trigger, #storePlanView .sp-lbar .tna-md-btn { width: 170px; height: 32px; font-size: 12px; }
-#storePlanView .sp-lbar .sp-lnk { margin-left: auto; border: 0; background: transparent; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; }
-#storePlanView .sp-lbar .sp-lnk[hidden] { display: none; }
-#storePlanView .sp-ty { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid #c6d6e8; color: #1a4c7b; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; }
-#storePlanView .sp-ty.sw { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
-#storePlanView .sp-ty i { font-size: 9px; }
-#storePlanView .sp-sw-i { margin: 0 8px; }
-#storePlanView #spLPager { padding: 6px 14px; border-top: 1px solid #e2e8f0; }
-
-body.dark-mode #spPop .sp-big .sp-bd { background: #151b24; }
-body.dark-mode #spPop .sp-mtabs { background: #20262f; }
-body.dark-mode #spPop .sp-mtabs button { color: #cbd5e1; }
-body.dark-mode #spPop .sp-mtabs button.on { background: #1a4c7b; color: #ffffff; }
-body.dark-mode #spPop :is(.sp-card, .sp-swap > .sp-check) { background: #1a212c; border-color: rgba(255, 255, 255, .09); }
-body.dark-mode #spPop .sp-card h5, body.dark-mode #spPop .sp-prow b, body.dark-mode #spPop .sp-ct td, body.dark-mode #spPop .sp-sline { color: #e2e8f0; }
-body.dark-mode #spPop .sp-card h5 .sp-list-n { border-color: #93c5fd; color: #93c5fd; }
-body.dark-mode #spPop :is(.sp-lnk, .sp-cw i, .sp-cok, .sp-sline i, .sp-cnone i, .sp-ftn, .sp-ct td.sp-cn) { color: #93c5fd; }
+body.dark-mode :is(#storePlanView, #spLPop) .sp-arrow, body.dark-mode :is(#storePlanView, #spLPop) .sp-lnk { color: #93c5fd; }
+body.dark-mode .sp-list-n { border-color: #93c5fd; color: #93c5fd; }
+body.dark-mode #spLPop .sp-list-t th { background: #11151c; color: #93c5fd; border-color: rgba(255, 255, 255, .08); }
+body.dark-mode #spLPop .sp-list-t td { color: #e2e8f0; border-color: rgba(255, 255, 255, .05); }
+body.dark-mode #spLPop .sp-list-t .rs-pin { background: rgba(255, 255, 255, .06); color: #cbd5e1; }
+body.dark-mode :is(#storePlanView, #spLPop) .sp-mut, body.dark-mode :is(#storePlanView, #spLPop) .sp-none-msg, body.dark-mode #storePlanView .sp-empty { color: #94a3b8; }
+body.dark-mode :is(#storePlanView, #spLPop) .sp-st { border-color: #93c5fd; color: #93c5fd; }
+body.dark-mode #spLPop .sp-dots { background: transparent; border-color: rgba(255, 255, 255, .15); color: #93c5fd; }
+body.dark-mode #spLPop #spLPager { border-color: rgba(255, 255, 255, .08); }
+body.dark-mode #spLPop .sp-lbar { background: #161c25; border-color: rgba(255, 255, 255, .08); }
+body.dark-mode #spLPop .sp-fpop { background: #1a212c; border-color: rgba(255, 255, 255, .1); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .7); }
+body.dark-mode #spLPop .sp-fpop .sp-flbl { color: #94a3b8; }
+body.dark-mode .sp-menu { background: #1a212c; border-color: rgba(255, 255, 255, .1); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .7); }
+body.dark-mode .sp-menu button { color: #e2e8f0; }
+body.dark-mode .sp-menu button i { color: #93c5fd; }
+body.dark-mode .sp-menu button:hover, body.dark-mode .sp-menu button:focus-visible { background: rgba(147, 197, 253, .1); }
+body.dark-mode .sp-menu hr { border-color: rgba(255, 255, 255, .08); }
+body.dark-mode .sp-menu .sp-menu-h { color: #94a3b8; }
+body.dark-mode #rosterBody .sp-rmark { background: #2563a8; }
+body.dark-mode .sp-rmx { border-color: rgba(147, 197, 253, .3); color: #cbd5e1; }
+body.dark-mode .sp-rmx > i { color: #93c5fd; }
+body.dark-mode .sp-rmx-b { background: transparent; border-color: rgba(147, 197, 253, .35); color: #93c5fd; }
+body.dark-mode :is(#spPop, #tvEscPop, #spLPop) > .sp-box { background: #1a212c; color: #e2e8f0; border-color: rgba(255, 255, 255, .09); box-shadow: 0 30px 70px rgba(0, 0, 0, .5); color-scheme: dark; }
+body.dark-mode :is(#spPop, #tvEscPop, #spLPop) .sp-hd { border-color: rgba(255, 255, 255, .08); }
+body.dark-mode :is(#spPop, #tvEscPop, #spLPop) .sp-hd h3 { color: #93c5fd; }
+body.dark-mode :is(#spPop, #tvEscPop, #spLPop) .sp-x { background: #20262f; color: #94a3b8; }
+body.dark-mode :is(#spPop, #tvEscPop, #spLPop) .sp-for { color: #cbd5e1; }
+body.dark-mode :is(#spPop, #tvEscPop, #spLPop) .sp-lbl { color: #94a3b8; }
+body.dark-mode :is(#spPop, #tvEscPop, #spLPop) .sp-in { background-color: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); color: #e2e8f0; }
+body.dark-mode :is(#spPop, #tvEscPop, #spLPop) .sp-msg { color: #93c5fd; }
+body.dark-mode :is(#spPop, #tvEscPop, #spLPop) .sp-btn { background: #20262f; border-color: rgba(255, 255, 255, .1); color: #e2e8f0; }
+body.dark-mode :is(#spPop, #tvEscPop, #spLPop) .sp-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+body.dark-mode :is(#spPop, #tvEscPop, #spLPop) .sp-btn.sp-rm { background: transparent; border-color: #93c5fd; color: #93c5fd; }
+body.dark-mode #spPop .sp-steps button { color: #94a3b8; }
+body.dark-mode #spPop .sp-steps button.on { background: rgba(147, 197, 253, .1); color: #93c5fd; }
+body.dark-mode #spPop .sp-steps button.on .sp-sno { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+body.dark-mode #spPop .sp-steps button.done { color: #93c5fd; }
+body.dark-mode #spPop .sp-steps button.done .sp-sno { background: transparent; }
+body.dark-mode #spPop :is(.sp-card, .sp-ctw, .sp-wkbox, .sp-m, .sp-opt label) { background: #1a212c; border-color: rgba(255, 255, 255, .09); }
+body.dark-mode #spPop .sp-wk th { background: #1a212c; color: #93c5fd; }
+body.dark-mode #spPop .sp-wk th.sp-wk-td { background: #1a4c7b; color: #ffffff; }
+body.dark-mode #spPop :is(.sp-card h5, .sp-prow b, .sp-ct td, .sp-who b, .sp-wk td.sp-wk-nm b, .sp-wknav span, .sp-m) { color: #e2e8f0; }
+body.dark-mode #spPop :is(.sp-lnk, .sp-card h5 > i, .sp-m > i, .sp-m b, .sp-bar i, .sp-ftn b, .sp-swi) { color: #93c5fd; }
 body.dark-mode #spPop .sp-plist { border-color: rgba(255, 255, 255, .09); }
+body.dark-mode #spPop .sp-pgrp { background: #1d2a3a; color: #e2e8f0; }
 body.dark-mode #spPop .sp-prow { border-color: rgba(255, 255, 255, .05); }
-body.dark-mode #spPop .sp-prow.on { background: rgba(147, 197, 253, .1); }
-body.dark-mode #spPop .sp-prow .rs-pin { background: rgba(255, 255, 255, .06); color: #cbd5e1; }
-body.dark-mode #spPop :is(.sp-prow span, .sp-pall, .sp-cnone, .sp-cw) { color: #94a3b8; }
-body.dark-mode #spPop .sp-ct th { background: #1a212c; color: #93c5fd; border-color: rgba(255, 255, 255, .09); }
+body.dark-mode #spPop .sp-prow:has(> input:checked) { background: rgba(147, 197, 253, .1); }
+body.dark-mode #spPop .rs-pin { background: rgba(255, 255, 255, .06); color: #cbd5e1; }
+body.dark-mode #spPop .sp-chip { background: rgba(147, 197, 253, .12); color: #93c5fd; }
+body.dark-mode #spPop .sp-chip button { color: #93c5fd; }
+body.dark-mode #spPop :is(.sp-help, .sp-pall, .sp-cnone, .sp-who small, .sp-opt label small, .sp-wk td.sp-wk-nm small, .sp-ftn) { color: #94a3b8; }
+body.dark-mode #spPop .sp-wknav button { background: transparent; border-color: rgba(255, 255, 255, .12); color: #93c5fd; }
+body.dark-mode #spPop .sp-sc { background: #20262f; border-color: rgba(255, 255, 255, .1); color: #e2e8f0; }
+body.dark-mode #spPop .sp-sc span { color: #94a3b8; }
+body.dark-mode #spPop button.sp-sc.off { background: transparent; }
+body.dark-mode #spPop .sp-sc.on { background: #1a4c7b; border-color: #93c5fd; color: #ffffff; } body.dark-mode #spPop .sp-sc.on span { color: #dbeafe; }
+body.dark-mode #spPop .sp-sc.no { background: transparent; color: #64748b; }
+body.dark-mode #spPop .sp-sc.busy { background: transparent; border-color: #93c5fd; color: #93c5fd; }
+body.dark-mode #spPop .sp-ct th { background: #11151c; color: #93c5fd; border-color: rgba(255, 255, 255, .09); }
 body.dark-mode #spPop .sp-ct td { border-color: rgba(255, 255, 255, .05); }
-body.dark-mode #spPop .sp-unpick { background: transparent; border-color: rgba(255, 255, 255, .12); color: #94a3b8; }
-body.dark-mode #storePlanView .sp-lbar { background: #161c25; border-color: rgba(255, 255, 255, .08); }
-body.dark-mode #storePlanView .sp-lbar .sp-lnk { color: #93c5fd; }
-body.dark-mode #storePlanView .sp-ty { border-color: rgba(147, 197, 253, .3); color: #93c5fd; }
-body.dark-mode #storePlanView .sp-ty.sw { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
-body.dark-mode #storePlanView #spLPager { border-color: rgba(255, 255, 255, .08); }
-#storePlanView #spList { overflow-x: auto; }   /* 1366 wide: the last columns (Scheduled by, Edit) scroll instead of being cut off */
-@media (max-width: 600px) { #spPop .sp-big .sp-hd { flex-wrap: wrap; } #spPop .sp-big .sp-mtabs { order: 3; margin-left: 0; width: 100%; } #spPop .sp-big .sp-mtabs button { flex: 1; justify-content: center; } }   /* phone: the two tabs go under the title */
+body.dark-mode #spPop .sp-m.warn { border-color: #93c5fd; }
+body.dark-mode #spPop .sp-m.ok { background: rgba(147, 197, 253, .08); border-color: rgba(147, 197, 253, .25); }
+body.dark-mode #spPop .sp-opt label.on { border-color: #93c5fd; box-shadow: inset 0 0 0 1px #93c5fd; }
+body.dark-mode #spPop .sp-av { background: rgba(147, 197, 253, .12); color: #93c5fd; }
+body.dark-mode #spPop .sp-big .sp-ft { background: #151b24; border-color: rgba(255, 255, 255, .08); }
 
-/* 2026-12-09 HR I1: Team View "Escalate to HR" pop-up (#tvEscPop, js/tna_tv_escalate.js, both T&A pages) - the box = the rules above (:is(#spPop, #tvEscPop)); only the note box + (optional) here */
+/* the week fits at 1366: fixed columns, one line per name, cut with ... */
+#page-roster #storePlanView .sp-table td.roster-cell { max-width: 118px; overflow: hidden; }
+#page-roster #storePlanView table.sp-table:not(.sp-month) { table-layout: fixed; width: 100%; min-width: 760px; }
+#page-roster #storePlanView table.sp-table:not(.sp-month) th.rs-emp-h { width: 236px; }
+#page-roster #storePlanView table.sp-table:not(.sp-month) :is(th.rs-day, td.roster-cell, td.sp-cov, td.sp-none) { min-width: 0; }
+@media (max-width: 1100px) { #storePlanView .sp-tiles { grid-template-columns: 1fr; } }
+
+/* 2026-12-09 HR I1: Team View "Escalate to HR" pop-up (#tvEscPop, js/tna_tv_escalate.js, both T&A pages) - the box = the rules above (:is(#spPop, #tvEscPop, #spLPop)); only the note box + (optional) here */
 #tvEscPop .tvesc-opt { font-weight: 600; text-transform: none; letter-spacing: 0; color: #94a3b8; }
 #tvEscPop .tvesc-ta { height: auto; min-height: 76px; padding: 9px 12px; line-height: 1.45; resize: vertical; }
 html.tna-compact #tvEscPop .tvesc-ta { height: auto !important; min-height: 64px; }
+
+/* ---------- 22 Dec 2026 PHASE B: ask the other manager (js/tna_store_plan.js, mockup page 5) ---------- */
+#storePlanView .sp-fy { margin: 0 0 10px; padding: 0; background: #ffffff; border: 1px solid #1a4c7b; border-radius: 12px; }
+#storePlanView .sp-fy[hidden] { display: none; }
+#storePlanView .sp-fy-hd { display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 14px; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 12.5px; color: #1e293b; text-align: left; }
+#storePlanView .sp-fy-hd b { font-weight: 800; white-space: nowrap; } #storePlanView .sp-fy-hd i { color: #1a4c7b; font-size: 12px; }
+#storePlanView .sp-fy-line { flex: 1; min-width: 0; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#storePlanView .sp-fy-hd em { font-style: normal; font-weight: 700; color: #1a4c7b; }
+#storePlanView .sp-fy-hd[aria-expanded="true"] em { display: none; }
+#storePlanView .sp-fy-hd .fa-chevron-down { font-size: 10px; transition: transform .15s; } #storePlanView .sp-fy-hd[aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }
+#storePlanView .sp-fy-b { padding: 4px 14px 8px; border-top: 1px solid #e2e8f0; } #storePlanView .sp-fy-b[hidden] { display: none; }
+#storePlanView .sp-fy-b.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; } #storePlanView .sp-fy-b.two[hidden] { display: none; }
+#storePlanView .sp-fy-l h6 { margin: 6px 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #64748b; }
+#storePlanView .sp-fy-l { max-height: 320px; overflow: auto; }
+@media (max-width: 1100px) { #storePlanView .sp-fy-b.two { grid-template-columns: 1fr; gap: 6px; } }
+#storePlanView .sp-rq { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 8px 0; border-top: 1px solid #e2e8f0; }
+#storePlanView .sp-rq:first-child { border-top: 0; }
+#storePlanView .sp-rq h5 { margin: 0; font-size: 12.5px; font-weight: 800; color: #1a4c7b; }
+#storePlanView .sp-rq p { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: #1e293b; }
+#storePlanView .sp-rq p.sp-mut { color: #64748b; }
+#storePlanView .sp-rq-a { display: flex; gap: 6px; }
+#storePlanView .sp-rq-w { grid-column: 1 / -1; }
+#storePlanView .sp-rq-w[hidden] { display: none; }
+#storePlanView .sp-rq-l { display: block; margin: 4px 0 0; font-size: 11.5px; font-weight: 700; color: #475569; }
+body.dark-mode #storePlanView .sp-rq-l { color: #94a3b8; }
+#storePlanView .sp-rq-w textarea { width: 100%; margin: 4px 0 6px; padding: 7px 10px; box-sizing: border-box; border-radius: 8px; font-size: 12.5px; resize: vertical; }
+#storePlanView .sp-rq-w > div { display: flex; justify-content: flex-end; gap: 6px; }
+#spLPop .sp-list-t .sp-st { max-width: 100%; box-sizing: border-box; white-space: nowrap; overflow: hidden; vertical-align: middle; }
+#spLPop .sp-list-t .sp-st em { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:is(#storePlanView, #spLPop) .sp-st.wait { border-style: dashed; }
+:is(#storePlanView, #spLPop) .sp-st.ok { background: #1a4c7b; color: #ffffff; }
+.sp-new.sp-xls, #page-roster .sp-new.sp-lgo { margin-left: auto; }
+#spPop .sp-prow small { margin-left: auto; padding-left: 10px; font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(#storePlanView, #spLPop) .sp-st.no { border-color: #cbd5e1; color: #475569; }
+#rosterBody .sp-rmark.wait { background: #ffffff; color: #1a4c7b; border: 1px dashed #1a4c7b; }
+#spPop .sp-note { margin-top: 12px; }
+#spPop .sp-note textarea { width: 100%; padding: 8px 12px; box-sizing: border-box; border-radius: 10px; font-size: 13px; resize: vertical; }
+body.dark-mode #storePlanView .sp-fy { background: #1a212c; border-color: #93c5fd; }
+body.dark-mode #storePlanView .sp-fy-hd, body.dark-mode #storePlanView .sp-rq p { color: #e2e8f0; }
+body.dark-mode #storePlanView :is(.sp-fy-line, .sp-fy-l h6), body.dark-mode #spPop .sp-prow small { color: #94a3b8; }
+body.dark-mode #storePlanView .sp-fy-b { border-color: rgba(255, 255, 255, .09); }
+body.dark-mode #storePlanView .sp-fy-hd :is(i, em), body.dark-mode #storePlanView .sp-rq h5 { color: #93c5fd; }
+body.dark-mode #storePlanView .sp-rq { border-color: rgba(255, 255, 255, .09); }
+body.dark-mode #storePlanView .sp-rq p.sp-mut { color: #94a3b8; }
+body.dark-mode :is(#storePlanView, #spLPop) .sp-st.no { border-color: rgba(255, 255, 255, .2); color: #cbd5e1; }
+body.dark-mode #rosterBody .sp-rmark.wait { background: #1a212c; color: #93c5fd; border-color: #93c5fd; }
+@media (max-width: 1100px) { #storePlanView .sp-tiles.sp-t5 { grid-template-columns: 1fr; } }
+
+/* ---------- 2026-12-22 the list of scheduled transfers = a pop-up (was under the grid) ---------- */
+#spLPop > .sp-box.sp-lbox { width: min(1240px, calc(100vw - 48px)); height: min(720px, 90vh); }
+#spLPop .sp-lbox .sp-hd { padding: 14px 20px; }
+#spLPop .sp-lbox .sp-bd { flex: 1; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+#spLPop #spListBox { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#spLPop #spList { flex: 1; min-height: 0; overflow: auto; }
+#spLPop .sp-list-t thead th { position: sticky; top: 0; z-index: 2; box-shadow: 0 4px 8px -6px rgba(15, 23, 42, .3); }
+#spLPop .sp-lbar .rs-search { position: relative; }
+#spLPop .rs-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 12px; pointer-events: none; z-index: 1; }
+#spLPop .rs-search .form-control { padding-left: 34px; }
+#spLPop .rs-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: rgba(15, 23, 42, .06); }
+#spLPop .rs-tab { padding: 6px 14px; border: 0; border-radius: 6px; font: inherit; font-size: 12px; font-weight: 700; color: #475569; background: transparent; cursor: pointer; }
+#spLPop .rs-tab:hover { color: #1a4c7b; }
+#spLPop .rs-tab.on { background: #1a4c7b; color: #ffffff; box-shadow: 0 1px 3px rgba(15, 23, 42, .2); }
+body.dark-mode #spLPop .rs-search i { color: #94a3b8; }
+body.dark-mode #spLPop .rs-tabs { background: rgba(255, 255, 255, .06); } body.dark-mode #spLPop .rs-tab { color: #94a3b8; } body.dark-mode #spLPop .rs-tab:hover { color: #e2e8f0; }
+body.dark-mode #spLPop .rs-tab.on { background: #2563a8; color: #ffffff; }
+#spLPop .sp-ltile { font-size: 12.5px; font-weight: 700; color: #475569; } #spLPop .sp-ltile:empty { display: none; } body.dark-mode #spLPop .sp-ltile { color: #cbd5e1; }
+#page-roster .sp-lgo .sp-list-n { margin-left: 2px; height: 18px; padding: 0 7px; }
+@media (max-width: 1500px) { html:not(.tna-compact) #storePlanView #spCount { display: none; } }   /* the footer says "of 37" too; the strip stays on one line at 1366 */

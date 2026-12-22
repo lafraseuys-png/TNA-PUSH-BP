@@ -3,13 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
-    <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
-    <script src="tna_loader.js?v=20261203sl5"></script>
+    <link rel="stylesheet" href="/css/tna_loader.css?v=20261219nm1">
+    <script src="tna_loader.js?v=20261219nm1"></script>
+    <script src="/js/tna_employee_code.js?v=20261215ec3"></script>   <!-- 2026-12-15 Employee code words (Std+Ent), shared -->
     <!-- 2026-12-08 TIME ZONES: this page's date / time code is checked, so it asks for times as clock text (X-TNA-Wall).
          Right after the loader (which must stay first), before every other script. Safe to remove = times as before. -->
     <script src="tna_time.js?v=20261209mg1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261207hr2"></script>
+    <script src="tna_session.js?v=20261222mp2"></script>
+    <link rel="stylesheet" href="css/tna_prefs_page.css?v=20261222mp2">
+    <script src="tna_prefs.js?v=20261222mp4"></script><!-- 2026-12-22 My Profile > Preferences: this person's own choices, before the page paints (right after tna_session.js) -->
     <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Master</title>
@@ -34,19 +37,21 @@
         })();
     </script>
     <link rel="stylesheet" href="/css/styles.css?v=20261209sk2">
-    <link rel="stylesheet" href="/css/em_v2.css?v=20261211bl2">   <!-- 2026-11-19 new employee profile pop-up + Settings pop-up (only used when switched on) -->
+    <link rel="stylesheet" href="/css/em_v2.css?v=20261222kw4">
+    <link rel="stylesheet" href="/css/ac_person_em.css?v=20261218da3">   <!-- 2026-12-18 profile > Door access (look-only, js/em_door_access.js) -->   <!-- 2026-11-19 new employee profile pop-up + Settings pop-up (only used when switched on) -->
     <link rel="stylesheet" href="/css/em_job_lists.css?v=20261204lt2">
     <link rel="stylesheet" href="/css/tna_file_cards.css?v=20261125fc">   <!-- 2026-11-25 Docs & History > Payslips cards with a picture of page 1 -->
     <link rel="stylesheet" href="/css/em_export.css?v=20261120b">   <!-- 2026-11-20 Custom Blank Template / Custom Data Export pop-up, new look (employeemaster.js EXPORT_GROUPS) -->   <!-- 2026-11-20 Job Title / Grade / Occupation drop-downs + Settings > Job lists (em_job_lists.js) -->
     <link rel="stylesheet" href="/css/tna_filter_bar.css?v=20261204gl1">   <!-- 2026-12-04 lesson 3 Filters button (Leave Types) -->
     <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
     <link rel="stylesheet" href="/css/em_sheet_view.css?v=20261214p6a">
-    <link rel="stylesheet" href="/css/em_leave_tabs.css?v=20261213lm3">   <!-- 2026-12-13 Leave Management: every leave screen as a tab (Standard + Enterprise, company without ESS; js/em_leave_tabs.js). AUTO-HEAL: remove = as before -->   <!-- 2026-12-12 Active Personnel + Terminated Records: people tabs, each a split profile sheet (Standard + Enterprise). AUTO-HEAL: safe to remove -->
+    <link rel="stylesheet" href="/css/em_leave_tabs.css?v=20261219lf2">   <!-- 2026-12-13 Leave Management: every leave screen as a tab (Standard + Enterprise, company without ESS; js/em_leave_tabs.js). AUTO-HEAL: remove = as before -->   <!-- 2026-12-12 Active Personnel + Terminated Records: people tabs, each a split profile sheet (Standard + Enterprise). AUTO-HEAL: safe to remove -->
     <link rel="stylesheet" href="/css/tna_select_search.css?v=20261126b">
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">   <!-- 2026-12-04 Audit dates = the date range picker (grade look, lesson 1) -->   <!-- 2026-12-04 searchable drop-downs (grade look) -->   <!-- 2026-12-04 lesson 11: explaining text in an (i) next to a title -->
     <link rel="stylesheet" href="/css/em_pay_cycles.css?v=20261214lk2">   <!-- 2026-12-04 PAYROLL > Pay cycles (js/em_pay_cycles.js) -->
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
-    <link rel="stylesheet" href="/css/em_import_sheet.css?v=20261215u1">   <!-- 2026-12-09 Data Tools > Import (staging sheet), js/em_import_sheet.js -->
+    <link rel="stylesheet" href="/css/em_reports.css?v=20261217lv4">   <!-- 2026-12-16 Data Reports > Potential Duplicates groups (js/em_reports.js) -->
+    <link rel="stylesheet" href="/css/em_import_sheet.css?v=20261216d1">   <!-- 2026-12-09 Data Tools > Import (staging sheet), js/em_import_sheet.js -->
     <link rel="stylesheet" href="/css/tna_contract_preview.css?v=20261210hf1">   <!-- 2026-12-08 the contract preview pop-up (profile > Employment Contracts) -->   <!-- 2026-12-04 drag pop-ups by their heading (lesson 4) - the Pay cycle pop-up -->
     <link rel="stylesheet" href="/css/country_leave.css?v=20261214p6d">   <!-- 2026-12-04 country leave types (Leave Types filters + columns, profile Country of work) -->
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">   <!-- 2026-11-28 the shared paging footer (Team View look) under Active, Terminated, Reports, Audit -->
@@ -851,8 +856,10 @@
    </style>
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css"><!-- 2026-11-28 Inter for the compact pop-ups (tna_compact.css section 35) -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261212sb4">
-    <link rel="stylesheet" href="/css/em_work_locations.css?v=20261214p5a"><!-- 2026-12-10 Work Locations new look (js/em_work_locations.js), every class wl2-*. AUTO-HEAL: missing = the screen shows unstyled, nothing else changes -->
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261222emt1">
+    <!-- 2026-12-17 Work locations moved to Access Control / Company Settings (Jarod: "out of employee master completely") - its css + js are no longer loaded here -->
+    <link rel="stylesheet" href="/css/em_teams.css?v=20261217t2a"><!-- 2026-12-17 Teams screen + the Departments | Teams switch (js/em_teams.js), every class tm2-*. AUTO-HEAL: missing = unstyled, nothing else changes -->
+    <link rel="stylesheet" href="/css/em_dept_people.css?v=20261217dp3"><!-- 2026-12-17 Departments > People (js/em_dept_people.js). AUTO-HEAL: missing = a few parts unstyled -->
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
@@ -897,8 +904,8 @@
                 <li><a data-permission="tna_employees" onclick="showSection('employees', this)" class="active" title="Active Personnel"><i class="fas fa-users"></i> <span>Active Personnel</span></a></li>
                 <li><a data-permission="emp_master_terminated" onclick="showSection('terminated', this)" title="Terminated Records"><i class="fas fa-user-slash icon-red"></i> <span>Terminated Records</span></a></li>
                 <li><a data-permission="emp_master_departments" onclick="showSection('departments', this)" title="Departments"><i class="fas fa-sitemap"></i> <span>Departments</span></a></li>
-                <!-- 2026-12-08 Work Locations (sites + time zones) for EHS Safety - em_work_locations.js shows it only when the company has EHS. AUTO-HEAL: safe to remove with the section and the script. -->
-                <li id="emNavWorkLocations" style="display:none;"><a data-permission="emp_master_departments" onclick="showSection('worklocations', this)" title="Work Locations"><i class="fas fa-map-marker-alt" style="color: #f97316;"></i> <span>Work Locations</span></a></li>
+                <!-- 2026-12-17 Teams (set up here, not in Org Hierarchy) - em_teams.js shows it once the server has the Teams part. All grades. AUTO-HEAL: safe to remove with the section and the script. -->
+                <li id="emNavTeams" style="display:none;"><a data-permission="emp_master_departments" onclick="showSection('teams', this)" title="Teams"><i class="fas fa-people-group"></i> <span>Teams</span></a></li>
                 <li><a data-permission="emp_master_leave" onclick="showSection('leave', this)" title="Leave Management"><i class="fas fa-calendar-alt" style="color: #34d399;"></i> <span>Leave Management</span></a></li>
                 <li><a data-permission="emp_master_attributes" onclick="showSection('attributes', this)" title="Custom Attributes"><i class="fas fa-tags" style="color: #22d3ee;"></i> <span>Custom Attributes</span></a></li>
                 <li><a data-permission="emp_master_audit" onclick="showSection('audit', this)" title="Audit & History"><i class="fas fa-history" style="color: #64748b;"></i> <span>Audit & History</span></a></li>
@@ -907,7 +914,7 @@
                 <!-- 2026-12-04 PAYROLL group (Jarod: "lets implement this into employee master"): pay cycles are set up HERE now, locks stay in T&A.
                      Standard + Enterprise only - hidden until js/em_pay_cycles.js hears the grade has it (payrollCyclesOff false). -->
                 <li class="hidden" data-em-pay><a data-permission="emp_master_departments" onclick="showSection('paycycles', this)" title="Pay runs"><i class="fas fa-calendar-check"></i> <span>Pay runs</span></a></li>
-                <li class="hidden" data-em-pay><a onclick="showSection('paysync', this)" title="Payroll sync - pull employees from the payroll system"><i class="fas fa-exchange-alt"></i> <span>Payroll sync</span></a></li>
+                <!-- 15 Dec 2026 Payroll sync REMOVED (Jarod: payroll import is done in Company Settings > Connectivity > Payroll Systems > Import, not in Employee Master) -->
                 <li class="hidden" data-em-pay><a onclick="showSection('paysystem', this)" title="Payroll system - Company Settings > Connectivity > Payroll Systems (compact: the Company Settings module tab; normal: a new browser tab)"><i class="fas fa-plug"></i> <span>Payroll system</span></a></li>
                 <!-- 2026-11-19 Employee Master Settings: the sidebar gear clicks this (tna_topbar.js OWN_SETTINGS); em_settings.js opens it as a pop-up -->
                 <li><a onclick="showSection('emsettings', this)" title="Employee Master Settings"><i class="fas fa-cog" style="color: #64748b;"></i> <span>Settings</span></a></li>
@@ -974,7 +981,7 @@
                             <div class="form-group em-sbox" style="flex: 0 1 220px; min-width: 130px;">
                                 <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Search Personnel</label>
                                 <i class="fas fa-search em-sico em2-only" aria-hidden="true"></i>
-                                <input type="text" id="searchEmp" aria-label="Search personnel" oninput="filterEmployees()" placeholder="Name or PIN..." class="form-control">
+                                <input type="text" id="searchEmp" aria-label="Search personnel" oninput="filterEmployees()" data-empcode-ph="Name or code..." placeholder="Name or PIN..." class="form-control">
                             </div>
                             <div class="form-group" style="flex: 0 1 180px; min-width: 120px;">
                                 <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Department Filter</label>
@@ -1048,8 +1055,7 @@
                                     <a href="#" onclick="document.getElementById('bulkPhotoInput').click()" class="dropdown-item"><i class="fas fa-images" style="color: #a855f7;"></i> Bulk Upload Photos</a>
                                     <div class="dropdown-divider"></div>
                                     <a href="#" onclick="generateMissingLogins()" class="dropdown-item"><i class="fas fa-key" style="color: #eab308;"></i> Generate Missing Logins</a>
-                                    <div class="dropdown-divider"></div>
-                                    <a href="#" onclick="document.getElementById('dataToolsDropdownMenu').classList.remove('show'); if (!(window.EmPayCycles && window.EmPayCycles.route('paysync'))) openSageSyncModal(); return false;" class="dropdown-item"><i class="fas fa-exchange-alt" style="color: #1a4c7b;"></i> Payroll Sync</a>
+                                    <!-- 15 Dec 2026 Payroll Sync REMOVED: Company Settings > Connectivity > Payroll Systems > Import -->
                                 </div>
                             </div>
 
@@ -1102,6 +1108,7 @@
                                     <th style="text-align: center;">Photo</th>
                                     <th style="display: none;">Service</th>   <!-- 2026-11-20 Settings > Display: only with its switch on (em_columns.js) -->
                                     <th style="display: none;">Age</th>
+                                    <th style="display: none;">Teams</th>   <!-- 2026-12-17 the person's teams (js/em_teams.js, em_columns.js) -->
                                     <th style="text-align: right;">Actions</th>
                                 </tr>
                             </thead>
@@ -1152,7 +1159,7 @@
                             <div class="form-group em-sbox" style="width: 260px;">
                                 <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Search Terminated</label>
                                 <i class="fas fa-search em-sico em2-only" aria-hidden="true"></i>
-                                <input type="text" id="searchTerminated" aria-label="Search terminated" oninput="filterEmployees()" placeholder="Name or PIN..." class="form-control">
+                                <input type="text" id="searchTerminated" aria-label="Search terminated" oninput="filterEmployees()" data-empcode-ph="Name or code..." placeholder="Name or PIN..." class="form-control">
                             </div>
                             
                             <div class="form-group" style="width: 200px;">
@@ -1200,7 +1207,7 @@
                             <thead>
                                 <tr>
                                     <th style="width: 40px; text-align: center;"><input type="checkbox" id="selectAllTermEmps" onchange="toggleSelectAllTermEmps(this)" style="cursor: pointer; accent-color: #10b981;"></th>
-                                    <th>PIN</th>
+                                    <th data-empcode="Employee code">PIN</th>
                                     <th>First Name</th>
                                     <th>Last Name</th>
                                     <th>Department</th>
@@ -1239,8 +1246,9 @@
                 </div>
             </section>
 
-           <!-- 2026-12-08 Work Locations & time zones: filled in by em_work_locations.js -->
-           <section id="page-worklocations" class="page-section pb-20"><div id="wlRoot"><p style="color: #64748b; padding: 20px;">Loading...</p></div></section>
+           <!-- 2026-12-17 Teams: filled in by em_teams.js -->
+           <section id="page-teams" class="page-section pb-20"><div id="tmRoot"></div></section>
+
 
            <section id="page-departments" class="page-section pb-20">
                 
@@ -1290,7 +1298,8 @@
                                 <thead>
                                     <tr>
                                         <th style="width: 18%;">Dept Code</th>
-                                        <th style="width: 45%;">Department Name</th>
+                                        <th style="width: 37%;">Department Name</th>
+                                        <th id="deptPplTh" style="text-align: center; width: 8%; display: none;" title="Active people in the department">People</th>   <!-- 2026-12-17 Departments > People (js/em_dept_people.js) -->
                                         <th style="text-align: center; width: 15%;">Status</th>
                                         <th style="text-align: right;">Actions</th>
                                     </tr>
@@ -1373,8 +1382,7 @@
                                     <i class="fas fa-database"></i> Data Tools <i class="fas fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i>
                                 </button>
                                 <div id="leaveDataToolsDropdownMenu" class="profile-dropdown-menu" style="top: calc(100% + 8px); right: 0; left: auto; bottom: auto; min-width: 250px; z-index: 105;">
-                                    <a href="#" id="pullSageLeaveDaysBtn" data-pay-text="Pull leave from {sage}" data-pay-title="Pull approved leave transactions from {sage} onto the Weekly Roster and Team View, and show exactly what came in" onclick="closeLeaveDataTools(); pullSageLeaveDays(); return false;" class="dropdown-item" title="Pull approved leave transactions from Sage onto the Weekly Roster and Team View, and show exactly what came in"><i class="fas fa-calendar-check" style="color: #10b981;"></i> Pull Leave from Sage</a>
-                                    <a href="#" id="syncSageLeaveBtn" data-pay-text="Pull balances from {sage}" onclick="closeLeaveDataTools(); syncSageLeave(); return false;" class="dropdown-item"><i class="fas fa-cloud-download-alt" style="color: #10b981;"></i> Pull Balances from Sage</a>
+                                    <!-- 15 Dec 2026 (Jarod: "all importing is done in the importing screen in connectivity > payroll"): Pull leave + Pull balances from Sage moved to Company Settings > Connectivity > Payroll Systems > Import (Leave balances / Leave taken tabs) -->
                                     <a href="#" onclick="closeLeaveDataTools(); openSageSyncHistoryModal(); return false;" class="dropdown-item" data-pay-text="{sage} sync history"><i class="fas fa-history" style="color: #64748b;"></i> Sage Sync History</a>
                                     <!-- Push items only appear when Push Leave is enabled in Settings > Sage -->
                                     <div id="leavePushTools" style="display: none;">
@@ -1441,7 +1449,7 @@
                                     </select>
                                 </div>
                                 <div class="form-group" style="flex: 1; min-width: 150px;">
-                                    <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Filter by PIN (Optional)</label>
+                                    <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;" data-empcode="Filter by employee code (Optional)">Filter by PIN (Optional)</label>
                                     <input type="text" id="attrExportPinFilter" placeholder="e.g. 1001" class="form-control">
                                 </div>
                             </div>
@@ -1555,9 +1563,25 @@
                         <div style="background: rgba(148, 163, 184, 0.05); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
                             <div>
                                 <h4 style="color: #ec4899; font-size: 14px; font-weight: 700; margin-bottom: 8px;"><i class="fas fa-copy mr-1"></i> Potential Duplicates</h4>
-                                <p style="font-size: 11px; color: #64748b; margin-bottom: 20px; line-height: 1.5;">Scans the entire database to flag employees with identical First and Last Names.</p>
+                                <p style="font-size: 11px; color: #64748b; margin-bottom: 20px; line-height: 1.5;">People who may be the same person, or who share an employee code: same ID / passport, code clashes, same name.</p>
                             </div>
                             <button onclick="buildEmployeeReport('duplicates', event)" class="btn" style="width: 100%; justify-content: center;"><i class="fas fa-table"></i> Generate Report</button>
+                        </div>
+
+                        <div style="background: rgba(148, 163, 184, 0.05); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">   <!-- 2026-12-16 Import history (mockups/ImportHistoryLine_mockup.html) -->
+                            <div>
+                                <h4 style="color: #1a4c7b; font-size: 14px; font-weight: 700; margin-bottom: 8px;"><i class="fas fa-clock-rotate-left mr-1"></i> Import History</h4>
+                                <p style="font-size: 11px; color: #64748b; margin-bottom: 20px; line-height: 1.5;">Every Excel import: who, when, how many added and updated, and the rows left out in the sheet (the fix list) with the reason.</p>
+                            </div>
+                            <button onclick="buildEmployeeReport('import-history', event)" class="btn" style="width: 100%; justify-content: center;"><i class="fas fa-table"></i> Generate Report</button>
+                        </div>
+
+                        <div style="background: rgba(148, 163, 184, 0.05); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">   <!-- 2026-12-17 Leave (js/em_leave_report.js, mockup EmLeaveReport_mockup.html) -->
+                            <div>
+                                <h4 style="color: #1a4c7b; font-size: 14px; font-weight: 700; margin-bottom: 8px;"><i class="fas fa-umbrella-beach mr-1"></i> Leave</h4>
+                                <p style="font-size: 11px; color: #64748b; margin-bottom: 20px; line-height: 1.5;">Leave balances (as at a date), leave taken, leave transactions per person and leave still waiting for approval.</p>
+                            </div>
+                            <button onclick="buildEmployeeReport('leave', event)" class="btn" style="width: 100%; justify-content: center;"><i class="fas fa-table"></i> Generate Report</button>
                         </div>
 
                         <div style="background: rgba(148, 163, 184, 0.05); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
@@ -1610,7 +1634,7 @@
                             <div style="display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;">
                                 <div class="form-group" style="width: 220px; margin: 0;">
                                     <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Search Preview</label>
-                                    <input type="search" id="empReportSearch" oninput="renderEmpReportPreview()" placeholder="Name or PIN..." class="form-control" autocomplete="off" data-form-type="other" data-lpignore="true">
+                                    <input type="search" id="empReportSearch" oninput="renderEmpReportPreview()" data-empcode-ph="Name or code..." placeholder="Name or PIN..." class="form-control" autocomplete="off" data-form-type="other" data-lpignore="true">
                                 </div>
                                 <button onclick="exportEmpReportToExcel(event)" class="btn btn-green" style="height: 38px;"><i class="fas fa-file-excel"></i> Export to Excel</button>
                                 <button onclick="exportEmpReportToPdf(event)" class="btn btn-secondary" style="height: 38px;"><i class="fas fa-file-pdf"></i> Export to PDF</button>
@@ -1726,7 +1750,7 @@
                 <div id="create-tab-personal" class="create-tab-pane active" style="animation: slideFadeIn 0.3s ease forwards;">
                     <h4 style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 4px;">Personal Details</h4>
                     <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px;">
-                        <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Display PIN / ID <span style="color: #ef4444;">*</span></label><input type="text" id="createEmpPin" required class="form-control"></div>
+                        <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;"><span data-empcode="Employee code">Display PIN / ID</span> <span style="color: #ef4444;">*</span></label><input type="text" id="createEmpPin" required class="form-control"></div>
                         <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Title</label><input type="text" id="createEmpTitle" class="form-control"></div>
                         <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Initials</label><input type="text" id="createEmpInitials" class="form-control"></div>
                         <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">First Name <span style="color: #ef4444;">*</span></label><input type="text" id="createEmpFirstName" required class="form-control"></div>
@@ -1825,7 +1849,7 @@
                             <div id="createEmpTypeMenu" class="profile-dropdown-menu" style="top: 100%; left: 0; bottom: auto; width: 100%; max-height: 200px; overflow-y: auto; margin-top: 5px; z-index: 105;">
                             </div>
                         </div>
-                        <div class="form-group" id="createEmpScheduledTermContainer" style="display: none;"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; color: #f97316;" title="Employee will automatically be scheduled for termination on this date.">Scheduled End Date <i class="fas fa-clock"></i></label><input type="date" id="createEmpScheduledTermDate" class="form-control" style="border-color: #f97316; background-color: rgba(249, 115, 22, 0.05);"></div>
+                        <div class="form-group" id="createEmpScheduledTermContainer" style="display: none;"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; color: #f97316;" title="The last working day. The employee is terminated automatically the day after.">Scheduled End Date <i class="fas fa-clock"></i></label><input type="date" id="createEmpScheduledTermDate" class="form-control" style="border-color: #f97316; background-color: rgba(249, 115, 22, 0.05);"></div>
                         <div class="form-group" id="createEmpPrevWorkedContainer" style="display: none;"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; color: #3b82f6;">Previous Period Worked <i class="fas fa-history"></i></label><input type="date" id="createEmpPrevWorked" class="form-control" placeholder="Select Date..." style="border-color: #3b82f6; background-color: rgba(59, 130, 246, 0.05);"></div>
                         <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Date Engaged</label><input type="date" id="createEmpDateEngaged" class="form-control"></div>
                         <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">RFID Card Number</label><input type="text" id="createEmpCardNo" class="form-control"></div>
@@ -1837,7 +1861,7 @@
                         <div style="grid-column: span 3; border-top: 1px solid rgba(148, 163, 184, 0.2); border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding: 15px 0; margin-top: 5px; margin-bottom: 5px;">
                             <div class="form-group" style="position: relative; max-width: 400px;">
                                 <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;"><i class="fas fa-user-tie" style="margin-right: 4px;"></i> Reports To (Direct Manager)</label>
-                                <input type="text" id="createEmpReportsToSearch" oninput="filterReportsToOptions('create')" onfocus="showReportsToDropdown('create')" placeholder="Type to search Name or PIN..." class="form-control">
+                                <input type="text" id="createEmpReportsToSearch" oninput="filterReportsToOptions('create')" onfocus="showReportsToDropdown('create')" data-empcode-ph="Type to search name or code..." placeholder="Type to search Name or PIN..." class="form-control">
                                 <input type="hidden" id="createEmpReportsTo">
                                 <div id="createEmpReportsToDropdown" class="profile-dropdown-menu" style="display: none; top: 100%; left: 0; width: 100%; max-height: 200px; overflow-y: auto; margin-top: 5px; z-index: 60;"></div>
                             </div>
@@ -2408,13 +2432,14 @@
                     <button type="button" class="edit-tab-btn" onclick="switchEditTab('hr', this)"><i class="fas fa-heartbeat" style="margin-right: 4px;"></i> HR & Benefits</button>
                     <button type="button" class="edit-tab-btn" onclick="switchEditTab('docs', this)"><i class="fas fa-folder-open" style="margin-right: 4px;"></i> Docs & History</button>
                     <button type="button" class="edit-tab-btn" onclick="switchEditTab('zones', this)"><i class="fas fa-door-open" style="margin-right: 4px;"></i> Access Zones</button>   <!-- 2026-12-07 -->
+                    <button type="button" class="edit-tab-btn ade-tabb" style="display: none;" onclick="switchEditTab('door', this)"><i class="fas fa-id-card" style="margin-right: 4px;"></i> Door Access</button>   <!-- 2026-12-18 hidden without Access Control (js/em_door_access.js) -->
                 </div>
 
                 <!-- START TAB 1: PERSONAL -->
                 <div id="edit-tab-personal" class="edit-tab-pane active">
                 <h4 style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 4px;">Personal Details</h4>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px;">
-                    <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Display PIN / ID <span style="color: #ef4444;">*</span></label><input type="text" id="editEmpDisplayPinInput" required class="form-control"></div>
+                    <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;"><span data-empcode="Employee code">Display PIN / ID</span> <span style="color: #ef4444;">*</span></label><input type="text" id="editEmpDisplayPinInput" required class="form-control"></div>
                     <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Title</label><input type="text" id="editEmpTitle" class="form-control"></div>
                     <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Initials</label><input type="text" id="editEmpInitials" class="form-control"></div>
                     <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">First Name <span style="color: #ef4444;">*</span></label><input type="text" id="editEmpFirstName" required class="form-control"></div>
@@ -2498,7 +2523,7 @@
                         <div id="editEmpTypeMenu" class="profile-dropdown-menu" style="top: 100%; left: 0; bottom: auto; width: 100%; max-height: 200px; overflow-y: auto; margin-top: 5px; z-index: 105;">
                         </div>
                     </div>
-                    <div class="form-group" id="editEmpScheduledTermContainer" style="display: none;"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; color: #f97316;" title="Employee will automatically be scheduled for termination on this date.">Scheduled End Date <i class="fas fa-clock"></i></label><input type="date" id="editEmpScheduledTermDate" class="form-control" style="border-color: #f97316; background-color: rgba(249, 115, 22, 0.05);"></div>
+                    <div class="form-group" id="editEmpScheduledTermContainer" style="display: none;"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; color: #f97316;" title="The last working day. The employee is terminated automatically the day after.">Scheduled End Date <i class="fas fa-clock"></i></label><input type="date" id="editEmpScheduledTermDate" class="form-control" style="border-color: #f97316; background-color: rgba(249, 115, 22, 0.05);"></div>
                    <div class="form-group" id="editEmpPrevWorkedContainer" style="display: none;"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; color: #3b82f6;">Previous Period Worked <i class="fas fa-history"></i></label><input type="date" id="editEmpPrevWorked" class="form-control" placeholder="Select Date..." style="border-color: #3b82f6; background-color: rgba(59, 130, 246, 0.05);"></div>
                     <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">RFID Card Number</label><input type="text" id="editEmpCardNo" class="form-control"></div>
                     <div class="form-group"><label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Passport Number</label><input type="text" id="editEmpPassportNumber" class="form-control"></div>
@@ -2509,7 +2534,7 @@
                     <div style="grid-column: span 3; border-top: 1px solid rgba(148, 163, 184, 0.2); border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding: 15px 0; margin-top: 5px; margin-bottom: 5px;">
                         <div class="form-group" style="position: relative; max-width: 400px;">
                             <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;"><i class="fas fa-user-tie" style="margin-right: 4px;"></i> Reports To (Direct Manager)</label>
-                            <input type="text" id="editEmpReportsToSearch" oninput="filterReportsToOptions('edit')" onfocus="showReportsToDropdown('edit')" placeholder="Type to search Name or PIN..." class="form-control">
+                            <input type="text" id="editEmpReportsToSearch" oninput="filterReportsToOptions('edit')" onfocus="showReportsToDropdown('edit')" data-empcode-ph="Type to search name or code..." placeholder="Type to search Name or PIN..." class="form-control">
                             <input type="hidden" id="editEmpReportsTo">
                             <div id="editEmpReportsToDropdown" class="profile-dropdown-menu" style="display: none; top: 100%; left: 0; width: 100%; max-height: 200px; overflow-y: auto; margin-top: 5px; z-index: 60;"></div>
                         </div>
@@ -2885,6 +2910,11 @@
                         </section>
                     </div>
                 </div> <!-- END TAB 6 -->
+
+                <!-- 2026-12-18 TAB 7: DOOR ACCESS (Access Control phase 3, mockups/EmProfileDoorAccess_mockup.html, approved). LOOK-ONLY: the Access
+                     Control person page (js/ac_person.js look mode, css/ac_person_em.css), drawn by js/em_door_access.js. Shown only with Access
+                     Control + the Assignments right; no inputs, so the profile Save never counts it. Edit pop-up only. -->
+                <div id="edit-tab-door" class="edit-tab-pane ep2-flat"><div data-ade-mount></div></div>
             </div> <!-- END MODAL BODY -->
 
             <div class="info-modal-footer" style="gap: 10px;">
@@ -2932,10 +2962,10 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="bulkMoveTeam">New team</label>
+                    <label for="bulkMoveTeam">Team</label>   <!-- 2026-12-17 a picked team is ADDED (people keep their other teams) -->
                     <select id="bulkMoveTeam" class="form-control">
-                        <option value="">Keep current team</option>
-                        <option value="REMOVE">Remove from current team</option>
+                        <option value="">Keep teams as they are</option>
+                        <option value="REMOVE">Take out of all teams</option>
                     </select>
                 </div>
             </div>
@@ -3364,7 +3394,7 @@
                             <thead style="position: sticky; top: 0; z-index: 10;">
                                 <tr>
                                     <th>Status</th>
-                                    <th>PIN</th>
+                                    <th data-empcode="Employee code">PIN</th>
                                     <th>Name</th>
                                     <th>Details / Errors</th>
                                 </tr>
@@ -4445,56 +4475,60 @@
      <!-- Report preview column sorting (shared with TNA Reports). Safe to remove: headers just stop sorting. -->
     <script src="report_sort.js?v=20261209mg1"></script>
     <script src="tna_file_cards.js?v=20261125fc"></script>
-    <script src="tna_pager.js?v=20261209fit2"></script>   <!-- 2026-11-28 the shared paging footer (window.TnaPager). AUTO-HEAL: safe to remove = the old footers -->
+    <script src="tna_pager.js?v=20261222mp1"></script>   <!-- 2026-11-28 the shared paging footer (window.TnaPager). AUTO-HEAL: safe to remove = the old footers -->
     <script src="country_leave.js?v=20261214p6a"></script>   <!-- 2026-12-04 country leave types: shared (window.CountryLeave). AUTO-HEAL: safe to remove -->
     <script src="em_leave_country.js?v=20261204pn2"></script>
-    <script src="em_profile_country.js?v=20261214p6d"></script>   <!-- 2026-12-04 profile Country of work. AUTO-HEAL: safe to remove (fields stay hidden) -->   <!-- 2026-12-04 Leave Types Filters + Country / code columns. AUTO-HEAL: safe to remove -->
+    <script src="em_profile_country.js?v=20261217wl1"></script>   <!-- 2026-12-04 profile Country of work. AUTO-HEAL: safe to remove (fields stay hidden) -->   <!-- 2026-12-04 Leave Types Filters + Country / code columns. AUTO-HEAL: safe to remove -->
     <script src="/js/tna_contract_preview.js?v=20261210hf3"></script>
     <link rel="stylesheet" href="/css/em_hr_files.css?v=20261210hf5">
-    <script src="/js/em_hr_files.js?v=20261211sv2"></script>
+    <script src="/js/em_hr_files.js?v=20261222ct1"></script>
     <script src="/js/em_blacklist.js?v=20261211bl1"></script>   <!-- 2026-12-11 blacklisting: status, lock, Lift blacklist (Terminated Records) -->   <!-- 2026-12-10 HR files in the profile (Documents) -->
-    <script src="employeemaster.js?v=20261214p6a"></script>
+    <script src="/js/tna_code_move.js?v=20261215kf4"></script>
+    <script src="employeemaster.js?v=20261222kw4"></script>
     <!-- GA licence banner (AUTO-HEAL: shows nothing unless GA licence enforcement is ON) -->
     <script src="ga_licence.js?v=20261125ga"></script>
      <!-- Contacts/addresses rows, Scheduled End Date, Date Engaged, full Create save. AUTO-HEAL: safe to remove. -->
      <script src="employee_profile_fields.js?v=20261123dept"></script>
-    <script src="tna_range_picker.js?v=20261209mg1"></script>   <!-- 2026-12-04 Audit dates (grade look, employeemaster.js emAuditRange) -->
+    <script src="tna_range_picker.js?v=20261219g4"></script>   <!-- 2026-12-04 Audit dates (grade look, employeemaster.js emAuditRange) -->
     <script src="tna_select_search.js?v=20261126rn1"></script>   <!-- 2026-12-04 search box inside drop-downs marked data-em2-search (grade look, em_settings.js emSearchSelects) -->
     <script src="em_settings.js?v=20261207mt1"></script>   <!-- 2026-11-19 Employee Master Settings pop-up (switches, Display, Lists - one item with a tab per list since 4 Dec) -->
-    <script src="em_pay_cycles.js?v=20261214lk2"></script>   <!-- 2026-12-04 PAYROLL group: Pay cycles / Payroll sync / Payroll system (Standard + Enterprise). AUTO-HEAL: safe to remove = the group stays hidden -->
+    <script src="em_pay_cycles.js?v=20261215ps1"></script>   <!-- 2026-12-04 PAYROLL group: Pay cycles / Payroll sync / Payroll system (Standard + Enterprise). AUTO-HEAL: safe to remove = the group stays hidden -->
     <script src="tna_popup_drag.js?v=20261209sd1"></script>   <!-- 2026-12-04 shared: drag a pop-up by its heading (the Pay cycle pop-up) -->
-    <script src="em_display.js?v=20261128pg1"></script>   <!-- 2026-11-20 Settings > Display switches on the lists (photo, compact, pinned, tiles, cards, ...). AUTO-HEAL: safe to remove = the plain lists -->
+    <script src="em_display.js?v=20261222kw2"></script>   <!-- 2026-11-20 Settings > Display switches on the lists (photo, compact, pinned, tiles, cards, ...). AUTO-HEAL: safe to remove = the plain lists -->
     <script src="em_job_lists.js?v=20261207mt1"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
-    <script src="em_import_sheet.js?v=20261215u2"></script>   <!-- 2026-12-09 Data Tools > Import (staging sheet): Excel-like sheet, sends to the wizard's own routes (no server change). AUTO-HEAL: safe to remove = menu item does nothing -->
+    <script src="em_import_sheet.js?v=20261216ih2"></script>   <!-- 2026-12-09 Data Tools > Import (staging sheet): Excel-like sheet, sends to the wizard's own routes (no server change). AUTO-HEAL: safe to remove = menu item does nothing -->
     <script src="em_quick_add.js?v=20261126dd1"></script>   <!-- 2026-11-20 right-click / "+ New ..." quick add on the profile (department, job title ...). AUTO-HEAL: safe to remove -->
 
 
-    <script src="em_profile_v2.js?v=20261214p6b"></script>
-    <script src="/js/em_sheet_view.js?v=20261214p6a"></script>
-    <script src="/js/em_leave_tabs.js?v=20261213lm9"></script>   <!-- 2026-12-13 Leave Management tabs: Leave types | calendar | transactions | policies | pack linking - the ESS Master leave screens in one frame (Standard + Enterprise, no ESS). AUTO-HEAL: remove = Leave types only, as before -->   <!-- 2026-12-12 Active Personnel + Terminated Records: people tabs - each person's profile as a split spreadsheet (Standard + Enterprise; saves through the profile + roster routes). AUTO-HEAL: safe to remove = the List as before -->   <!-- 2026-11-19 the new employee profile pop-up - only when Settings has it ON -->
+    <script src="em_profile_v2.js?v=20261218da1"></script>
+    <script src="/js/ac_person.js?v=20261218lv2"></script>   <!-- 2026-12-18 the Access Control person page (one shared script) for the Door access tab -->
+    <script src="/js/em_door_access.js?v=20261218da2"></script>   <!-- 2026-12-18 profile > Door access (look-only). AUTO-HEAL: remove and the tab stays hidden -->
+    <script src="/js/em_sheet_view.js?v=20261215ec3"></script>
+    <script src="/js/em_leave_tabs.js?v=20261219lf1"></script>   <!-- 2026-12-13 Leave Management tabs: Leave types | calendar | transactions | policies | pack linking - the ESS Master leave screens in one frame (Standard + Enterprise, no ESS). AUTO-HEAL: remove = Leave types only, as before -->   <!-- 2026-12-12 Active Personnel + Terminated Records: people tabs - each person's profile as a split spreadsheet (Standard + Enterprise; saves through the profile + roster routes). AUTO-HEAL: safe to remove = the List as before -->   <!-- 2026-11-19 the new employee profile pop-up - only when Settings has it ON -->
     <!-- ⚡ Columns (choose, order, drag), sort, a search under every heading, Export This View - the Farmers & Distribution
          column logic on Active and Terminated (new files). AUTO-HEAL: remove these three lines and the lists are as before. -->
     <script src="contractors_header_search.js?v=20261006a"></script>
     <script src="tna_styled_export.js?v=20261117cdn"></script>
-    <script src="em_columns.js?v=20261120term2"></script>
+    <script src="em_columns.js?v=20261222ct1"></script>
     <!-- ⚡ The screen tabs inside the card, as in Farmers & Distribution (new file). AUTO-HEAL: safe to remove. -->
     <script src="em_tabs_in_card.js?v=20261006a"></script>
     <!-- ⚡ Reports: one bar (Report dropdown, Filters, Columns, Refresh, Export) + your columns per report (new file). AUTO-HEAL: safe to remove. -->
-    <script src="em_reports.js?v=20261204gl2"></script>
+    <script src="em_reports.js?v=20261217t2a"></script>
+    <script src="em_leave_report.js?v=20261217t2a"></script>   <!-- 2026-12-17 Data Reports > Leave (tabs + rows; em_reports.js draws through it) -->
     <!-- ⚡ Custom Attributes in our style: Search + Filters + Data Tools + Add, Edit / Deactivate / Reactivate (new file). AUTO-HEAL: safe to remove. -->
     <script src="em_attributes.js?v=20261204gl2"></script>
-    <!-- 2026-12-08 Work Locations (sites + time zones) for EHS Safety: menu item shown only with EHS. AUTO-HEAL: safe to remove. -->
-    <script src="em_work_locations.js?v=20261214p5d"></script>
+    <script src="em_teams.js?v=20261217dp1"></script>   <!-- 2026-12-17 Employee Master > Teams + Active Personnel's Departments | Teams filter (routes/emTeams.js). AUTO-HEAL: missing = no Teams item, departments only -->
+    <script src="em_dept_people.js?v=20261217dp5"></script>   <!-- 2026-12-17 Employee Master > Departments > People: move people into / out of a department (the bulk bar route). After em_teams.js (uses its pop-up). AUTO-HEAL: missing = no People column or button -->
     <!-- 2026-11-29 sidebar groups like Team View (People / Setup / Reports) - the T&A file, GROUPS_EM. AUTO-HEAL: safe to remove (flat list comes back). -->
-    <script src="tna_sidebar_groups.js?v=20261211ap1"></script>
+    <script src="tna_sidebar_groups.js?v=20261219rc1"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-      <script src="tna_topbar.js?v=20261212ib1"></script>
+      <script src="tna_topbar.js?v=20261222mp5"></script>
 
     <!-- Guided tours + What's new (content in /tours/employeemaster_tours.json). AUTO-HEAL: safe to remove. -->
-    <script src="tna_tour.js?v=20261210tf1" data-tour-page="employeemaster" data-tour-help-position="right-raised"></script>
+    <script src="tna_tour.js?v=20261215ec2" data-tour-page="employeemaster" data-tour-help-position="right-raised"></script>
     <!-- ⚡ Help as a side panel with a search, opened from a "?" in the top bar. Now the shared tna_help_panel.js (same panel,
          same ids); em_help_panel.js was archived on 2026-11-13 (C:\Apps\_archive\2026-11-13\public\js, also in git history) - copy it back if ever needed. AUTO-HEAL: safe to remove. -->
-    <script src="tna_help_panel.js?v=20261123r" data-help-module="Employee Master" data-help-placeholder="What do you want to do? e.g. terminate, import" data-help-examples="employee, terminate, import"></script>
+    <script src="tna_help_panel.js?v=20261219on1" data-help-module="Employee Master" data-help-placeholder="What do you want to do? e.g. terminate, import" data-help-examples="employee, terminate, import"></script>
     <!-- Guided setup in Demo / Setup mode (plan in /tours/employeemaster_setup.json). AUTO-HEAL: safe to remove. -->
     <script src="tna_setup.js" data-setup-page="employeemaster"></script>
     <script>

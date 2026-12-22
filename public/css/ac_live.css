@@ -1,0 +1,119 @@
+/* 2026-12-19 Access Control phase 5 step B: Live doors + panel Health (js/ac_live.js). Navy only; dark = page slate; compact = square,
+   tighter. No :has(); nothing animates for long (the Live dot pulses 3 times, the loading tiles shine a few seconds). */
+
+/* ---------- Live doors ---------- */
+.acld-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #64748b; }
+.acld-live i { width: 7px; height: 7px; border-radius: 50%; background: #1a4c7b; animation: acldPulse 1.6s ease-in-out 3; }
+@keyframes acldPulse { 50% { opacity: .3; } }
+.acld-site { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; font-weight: 700; color: #0f2d4a; font-size: 13px; }
+.acld-site i { color: #1a4c7b; }
+.acld-site small { color: #64748b; font-weight: 500; }
+.acld-doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.acld-door { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px; padding: 11px 12px; border-radius: 12px; background: #fff;
+    border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15, 23, 42, .06); cursor: pointer; font-size: 12.5px; color: #1f2937; min-width: 0; }
+.acld-door:hover { border-color: #1a4c7b; }
+.acld-door:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+.acld-r1 { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.acld-ic, .acld-pic { width: 30px; height: 30px; flex: none; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #eef3f8; color: #1a4c7b; font-size: 13px; }
+.acld-pic { width: 26px; height: 26px; margin-right: 8px; font-size: 12px; vertical-align: middle; }
+.acld-pic.hot, .acld-door.forced .acld-ic, .acld-door.held .acld-ic { background: #1a4c7b; color: #fff; }
+.acld-nm { min-width: 0; display: flex; flex-direction: column; }
+.acld-nm b { color: #0f2d4a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acld-nm small { color: #64748b; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acld-sv { margin-left: auto; flex: none; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; border: 1px solid #cbd5e1; color: #64748b; white-space: nowrap; }
+.acld-door.open .acld-sv { border-color: #1a4c7b; color: #1a4c7b; }
+.acld-door.held .acld-sv, .acld-door.forced .acld-sv { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+.acld-door.forced { border-color: #1a4c7b; box-shadow: 0 0 0 2px #1a4c7b; }
+.acld-door.off { opacity: .75; }
+.acld-door.off .acld-sv, .acld-door.nosensor .acld-sv { border-style: dashed; }
+.acld-last { font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acld-last b { color: #1f2937; font-weight: 600; }
+.acld-bar { position: relative; height: 8px; border-radius: 4px; overflow: hidden; background: #eef2f6; }
+.acld-s { position: absolute; top: 0; bottom: 0; }
+.acld-s.o { background: #1a4c7b; }
+.acld-s.h { background: #1a4c7b; opacity: .45; }
+.acld-s.x { background: repeating-linear-gradient(45deg, #94a3b8, #94a3b8 3px, transparent 3px, transparent 6px); }
+.acld-now { position: absolute; top: -1px; bottom: -1px; width: 2px; background: #0f2d4a; opacity: .5; }
+.acld-hrs { display: flex; justify-content: space-between; font-size: 9.5px; color: #94a3b8; margin-top: -3px; }
+.acld-none { padding: 18px 4px; }
+.acld-door.acld-sk { cursor: default; height: 108px; background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%) 0 0 / 200% 100%; animation: acldShine 1.2s linear 4; border-color: transparent; box-shadow: none; }
+@keyframes acldShine { to { background-position: -200% 0; } }
+
+/* the door pop-up + shared cards / timeline / legend */
+.acld-dlg { width: min(760px, calc(100vw - 40px)); }
+.acld-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.acld-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 8px; background: #eef3f8; color: #1f2937; font-size: 12px; }
+.acld-chip b { color: #0f2d4a; }
+.acld-cd { padding: 12px 14px; border-radius: 10px; background: #fff; border: 1px solid #e2e8f0; margin-bottom: 12px; }
+.acld-cd h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; font-weight: 700; color: #0f2d4a; }
+.acld-cd h4 i { color: #1a4c7b; }
+.acld-lg { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; color: #64748b; margin: 8px 0 0; }
+.acld-lg span { display: inline-flex; align-items: center; gap: 6px; }
+.acld-lg i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.acld-lg i.o, .acld-lg i.on { background: #1a4c7b; }
+.acld-lg i.h { background: #1a4c7b; opacity: .45; }
+.acld-lg i.x { background: repeating-linear-gradient(45deg, #94a3b8, #94a3b8 2px, transparent 2px, transparent 4px); border: 1px solid #cbd5e1; }
+.acld-tl { list-style: none; margin: 0; padding: 0; }
+.acld-tl li { display: flex; align-items: baseline; gap: 10px; padding: 5px 0; border-top: 1px solid #f1f5f9; font-size: 12.5px; }
+.acld-tl li:first-child { border-top: 0; }
+.acld-tl i { color: #1a4c7b; font-size: 10px; width: 14px; text-align: center; }
+.acld-tm { color: #64748b; font-size: 11.5px; min-width: 96px; white-space: nowrap; }
+
+/* ---------- Health ---------- */
+.aclh-kp { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 12px; }
+.aclh-t { cursor: default; width: 100%; box-sizing: border-box; }
+/* the health legends: offline = the solid grey of the cells (the Live doors bar uses stripes for offline) */
+.aclh-lgx i.x { background: #cbd5e1; border: 0; }
+.acld-lg .aclh-lgn { margin-left: auto; margin-right: 18px; font-style: italic; }
+.aclh-strip { display: inline-grid; grid-template-columns: repeat(7, 26px); gap: 3px; vertical-align: middle; }
+.aclh-strip span, .aclh-g24 .c { height: 14px; border-radius: 2px; background: #1a4c7b; }
+.aclh-strip .p, .aclh-g24 .c.p { background: linear-gradient(to top, #1a4c7b 55%, #cbd5e1 55%); }
+.aclh-strip .x, .aclh-g24 .c.x { background: #cbd5e1; }
+.aclh-strip .n, .aclh-g24 .c.n { background: repeating-linear-gradient(45deg, #cbd5e1, #cbd5e1 2px, transparent 2px, transparent 4px); }
+.aclh-g24 .c.fut { background: transparent; }
+.acld-lg i.p { background: linear-gradient(to top, #1a4c7b 55%, #cbd5e1 55%); }
+.acld-lg i.n { background: repeating-linear-gradient(45deg, #cbd5e1, #cbd5e1 2px, transparent 2px, transparent 4px); border: 1px solid #cbd5e1; }
+.aclh-lg { margin: 10px 2px 0; }
+.aclh-r { cursor: pointer; }
+.aclh-g24 { display: grid; grid-template-columns: 64px repeat(24, minmax(0, 1fr)); gap: 2px; align-items: center; font-size: 10.5px; color: #64748b; }
+.aclh-g24 .c { height: 18px; }
+.aclh-g24 .hd { text-align: left; }
+.aclh-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.aclh-sum { margin: 8px 0 0; font-size: 12px; }
+.aclh-grid.aclh-sk { display: grid; gap: 4px; }
+.aclh-grid.aclh-sk span { height: 18px; border-radius: 3px; background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%) 0 0 / 200% 100%; animation: acldShine 1.2s linear 4; }
+@media (max-width: 900px) { .aclh-kp { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .aclh-two { grid-template-columns: 1fr; } }
+
+/* ---------- dark ---------- */
+body.dark-mode .acld-door, body.dark-mode .acld-cd { background: #1a212c; border-color: #2b3646; color: #e2e8f0; box-shadow: none; }
+body.dark-mode .acld-door:hover { border-color: #7fb2e5; }
+body.dark-mode .acld-door.forced { border-color: #7fb2e5; box-shadow: 0 0 0 2px #7fb2e5; }
+body.dark-mode .acld-nm b, body.dark-mode .acld-site, body.dark-mode .acld-cd h4, body.dark-mode .acld-chip b { color: #e2e8f0; }
+body.dark-mode .acld-nm small, body.dark-mode .acld-last, body.dark-mode .acld-site small, body.dark-mode .acld-tm, body.dark-mode .acld-lg, body.dark-mode .acld-live, body.dark-mode .aclh-g24 { color: #94a3b8; }
+body.dark-mode .acld-last b { color: #cbd5e1; }
+body.dark-mode .acld-ic, body.dark-mode .acld-pic, body.dark-mode .acld-chip { background: rgba(148, 163, 184, .14); color: #cfe1f3; }
+body.dark-mode .acld-pic.hot, body.dark-mode .acld-door.forced .acld-ic, body.dark-mode .acld-door.held .acld-ic { background: #1a4c7b; color: #fff; }
+body.dark-mode .acld-sv { border-color: #475569; color: #94a3b8; }
+body.dark-mode .acld-door.open .acld-sv { border-color: #7fb2e5; color: #cfe1f3; }
+body.dark-mode .acld-site i, body.dark-mode .acld-cd h4 i, body.dark-mode .acld-tl i { color: #7fb2e5; }
+body.dark-mode .acld-bar { background: #243042; }
+body.dark-mode .acld-s.o, body.dark-mode .acld-lg i.o, body.dark-mode .acld-lg i.on, body.dark-mode .aclh-strip span, body.dark-mode .aclh-g24 .c { background: #4f86bd; }
+body.dark-mode .acld-s.h, body.dark-mode .acld-lg i.h { background: #4f86bd; opacity: .5; }
+body.dark-mode .acld-now { background: #e2e8f0; }
+body.dark-mode .aclh-strip .p, body.dark-mode .aclh-g24 .c.p, body.dark-mode .acld-lg i.p { background: linear-gradient(to top, #4f86bd 55%, #334155 55%); }
+body.dark-mode .aclh-strip .x, body.dark-mode .aclh-g24 .c.x, body.dark-mode .aclh-lgx i.x { background: #334155; }
+body.dark-mode .aclh-strip .n, body.dark-mode .aclh-g24 .c.n, body.dark-mode .acld-lg i.n { background: repeating-linear-gradient(45deg, #334155, #334155 2px, transparent 2px, transparent 4px); border-color: #334155; }
+body.dark-mode .aclh-g24 .c.fut { background: transparent; }
+body.dark-mode .acld-tl li { border-color: #243042; }
+body.dark-mode .acld-door.acld-sk, body.dark-mode .aclh-grid.aclh-sk span { background: linear-gradient(90deg, #1e2836 0%, #2b3646 50%, #1e2836 100%) 0 0 / 200% 100%; }
+
+/* ---------- compact ---------- */
+html.tna-compact .acld-door, html.tna-compact .acld-cd, html.tna-compact .acld-ic, html.tna-compact .acld-pic, html.tna-compact .acld-chip, html.tna-compact .acld-sv,
+html.tna-compact .acld-bar { border-radius: 0; }
+html.tna-compact .acld-door { padding: 8px 10px; gap: 5px; box-shadow: none; }
+html.tna-compact .acld-doors { gap: 8px; }
+html.tna-compact .acld-ic { width: 26px; height: 26px; }
+html.tna-compact .acld-site { margin: 10px 0 6px; font-size: 12px; }
+html.tna-compact .acld-cd { padding: 10px 12px; }
+html.tna-compact .aclh-strip span, html.tna-compact .aclh-g24 .c { border-radius: 0; }
+html.tna-compact .acld-lg.aclh-lg { margin-left: 18px; margin-right: 18px; }   /* the Health legend: 18px in, like the list */

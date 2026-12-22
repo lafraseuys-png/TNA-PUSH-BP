@@ -1,0 +1,303 @@
+/* ess_bulk_leave.css - 2026-12-19 Bulk leave on the Leave calendar (js/ess_bulk_leave.js). Look = public/mockups/EmBulkLeaveSheet_mockup.html.
+   Navy only (red only for a real problem cell). Normal + compact (square corners, the Create shift sheet look for pop-ups), light + dark.
+   tna-fast-ui: no :has(), no [class*=] - plain classes only. */
+.ebl-menu, .ebl-ov, .ebl-shov, .ebl-peek, .ebl-toast {
+    --ebl-navy: #1a4c7b; --ebl-navyd: #163f66; --ebl-t: rgba(26, 76, 123, .08); --ebl-t2: rgba(26, 76, 123, .16);
+    --ebl-line: #e2e8f0; --ebl-mut: #64748b; --ebl-ink: #0f172a; --ebl-card: #fff; --ebl-soft: #f8fafc; --ebl-box: #cbd5e1; --ebl-fg: #1a4c7b;
+    --ebl-bad: #b91c1c;
+    font-family: Inter, "Segoe UI", system-ui, sans-serif; font-size: 13px; line-height: 1.4; color: var(--ebl-ink);
+}
+:is(html, body).dark-mode :is(.ebl-menu, .ebl-ov, .ebl-shov, .ebl-peek, .ebl-toast) {
+    --ebl-t: rgba(147, 197, 253, .1); --ebl-t2: rgba(147, 197, 253, .18); --ebl-line: #2a3442; --ebl-mut: #94a3b8; --ebl-ink: #e2e8f0;
+    --ebl-card: #1a212c; --ebl-soft: #1f2733; --ebl-box: #334155; --ebl-fg: #93c5fd; --ebl-bad: #f87171;
+}
+.ebl-menu *, .ebl-ov *, .ebl-shov *, .ebl-peek * { box-sizing: border-box; }
+.ebl-menu button, .ebl-ov button, .ebl-shov button, .ebl-peek button { font: inherit; cursor: pointer; margin: 0; box-shadow: none; }
+.ebl-sp { flex: 1; }
+.ebl-mut { color: var(--ebl-mut); }
+/* [hidden] twice = stronger than any .ebl-ov / .ebl-shov display rule below, without !important */
+:is(.ebl-ov, .ebl-shov, .ebl-peek, .ebl-menu, .ebl-toast)[hidden][hidden] { display: none; }
+
+/* ---- buttons + boxes ---- */
+.ebl-ib { height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: 1px solid var(--ebl-box); border-radius: 8px; background: var(--ebl-card); color: var(--ebl-fg); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.ebl-ib:hover { background: var(--ebl-t); }
+.ebl-ib[disabled] { opacity: .45; cursor: default; }
+.ebl-ib.ebl-sm { height: 28px; font-size: 12px; padding: 0 10px; }
+.ebl-go { height: 32px; display: inline-flex; align-items: center; gap: 7px; padding: 0 14px; border: 1px solid var(--ebl-navyd); border-radius: 8px; background: var(--ebl-navy); color: #fff; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.ebl-go:hover { background: var(--ebl-navyd); }
+.ebl-go[disabled] { opacity: .5; cursor: default; }
+.ebl-x { border: 0; background: transparent; color: var(--ebl-mut); width: 30px; height: 30px; border-radius: 6px; padding: 0; }
+.ebl-x:hover { background: var(--ebl-t); }
+.ebl-box { height: 34px; padding: 0 10px; border: 1px solid var(--ebl-box); border-radius: 8px; background: var(--ebl-card); color: var(--ebl-ink); font: inherit; font-size: 13px; margin: 0; }
+select.ebl-box { padding-right: 26px; }
+.ebl-box:focus { outline: 2px solid var(--ebl-navy); outline-offset: -1px; }
+.ebl-find { position: relative; display: inline-flex; align-items: center; margin: 0; }
+.ebl-find > i { position: absolute; left: 10px; font-size: 11px; color: #94a3b8; pointer-events: none; }
+.ebl-find > input { padding-left: 28px; width: 200px; }
+.ebl-lnk { border: 0; background: transparent; color: var(--ebl-fg); font-weight: 600; font-size: 12px; padding: 0; align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; }
+.ebl-lnk:hover { text-decoration: underline; }
+.ebl-qp { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.ebl-qp button { border: 1px solid var(--ebl-box); background: var(--ebl-card); color: var(--ebl-fg); border-radius: 14px; padding: 3px 10px; font-size: 11.5px; font-weight: 600; }
+.ebl-qp button.ebl-on, .ebl-qp button:hover { background: var(--ebl-t); border-color: var(--ebl-navy); }
+.ebl-sw { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; margin: 0; color: var(--ebl-ink); font-weight: 500; }
+.ebl-sw input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 40px; height: 22px; border-radius: 11px; background: #cbd5e1; position: relative; margin: 0; cursor: pointer; flex: none; transition: background .15s; }
+.ebl-sw input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 8px; background: #fff; transition: left .15s; }
+.ebl-sw input[type=checkbox]:checked { background: var(--ebl-navy); }
+.ebl-sw input[type=checkbox]:checked::after { left: 21px; }
+.ebl-sw input[type=checkbox]:focus-visible { outline: 2px solid var(--ebl-navy); outline-offset: 2px; }
+.ebl-pill { display: inline-block; font-size: 10.5px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--ebl-fg); color: var(--ebl-fg); margin-left: 6px; font-weight: 600; }
+.ebl-groups { display: flex; gap: 6px; flex-wrap: wrap; }
+.ebl-grpc { border: 1px solid var(--ebl-box); background: var(--ebl-card); color: var(--ebl-ink); border-radius: 8px; padding: 4px 10px; font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
+.ebl-grpc small { color: var(--ebl-mut); }
+.ebl-grpc i { font-size: 10px; color: var(--ebl-fg); }
+.ebl-grpc.ebl-all { border-color: var(--ebl-navy); background: var(--ebl-t); color: var(--ebl-fg); font-weight: 600; }
+.ebl-grpc.ebl-part { border-color: var(--ebl-navy); border-style: dashed; }
+.ebl-grpc:hover { background: var(--ebl-t); }
+
+/* ---- the Bulk leave drop-down ---- */
+.ebl-menu { position: fixed; z-index: 10050; min-width: 300px; background: var(--ebl-card); border: 1px solid var(--ebl-line); border-radius: 10px; box-shadow: 0 14px 36px rgba(15, 23, 42, .22); padding: 6px; }
+.ebl-menu button { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; color: var(--ebl-ink); border-radius: 7px; padding: 8px 10px; font-weight: 600; font-size: 12.5px; }
+.ebl-menu button > i { color: var(--ebl-fg); width: 16px; margin-top: 2px; text-align: center; }
+.ebl-menu button small { display: block; font-weight: 400; color: var(--ebl-mut); font-size: 11.5px; margin-top: 1px; }
+.ebl-menu button:hover, .ebl-menu button:focus-visible { background: var(--ebl-t); outline: none; }
+.ebl-menu .ebl-sep { height: 1px; background: var(--ebl-line); margin: 5px 4px; }
+.ebl-menu .ebl-last { font-style: normal; font-size: 10px; color: var(--ebl-fg); border: 1px solid var(--ebl-fg); border-radius: 8px; padding: 0 6px; margin-left: auto; font-weight: 600; align-self: center; white-space: nowrap; }
+
+/* ---- pop-ups (Quick, Recent, confirm) ---- */
+.ebl-ov { position: fixed; inset: 0; z-index: 10000; display: none; align-items: flex-start; justify-content: center; padding-top: 70px; background: rgba(15, 23, 42, .35); }
+.ebl-ov.ebl-on { display: flex; }
+.ebl-ov.ebl-see { background: rgba(15, 23, 42, .12); }
+.ebl-ov.ebl-askov { z-index: 10100; padding-top: 160px; }
+.ebl-win { width: min(720px, 94vw); max-height: calc(100vh - 90px); display: flex; flex-direction: column; background: var(--ebl-card); border-radius: 14px; box-shadow: 0 24px 60px rgba(15, 23, 42, .3); position: relative; }
+.ebl-hd { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--ebl-line); cursor: move; }
+.ebl-hd h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ebl-ink); }
+.ebl-hi { color: var(--ebl-fg); }
+.ebl-ft { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--ebl-line); }
+.ebl-ftn { flex: 1; font-size: 12px; color: var(--ebl-mut); }
+.ebl-ask { width: min(460px, 92vw); }
+.ebl-askb { padding: 16px 18px; font-size: 13px; line-height: 1.55; }
+.ebl-steps { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-bottom: 1px solid var(--ebl-line); }
+.ebl-steps > i { flex: 1; height: 1px; background: var(--ebl-line); }
+.ebl-steps button { border: 0; background: transparent; color: var(--ebl-mut); font-weight: 600; display: inline-flex; align-items: center; gap: 7px; padding: 2px 0; font-size: 12.5px; }
+.ebl-steps button span { width: 22px; height: 22px; border-radius: 11px; border: 1.5px solid var(--ebl-box); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+.ebl-steps button.ebl-on, .ebl-steps button.ebl-dn { color: var(--ebl-fg); }
+.ebl-steps button.ebl-on span { background: var(--ebl-navy); border-color: var(--ebl-navy); color: #fff; }
+.ebl-steps button.ebl-dn span { border-color: var(--ebl-fg); }
+.ebl-bb { height: 430px; overflow: auto; padding: 18px 22px; }
+/* Quick bulk leave = a big window (Jarod 19 Dec: "could also be a lot bigger ... cannot fit the shit on the screen") */
+#eblQuick.ebl-ov { align-items: center; padding: 0; }
+.ebl-win.ebl-qw { width: min(1180px, calc(100vw - 64px)); height: calc(100vh - 64px); max-height: none; }
+.ebl-qw .ebl-bb { height: auto; flex: 1; min-height: 0; }
+.ebl-stp { display: flex; flex-direction: column; gap: 16px; height: 100%; }
+.ebl-stp[data-s="2"] { gap: 10px; }
+.ebl-f1 { display: flex; flex-direction: column; gap: 5px; }
+.ebl-f1 > label { font-size: 11px; font-weight: 600; color: var(--ebl-mut); margin: 0; }
+.ebl-f1 .ebl-box { width: 100%; max-width: 380px; height: 36px; }
+.ebl-rp .tdr-wrap { max-width: 380px; }
+.ebl-row2 { display: flex; align-items: center; gap: 8px; }
+.ebl-by { width: 140px; }
+.ebl-row2 .ebl-find { flex: 0 1 170px; min-width: 120px; }
+.ebl-row2 .ebl-find > input { width: 100%; }
+.ebl-row2 .tna-md-btn { flex: 0 1 150px; min-width: 0; width: auto; }
+.ebl-tc { white-space: nowrap; }
+/* the shared picker's pop-up (.dv2-pop, z 3500) must sit over the bulk leave window */
+body.ebl-open .tna-md-pop { z-index: 10060; }
+.ebl-tc { font-size: 12px; color: var(--ebl-fg); }
+.ebl-plist { border: 1px solid var(--ebl-line); border-radius: 8px; overflow: auto; flex: 1; min-height: 160px; }
+.ebl-plist table { width: 100%; border-collapse: collapse; }
+.ebl-plist th { position: sticky; top: 0; background: var(--ebl-card); z-index: 2; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .8px; color: var(--ebl-fg); padding: 7px 10px; box-shadow: 0 2px 4px rgba(15, 23, 42, .06); }
+.ebl-plist td { padding: 6px 10px; border-top: 1px solid var(--ebl-line); font-size: 12px; white-space: nowrap; }
+.ebl-plist tr.ebl-gh td { background: var(--ebl-soft); font-weight: 700; cursor: pointer; }
+.ebl-plist .ebl-ck { width: 34px; }
+.ebl-plist input[type=checkbox] { accent-color: var(--ebl-navy); width: 15px; height: 15px; margin: 0; }
+.ebl-chev { font-size: 10px; color: var(--ebl-mut); margin-right: 6px; }
+.ebl-code { color: var(--ebl-mut); }
+.ebl-r, :is(.ebl-plist, .ebl-hist) :is(td, th).ebl-r { text-align: right; }
+.ebl-dn { color: var(--ebl-fg); }
+.ebl-dw { color: var(--ebl-fg); font-weight: 600; font-size: 11.5px; }
+.ebl-empty { padding: 14px; text-align: center; color: var(--ebl-mut); font-size: 12px; }
+.ebl-note { font-size: 11.5px; color: var(--ebl-mut); }
+.ebl-s3 { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ebl-ink); }
+.ebl-look { display: flex; flex-direction: column; gap: 8px; }
+.ebl-iss { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--ebl-navy); border-radius: 8px; font-size: 12.5px; }
+.ebl-iss > i { color: var(--ebl-fg); width: 14px; text-align: center; }
+.ebl-iss > span { flex: 1; }
+.ebl-iss i { margin-right: 4px; color: var(--ebl-fg); }
+.ebl-iss.ebl-in { border-color: var(--ebl-line); color: var(--ebl-mut); }
+.ebl-iss select.ebl-box { height: 30px; width: auto; }
+.ebl-who { font-weight: 700; color: var(--ebl-ink); border-bottom: 1px dotted var(--ebl-mut); cursor: help; }
+.ebl-done { padding: 30px 40px; text-align: center; }
+.ebl-done .ebl-big { font-size: 34px; color: var(--ebl-fg); }
+.ebl-done h3 { margin: 8px 0 4px; font-size: 16px; color: var(--ebl-ink); }
+.ebl-done p { color: var(--ebl-mut); margin: 4px 0 16px; }
+.ebl-dbtn { display: flex; gap: 8px; justify-content: center; }
+.ebl-hw { width: min(900px, 94vw); }
+.ebl-hb { padding: 6px 8px 12px; overflow: auto; }
+.ebl-hist { width: 100%; border-collapse: collapse; }
+.ebl-hist td, .ebl-hist th { padding: 8px 10px; text-align: left; font-size: 12px; border-top: 1px solid var(--ebl-line); white-space: nowrap; }
+.ebl-hist th { font-size: 10px; text-transform: uppercase; letter-spacing: .8px; color: var(--ebl-fg); border-top: 0; }
+
+/* ---- the staging sheet (the Import staging sheet look) ---- */
+.ebl-sst { font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--ebl-fg); margin-top: 10px; display: flex; align-items: center; gap: 6px; }
+.ebl-sst:first-child { margin-top: 0; }
+.ebl-ssl { font-size: 11px; color: var(--ebl-mut); font-weight: 600; margin: 2px 0 0; }
+.ebl-side .ebl-box { width: 100%; height: 32px; }
+.ebl-side .tdr-wrap { width: 100%; }
+.ebl-ssrow { display: flex; gap: 6px; }
+.ebl-ssrow .ebl-ib { flex: 1; height: 30px; padding: 0 6px; font-size: 11.5px; }
+.ebl-side .ebl-grpc { padding: 3px 8px; font-size: 11.5px; }
+.ebl-covl { font-size: 12px; color: var(--ebl-mut); line-height: 1.5; }
+.ebl-covl b { color: var(--ebl-ink); }
+.ebl-covl i { color: var(--ebl-fg); margin-right: 4px; }
+.ebl-covl a { color: var(--ebl-fg); font-weight: 600; }
+.ebl-peek { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 10010; display: flex; align-items: center; gap: 12px; min-width: 520px; padding: 8px 8px 8px 16px; border-radius: 10px; background: #1a4c7b; color: #fff; box-shadow: 0 12px 30px rgba(15, 23, 42, .3); font-size: 12.5px; }
+.ebl-peek .ebl-go { background: #fff; color: #1a4c7b; border-color: #fff; height: 30px; }
+.ebl-toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 12px; z-index: 10200; pointer-events: none; }
+
+/* ---- dark ---- */
+:is(html, body).dark-mode .ebl-steps button.ebl-on span, :is(html, body).dark-mode .ebl-go { background: #1a4c7b; border-color: #1a4c7b; }
+:is(html, body).dark-mode .ebl-iss { border-color: #93c5fd; }
+:is(html, body).dark-mode .ebl-iss.ebl-in { border-color: var(--ebl-line); }
+:is(html, body).dark-mode .ebl-plist th { background: var(--ebl-card); }
+:is(html, body).dark-mode .ebl-sw input[type=checkbox] { background: #334155; }
+:is(html, body).dark-mode .ebl-sw input[type=checkbox]:checked { background: #2563a8; }
+
+/* ---- compact (tna-compact-mode): square corners, 26px boxes; pop-ups = the Create shift sheet look ---- */
+html.tna-compact :is(.ebl-menu, .ebl-menu button, .ebl-win, .ebl-ib, .ebl-go, .ebl-box, .ebl-x, .ebl-grpc, .ebl-qp button, .ebl-iss, .ebl-plist, .ebl-chips, .ebl-sh, .ebl-peek, .ebl-pill, .ebl-steps button span, .ebl-toast) { border-radius: 0; }
+html.tna-compact .ebl-ov { padding-top: 50px; }
+html.tna-compact .ebl-win { background: #f1f5f9; }
+html.tna-compact .ebl-hd, html.tna-compact .ebl-ft { background: #fff; padding: 8px 14px; }
+html.tna-compact .ebl-hd h3 { font-size: 13.5px; }
+html.tna-compact .ebl-steps { background: #fff; }
+html.tna-compact .ebl-bb { margin: 8px; border: 1px solid #e2e8f0; background: #fff; height: 400px; }
+html.tna-compact .ebl-qw .ebl-bb { height: auto; }
+html.tna-compact .ebl-win.ebl-qw { width: min(1180px, calc(100vw - 48px)); height: calc(100vh - 48px); }
+html.tna-compact .ebl-askb, html.tna-compact .ebl-hb { margin: 8px; border: 1px solid #e2e8f0; background: #fff; }
+html.tna-compact .ebl-win :is(.ebl-box, .ebl-go, .ebl-ib) { height: 30px; font-size: 12px; }
+html.tna-compact .ebl-win .ebl-f1 .ebl-box { height: 30px; }
+html.tna-compact .ebl-plist td { padding: 4px 10px; }
+html.tna-compact .ebl-plist th { padding: 5px 10px; }
+html.tna-compact .ebl-side .ebl-box { height: 26px; }
+html.tna-compact .ebl-ssrow .ebl-ib { height: 26px; }
+html.tna-compact.dark-mode .ebl-win, html.tna-compact body.dark-mode .ebl-win { background: #11161e; }
+html.tna-compact.dark-mode :is(.ebl-hd, .ebl-ft, .ebl-steps, .ebl-bb, .ebl-askb, .ebl-hb), html.tna-compact body.dark-mode :is(.ebl-hd, .ebl-ft, .ebl-steps, .ebl-bb, .ebl-askb, .ebl-hb) { background: #1a212c; border-color: #2a3442; }
+.ebl-side .ebl-grpc { text-align: left; }
+
+/* =====================================================================
+   THE STAGING SHEET = the Employee Master Import staging sheet, 1:1 (Jarod 19 Dec: "look at the popup for staging on active
+   personnel ... this one is not correct"). Values copied from css/em_import_sheet.css (.eis-*): window, 40px heading, tool row with
+   search + chips in one card, 28px buttons, letters row, navy heading on REQUIRED columns + tinted cells, sticky row numbers + Will,
+   flex rows (a changed cell lays out only its own row), side panel with its own heading + fold arrow, grey footer.
+   Compact = --rh 26px + square; dark = the same dark values. tna-fast-ui: plain classes / ids only.
+   ===================================================================== */
+.ebl-shov { --sn: #1a4c7b; --sln: #d6dde6; --sln2: #e7ecf2; --smut: #64748b; --sreq: #e3ecf6; --sbg: #fff; --shd: #f1f4f8;
+    --serr: #c0392b; --serrbg: #fdecea; --ssel: rgba(26, 76, 123, .10); --rh: 32px; --rad: 10px;
+    position: fixed; inset: 0; z-index: 10000; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; font-size: 13px; color: #0f172a; }
+:is(html, body).dark-mode .ebl-shov { --sln: #334155; --sln2: #273242; --smut: #94a3b8; --sreq: #1f2a3a; --sbg: #1a212c; --shd: #222a36;
+    --sn: #8fb8e8; --serrbg: #3a1a1a; --serr: #f08b80; --ssel: rgba(143, 184, 232, .14); color: #e2e8f0; }
+html.tna-compact .ebl-shov { --rh: 26px; --rad: 0px; }
+.ebl-sh { width: calc(100vw - 32px); height: calc(100vh - 32px); background: var(--sbg); display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(15, 23, 42, .35); border-radius: var(--rad); overflow: hidden; position: relative; }
+.ebl-shhd { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--sln); background: var(--sbg); cursor: move; user-select: none; }
+html.tna-compact .ebl-shhd { height: 34px; }
+.ebl-shhd h3 { margin: 0; font-size: 14px; font-weight: 700; color: inherit; }
+.ebl-shhd .ebl-hi { color: var(--sn); }
+.ebl-shhd :is(button, .tna-info) { cursor: pointer; }
+.ebl-sum { font-size: 12px; color: var(--smut); white-space: nowrap; }
+.ebl-sum b { color: var(--sn); }
+.ebl-badt { color: var(--serr); font-weight: 700; }
+.ebl-shhd .ebl-x { width: 28px; height: 28px; border: 0; background: none; color: var(--smut); font-size: 14px; border-radius: var(--rad); }
+.ebl-shhd .ebl-x:hover { background: var(--ssel); color: var(--sn); }
+
+.ebl-shtb { contain: layout paint; flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--sln2); flex-wrap: wrap; background: var(--sbg); }
+.ebl-scard { display: flex; align-items: center; gap: 8px; padding: 3px; border: 1px solid var(--sln2); box-shadow: 0 2px 8px rgba(15, 23, 42, .06); background: var(--sbg); border-radius: var(--rad); }
+.ebl-ssearch { display: inline-flex; align-items: center; gap: 7px; width: 200px; height: 26px; border: 1px solid var(--sln); padding: 0 8px; border-radius: var(--rad); background: var(--sbg); margin: 0; }
+.ebl-ssearch i { font-size: 11px; color: #94a3b8; flex: none; }
+.ebl-ssearch input { border: 0; outline: none; background: none; font: inherit; font-size: 12.5px; flex: 1; min-width: 0; color: inherit; padding: 0; height: auto; box-shadow: none; }
+.ebl-chips { display: flex; gap: 2px; }
+.ebl-chips button { height: 26px; border: 0; background: none; padding: 0 9px; font-size: 12px; color: var(--smut); border-radius: var(--rad); white-space: nowrap; }
+.ebl-chips button b { font-weight: 700; margin-left: 3px; }
+.ebl-chips button:hover { background: var(--ssel); }
+.ebl-chips button.ebl-on { background: #1a4c7b; color: #fff; font-weight: 600; }
+.ebl-chips button.ebl-badc b { color: var(--serr); }
+.ebl-chips button.ebl-on.ebl-badc b { color: #fff; }
+.ebl-shtb :is(.ebl-ib, .ebl-go) { height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid #c5d3e2; background: var(--sbg); color: var(--sn); font-size: 12px; font-weight: 600; border-radius: var(--rad); white-space: nowrap; }
+.ebl-shtb .ebl-ib:hover { background: rgba(26, 76, 123, .06); }
+.ebl-shtb :is(.ebl-ib, .ebl-go):disabled { opacity: .45; cursor: default; }
+.ebl-shtb .ebl-go { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+.ebl-shtb .ebl-go:hover:not(:disabled) { background: #0f2a47; }
+:is(html, body).dark-mode .ebl-shtb .ebl-ib { border-color: #334155; background: #222a36; }
+
+.ebl-shmain { flex: 1; min-height: 0; display: flex; }
+.ebl-shgrid { flex: 1; min-width: 0; overflow: auto; position: relative; background: var(--sbg); contain: strict; }
+.ebl-st { display: block; font-size: 12.5px; margin: 0; border-collapse: separate; border-spacing: 0; }
+.ebl-st > thead { display: block; position: sticky; top: 0; z-index: 3; }
+.ebl-st > tbody { display: block; }
+.ebl-st tr { display: flex; }
+.ebl-st > tbody > tr { contain: layout style; }
+.ebl-st > tbody > tr.ebl-hid { display: none; }
+.ebl-st th, .ebl-st td { height: var(--rh); border-right: 1px solid var(--sln2); border-bottom: 1px solid var(--sln2); padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; flex: none; line-height: calc(var(--rh) - 1px); }
+.ebl-st thead tr.ebl-ltr th { height: 20px; line-height: 19px; font-size: 10.5px; font-weight: 600; color: var(--smut); background: var(--shd); text-align: center; }
+.ebl-st thead tr.ebl-nm th { font-size: 11.5px; font-weight: 700; text-align: left; background: var(--shd); border-bottom: 1px solid var(--sln); color: inherit; }
+.ebl-st thead tr.ebl-nm th.ebl-rq { background: #1a4c7b; color: #fff; }
+:is(html, body).dark-mode .ebl-st thead tr.ebl-nm th.ebl-rq { background: #24456a; }
+.ebl-st thead th small { font-weight: 400; font-size: 10.5px; opacity: .7; margin-left: 4px; }
+/* row tick + number = the Import sheet's 56px number column (tick left, number right), sticky; Will = sticky 150px */
+.ebl-st .ebl-tk { position: sticky; left: 0; z-index: 2; width: 24px; padding: 0 0 0 6px; background: var(--shd); border-right: 0; }
+.ebl-st .ebl-tk input { margin: 0; accent-color: #1a4c7b; cursor: pointer; width: 13px; height: 13px; vertical-align: middle; position: relative; top: -1px; }
+.ebl-st .ebl-rn { position: sticky; left: 24px; z-index: 2; width: 32px; background: var(--shd); color: var(--smut); font-size: 11px; text-align: right; padding: 0 6px 0 0; }
+.ebl-st .ebl-wl { position: sticky; left: 56px; z-index: 2; width: 150px; background: var(--sbg); font-size: 12px; color: var(--sn); border-right: 1px solid var(--sln); }
+.ebl-st thead :is(.ebl-tk, .ebl-rn, .ebl-wl) { z-index: 4; background: var(--shd); color: inherit; }
+.ebl-st thead tr.ebl-ltr .ebl-wl { color: var(--smut); }
+.ebl-st td.ebl-wl i { width: 14px; font-size: 11px; margin-right: 2px; }
+.ebl-st td.ebl-wl.ebl-ok { color: var(--sn); }
+.ebl-st td.ebl-wl.ebl-bad { color: var(--serr); font-weight: 600; }
+.ebl-st td.ebl-wl.ebl-sh2 { color: var(--sn); font-weight: 700; }
+.ebl-st td.ebl-wl small { color: var(--smut); font-weight: 400; margin-left: 4px; font-size: 11px; }
+.ebl-st tr.ebl-sel td { background: var(--ssel); }
+.ebl-st tr.ebl-sel :is(.ebl-tk, .ebl-rn) { background: linear-gradient(var(--ssel), var(--ssel)), var(--shd); }
+.ebl-st tr.ebl-sel .ebl-wl { background: linear-gradient(var(--ssel), var(--ssel)), var(--sbg); }
+.ebl-st td.ebl-ce { position: relative; padding: 0; cursor: cell; }
+.ebl-st td.ebl-ce.ebl-rq { background: var(--sreq); }
+.ebl-st td.ebl-ce input { width: 100%; height: 100%; border: 0; background: transparent; font: inherit; font-size: 12.5px; color: inherit; padding: 0 6px; outline: none; margin: 0; box-shadow: none; border-radius: 0; cursor: cell; }
+.ebl-st td.ebl-ce:focus-within { box-shadow: inset 0 0 0 2px #1a4c7b; }
+:is(html, body).dark-mode .ebl-st td.ebl-ce:focus-within { box-shadow: inset 0 0 0 2px #8fb8e8; }
+.ebl-st td.ebl-ce.ebl-err { background: var(--serrbg); box-shadow: inset 0 0 0 1px var(--serr); }
+.ebl-st td.ebl-ce.ebl-err::after { content: ""; position: absolute; top: 0; right: 0; border-style: solid; border-width: 0 7px 7px 0; border-color: transparent var(--serr) transparent transparent; pointer-events: none; }
+.ebl-st td.ebl-au { color: var(--smut); }
+.ebl-st td.ebl-au.ebl-nmc { color: inherit; }
+.ebl-st td.ebl-au.ebl-n { text-align: right; }
+.ebl-empty { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--smut); pointer-events: none; max-width: 380px; }
+.ebl-empty i { font-size: 28px; color: var(--sn); opacity: .5; }
+.ebl-empty b { font-size: 14px; }
+.ebl-shov kbd { font: inherit; font-size: 10.5px; padding: 0 4px; border: 1px solid var(--sln); border-bottom-width: 2px; border-radius: 3px; background: var(--shd); color: inherit; box-shadow: none; }
+
+/* side panel = the Import sheet's "Columns" panel: own heading, fold arrow top-right, folded = 36px */
+.ebl-side { contain: layout; flex: none; width: 260px; border-left: 1px solid var(--sln); display: flex; flex-direction: column; background: var(--sbg); position: relative; }
+.ebl-ghd { flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 36px 0 12px; font-size: 12.5px; }
+.ebl-sidei { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 12px 12px; border-top: 1px solid var(--sln2); }
+.ebl-shov .ebl-fold { position: absolute; top: 5px; right: 5px; z-index: 2; width: 26px; height: 26px; border: 1px solid transparent; background: transparent; color: #94a3b8; font-size: 12px; border-radius: 6px; display: flex; align-items: center; justify-content: center; padding: 0; }
+.ebl-shov .ebl-fold:hover, .ebl-shov .ebl-fold:focus-visible { background: var(--ssel); color: var(--sn); outline: none; }
+html.tna-compact .ebl-shov .ebl-fold { border-radius: 0; }
+.ebl-fstrip { display: none; }
+.ebl-side.ebl-fd { width: 36px; }
+.ebl-side.ebl-fd :is(.ebl-ghd, .ebl-sidei) { display: none; }
+.ebl-side.ebl-fd .ebl-fstrip { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 38px; }
+.ebl-shov .ebl-fic { width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--sn); font-size: 12px; }
+.ebl-shov .ebl-fic:hover { background: var(--ssel); }
+html.tna-compact .ebl-shov .ebl-fic { border-radius: 0; }
+.ebl-side .ebl-sst { color: var(--smut); font-size: 10px; letter-spacing: .5px; margin-top: 8px; }
+
+.ebl-shft { contain: layout paint; flex: none; display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 4px 12px; border-top: 1px solid var(--sln); font-size: 12px; color: var(--smut); background: var(--shd); }
+.ebl-shft b { color: inherit; }
+.ebl-shft .ebl-keys { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ebl-sh .ebl-done { position: absolute; inset: 0; z-index: 5; background: var(--sbg); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+/* Employee Master > Leave (this page in a frame): while a bulk leave pop-up is open EM puts the frame over its whole page
+   (EmLeaveTabs.lift, em_leave_tabs.css) and this page goes see-through - only the pop-ups show (js syncLift).
+   The doubled class beats the compact page background (html.tna-compact body ... !important). */
+:is(html.ebl-lift.ebl-lift, html.ebl-lift.ebl-lift body) { background: transparent !important; overflow: hidden !important; }
+html.ebl-lift body { visibility: hidden; }
+/* what may show over it: the pop-ups, their messages (the leave hub's #lhToast = every bulk leave message here), shared drop-downs, alert boxes */
+html.ebl-lift :is(.ebl-shov, .ebl-ov, .ebl-toast, #lhToast, .tna-ss-pop, .tna-md-pop, .swal2-container, [role="alertdialog"]) { visibility: visible; }
+/* Quick's light backdrop is there to see the BULK bars on the calendar; in EM the calendar is under the pop-up, so the normal dim */
+html.ebl-lift .ebl-ov.ebl-see { background: rgba(15, 23, 42, .35); }

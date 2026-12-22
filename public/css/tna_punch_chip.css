@@ -1,0 +1,56 @@
+/* =====================================================================
+   CLOCK PROCESSING CHIP (19 Dec 2026, Jarod; all grades, T&A users; mockup mockups/ClockProcessingChip_mockup.html)
+   The chip in the top bar in front of Refresh + its hover card (the same dark card as the "people online" dot, .tnb-ocard).
+   Loaded by js/tna_punch_chip.js. Colours come from the top bar's own variables (#tnbBar --tnv-*), so light / dark follow it.
+   Speed (tna-fast-ui): no :has(), no attribute tests, no endless animation; the card shows with opacity only.
+   ===================================================================== */
+.tnb-pq { position: relative; height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 0 9px 0 8px; margin-right: 2px;
+    border-radius: 8px; color: var(--tnv-icon, #1a4c7b); font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
+    cursor: default; font-variant-numeric: tabular-nums; box-sizing: border-box; user-select: none; }
+.tnb-pq[hidden] { display: none; }
+.tnb-pq:hover, .tnb-pq:focus-visible { background: var(--tnv-hover, rgba(26,76,123,.07)); outline: none; }
+.tnb-pq:focus-visible { box-shadow: 0 0 0 2px var(--tnv-icon, #1a4c7b); }
+.tnb-pq > svg { width: 15px; height: 15px; flex-shrink: 0; }
+.tnb-pq .tnb-pq-n { font-weight: 700; color: var(--tnv-strong, #0f172a); }
+.tnb-pq.idle { color: var(--tnv-muted, #64748b); font-weight: 500; }
+.tnb-pq.idle > svg { color: var(--tnv-icon, #1a4c7b); }
+.tnb-pq.behind { background: var(--tnv-tile, #e8eef5); }
+/* the thin "how much is left" line under the words (static width, set on each check) */
+.tnb-pq-bar { position: absolute; left: 9px; right: 9px; bottom: 3px; height: 2px; border-radius: 1px; background: var(--tnv-line, #e2e8f0); overflow: hidden; display: none; }
+.tnb-pq-bar > i { display: block; height: 100%; width: 0; background: var(--tnv-icon, #1a4c7b); transition: width .3s ease; }
+.tnb-pq.busy .tnb-pq-bar, .tnb-pq.behind .tnb-pq-bar { display: block; }
+
+/* the hover card = .tnb-ocard's look */
+.tnb-pq-card { position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); width: 256px; box-sizing: border-box;
+    background: #0f172a; color: #fff; border: 1px solid rgba(255,255,255,.1); border-radius: 6px; padding: 8px 10px 9px; box-shadow: 0 4px 15px rgba(0,0,0,.25);
+    font-size: 11px; font-weight: 500; line-height: 1.45; text-align: left; white-space: normal; z-index: 1003;
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s; }
+.tnb-pq-card::before { content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-bottom-color: #0f172a; }
+.tnb-pq:hover .tnb-pq-card, .tnb-pq:focus-visible .tnb-pq-card { opacity: 1; visibility: visible; }
+.tnb-box.menu-open .tnb-pq-card { display: none; }
+.tnb-pq-card b.h { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; margin-bottom: 5px; color: #fff; }
+.tnb-pq-card b.h i { width: 7px; height: 7px; border-radius: 4px; background: #93c5fd; flex-shrink: 0; }
+.tnb-pq-card .sub { opacity: .66; font-size: 10.5px; padding: 0 0 4px; }
+.tnb-pq-card .r { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; opacity: .92; }
+.tnb-pq-card .r span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.tnb-pq-card hr { border: 0; border-top: 1px solid rgba(255,255,255,.12); margin: 5px 0; }
+.tnb-pq-card .ft { opacity: .55; font-size: 10px; margin-top: 4px; }
+/* dark mode: white card, like the people-online card beside it (tna_topbar.js body.dark-mode .tnb-ocard) */
+body.dark-mode .tnb-pq-card { background: #f8fafc; color: #0f172a; border-color: rgba(0,0,0,.1); box-shadow: 0 4px 15px rgba(0,0,0,.5); }
+body.dark-mode .tnb-pq-card::before { border-bottom-color: #f8fafc; }
+body.dark-mode .tnb-pq-card b.h { color: #0f172a; }
+body.dark-mode .tnb-pq-card b.h i { background: #1a4c7b; }
+body.dark-mode .tnb-pq-card hr { border-top-color: rgba(15,23,42,.12); }
+
+/* compact: the bar sits in the 34px #cmpTop - 24px chip, 11px words */
+html.tna-compact #cmpTop .tnb-pq { height: 24px; padding: 0 5px 0 4px; gap: 4px; margin-right: 0; border-radius: 5px; font-size: 11px; }
+html.tna-compact #cmpTop .tnb-pq > svg { width: 12px; height: 12px; }
+html.tna-compact #cmpTop .tnb-pq-bar { left: 5px; right: 5px; bottom: 2px; }
+html.tna-compact #cmpTop .tnb-pq-card { top: calc(100% + 7px); }
+
+/* no room beside the search box (compact keeps it in the middle) / narrow windows: the words go, the icon + number stay */
+.tnb-pq.tight .tnb-pq-w { display: none; }
+.tnb-pq.noroom { display: none; }
+.tnb-pq.tight.idle { padding: 0 6px; }
+@media (max-width: 900px) { .tnb-pq .tnb-pq-w { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tnb-pq-card, .tnb-pq-bar > i { transition: none; } }

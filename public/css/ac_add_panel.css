@@ -1,0 +1,111 @@
+/* 2026-12-18 Access Control PHASE 2: the "Add a panel" wizard (js/ac_add_panel.js) + the "lock in use, no door" pill on Doors & panels.
+   The frame is the panel pop-up's own (.apn-dlg / .apn-split / .apn-nav, ac_v2.css + tna_compact.css): only the wizard's own parts are here.
+   Speed (tna-fast-ui): no :has(), no attribute tests, nothing animated but the one spinner icon while it shows. */
+
+/* the steps in the side menu */
+.acw-nv { cursor: default; align-items: flex-start; }
+.acw-nv:hover { background: none; }
+.acw-nv .apn-nvt { white-space: normal; }
+.acw-nv .apn-nvt small { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; color: #64748b; }
+.acw-sn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%;
+    border: 1.5px solid #94a3b8; color: #64748b; font-size: 10.5px; font-weight: 700; line-height: 1; }
+.acw-nv.on .acw-sn { border-color: #1a4c7b; color: #1a4c7b; }
+.acw-nv.done .acw-sn { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+.acw-nv.done .acw-sn i { font-size: 9px; }
+
+/* the steps' text */
+.acw-h { margin: 0; font-size: 16px; font-weight: 700; color: #0f172a; }
+.apn-main > .acw-lead, .acw-lead { margin-top: 2px; margin-bottom: 0; }
+.acw-err { color: #334155; font-weight: 600; }   /* navy / slate only (no orange) */
+.acw-tip i { color: #1a4c7b; }
+.acw-fnote b { color: #0f172a; }
+.acw-sp { flex: 1; }
+.acw-nx { margin: 0 0 0 6px; }
+.acw-dlg .acv-dlg-ft { display: flex; align-items: center; gap: 8px; }
+.acw-dlg .apn-main { font-size: 13px; }   /* the dialog sets no size: the page's 16px made the checklist rows tall (the mockup's 13px) */
+.acw-t small { font-size: 11.5px; }
+
+/* step 1 */
+.acw-cp { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; padding: 14px 16px; }
+.acw-k { color: #64748b; font-weight: 600; }
+.acw-v { padding: 7px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f1f5f9; color: #0f172a; font: 600 13px/1.2 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.acw-ask { font-family: inherit; font-weight: 600; color: #1a4c7b; }
+.acw-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.acw-how .acv-card { padding: 12px 14px; }
+.acw-how h4 { margin: 0 0 6px; }
+.acw-how ol { margin: 0; padding-left: 18px; font-size: 12.5px; }
+.acw-how p { margin: 0 0 8px; font-size: 12.5px; }
+.acw-mail { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+
+/* step 2 */
+.acw-fnd { display: flex; gap: 8px; align-items: center; }
+.acw-fnd .form-control { width: 280px; font-family: ui-monospace, Consolas, monospace; font-weight: 600; letter-spacing: .03em; }
+.acw-res { display: flex; gap: 14px; align-items: flex-start; }
+.acw-ri { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: rgba(26, 76, 123, .08); color: #1a4c7b; font-size: 17px; }
+.acw-rb { flex: 1; min-width: 0; }
+.acw-rb h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 2px; font-size: 14px; color: #0f172a; }
+.acw-rb p { margin: 4px 0 0; }
+.acw-kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 12px; margin: 10px 0 0; }
+.acw-kv dt { color: #64748b; }
+.acw-kv dd { margin: 0; color: #0f172a; }
+.acw-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-top: 12px; }
+.acw-two .form-control { width: 100%; }
+
+/* step 3 */
+.acw-lk { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 22px; padding: 0 5px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f1f5f9; color: #0f172a; font-size: 11px; font-weight: 700; }
+.acw-pick { padding: 12px 14px; }
+.acw-pick h4 { margin: 0 0 6px; }
+.acw-pick p { margin: 0 0 8px; }
+.acw-lkr { display: grid; grid-template-columns: 34px minmax(140px, 1.3fr) auto minmax(220px, 1.7fr) 170px; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid #eef2f6; }
+.apn-main > .acw-lkr { margin-top: 0; }
+.acw-lkh { border-top: 0; padding: 0 0 4px; color: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.acw-lkr .form-control { width: 100%; min-width: 0; }
+.acw-ar { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.acw-ar > i { color: #94a3b8; font-size: 11px; }
+.acw-sld { display: flex; align-items: center; gap: 8px; }
+.acw-sld input { flex: 1; min-width: 0; accent-color: #1a4c7b; }
+.acw-sld b { min-width: 34px; white-space: nowrap; color: #0f172a; }
+
+/* step 4 */
+.acw-ck { list-style: none; margin: 0; padding: 4px 14px; }
+.acw-ck li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #eef2f6; }
+.acw-ck li:first-child { border-top: 0; }
+.acw-ck li > i { width: 18px; flex: none; text-align: center; color: #94a3b8; }
+.acw-ck li.ok > i { color: #1a4c7b; }
+.acw-t { flex: 1; min-width: 0; color: #0f172a; font-weight: 500; }
+.acw-t small { display: block; color: #64748b; font-weight: 400; }
+.acw-st { color: #64748b; white-space: nowrap; }
+.acw-used { padding: 12px 14px; }
+.acw-used h4 { margin: 0 0 4px; }
+.acw-used p { margin: 0; }
+.acw-rad label { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; padding: 9px 11px; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; }
+.acw-rad label.on { border-color: #1a4c7b; background: rgba(26, 76, 123, .06); }
+.acw-rad input { margin-top: 3px; accent-color: #1a4c7b; }
+.acw-rad b { color: #0f172a; }
+.acw-rad small { display: block; color: #64748b; }
+.acw-used .acv-help { margin-top: 8px; }
+
+/* the list: a lock that was used today but has no door */
+.adp-use { white-space: nowrap; }
+
+/* dark */
+body.dark-mode .acw-h, body.dark-mode .acw-fnote b, body.dark-mode .acw-v, body.dark-mode .acw-rb h4, body.dark-mode .acw-kv dd, body.dark-mode .acw-lk,
+body.dark-mode .acw-sld b, body.dark-mode .acw-t, body.dark-mode .acw-rad b { color: #e2e8f0; }
+body.dark-mode .acw-v, body.dark-mode .acw-lk { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); }
+body.dark-mode .acw-k, body.dark-mode .acw-kv dt, body.dark-mode .acw-t small, body.dark-mode .acw-st, body.dark-mode .acw-rad small, body.dark-mode .acw-nv .apn-nvt small { color: #94a3b8; }
+body.dark-mode .acw-ri { background: rgba(147, 197, 253, .1); color: #93c5fd; }
+body.dark-mode .acw-ck li, body.dark-mode .acw-lkr { border-top-color: rgba(255, 255, 255, .06); }
+body.dark-mode .acw-ck li:first-child, body.dark-mode .acw-lkh { border-top-color: transparent; }
+body.dark-mode .acw-ck li.ok > i, body.dark-mode .acw-tip i { color: #93c5fd; }
+body.dark-mode .acw-nv.on .acw-sn { border-color: #93c5fd; color: #93c5fd; }
+body.dark-mode .acw-nv.done .acw-sn { background: #93c5fd; border-color: #93c5fd; color: #0f172a; }
+body.dark-mode .acw-rad label { border-color: rgba(255, 255, 255, .1); }
+body.dark-mode .acw-rad label.on { border-color: #93c5fd; background: rgba(147, 197, 253, .08); }
+body.dark-mode .acw-err { color: #e2e8f0; } body.dark-mode .acw-ask { color: #93c5fd; }
+
+/* compact: square corners, a little tighter (the frame itself comes from tna_compact.css) */
+html.tna-compact .acw-sn, html.tna-compact .acw-v, html.tna-compact .acw-ri, html.tna-compact .acw-lk, html.tna-compact .acw-rad label { border-radius: 0; }
+html.tna-compact .acw-h { font-size: 14px; }
+html.tna-compact .acw-lkr { padding: 6px 0; }
+html.tna-compact .acw-v { padding: 5px 8px; }
+html.tna-compact .acw-ck li { padding: 7px 0; }

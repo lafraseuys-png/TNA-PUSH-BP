@@ -3,14 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
-    <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
-    <script src="tna_loader.js?v=20261203sl5"></script>
+    <link rel="stylesheet" href="/css/tna_loader.css?v=20261219nm1">
+    <script src="tna_loader.js?v=20261219nm1"></script>
+    <!-- 15 Dec 2026 Employee code (Std+Ent): one shared word swapper, before the page scripts. Safe to remove = old words. -->
+    <script src="tna_employee_code.js?v=20261215ec3"></script>
     <!-- 2026-12-08 TIME ZONES: times come as the clock they were kept in (a person's own clock, the company's dates), not UTC,
          and "today" is the company's. Every date / time line of the ESS Master scripts was checked for it. A South African
          company sees no change. AUTO-HEAL: safe to remove = the old UTC answers. -->
     <script src="tna_time.js?v=20261209mg1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261207hr2"></script>
+    <script src="tna_session.js?v=20261222mp2"></script>
+    <link rel="stylesheet" href="css/tna_prefs_page.css?v=20261222mp2">
+    <script src="tna_prefs.js?v=20261222mp4"></script><!-- 2026-12-22 My Profile > Preferences: this person's own choices, before the page paints (right after tna_session.js) -->
     <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <!-- 2026-10-31: was included twice - harmless in QC, but the obfuscated production copy throws "already been declared" on the second load -->
@@ -471,7 +475,7 @@
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
     <!-- 2026-11-30 the Dashboard in the T&A dashboard look: the T&A dashboard's own stylesheet + the department picker + ESS-only lines -->
     <link rel="stylesheet" href="/css/tna_dashboard_v2.css?v=20261209dr1">
-    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261210tf2">
+    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261217tm2">
     <link rel="stylesheet" href="/css/ess_dashboard_v2.css?v=20261130ed5">
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
     <!-- 2026-11-30 Reports in the T&A report screen look: the T&A Reports styles, searchable drop-downs, paging footer (all shared, not copied) -->
@@ -490,14 +494,15 @@
     <!-- 2026-12-01 Locate Employees + Mobile Requests in the T&A look (lessons 1, 3, 5, 6, 7) -->
     <link rel="stylesheet" href="/css/ess_locate.css?v=20261210lp1">
     <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
-    <link rel="stylesheet" href="/css/ess_leave_roster.css?v=20261212lr6">   <!-- 2026-12-12 Leave Calendar roster look (js/ess_leave_roster.js). AUTO-HEAL: safe to remove -->
+    <link rel="stylesheet" href="/css/ess_leave_roster.css?v=20261219bl9">   <!-- 2026-12-12 Leave Calendar roster look (js/ess_leave_roster.js). AUTO-HEAL: safe to remove -->
+    <link rel="stylesheet" href="/css/ess_bulk_leave.css?v=20261219bli">   <!-- 2026-12-19 Bulk leave button on the Leave calendar (js/ess_bulk_leave.js). AUTO-HEAL: safe to remove -->
     <link rel="stylesheet" href="/css/ess_leave_policies.css?v=20261213lm1">   <!-- 2026-12-10 Leave Policies new screen (js/ess_leave_policies.js). AUTO-HEAL: safe to remove -->
     <!-- 2026-11-30 COMPACT MODE on ESS Master too (Jarod: "build a compact view for ess master like the tna modules compact view"): profile menu >
          View: Normal | Compact, per user (the same switch as T&A / Employee Master / F&D). The look + the class before the page paints.
          js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. AUTO-HEAL: remove these 3 lines = Normal only. -->
     <link rel="stylesheet" href="/css/tna_work_tabs.css?v=20261130cg5"><!-- 2026-11-30 compact work tabs (js/tna_work_tabs.js) -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261212sb4">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261222emt1">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <!-- 2026-12-13 EMPLOYEE MASTER LEAVE TABS (em_leave_tabs.js): ?emleave=1 inside a frame = only the leave screen shows (ess_leave_hub.js EMB). Before the first paint. -->
@@ -1079,7 +1084,7 @@
                     </div>
 
                     <p style="font-size: 10px; color: #64748b; line-height: 1.5;">
-                        Columns are matched by name, so <strong>Employee Number</strong>, <strong>Emp No</strong> and <strong>PIN</strong> all work.
+                        Columns are matched by name, so <strong>Employee Number</strong>, <strong>Emp No</strong> and <strong data-empcode="Employee code">PIN</strong> all work.
                         A balance of <strong>0</strong> is a real balance and will be loaded &mdash; leave the cell blank only if you want the row rejected.
                     </p>
                 </div>
@@ -1529,7 +1534,7 @@
                         <button type="button" onclick="openPayslipUploadModal()" class="btn" title="Upload a payslip (PDF or photo) for one employee - it shows in their self-service under Payslips"><i class="fas fa-upload"></i> Upload payslip</button>
                     </div>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
-                        <input type="text" id="adminPayslipSearch" oninput="renderAdminPayslips()" placeholder="Search name or PIN..." class="form-control" style="flex: 0 1 280px; min-width: 200px; max-width: 300px;"><!-- 1 Dec: never a long search bar -->
+                        <input type="text" id="adminPayslipSearch" oninput="renderAdminPayslips()" data-empcode-ph="Search name or code..." placeholder="Search name or PIN..." class="form-control" style="flex: 0 1 280px; min-width: 200px; max-width: 300px;"><!-- 1 Dec: never a long search bar -->
                         <select id="adminPayslipDeptFilter" onchange="renderAdminPayslips()" class="form-control" style="width: 240px;">
                             <option value="">All Departments</option>
                         </select>
@@ -1583,7 +1588,7 @@
                         <div class="tna-fbar ts-fbar">
                             <div class="ed-search ts-q">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                                <input type="search" id="tsSearch" placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search people">
+                                <input type="search" id="tsSearch" data-empcode-ph="Name or code..." placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search people">
                             </div>
                             <div id="tsRangeHost" class="ts-range"></div>
                             <!-- 2026-11-26 Jarod: "those waiting queried agreed all should be in a filter" - Status + Department live in the
@@ -1726,7 +1731,7 @@
                             <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Search</label>
                             <div style="position: relative;">
                                 <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-                                <input type="text" id="adminTripSearch" oninput="renderEssTrips()" placeholder="Search Driver Name or PIN..." class="form-control w-full" style="padding-left: 38px;">
+                                <input type="text" id="adminTripSearch" oninput="renderEssTrips()" data-empcode-ph="Search Driver Name or code..." placeholder="Search Driver Name or PIN..." class="form-control w-full" style="padding-left: 38px;">
                             </div>
                         </div>
                     </div>
@@ -1736,7 +1741,7 @@
                             <thead>
                                 <tr>
                                     <th>Date</th>
-                                    <th>Driver (PIN)</th>
+                                    <th data-empcode="Driver (code)">Driver (PIN)</th>
                                     <th>Start Time</th>
                                     <th>End Time</th>
                                     <th style="text-align: right;">Distance (km)</th>
@@ -1775,7 +1780,7 @@
                     <div class="tna-fbar ts-fbar elo-bar">
                         <div class="ed-search ts-q elo-q">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                            <input type="search" id="locEmpSearch" placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search people">
+                            <input type="search" id="locEmpSearch" data-empcode-ph="Name or code..." placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search people">
                             <input type="hidden" id="locEmpPin">
                             <div id="locEmpDropdown" class="elo-pick hidden" role="listbox"></div>
                         </div>
@@ -1890,7 +1895,7 @@
                     <div class="tna-fbar ts-fbar elo-bar">
                         <div class="ed-search ts-q">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                            <input type="search" id="wfSearch" oninput="currentWfPage = 1; renderWorkflowInbox()" placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search employee">
+                            <input type="search" id="wfSearch" oninput="currentWfPage = 1; renderWorkflowInbox()" data-empcode-ph="Name or code..." placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search employee">
                         </div>
                         <div id="wfRangeHost" class="ts-range"></div>
                         <div class="ts-dept">
@@ -1957,7 +1962,7 @@
                         </div>
                         <div class="form-group" style="flex: 0 1 280px; min-width: 200px; max-width: 300px; margin-bottom: 0;"><!-- 1 Dec: never a long search bar -->
                             <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Search Employee</label>
-                            <input type="text" id="ltSearch" oninput="filterLeaveTransactions()" placeholder="Search Name or PIN..." class="form-control w-full">
+                            <input type="text" id="ltSearch" oninput="filterLeaveTransactions()" data-empcode-ph="Search Name or code..." placeholder="Search Name or PIN..." class="form-control w-full">
                         </div>
                         <button onclick="filterLeaveTransactions()" class="btn" style="background: var(--pw-btn-c, #1a4c7b) !important; border-color: var(--pw-btn-c, #9333ea) !important; color: #ffffff !important;">
                             <i class="fas fa-filter mr-1"></i> Filter
@@ -2148,7 +2153,7 @@
                                     <label style="font-size: 10px; font-weight: bold; text-transform: uppercase; color: #1a4c7b;">OR Target Employee (Overrides Node Default)</label>
                                     <div style="position: relative;">
                                         <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 11px;"></i>
-                                        <input type="text" id="wfEmpSearch" oninput="filterWfEmp()" onfocus="showWfEmpDropdown()" placeholder="Search Employee Name or PIN..." class="form-control w-full" style="padding-left: 36px; cursor: text;">
+                                        <input type="text" id="wfEmpSearch" oninput="filterWfEmp()" onfocus="showWfEmpDropdown()" data-empcode-ph="Search Employee Name or code..." placeholder="Search Employee Name or PIN..." class="form-control w-full" style="padding-left: 36px; cursor: text;">
                                     </div>
                                     <input type="hidden" id="wfEmpId">
                                     <div id="wfEmpDropdown" class="profile-dropdown-menu" style="display: none; top: 100%; left: 0; width: 100%; max-height: 250px; overflow-y: auto; margin-top: 5px; bottom: auto; padding: 0; z-index: 99999; flex-direction: column;"></div>
@@ -2289,7 +2294,7 @@
 
                 <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 border-b border-gray-700 pb-1">Personal Details</h4>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <div><label class="block text-[10px] font-bold text-gray-400 mb-1">Display PIN / ID <span class="text-red-400">*</span></label><input type="text" id="editEmpDisplayPinInput" required class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
+                    <div><label class="block text-[10px] font-bold text-gray-400 mb-1"><span data-empcode="Employee code">Display PIN / ID</span> <span class="text-red-400">*</span></label><input type="text" id="editEmpDisplayPinInput" required class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
                     <div><label class="block text-[10px] font-bold text-gray-400 mb-1">Title</label><input type="text" id="editEmpTitle" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
                     <div><label class="block text-[10px] font-bold text-gray-400 mb-1">Initials</label><input type="text" id="editEmpInitials" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
                     <div><label class="block text-[10px] font-bold text-gray-400 mb-1">First Name <span class="text-red-400">*</span></label><input type="text" id="editEmpFirstName" required class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500"></div>
@@ -2332,7 +2337,7 @@
                     <div class="col-span-3 pt-2 pb-2 border-t border-b border-gray-700">
                         <div class="relative w-full max-w-md">
                             <label class="block text-[10px] font-bold text-blue-400 mb-1"><i class="fas fa-user-tie mr-1"></i> Reports To (Direct Manager)</label>
-                            <input type="text" id="editEmpReportsToSearch" oninput="filterReportsToOptions('edit')" onfocus="showReportsToDropdown('edit')" placeholder="Type to search Name or PIN..." class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                            <input type="text" id="editEmpReportsToSearch" oninput="filterReportsToOptions('edit')" onfocus="showReportsToDropdown('edit')" data-empcode-ph="Type to search Name or code..." placeholder="Type to search Name or PIN..." class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-xs text-white focus:outline-none focus:border-blue-500">
                             <input type="hidden" id="editEmpReportsTo">
                             <div id="editEmpReportsToDropdown" class="hidden absolute z-[60] w-full bg-gray-800 border border-gray-500 rounded mt-1 max-h-48 overflow-y-auto shadow-2xl"></div>
                         </div>
@@ -2645,7 +2650,7 @@
                 
                 <h3 class="text-sm font-bold text-gray-300 mb-2 border-b border-gray-700 pb-1">Mandatory Fields</h3>
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
-                    <label class="flex items-center text-xs text-gray-400"><input type="checkbox" checked disabled class="mr-2 accent-blue-500 w-4 h-4"> PIN</label>
+                    <label class="flex items-center text-xs text-gray-400"><input type="checkbox" checked disabled class="mr-2 accent-blue-500 w-4 h-4"> <span data-empcode="Employee code">PIN</span></label>
                     <label class="flex items-center text-xs text-gray-400"><input type="checkbox" checked disabled class="mr-2 accent-blue-500 w-4 h-4"> First Name</label>
                     <label class="flex items-center text-xs text-gray-400"><input type="checkbox" checked disabled class="mr-2 accent-blue-500 w-4 h-4"> Last Name</label>
                     <label class="flex items-center text-xs text-gray-400"><input type="checkbox" checked disabled class="mr-2 accent-blue-500 w-4 h-4"> Department</label>
@@ -2653,7 +2658,7 @@
 
                 <h3 class="text-sm font-bold text-gray-300 mb-2 border-b border-gray-700 pb-1">Optional HR Fields</h3>
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4" id="exportOptionalFields">
-                    <label class="flex items-center text-xs text-gray-300 cursor-pointer"><input type="checkbox" value="dpin" checked class="export-col-chk mr-2 accent-blue-500 w-4 h-4"> Display PIN</label>
+                    <label data-empcode-hide class="flex items-center text-xs text-gray-300 cursor-pointer"><input type="checkbox" value="dpin" checked class="export-col-chk mr-2 accent-blue-500 w-4 h-4"> Display PIN</label>
                     <label class="flex items-center text-xs text-gray-300 cursor-pointer"><input type="checkbox" value="cardno" checked class="export-col-chk mr-2 accent-blue-500 w-4 h-4"> Card No</label>
                     <label class="flex items-center text-xs text-gray-300 cursor-pointer"><input type="checkbox" value="idnum" checked class="export-col-chk mr-2 accent-blue-500 w-4 h-4"> ID Number</label>
                     <label class="flex items-center text-xs text-gray-300 cursor-pointer"><input type="checkbox" value="startdate" checked class="export-col-chk mr-2 accent-blue-500 w-4 h-4"> Start Date</label>
@@ -3191,7 +3196,7 @@
                             <div class="ed-pickwrap">
                                 <div class="ed-search">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                                    <input type="text" id="docTargetIndivSearch" oninput="filterDocEmp()" onfocus="showDocEmpDropdown()" placeholder="Search name or PIN..." class="form-control" autocomplete="off">
+                                    <input type="text" id="docTargetIndivSearch" oninput="filterDocEmp()" onfocus="showDocEmpDropdown()" data-empcode-ph="Search name or code..." placeholder="Search name or PIN..." class="form-control" autocomplete="off">
                                 </div>
                                 <input type="hidden" id="docTargetIndivValue">
                                 <div id="docTargetIndivDropdown" class="ed-pick hidden"></div>
@@ -3250,7 +3255,7 @@
                         <div class="ed-pickwrap">
                             <div class="ed-search">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                                <input type="text" id="psUpEmpSearch" oninput="filterPsEmp()" onfocus="showPsEmpDropdown()" placeholder="Search name or PIN..." class="form-control" autocomplete="off">
+                                <input type="text" id="psUpEmpSearch" oninput="filterPsEmp()" onfocus="showPsEmpDropdown()" data-empcode-ph="Search name or code..." placeholder="Search name or PIN..." class="form-control" autocomplete="off">
                             </div>
                             <input type="hidden" id="psUpEmpId">
                             <div id="psUpEmpDropdown" class="ed-pick hidden"></div>
@@ -3335,7 +3340,7 @@
                     <div class="tna-fbar ts-fbar ts-fbar-sm">
                         <div class="ed-search ts-q">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                            <input type="search" id="tsSendSearch" placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search people">
+                            <input type="search" id="tsSendSearch" data-empcode-ph="Name or code..." placeholder="Name or PIN..." class="form-control" autocomplete="off" spellcheck="false" aria-label="Search people">
                         </div>
                         <div class="ts-dept">
                             <select id="tsSendDept" data-search class="form-control" aria-label="Department">
@@ -3470,7 +3475,7 @@
                             <div class="ed-pickwrap">
                                 <div class="ed-search">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                                    <input type="text" id="bcTargetIndivSearch" oninput="filterBcEmp()" onfocus="showBcEmpDropdown()" placeholder="Search name or PIN..." class="form-control" autocomplete="off">
+                                    <input type="text" id="bcTargetIndivSearch" oninput="filterBcEmp()" onfocus="showBcEmpDropdown()" data-empcode-ph="Search name or code..." placeholder="Search name or PIN..." class="form-control" autocomplete="off">
                                 </div>
                                 <div id="bcTargetIndivDropdown" class="ed-pick hidden"></div>
                             </div>
@@ -3654,21 +3659,22 @@
             } catch(e) {}
         });
     </script>
-    <script src="ess_master.js?v=20261213bk2"></script>
+    <script src="/js/tna_code_move.js?v=20261215kf4"></script>
+    <script src="ess_master.js?v=20261222ld1"></script>
     <!-- 2026-11-30 Reports (T&A look): searchable drop-downs, paging footer, search under each column (all shared). AUTO-HEAL: each one
          missing = that part falls back (plain drop-down / all rows / no column search) - ess_master.js checks for each first -->
     <script src="tna_select_search.js?v=20261126rn1"></script>
-    <script src="tna_pager.js?v=20261209fit2"></script>
+    <script src="tna_pager.js?v=20261222mp1"></script>
     <script src="/contractors_header_search.js?v=20261006a"></script>
     <!-- 2026-11-26 Timesheet sign-off (Document Center tab): shared picker / drag / PDF + the tab itself. AUTO-HEAL: safe to remove = no tab -->
-    <script src="tna_range_picker.js?v=20261209mg1"></script>
+    <script src="tna_range_picker.js?v=20261219g4"></script>
     <script src="tna_popup_drag.js?v=20261209mg1"></script>
     <script src="tna_styled_pdf.js?v=20261125b"></script>
     <script src="ess_doc_filters.js?v=20261126df3"></script>   <!-- 2026-11-26 Document Center Filters button + pop-up (Timesheet tab, Documents, Track) + Upload pop-up look -->
     <script src="ess_tsign.js?v=20261209mg1"></script>
     <script src="em_job_lists.js?v=20261209mg1"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
     <!-- 2026-11-30 the Dashboard (T&A look) + the department picker it uses. AUTO-HEAL: safe to remove - the old dashboard below comes back. -->
-    <script src="tna_dept_multi.js?v=20261210tf1"></script>
+    <script src="tna_dept_multi.js?v=20261217mj1"></script>
     <script src="ess_dashboard_v2.js?v=20261209mg1"></script>
     <!-- ESS Master Overview (the old dashboard - now only the fall-back of ess_dashboard_v2.js). AUTO-HEAL: safe to remove - the old Pending Requests card comes back. -->
     <script src="ess_overview.js?v=20261212ib1"></script>
@@ -3678,9 +3684,10 @@
     <!-- 2026-12-10 Leave Policies: list + the policy in a big pop-up + rules / wizard / change from a date / settings pop-ups. Same routes, same
          saves as the old screen. Must load BEFORE ess_leave_hub.js (the hub wraps these functions for view only). AUTO-HEAL: safe to remove = the old screen. -->
     <script src="ess_leave_policies.js?v=20261213lm1"></script>
-    <script src="ess_leave_roster.js?v=20261213lr7"></script>   <!-- 2026-12-12 Leave Calendar as a monthly leave roster. AUTO-HEAL: missing = the old calendar -->
+    <script src="ess_bulk_leave.js?v=20261219bli"></script>   <!-- 2026-12-19 Bulk leave = a button on the Leave calendar (Quick 3 steps | staging sheet | template). Before the roster + hub. AUTO-HEAL: missing = the old Bulk Leave screen -->
+    <script src="ess_leave_roster.js?v=20261219bl9"></script>   <!-- 2026-12-12 Leave Calendar as a monthly leave roster. AUTO-HEAL: missing = the old calendar -->
 
-    <script src="ess_leave_hub.js?v=20261213lm7"></script>
+    <script src="ess_leave_hub.js?v=20261219bl1"></script>
     <script src="workflow_routing.js?v=20261211pg4"></script>
     <!-- 2026-12-11 ESS Settings > WhatsApp bot (Connection, People & consent). Must load BEFORE ess_settings_hub.js. AUTO-HEAL: missing = the rows still show; opening one loads it again or says it did not load. -->
     <script src="ess_whatsapp_settings.js?v=20261211wa5"></script>
@@ -3688,12 +3695,12 @@
     <script src="ess_settings_hub.js?v=20261212wa2"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
       <script src="tna_work_tabs.js?v=20261210lf4"></script><!-- 2026-11-30 compact mode: drag an ESS screen up under the top bar to keep it as a tab (compact only). AUTO-HEAL: safe to remove = no tabs -->
-      <script src="tna_sidebar_groups.js?v=20261211ap1"></script><!-- 2026-11-30 compact mode: the ESS menu under Every day / Pay & documents / Reports & tracking (Normal unchanged). AUTO-HEAL: safe to remove = no groups -->
-      <script src="tna_topbar.js?v=20261212ib1"></script>
+      <script src="tna_sidebar_groups.js?v=20261219rc1"></script><!-- 2026-11-30 compact mode: the ESS menu under Every day / Pay & documents / Reports & tracking (Normal unchanged). AUTO-HEAL: safe to remove = no groups -->
+      <script src="tna_topbar.js?v=20261222mp5"></script>
     <!-- Guided tours, how-to guides + What's new (content in /tours/essmaster_tours.json). AUTO-HEAL: safe to remove. -->
-    <script src="tna_tour.js?v=20261210tf1" data-tour-page="essmaster" data-tour-help-position="right"></script>
+    <script src="tna_tour.js?v=20261215ec2" data-tour-page="essmaster" data-tour-help-position="right"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
-    <script src="tna_help_panel.js?v=20261123r" data-help-module="ESS Master" data-help-anchor="#tnaTourHelpBtn"></script>
+    <script src="tna_help_panel.js?v=20261219on1" data-help-module="ESS Master" data-help-anchor="#tnaTourHelpBtn"></script>
     <!-- Guided setup in Demo / Setup mode (plan in /tours/essmaster_setup.json). AUTO-HEAL: safe to remove. -->
     <script src="tna_setup.js" data-setup-page="essmaster"></script>
     <!-- 2026-10-26: resize grip (six dots, same as the ticket system) on every pop-up. Drag to resize, double-click to reset. Safe to remove. -->

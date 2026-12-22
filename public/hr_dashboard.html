@@ -3,13 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <!-- Accurate loading screen: must stay the FIRST script on the page. Safe to remove. -->
-    <link rel="stylesheet" href="/css/tna_loader.css?v=20261203sl5">
-    <script src="tna_loader.js?v=20261203sl5"></script>
+    <link rel="stylesheet" href="/css/tna_loader.css?v=20261219nm1">
+    <script src="tna_loader.js?v=20261219nm1"></script>
     <!-- 2026-12-08 TIME ZONES: this page's date / time code is checked, so it asks for times as clock text (X-TNA-Wall).
          Right after the loader (which must stay first), before every other script. Safe to remove = times as before. -->
     <script src="tna_time.js?v=20261209mg1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
-    <script src="tna_session.js?v=20261207hr2"></script>
+    <script src="tna_session.js?v=20261222mp2"></script>
+    <link rel="stylesheet" href="css/tna_prefs_page.css?v=20261222mp2">
+    <script src="tna_prefs.js?v=20261222mp4"></script><!-- 2026-12-22 My Profile > Preferences: this person's own choices, before the page paints (right after tna_session.js) -->
+    <script src="/js/tna_employee_code.js?v=20261215ec3"></script>   <!-- 2026-12-15 Employee code words (Std+Ent), shared -->
     <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HR Management</title>
@@ -378,6 +381,7 @@
     <link rel="stylesheet" href="/css/org_sheet.css?v=20261210rz1">
     <link rel="stylesheet" href="/css/workflow_routing.css?v=20261124wr8">
     <link rel="stylesheet" href="/css/hr_approvals.css?v=20261211ap3">
+    <link rel="stylesheet" href="/css/hr_recruit.css?v=20261217rc2">   <!-- 2026-12-17 Recruitment (js/hr_recruit.js) -->
     <link rel="stylesheet" href="/css/hr_dash.css?v=20261211air2">   <!-- 2026-12-09 the HR Dashboard (js/hr_dash.js) -->
     <link rel="stylesheet" href="/css/tna_contract_preview.css?v=20261210hf1">   <!-- 2026-12-08 contract preview + signatures pop-up (js/tna_contract_preview.js) -->
     <link rel="stylesheet" href="/css/ess_documents.css?v=20261201sb1">   <!-- 2026-12-08 the shared Filters pop-up look (.ed-fpop) for js/ess_doc_filters.js -->
@@ -387,14 +391,15 @@
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3">
     <link rel="stylesheet" href="/css/tna_pager.css?v=20261128l7">
     <link rel="stylesheet" href="/css/tna_dashboard_v2.css?v=20261209dr1">
-    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261210tf2">
+    <link rel="stylesheet" href="/css/tna_dept_multi.css?v=20261217tm2">
     <link rel="stylesheet" href="/css/tna_select_search.css?v=20261126b">
     <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
+    <link rel="stylesheet" href="/css/hr_what_next.css?v=20261222kw1"><!-- 22 Dec 2026 "What happens to ..." box -->
     <link rel="stylesheet" href="/css/hr_edit_pending.css?v=20261210ep3"><!-- 2026-12-10 Edit before approving pop-up -->
 
     <!-- 2026-12-07 compact mode (View: Compact in the profile menu, per user): every rule in it sits under html.tna-compact; the HR rules under body.hr-page -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261212sb4">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261222emt1">
     <!-- 2026-12-07 MODULE TABS (as Fuel): a compact page opened on its own goes into the tabs page (/workspace.html); inside it it is compact. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
@@ -425,6 +430,7 @@
                 <li><a onclick="showSection('infringements', this)" class="sidebar-item" title="Infringements"><i class="fas fa-exclamation-triangle"></i> <span>Infringements</span></a></li>
                 <li><a onclick="showSection('performance', this)" class="sidebar-item" title="Performance Notes"><i class="fas fa-star"></i> <span>Performance Notes</span></a></li>
                 <li><a onclick="showSection('onboarding', this)" class="sidebar-item" title="Contracts & Onboarding"><i class="fas fa-user-plus"></i> <span>Contracts & Onboard</span></a></li>
+                <li><a onclick="showSection('recruitment', this)" class="sidebar-item" data-hr-screen="recruitment" title="Recruitment"><i class="fas fa-briefcase"></i> <span>Recruitment</span></a></li>
                 <li><a onclick="showSection('approvals', this)" class="sidebar-item" data-hr-screen="approvals" title="Workflow & Approvals"><i class="fas fa-diagram-project"></i> <span>Workflow &amp; Approvals</span></a></li>
                 <li><a onclick="showSection('settings', this)" class="sidebar-item" title="HR Settings"><i class="fas fa-cogs"></i> <span>HR Settings</span></a></li>
             </ul>
@@ -706,6 +712,7 @@
                             <span class="hr-sel" hidden><select id="auditContractStatus" onchange="toggleAuditFilters(); hrListSave()" class="form-control" aria-label="Contract status">
                                 <option value="all">All active employees</option>
                                 <option value="has">Has an active contract</option>
+                                <option value="future">Not started yet</option>
                                 <option value="missing">No contract assigned</option>
                                 <option value="missing_doc">Missing signed copy</option>
                                 <option value="expiring">Ends in month...</option>
@@ -835,6 +842,10 @@
                 <div id="hrApAppr" class="hr-ap-appr" hidden></div>
                 <div id="hrApDesk" hidden></div>
             </section>
+
+            <!-- 2026-12-17 HR RECRUITMENT (js/hr_recruit.js + css/hr_recruit.css, server utils/hrRecruit.js; all grades). Step 1 = web: Pipeline +
+                 Job requests. Hire sends the person to Contracts & Onboard > Awaiting approval as a candidate; HR approves there. The screen draws itself here. -->
+            <section id="page-recruitment" class="page-section"></section>
 
             
             <!-- 2026-11-26 the page footer is drawn here by js/tna_footer.js (one shared footer, loaded by tna_topbar.js) -->
@@ -1860,20 +1871,22 @@
         }
     </script>
            <!-- 2026-12-07 shared parts for the HR lists, before the page script: paging footer, date range picker, several departments, search inside drop-downs -->
-           <script src="tna_pager.js?v=20261209fit2"></script>
-           <script src="tna_range_picker.js?v=20261209mg1"></script>
-           <script src="tna_dept_multi.js?v=20261210tf1"></script>
+           <script src="tna_pager.js?v=20261222mp1"></script>
+           <script src="tna_range_picker.js?v=20261219g4"></script>
+           <script src="tna_dept_multi.js?v=20261217mj1"></script>
            <script src="tna_select_search.js?v=20261126rn1"></script>
            <script src="ess_doc_filters.js?v=20261126df3"></script>   <!-- 2026-12-08 the shared Filters button + pop-up (EdFilter), lesson 3 - Contracts Audit -->
            <script src="tna_contract_preview.js?v=20261210hf3"></script>   <!-- 2026-12-08 contract preview (Download / Print inside) + signatures pop-up -->
-           <script src="hr_edit_pending.js?v=20261210ep2"></script>   <!-- 2026-12-10 Edit before approving (Awaiting Approval pencil + Approve pop-up Edit link); before hr_dashboard.js so the first list draw shows the pencil -->
-           <script src="hr_dashboard.js?v=20261214pd1"></script>
-           <script src="hr_renewals.js?v=20261210ba2"></script>   <!-- 2026-12-09 I4 contract renewals: Renew pop-up, renewal strips, HR Settings > Renewal reminders -->
-           <script src="hr_bulk_assign.js?v=20261210ba2"></script>   <!-- 2026-12-10 Contracts Audit: tick people without a contract + Assign contract in the bulk bar -->
-           <script src="hr_infringements.js?v=20261211bl1"></script>   <!-- 2026-12-09 I1 infringements: register status / Void / Appeal, Suggested Accept (step-up) / Dismiss / bulk / Put back -->
+           <script src="hr_edit_pending.js?v=20261222kw1"></script>   <!-- 2026-12-10 Edit before approving (Awaiting Approval pencil + Approve pop-up Edit link); before hr_dashboard.js so the first list draw shows the pencil -->
+           <script src="/js/hr_what_next.js?v=20261222kw4"></script>   <!-- 22 Dec 2026 "What happens to ..." box (Assign, Approve, Edit, Renew). AUTO-HEAL: missing = no box -->
+           <script src="hr_dashboard.js?v=20261222kw1"></script>
+           <script src="hr_renewals.js?v=20261222kw3"></script>   <!-- 2026-12-09 I4 contract renewals: Renew pop-up, renewal strips, HR Settings > Renewal reminders -->
+           <script src="/js/hr_contract_history.js?v=20261222ch4"></script>   <!-- 22 Dec 2026 Contracts Audit: all contracts of one person -->
+           <script src="hr_bulk_assign.js?v=20261222kw1"></script>   <!-- 2026-12-10 Contracts Audit: tick people without a contract + Assign contract in the bulk bar -->
+           <script src="hr_infringements.js?v=20261215kf1"></script>   <!-- 2026-12-09 I1 infringements: register status / Void / Appeal, Suggested Accept (step-up) / Dismiss / bulk / Put back -->
            <script src="hr_dash.js?v=20261211nv1"></script>   <!-- 2026-12-09 the HR Dashboard: Visual + High level overview (/api/hr/dashboard) -->
            <!-- 2026-12-08 Contract templates 1:1 with F&D: HR copies (own routes /api/hr/contracts) + the F&D look file unchanged. AUTO-HEAL: remove these 4 and the old table comes back (no mapper). -->
-           <script src="hr_contract_mapper.js?v=20261208hm3"></script>
+           <script src="hr_contract_mapper.js?v=20261215ec1"></script>
            <script src="hr_contract_template_cards.js?v=20261208hm3"></script>
            <script src="contract_mapper_look.js?v=20261103a"></script>
            <script src="hr_contract_pdf_swap.js?v=20261208hm3"></script>
@@ -1881,7 +1894,8 @@
            <script src="hr_settings_popup.js?v=20261211ap1"></script>
            <script src="workflow_routing.js?v=20261211pg4"></script>   <!-- 2026-12-11 the shared approvers + stand-ins screen (T&A / ESS), embedded in Workflow & Approvals -->
            <script src="hr_approvals.js?v=20261211ap3"></script>   <!-- 2026-12-11 Workflow & Approvals screen + HR Settings > Approvals (server utils/hrApprovals.js) -->
-           <script src="hr_candidates.js?v=20261211bl1"></script>   <!-- 2026-12-10 candidates: Candidate label, All candidates view + pop-up, HR Settings > Candidates & POPIA -->
+           <script src="hr_candidates.js?v=20261217rc3"></script>   <!-- 2026-12-10 candidates: Candidate label, All candidates view + pop-up, HR Settings > Candidates & POPIA -->
+           <script src="hr_recruit.js?v=20261217rc3"></script>   <!-- 2026-12-17 Recruitment: Pipeline + Job requests (server utils/hrRecruit.js) -->
            <!-- 2026-12-07 HR settings > Phone onboarding: the shared wizard (also copied into the phone app) + the settings pane -->
            <script src="onboard_wizard_core.js?v=20261209mc2"></script>
            <script src="hr_phone_onboarding.js?v=20261209mc1"></script>
@@ -1889,14 +1903,14 @@
            <script src="hr_phone_wizards_core.js?v=20261209nx2"></script>
            <script src="hr_phone_app.js?v=20261209sw1"></script>
            <script src="tna_popup_drag.js?v=20261209sd1"></script>
-           <script src="tna_sidebar_groups.js?v=20261211ap1"></script>
+           <script src="tna_sidebar_groups.js?v=20261219rc1"></script>
           <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-          <script src="tna_topbar.js?v=20261212ib1"></script>
+          <script src="tna_topbar.js?v=20261222mp5"></script>
 
           <!-- Guided tours, how-to guides + What's new (content in /tours/hr_dashboard_tours.json). AUTO-HEAL: safe to remove. -->
-          <script src="tna_tour.js?v=20261210tf1" data-tour-page="hr_dashboard" data-tour-help-position="right-raised"></script>
+          <script src="tna_tour.js?v=20261215ec2" data-tour-page="hr_dashboard" data-tour-help-position="right-raised"></script>
           <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
-          <script src="tna_help_panel.js?v=20261123r" data-help-module="HR" data-help-anchor="#tnaTourHelpBtn"></script>
+          <script src="tna_help_panel.js?v=20261219on1" data-help-module="HR" data-help-anchor="#tnaTourHelpBtn"></script>
     <!-- 2026-10-26: resize grip (six dots, same as the ticket system) on every pop-up. Drag to resize, double-click to reset. Safe to remove. -->
     <script src="tna_modal_resize.js?v=20261026b"></script>
     <script src="tna_popup_resize_auto.js?v=20261026b"></script>

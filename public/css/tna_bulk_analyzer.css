@@ -1,0 +1,142 @@
+/* =====================================================================
+   tna_bulk_analyzer.css - T&A Settings > Bulk Analyzer by reason + Night runs                    2026-12-16
+   The look of the approved mockup (public/mockups/BulkAnalyzerReasons_mockup.html): navy, white boxes, (i) tips, a switch for
+   Reset, Check / Run at the top (sticky). Everything is scoped to #tbaCard. Built by js/tna_bulk_analyzer.js. All grades.
+   Never compact (the T&A Settings pop-up keeps its own look).
+   ===================================================================== */
+#tbaCard { --tba-navy: #1a4c7b; --tba-line: #e2e8f0; --tba-mute: #64748b; --tba-bg: #fff; --tba-soft: #f7f9fb; --tba-tint: #eaf1f8; color: #0f172a; font-size: 13px; }
+body.dark-mode #tbaCard { --tba-navy: #93c5fd; --tba-line: rgba(255,255,255,.1); --tba-mute: #94a3b8; --tba-bg: #0f1726; --tba-soft: rgba(255,255,255,.03); --tba-tint: rgba(147,197,253,.12); color: #e2e8f0; }
+#tbaCard .tba-hide { display: none !important; }   /* a hide class must always win (pickers bring their own display) */
+
+/* top bar: sub tabs left, Check / Run right; stays at the top while the pane scrolls (top set by the script) */
+#tbaCard .tba-bar { position: sticky; top: 0; z-index: 6; display: flex; align-items: flex-end; gap: 12px; background: var(--tba-bg); border-bottom: 1px solid var(--tba-line); margin: 0 0 4px; padding-top: 6px; }
+#tbaCard .tba-bar .ts-subtabs { border-bottom: 0; margin: 0; }   /* the class stays on the tabs: tna_settings_ui.js then adds no tab row of its own */
+#tbaCard .tba-tabs { display: flex; gap: 2px 20px; }
+#tbaCard .tba-tabs button { display: inline-flex; align-items: center; gap: 6px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; padding: 8px 2px 9px; font-size: 13px; font-weight: 700; color: var(--tba-mute); cursor: pointer; font-family: inherit; }
+#tbaCard .tba-tabs button:hover { color: inherit; }
+#tbaCard .tba-tabs button.on { color: var(--tba-navy); border-bottom-color: var(--tba-navy); font-weight: 800; }
+#tbaCard .tba-acts { margin-left: auto; display: flex; align-items: center; gap: 8px; padding-bottom: 7px; }
+#tbaCard .tba-st { font-size: 12px; color: var(--tba-mute); display: flex; align-items: center; gap: 6px; margin-right: 4px; }
+#tbaCard .tba-st b { color: var(--tba-navy); }
+
+/* buttons */
+#tbaCard .tba-btn { height: 34px; padding: 0 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: var(--tba-bg); color: var(--tba-navy); font-weight: 700; font-family: inherit; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+#tbaCard .tba-btn:hover:not(:disabled) { background: var(--tba-tint); }
+#tbaCard .tba-btn.tba-main { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+#tbaCard .tba-btn.tba-main:hover:not(:disabled) { background: #153e65; }
+#tbaCard .tba-btn:disabled { opacity: .45; cursor: not-allowed; }
+#tbaCard .tba-btn.tba-sm { height: 28px; padding: 0 12px; font-size: 12px; }
+body.dark-mode #tbaCard .tba-btn { border-color: rgba(255,255,255,.15); }
+body.dark-mode #tbaCard .tba-btn.tba-main { background: #2f6aa3; border-color: #2f6aa3; }
+
+/* numbered headings sit on the pop-up's own .ts-sub look */
+#tbaCard .tba-n { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--tba-navy); color: #fff; font-size: 10px; font-weight: 800; align-self: center; }
+body.dark-mode #tbaCard .tba-n { color: #0f1726; }
+
+/* reasons */
+#tbaCard .tba-rs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+#tbaCard .tba-rs button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 12px 11px; border: 1px solid var(--tba-line); border-radius: 12px; background: var(--tba-soft);
+  text-align: left; cursor: pointer; font-family: inherit; color: inherit; min-height: 86px; }
+#tbaCard .tba-rs button:hover { background: var(--tba-bg); border-color: #c6d6e8; }
+#tbaCard .tba-rs button > i { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--tba-tint); color: var(--tba-navy); font-size: 13px; }
+#tbaCard .tba-rs .t { font-weight: 800; font-size: 12.5px; line-height: 1.25; }
+#tbaCard .tba-rs .s { font-size: 11px; color: var(--tba-mute); line-height: 1.35; }
+#tbaCard .tba-rs button.on { background: var(--tba-bg); border-color: var(--tba-navy); box-shadow: 0 0 0 1px var(--tba-navy) inset; }
+#tbaCard .tba-rs button.on > i { background: #1a4c7b; color: #fff; }
+#tbaCard .tba-rs .ck { position: absolute; top: 9px; right: 9px; color: var(--tba-navy); display: none; }
+#tbaCard .tba-rs button.on .ck { display: block; }
+@media (max-width: 1100px) { #tbaCard .tba-rs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* boxes + rows */
+#tbaCard .tba-box { border: 1px solid var(--tba-line); border-radius: 12px; background: var(--tba-bg); }
+#tbaCard .tba-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 34px; }
+#tbaCard .tba-row + .tba-row { border-top: 1px solid var(--tba-line); }
+#tbaCard .tba-lb { width: 150px; flex: none; font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 4px; }
+#tbaCard .tba-val { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#tbaCard .tba-hint { font-size: 11.5px; color: var(--tba-mute); }
+#tbaCard .tba-inp { height: 32px; min-height: 32px; border: 1px solid #cbd5e1; border-radius: 8px; background: var(--tba-bg); color: inherit; padding: 0 10px; font-family: inherit; font-size: 12.5px; min-width: 220px; }
+#page-settings #tbaCard .tba-inp { min-height: 32px; }   /* the settings pop-up gives its boxes 36px (#page-settings.tsp-open .tsp-content input...): two ids win without !important */
+#tbaCard .tba-seg { display: inline-flex; border: 1px solid var(--tba-line); border-radius: 8px; overflow: hidden; }
+#tbaCard .tba-seg button { height: 30px; padding: 0 12px; border: 0; background: var(--tba-bg); color: var(--tba-mute); font-weight: 700; font-family: inherit; font-size: 12px; cursor: pointer; }
+#tbaCard .tba-seg button + button { border-left: 1px solid var(--tba-line); }
+#tbaCard .tba-seg button.on { background: #1a4c7b; color: #fff; }
+#tbaCard .tba-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid #c6d6e8; background: var(--tba-tint); color: var(--tba-navy); border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+#tbaCard .tba-chip button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 0 0 2px; font-size: 11px; }
+#tbaCard .tba-who { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tba-mute); }
+#tbaCard .tba-who b { color: var(--tba-navy); }
+/* people search (Something else) */
+#tbaCard .tba-ps { position: relative; }
+#tbaCard .tba-ps-list { position: absolute; left: 0; top: 36px; z-index: 20; min-width: 300px; max-height: 260px; overflow: auto; background: var(--tba-bg); border: 1px solid var(--tba-line); border-radius: 10px; box-shadow: 0 18px 40px -12px rgba(15,23,42,.35); padding: 4px; }
+#tbaCard .tba-ps-list button { display: flex; width: 100%; gap: 10px; align-items: center; border: 0; background: none; text-align: left; padding: 7px 9px; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 12.5px; color: inherit; }
+#tbaCard .tba-ps-list button:hover, #tbaCard .tba-ps-list button.hl { background: var(--tba-tint); }
+#tbaCard .tba-ps-list .c { font-weight: 800; color: var(--tba-navy); min-width: 64px; white-space: nowrap; }
+#tbaCard .tba-ps-list .d { margin-left: auto; color: var(--tba-mute); font-size: 11px; }
+
+/* switch (lesson 12) */
+#tbaCard .tba-sw { appearance: none; -webkit-appearance: none; width: 40px; height: 22px; border-radius: 999px; background: #cbd5e1; position: relative; cursor: pointer; flex: none; margin: 0; transition: background .15s; border: 0; }
+#tbaCard .tba-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+#tbaCard .tba-sw:checked { background: #1a4c7b; }
+#tbaCard .tba-sw:checked::after { left: 21px; }
+#tbaCard .tba-sw:disabled { opacity: .45; cursor: not-allowed; }
+body.dark-mode #tbaCard .tba-sw { background: #334155; }
+body.dark-mode #tbaCard .tba-sw:checked { background: #2f6aa3; }
+#tbaCard .tba-swt { font-size: 12px; font-weight: 700; color: var(--tba-mute); }
+#tbaCard .tba-warn { margin: 0 14px 12px; padding: 9px 12px; border-radius: 8px; border: 1px solid #c6d6e8; background: var(--tba-tint); color: var(--tba-navy); font-size: 12px; }
+#tbaCard .tba-lockline { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--tba-mute); padding: 0 14px 10px; }
+
+/* summary strip (one slim strip) */
+#tbaCard .tba-sum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--tba-line); border-radius: 12px; background: var(--tba-bg); overflow: hidden; }
+#tbaCard .tba-sum > div { padding: 9px 12px; min-width: 0; }
+#tbaCard .tba-sum > div + div { border-left: 1px solid var(--tba-line); }
+#tbaCard .tba-sum .k { font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--tba-mute); }
+#tbaCard .tba-sum .v { font-size: 17px; font-weight: 800; color: var(--tba-navy); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tbaCard .tba-sum .v small { font-size: 11px; font-weight: 600; color: var(--tba-mute); margin-left: 4px; }
+
+/* tables (per day, night runs) - the pop-up styles the table heading */
+#tbaCard .tba-tbl { margin-top: 8px; border: 1px solid var(--tba-line); border-radius: 12px; overflow: hidden; }
+#tbaCard .tba-tbl summary { padding: 8px 12px; font-size: 12px; font-weight: 700; color: var(--tba-navy); cursor: pointer; background: var(--tba-soft); }
+#tbaCard .tba-tbl table { width: 100%; border-collapse: collapse; font-size: 12px; }
+#tbaCard .tba-tbl th { text-align: left; font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--tba-navy); padding: 8px 12px; border-bottom: 1px solid var(--tba-line); white-space: nowrap; }
+#tbaCard .tba-tbl td { padding: 7px 12px; border-bottom: 1px solid var(--tba-line); white-space: nowrap; }
+#tbaCard .tba-tbl tr:last-child td { border-bottom: 0; }
+#tbaCard .tba-tbl td.num { font-variant-numeric: tabular-nums; }
+#tbaCard .tba-tbl td.note { white-space: normal; color: var(--tba-mute); }
+#tbaCard .tba-tbl td.err { white-space: normal; color: #b91c1c; }
+body.dark-mode #tbaCard .tba-tbl td.err { color: #fca5a5; }
+#tbaCard .tba-tbl .tba-small { color: var(--tba-mute); font-size: 11px; margin-left: 4px; }
+#tbaCard .tba-pl { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid #c6d6e8; color: var(--tba-navy); font-size: 11px; font-weight: 700; background: var(--tba-bg); white-space: nowrap; }
+#tbaCard .tba-pl.solid { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+#tbaCard .tba-pl.grey { color: var(--tba-mute); border-color: var(--tba-line); }
+body.dark-mode #tbaCard .tba-pl.solid { background: #2f6aa3; border-color: #2f6aa3; }
+#tbaCard .tba-empty { padding: 18px; text-align: center; color: var(--tba-mute); font-size: 12.5px; }
+
+/* running */
+#tbaCard .tba-run { margin-top: 16px; border: 1px solid var(--tba-line); border-radius: 12px; padding: 14px 16px; background: var(--tba-soft); }
+#tbaCard .tba-run .top { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+#tbaCard .tba-run .top .tba-btn { margin-left: auto; }
+#tbaCard .tba-barp { height: 6px; border-radius: 99px; background: var(--tba-line); overflow: hidden; margin: 10px 0 8px; }
+#tbaCard .tba-barp > i { display: block; height: 100%; width: 0; background: #1a4c7b; border-radius: 99px; transition: width .2s; }
+body.dark-mode #tbaCard .tba-barp > i { background: #93c5fd; }
+#tbaCard .tba-run .note { font-size: 11.5px; color: var(--tba-mute); display: flex; align-items: center; gap: 6px; }
+
+/* done */
+#tbaCard .tba-done { margin-top: 16px; border: 1px solid var(--tba-line); border-radius: 12px; background: var(--tba-bg); overflow: hidden; }
+#tbaCard .tba-done .hd { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--tba-line); font-weight: 800; color: var(--tba-navy); }
+#tbaCard .tba-done .hd i { font-size: 18px; }
+#tbaCard .tba-done .ln { padding: 8px 16px; font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
+#tbaCard .tba-done .ln i { width: 16px; text-align: center; color: var(--tba-navy); }
+#tbaCard .tba-fail { margin: 4px 16px 14px; border: 1px solid #fecaca; border-radius: 10px; overflow: hidden; }
+#tbaCard .tba-fail .fh { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #fef2f2; color: #991b1b; font-weight: 700; font-size: 12px; }
+#tbaCard .tba-fail .fh .tba-btn { margin-left: auto; }
+#tbaCard .tba-fail .p { padding: 7px 12px; font-size: 12px; border-top: 1px solid #fee2e2; display: flex; gap: 10px; }
+#tbaCard .tba-fail .p span:first-child { font-weight: 700; width: 240px; flex: none; }
+body.dark-mode #tbaCard .tba-fail { border-color: rgba(248,113,113,.35); }
+body.dark-mode #tbaCard .tba-fail .fh { background: rgba(248,113,113,.1); color: #fca5a5; }
+body.dark-mode #tbaCard .tba-fail .p { border-color: rgba(248,113,113,.2); }
+
+/* numbered section headings (the mockup's small heading; the pop-up's .ts-sub divider look is for settings groups) */
+#tbaCard .tba-sub { display: flex; align-items: baseline; gap: 8px; margin: 20px 2px 8px; font-size: 11.5px; color: var(--tba-mute); }
+#tbaCard .tba-sub:first-child, #tbaCard .tba-bar + div > .tba-sub:first-child { margin-top: 14px; }
+#tbaCard .tba-sub b { font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--tba-navy); }
+/* the settings pop-up gives every table cell a light line (also in dark mode): ours follow the theme */
+#tbaCard .tba-tbl td, #tbaCard .tba-tbl th { border-color: var(--tba-line) !important; }   /* the settings pop-up sets table borders with !important */

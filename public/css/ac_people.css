@@ -1,0 +1,115 @@
+/* 2026-12-18 Access Control PHASE 3: People, Unknown cards, Import cards (js/ac_people.js) and the person page (js/ac_person.js).
+   Built on the Access Control look (css/ac_v2.css: cards, tables, pills, the panel pop-up frame apn-*). Navy only.
+   Speed (tna-fast-ui): classes only, no :has(), no attribute tests. */
+
+/* the People list */
+.acx-kp { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.acx-pr { cursor: pointer; }
+.acx-pr:hover td { background: rgba(26, 76, 123, .05); }
+.acx-pr:focus-visible { outline: 2px solid #1a4c7b; outline-offset: -2px; }
+.acx-who { white-space: nowrap; }
+.acx-who b { color: #0f172a; font-weight: 600; }
+.acx-who .acv-sub { margin-left: 8px; }
+.acx-avs { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: rgba(26, 76, 123, .1); color: #1a4c7b; font-size: 10.5px; font-weight: 700; vertical-align: middle; flex: none; }
+.acx-hold { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: #334155; }
+.acx-hold i { color: #1a4c7b; }
+.acx-hold.no, .acx-hold.no i { color: #94a3b8; }
+.acx-cardno { font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; font-weight: 600; letter-spacing: .4px; color: #0f172a; }
+.acx-cardno.sm { font-size: 12.5px; }
+.acx-hint { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.acx-hint > i { color: #1a4c7b; }
+
+/* the person pop-up / page */
+.acx-av { font-size: 13px; font-weight: 800; border-radius: 50%; }
+.acx-big3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.apn-main .acx-big3 .acv-card + .acv-card { margin-top: 0; }
+.acx-big3 .acx-cd { margin: 0; }
+.acx-n { font-size: 20px; font-weight: 800; color: #0f172a; }
+.acx-sub { display: block; margin-top: 2px; font-size: 12px; color: #64748b; }
+.acx-sub.acx-in { display: inline; margin: 0 0 0 4px; }
+.acx-sp { flex: 1; }
+.acx-tw { overflow-x: auto; }
+.acx-pp td, .acx-pp th { vertical-align: middle; }
+.acx-said { display: block; margin-top: 3px; font-size: 11.5px; color: #64748b; white-space: normal; max-width: 260px; }
+.acx-two { display: grid; grid-template-columns: minmax(200px, 320px) minmax(0, 1fr); gap: 10px 14px; align-items: end; }
+.acx-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.acx-w200 { width: 200px; }
+.acx-swp { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border: 1px dashed #1a4c7b; border-radius: 10px; background: rgba(26, 76, 123, .05); }
+.acx-swp > i { font-size: 20px; color: #1a4c7b; }
+.acx-g { flex: 1; min-width: 0; }
+.acx-hands { display: flex; justify-content: center; gap: 30px; padding: 6px 0 2px; }
+.acx-hand { text-align: center; }
+.acx-hand small { display: block; margin-top: 6px; font-size: 11px; color: #64748b; }
+.acx-fs { display: flex; align-items: flex-end; gap: 5px; height: 56px; }
+.acx-fg { width: 22px; padding: 4px 0 0; border-radius: 11px 11px 6px 6px; border: 1.5px solid rgba(148, 163, 184, .5); background: #f1f5f9; color: #fff; font-size: 9px; cursor: pointer; display: flex; align-items: flex-start; justify-content: center; }
+.acx-fg.on { background: #1a4c7b; border-color: #1a4c7b; }
+.acx-fg.sel { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+.acx-fg:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+.acx-fi { margin-top: 10px; text-align: center; }
+.acx-hist { list-style: none; margin: 0; padding: 0; }
+.acx-hist li { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(148, 163, 184, .2); font-size: 13px; }
+.acx-hist li:first-child { border-top: 0; }
+.acx-w { flex: none; width: 118px; font-size: 12px; color: #64748b; }
+.acx-hist li > span:nth-child(2) { flex: 1; min-width: 0; }
+.acx-foot { display: flex; gap: 8px; margin-top: 12px; }
+.acx-sw { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: #0f172a; cursor: pointer; }
+.acx-tip { margin-left: 4px; }
+
+/* Give a card */
+.acv-dlg.acx-give { max-width: 560px; }
+.acx-pl { list-style: none; margin: 8px 0 0; padding: 0; max-height: 300px; overflow: auto; border: 1px solid rgba(148, 163, 184, .35); border-radius: 10px; }
+.acx-pl li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-top: 1px solid rgba(148, 163, 184, .2); cursor: pointer; }
+.acx-pl li:first-child { border-top: 0; }
+.acx-pl li:hover, .acx-pl li.on { background: rgba(26, 76, 123, .07); }
+.acx-pl li.on b { color: #1a4c7b; }
+.acx-pl li:focus-visible { outline: 2px solid #1a4c7b; outline-offset: -2px; }
+.acx-pl .acx-r { margin-left: auto; white-space: nowrap; }
+.acx-plm { color: #64748b; cursor: default; }
+.acx-gn { margin-top: 10px; }
+.acx-ban { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: rgba(26, 76, 123, .07); }
+.acx-ban > i { color: #1a4c7b; margin-top: 2px; }
+.acx-ban .acv-sub { display: block; }
+
+/* Import cards */
+.acx-impf { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.acx-impf input[type=file] { max-width: 360px; height: auto; padding: 6px 8px; }
+.acx-impt { max-height: 52vh; overflow: auto; }
+
+/* the person page inside another screen (Employee Master profile > Access) */
+.acx-inline { display: flex; flex-direction: column; min-height: 420px; border: 1px solid rgba(148, 163, 184, .3); border-radius: 12px; overflow: hidden; background: #fff; }
+.acx-ihd { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid rgba(148, 163, 184, .25); }
+.acx-ihd h3 { margin: 0; font-size: 15px; font-weight: 800; color: #0f172a; }
+.acx-ibd { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.acx-ibd .apn-split { min-height: 360px; }
+.acx-ift { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid rgba(148, 163, 184, .25); }
+.acx-ift .acv-sp { flex: 1; }
+
+@media (max-width: 1100px) { .acx-big3 { grid-template-columns: 1fr; } .acx-kp { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* dark */
+body.dark-mode .acx-who b, body.dark-mode .acx-cardno, body.dark-mode .acx-n, body.dark-mode .acx-sw, body.dark-mode .acx-ihd h3 { color: #e2e8f0; }
+body.dark-mode .acx-hold { color: #cbd5e1; }
+body.dark-mode .acx-hold i, body.dark-mode .acx-hint > i, body.dark-mode .acx-swp > i, body.dark-mode .acx-ban > i { color: #93c5fd; }
+body.dark-mode .acx-hold.no, body.dark-mode .acx-hold.no i { color: #64748b; }
+body.dark-mode .acx-avs { background: rgba(147, 197, 253, .14); color: #93c5fd; }
+body.dark-mode .acx-sub, body.dark-mode .acx-said, body.dark-mode .acx-w, body.dark-mode .acx-hand small { color: #94a3b8; }
+body.dark-mode .acx-fg { background: rgba(255, 255, 255, .06); border-color: rgba(148, 163, 184, .35); }
+body.dark-mode .acx-fg.on { background: #3b82c4; border-color: #3b82c4; }
+body.dark-mode .acx-swp { border-color: #93c5fd; background: rgba(147, 197, 253, .06); }
+body.dark-mode .acx-pl, body.dark-mode .acx-inline { border-color: rgba(148, 163, 184, .25); }
+body.dark-mode .acx-inline { background: #1e293b; }
+body.dark-mode .acx-pl li:hover, body.dark-mode .acx-pl li.on, body.dark-mode .acx-ban { background: rgba(147, 197, 253, .08); }
+body.dark-mode .acx-pl li.on b { color: #93c5fd; }
+body.dark-mode .acx-pr:hover td { background: rgba(147, 197, 253, .06); }
+
+/* compact (VS Code look): square corners, smaller numbers */
+html.tna-compact .acx-swp, html.tna-compact .acx-pl, html.tna-compact .acx-ban, html.tna-compact .acx-inline, html.tna-compact .acx-fg { border-radius: 0; }
+html.tna-compact .acx-n { font-size: 17px; }
+html.tna-compact .acx-big3 { gap: 10px; }
+html.tna-compact .acx-hist li { padding: 5px 0; }
+html.tna-compact .acx-swp { padding: 8px 12px; }
+html.tna-compact .acx-avs { width: 20px; height: 20px; font-size: 9.5px; }
+
+/* pop-up headings: the (i) keeps a gap after the title; footer notes stay small */
+.acx-imp .acv-dlg-hd .acv-hint { margin-left: 8px; }
+.acx-fsum { font-size: 12.5px; }

@@ -1,0 +1,262 @@
+/* =====================================================================
+   hr_recruit.css - HR > RECRUITMENT (js/hr_recruit.js)                                              2026-12-17
+   Built from the approved mockup (public/mockups/HRPhase2_mockup.html tab 1) on the HR list look (css/hr_module.css: .hr-list,
+   .hr-fbar, .hr-tbl, .hr-grp, .hr-seg, .hr-pill, .hr-tile, .hr-asg-* pop-ups). Only the screen's own parts are here: the tiles strip,
+   "Needs you", the pipeline board + cards, the pop-up insides. Navy only (#1a4c7b light / #8fb8e8 dark) + greys.
+   Compact = flat + square (tna-compact-mode; the pop-ups = the Create shift sheet look). Speed: classes only, no :has().
+   ===================================================================== */
+/* ---- frame ---- */
+#page-recruitment .rc-end { display: none; }
+#page-recruitment .rc-head > div:first-child { display: flex; align-items: center; gap: 6px; }
+#page-recruitment .rc-hacts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+#page-recruitment .rc-btn { height: 34px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#page-recruitment .rc-btn i { font-size: 11px; }
+#page-recruitment .rc-btn:hover { background: #f1f5fa; }
+#page-recruitment .rc-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+#page-recruitment .rc-btn.pri:hover { background: #143f68; }
+/* one line at 1366: the five parts start smaller than the HR default (260 / 210 / 220) and the Show buttons sit on the right */
+#page-recruitment .rc-fbar .hr-q { flex: 0 1 190px; min-width: 150px; }
+#page-recruitment .rc-reqsel { flex: 0 1 200px; min-width: 150px; }
+#page-recruitment .rc-fbar .hr-dept { flex: 0 1 190px; min-width: 150px; }
+#page-recruitment .rc-fbar .hr-seg { margin-left: auto; }
+#page-recruitment .rc-err { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+/* ---- tiles (normal view: one bordered strip; compact = section 49b in tna_compact.css) ---- */
+#page-recruitment .rc-tile { font: inherit; width: 100%; margin: 0; text-align: left; }
+#page-recruitment .rc-tile-s { display: block; margin-top: 2px; font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:not(.tna-compact) #page-recruitment .rc-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: #ffffff; }
+html:not(.tna-compact) #page-recruitment .rc-tile { padding: 10px 14px; border: 0; border-right: 1px solid #e2e8f0; border-radius: 0; box-shadow: none; background: #ffffff; }
+html:not(.tna-compact) #page-recruitment .rc-tile:last-child { border-right: 0; }
+html:not(.tna-compact) #page-recruitment .rc-tile:hover { background: #f8fafc; }
+html:not(.tna-compact) #page-recruitment .rc-tile .hr-tile-l { margin: 0 0 2px; }
+html:not(.tna-compact) #page-recruitment .rc-tile .hr-tile-n { font-size: 20px; line-height: 1.25; }
+html.tna-compact #page-recruitment .rc-tile .hr-tile-n { display: inline; }
+html.tna-compact #page-recruitment .rc-tile-s { display: inline; margin-left: 8px; font-size: 11px; }
+
+/* ---- Needs you ---- */
+#page-recruitment .rc-need { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid rgba(26, 76, 123, .25); border-radius: 8px; background: rgba(26, 76, 123, .05); }
+#page-recruitment .rc-need[hidden] { display: none; }
+#page-recruitment .rc-need-h { display: inline-flex; align-items: center; gap: 7px; margin-right: 4px; color: #1a4c7b; font-size: 13px; }
+#page-recruitment .rc-need-h i { font-size: 12px; }
+#page-recruitment .rc-need-more { font-size: 12px; font-weight: 600; color: #64748b; }
+
+/* ---- small buttons (cards, Needs you) ---- */
+.rc-sb { height: 26px; max-width: 100%; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #c6d6e8; border-radius: 6px; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-sb i { font-size: 11px; }
+.rc-sb:hover { background: #f1f5fa; }
+.rc-sb.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+.rc-sb.pri:hover { background: #143f68; }
+.rc-sb:disabled, .rc-sb:disabled:hover { opacity: .5; cursor: default; background: #ffffff; }
+.rc-sb.pri:disabled, .rc-sb.pri:disabled:hover { background: #1a4c7b; }
+.rc-stopped { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---- the pipeline board: one column per stage; scrolls sideways inside its own box only ---- */
+#page-recruitment .rc-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(184px, 1fr); gap: 10px; align-items: start; overflow-x: auto; padding-bottom: 6px; }
+#page-recruitment .rc-col { min-width: 0; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; }
+#page-recruitment .rc-col-h { display: flex; align-items: center; gap: 6px; padding: 9px 10px 8px; border-bottom: 2px solid #1a4c7b; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #1e293b; }
+#page-recruitment .rc-col-off .rc-col-h { border-bottom-color: #cbd5e1; color: #64748b; }
+#page-recruitment .rc-sp { flex: 1; }
+#page-recruitment .rc-n { min-width: 22px; padding: 0 7px; border: 1px solid #cbd5e1; border-radius: 999px; background: #ffffff; color: #1a4c7b; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; letter-spacing: 0; }
+#page-recruitment .rc-col-b { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+#page-recruitment .rc-none { padding: 10px 6px; text-align: center; font-size: 12px; font-style: italic; color: #94a3b8; }
+#page-recruitment .rc-more { align-self: center; }
+#page-recruitment .rc-start { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 12px; border: 1px dashed #c6d6e8; border-radius: 8px; color: #1e293b; font-size: 13px; }
+
+/* a card */
+#page-recruitment .rc-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 9px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff; cursor: pointer; transition: border-color .15s; }
+#page-recruitment .rc-card:hover { border-color: #9db8d3; }
+#page-recruitment .rc-card:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 1px; }
+#page-recruitment .rc-card.blk { border: 1px dashed #1a4c7b; }
+#page-recruitment .rc-card-t { display: flex; align-items: center; gap: 7px; min-width: 0; }
+#page-recruitment .rc-av { flex: none; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(26, 76, 123, .1); color: #1a4c7b; font-size: 10px; font-weight: 800; }
+#page-recruitment .rc-nm { min-width: 0; font-size: 13px; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#page-recruitment .rc-card-s { font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#page-recruitment .rc-card-j { color: #1a4c7b; font-weight: 600; }
+#page-recruitment .rc-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 2px; }
+#page-recruitment .rc-tags .hr-pill, #page-recruitment .rc-tags .hr-blpill { margin: 0; }
+#page-recruitment .rc-tags .hr-pill { max-width: 100%; white-space: normal; line-height: 1.3; border-radius: 10px; }
+#page-recruitment .rc-card-a { display: flex; margin-top: 3px; min-width: 0; }
+.rc-chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; color: #1e293b; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.rc-chip i { color: #1a4c7b; font-size: 10.5px; }
+.rc-stars { display: inline-flex; align-items: center; gap: 1px; }
+.rc-star { padding: 1px; border: 0; background: none; color: #1a4c7b; font-size: 12px; line-height: 1; cursor: pointer; }
+.rc-star:hover { color: #143f68; }
+.rc-star:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 1px; border-radius: 3px; }
+.rc-star-ro { margin-right: 1px; color: #1a4c7b; font-size: 11.5px; }
+
+/* the job requests list */
+#page-recruitment .rc-tbl td { vertical-align: middle; }
+#page-recruitment .rc-tbl .hr-sub { margin-left: 4px; }
+
+/* ---- pop-ups (on <body>: the Assign pop-up frame .hr-asg-*; here the insides) ---- */
+.rc-win { width: min(960px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
+.rc-win.rc-w-md { width: min(720px, calc(100vw - 24px)); }
+.rc-win.rc-w-sm { width: min(560px, calc(100vw - 24px)); }
+.rc-win .hr-asg-hd > b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rc-psub { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin-left: 4px; font-size: 12.5px; font-weight: 500; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-psub .hr-pill { margin-left: 2px; }
+.rc-pbd { flex: 1 1 auto; min-height: 0; padding: 14px 16px; background: #f5f7fa; }
+.rc-pbd.scroll { overflow: auto; }
+.rc-win .hr-asg-ft { flex-wrap: wrap; }
+.rc-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.rc-stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.rc-box { min-width: 0; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff; }
+.rc-box-h { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #1a4c7b; }
+.rc-box-h .tna-info { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.rc-sp { flex: 1; }
+.rc-none { padding: 6px 0; font-size: 12px; font-style: italic; color: #94a3b8; }
+.rc-kv { display: flex; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px solid #eef2f6; font-size: 12.5px; }
+.rc-kv:last-child { border-bottom: 0; }
+.rc-kv > span { flex: 0 0 118px; color: #64748b; }
+.rc-kv > b { flex: 1 1 auto; min-width: 0; font-weight: 600; color: #1e293b; overflow-wrap: anywhere; }
+.rc-g2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; }
+.rc-span2 { grid-column: 1 / -1; }
+.rc-f { display: flex; flex-direction: column; gap: 5px; min-width: 0; margin: 0; }
+.rc-f > span { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: #334155; }
+.rc-f .form-control, .rc-f .tna-ss-trigger { width: 100%; height: 36px; }
+.rc-f textarea.form-control { height: auto; min-height: 60px; resize: vertical; }
+.rc-f .hr-seg { align-self: flex-start; }
+.rc-f .hr-seg > button { height: 34px; }
+.rc-dates .hr-range { display: flex; width: 100%; }
+.rc-dates .hr-range > .tdr-wrap { width: 100%; }
+.rc-dates [hidden] { display: none; }
+/* the calendar (two months, ~310px high) opens UP and right-aligned, so it stays inside 1366 x 768 (same idea as #obRange in hr_module.css) */
+.rc-dates .tdr-pop { top: auto; bottom: calc(100% + 6px); left: auto; right: 0; }
+.rc-swrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; font-size: 12.5px; font-weight: 600; color: #334155; }
+.rc-swrow > span { display: inline-flex; align-items: center; gap: 4px; }
+.rc-perr { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: rgba(185, 28, 28, .06); font-size: 12.5px; font-weight: 600; }
+.rc-perr[hidden] { display: none; }
+.rc-pb { height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid #dbe3ec; border-radius: 8px; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.rc-pb i { font-size: 11px; }
+.rc-pb:hover { background: #f1f5f9; }
+.rc-pb.pri { background: #1a4c7b; border-color: #1a4c7b; color: #ffffff; }
+.rc-pb.pri:hover { background: #143f68; }
+.rc-pb:disabled, .rc-pb:disabled:hover { opacity: .5; cursor: default; }
+.rc-pb.pri:disabled, .rc-pb.pri:disabled:hover { background: #1a4c7b; }
+.rc-pb.sm { height: 28px; padding: 0 10px; font-size: 12px; }
+/* checks: stop = solid dark navy (the Blacklisting look), note = navy outline, ok = muted */
+.rc-chk { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 6px; padding: 8px 10px; border-radius: 7px; font-size: 12.5px; line-height: 1.4; }
+.rc-chk:last-child { margin-bottom: 0; }
+.rc-chk > i { margin-top: 2px; font-size: 12px; }
+.rc-chk.stop { background: #0f2f52; color: #ffffff; font-weight: 600; }
+.rc-chk.note { border: 1px solid rgba(26, 76, 123, .4); background: #ffffff; color: #1a4c7b; }
+.rc-chk.ok { padding: 5px 10px; color: #64748b; }
+.rc-chk.ok > i { color: #1a4c7b; }
+/* history + interviews */
+.rc-log { display: flex; flex-direction: column; gap: 1px; padding: 6px 0; border-bottom: 1px solid #eef2f6; font-size: 12.5px; color: #1e293b; }
+.rc-log:last-child { border-bottom: 0; }
+.rc-log small { font-size: 11px; color: #64748b; }
+.rc-iv { padding: 8px 0; border-bottom: 1px solid #eef2f6; }
+.rc-iv:last-child { border-bottom: 0; }
+.rc-iv-h { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #1e293b; }
+.rc-iv-h .hr-sub { margin-left: 0; }
+.rc-iv-p, .rc-iv-n { margin-top: 4px; font-size: 12px; color: #475569; overflow-wrap: anywhere; }
+.rc-iv-p i { color: #1a4c7b; font-size: 11px; }
+.rc-iv-n { white-space: pre-wrap; }
+.rc-qsl { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.rc-qs { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #475569; }
+.rc-qs b { color: #1a4c7b; }
+/* score sheet (interview) + questions (set-up) */
+.rc-q { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eef2f6; }
+.rc-q:last-child { border-bottom: 0; }
+.rc-qn { flex: none; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #1a4c7b; color: #ffffff; font-size: 11px; font-weight: 700; }
+.rc-qt { flex: 1 1 auto; min-width: 0; font-size: 12.5px; color: #1e293b; }
+.rc-scs { flex: none; display: inline-flex; overflow: hidden; border: 1px solid #cbd5e1; border-radius: 6px; }
+.rc-scs button { width: 26px; height: 26px; border: 0; background: #ffffff; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.rc-scs button + button { border-left: 1px solid #cbd5e1; }
+.rc-scs button:hover { background: #f1f5fa; }
+.rc-scs button.on { background: #1a4c7b; color: #ffffff; }
+.rc-qe { display: flex; align-items: center; gap: 6px; padding: 4px 0; }
+.rc-qe .form-control { flex: 1 1 auto; min-width: 0; height: 32px; }
+.rc-row { display: flex; gap: 8px; margin-top: 8px; }
+.rc-stg { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; }
+.rc-stg [hidden] { display: none; }
+.rc-arr { color: #94a3b8; font-size: 10px; }
+.rc-ta { display: block; width: 100%; font: inherit; font-size: 12.5px; }
+/* the Filters pop-up: the shared .ed-fpop look + switch rows */
+.rc-fsw { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 8px; font-size: 13px; font-weight: 600; }
+
+/* ---- dark ---- */
+body.dark-mode #page-recruitment .rc-btn { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .14); color: #8fb8e8; }
+body.dark-mode #page-recruitment .rc-btn:hover { background: rgba(255, 255, 255, .09); }
+body.dark-mode #page-recruitment .rc-btn.pri { background: #1a4c7b; border-color: #2563a8; color: #ffffff; }
+body.dark-mode #page-recruitment .rc-tile-s { color: #94a3b8; }
+html:not(.tna-compact) body.dark-mode #page-recruitment .rc-tiles { background: rgba(30, 41, 59, .6); border-color: rgba(255, 255, 255, .08); }
+html:not(.tna-compact) body.dark-mode #page-recruitment .rc-tile { background: transparent; border-right-color: rgba(255, 255, 255, .08); }
+html:not(.tna-compact) body.dark-mode #page-recruitment .rc-tile:hover { background: rgba(255, 255, 255, .04); }
+body.dark-mode #page-recruitment .rc-need { background: rgba(143, 184, 232, .07); border-color: rgba(143, 184, 232, .25); }
+body.dark-mode #page-recruitment .rc-need-h { color: #8fb8e8; }
+body.dark-mode #page-recruitment .rc-need-more { color: #94a3b8; }
+body.dark-mode .rc-sb { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .14); color: #8fb8e8; }
+body.dark-mode .rc-sb:hover { background: rgba(255, 255, 255, .09); }
+body.dark-mode .rc-sb:disabled, body.dark-mode .rc-sb:disabled:hover { background: rgba(255, 255, 255, .05); }
+body.dark-mode .rc-sb.pri, body.dark-mode .rc-sb.pri:disabled { background: #1a4c7b; border-color: #2563a8; color: #ffffff; }
+body.dark-mode #page-recruitment .rc-col { background: rgba(30, 41, 59, .45); border-color: rgba(255, 255, 255, .08); }
+body.dark-mode #page-recruitment .rc-col-h { color: #e2e8f0; border-bottom-color: #8fb8e8; }
+body.dark-mode #page-recruitment .rc-col-off .rc-col-h { color: #94a3b8; border-bottom-color: #475569; }
+body.dark-mode #page-recruitment .rc-n { background: transparent; border-color: rgba(143, 184, 232, .35); color: #8fb8e8; }
+body.dark-mode #page-recruitment .rc-card { background: #1a212c; border-color: #2d3748; }
+body.dark-mode #page-recruitment .rc-card:hover { border-color: #4f7ba6; }
+body.dark-mode #page-recruitment .rc-card.blk { border-color: #8fb8e8; }
+body.dark-mode #page-recruitment .rc-av { background: rgba(143, 184, 232, .14); color: #8fb8e8; }
+body.dark-mode #page-recruitment .rc-nm { color: #f1f5f9; }
+body.dark-mode #page-recruitment .rc-card-s { color: #94a3b8; }
+body.dark-mode #page-recruitment .rc-card-j { color: #8fb8e8; }
+body.dark-mode #page-recruitment .rc-start { border-color: #334155; color: #e2e8f0; }
+body.dark-mode .rc-chip { background: transparent; border-color: #334155; color: #e2e8f0; }
+body.dark-mode .rc-chip i, body.dark-mode .rc-star, body.dark-mode .rc-star-ro { color: #8fb8e8; }
+body.dark-mode .rc-star:hover { color: #bcd5f2; }
+body.dark-mode .rc-psub { color: #94a3b8; }
+body.dark-mode .rc-pbd { background: #141a22; }
+body.dark-mode .rc-box { background: #1a212c; border-color: #2d3748; }
+body.dark-mode .rc-box-h { color: #8fb8e8; }
+body.dark-mode .rc-kv, body.dark-mode .rc-log, body.dark-mode .rc-iv, body.dark-mode .rc-q { border-bottom-color: #2d3748; }
+body.dark-mode .rc-kv > span, body.dark-mode .rc-log small { color: #94a3b8; }
+body.dark-mode .rc-kv > b, body.dark-mode .rc-log, body.dark-mode .rc-iv-h, body.dark-mode .rc-qt { color: #e2e8f0; }
+body.dark-mode .rc-f > span, body.dark-mode .rc-swrow { color: #cbd5e1; }
+body.dark-mode .rc-perr { background: rgba(252, 165, 165, .08); }
+body.dark-mode .rc-pb { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .14); color: #8fb8e8; }
+body.dark-mode .rc-pb:hover { background: rgba(255, 255, 255, .09); }
+body.dark-mode .rc-pb.pri, body.dark-mode .rc-pb.pri:disabled { background: #1a4c7b; border-color: #2563a8; color: #ffffff; }
+body.dark-mode .rc-chk.stop { background: #8fb8e8; color: #0b1220; }
+body.dark-mode .rc-chk.note { background: transparent; border-color: rgba(143, 184, 232, .4); color: #8fb8e8; }
+body.dark-mode .rc-chk.ok { color: #94a3b8; }
+body.dark-mode .rc-chk.ok > i, body.dark-mode .rc-iv-p i, body.dark-mode .rc-qs b { color: #8fb8e8; }
+body.dark-mode .rc-iv-p, body.dark-mode .rc-iv-n, body.dark-mode .rc-qs { color: #cbd5e1; }
+body.dark-mode .rc-qn { background: #8fb8e8; color: #0b1220; }
+body.dark-mode .rc-scs { border-color: #334155; }
+body.dark-mode .rc-scs button { background: transparent; color: #8fb8e8; }
+body.dark-mode .rc-scs button + button { border-left-color: #334155; }
+body.dark-mode .rc-scs button:hover { background: rgba(255, 255, 255, .06); }
+body.dark-mode .rc-scs button.on { background: #1a4c7b; color: #ffffff; }
+
+/* ---- compact (tna-compact-mode): strips edge to edge, square corners, 22-26px buttons; pop-ups = the Create shift sheet look ---- */
+html.tna-compact body.hr-page #page-recruitment .rc-btn { height: 26px; padding: 0 10px; border-radius: 3px; font-size: 12px; font-weight: 600; }
+html.tna-compact body.hr-page #page-recruitment .rc-need { margin: 0; padding: 5px 14px; border: 0; border-bottom: 1px solid var(--c-line, #e2e8f0); border-radius: 0; }
+html.tna-compact body.hr-page #page-recruitment .rc-need-h { font-size: 12px; }
+html.tna-compact body.hr-page :is(.rc-sb, .rc-chip, .rc-scs, .rc-chk, .rc-perr) { border-radius: 0; }
+html.tna-compact body.hr-page .rc-sb { height: 22px; padding: 0 8px; font-size: 11.5px; }
+html.tna-compact body.hr-page #page-recruitment .rc-board { gap: 8px; padding: 8px 14px; }
+html.tna-compact body.hr-page #page-recruitment :is(.rc-col, .rc-card, .rc-n, .rc-start) { border-radius: 0; }
+html.tna-compact body.hr-page #page-recruitment .rc-col { background: #f4f5f7; }
+html.tna-compact body.hr-page #page-recruitment .rc-col-h { padding: 6px 8px; font-size: 11px; }
+html.tna-compact body.hr-page #page-recruitment .rc-col-b { gap: 6px; padding: 6px; }
+html.tna-compact body.hr-page #page-recruitment .rc-card { padding: 6px 8px; gap: 3px; }
+html.tna-compact body.hr-page #page-recruitment .rc-av { width: 20px; height: 20px; font-size: 9px; }
+html.tna-compact body.hr-page #page-recruitment .rc-nm { font-size: 12.5px; }
+html.tna-compact body.hr-page #page-recruitment .rc-start { margin: 8px 14px 0; padding: 6px 10px; }
+html.tna-compact body.hr-page .rc-chip { height: 20px; font-size: 11px; }
+html.tna-compact body.hr-page .rc-pbd { padding: 8px; background: transparent; }
+html.tna-compact body.hr-page .rc-box { border-radius: 0; padding: 10px 12px; }
+html.tna-compact body.hr-page .rc-2, html.tna-compact body.hr-page .rc-stack { gap: 8px; }
+html.tna-compact body.hr-page .rc-win .hr-asg-ft .rc-pb { height: 30px; border-radius: 0; }
+html.tna-compact body.hr-page .rc-pb { border-radius: 0; }
+html.tna-compact body.hr-page .rc-pb.sm { height: 24px; }
+html.tna-compact body.hr-page .rc-f .form-control, html.tna-compact body.hr-page .rc-f .tna-ss-trigger { height: 30px; border-radius: 0; }
+html.tna-compact body.hr-page .rc-f textarea.form-control { height: auto; }
+html.tna-compact body.hr-page .rc-f .hr-seg > button { height: 28px; }
+html.tna-compact body.hr-page .rc-qe .form-control { height: 28px; border-radius: 0; }
+html.tna-compact body.hr-page .rc-scs button { width: 24px; height: 24px; }
+html.tna-compact body.hr-page .rc-kv { padding: 4px 0; }
+html.tna-compact body.dark-mode.hr-page #page-recruitment .rc-col { background: #151b24; }
+html.tna-compact body.dark-mode.hr-page .rc-pbd { background: transparent; }

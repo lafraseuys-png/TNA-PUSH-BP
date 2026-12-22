@@ -11,6 +11,21 @@
      so this sheet does too. FOLD-IN: after 2026-12-31 - move the rules into each screen's own CSS, one screen at a time.
    - AUTO-HEAL: delete the <link> (or this file) and the pages look exactly as before (the View row then does nothing visible).
    ===================================================================== */
+/* 2026-12-17 SPEED (tna-fast-ui, Jarod OK): a :has() ABOVE the element a rule styles ("the buttons inside a box that has X") made Chrome
+   restyle every button / input / div / th / icon of the page on each redraw (Employee Master compact: ticking a box ~270 ms, a row redraw
+   ~55 ms). Most of those rules now use a FLAG: a rule with the :has() on the box itself (cheap) sets a --cmpq-* custom property, and the
+   rule for the elements inside reads it with @container style(--cmpq-*: 1) (the query looks at the element's parent). The thead rules
+   count the header rows instead (:only-of-type) and the folded-sidebar rule finds #cmpTop as a later sibling - no :has() above them.
+   Same elements, same order in the file, same specificity: the zzq-* names never match anything, they only keep the weight the :has()
+   gave. Flags of "> child" rules do not inherit (@property below); flags of "descendant" rules do. Style queries need Chrome / Edge 111+,
+   Firefox 151+, Safari 18+; older browsers skip every @container rule: filter-strip / pager boxes, the pop-up X and icon search boxes keep
+   their normal look in compact and the F&D Audit Log filter labels show (Jarod accepted, 17 Dec).
+   NEVER write a :has() above the styled element again - put it on the styled element, or use a flag. NEVER put an inheriting flag on
+   html / body for something that changes often (a pop-up opening): the whole page then restyles - a :has() above an #id is cheap enough. */
+@property --cmpq-fb2 { syntax: '*'; inherits: false; }
+@property --cmpq-fd1 { syntax: '*'; inherits: false; }
+@property --cmpq-fda1 { syntax: '*'; inherits: false; }
+@property --cmpq-srch { syntax: '*'; inherits: false; }
 
 /* ---------- colours ---------- */
 html.tna-compact body {
@@ -103,7 +118,8 @@ html.tna-compact aside.sidebar .sidebar-header { display: none !important; }
 /* header row: logo + module name, the fold button on the right - 34px, in line with the top bar (which starts beside the sidebar and
    no longer shows the logo / module name: Jarod 28 Nov "the side panel goes all the way to the top, we got duplicates now") */
 html.tna-compact #cmpTop { left: 220px; }
-html.tna-compact body:has(aside.sidebar.collapsed, aside.sidebar.sidebar-collapsed) #cmpTop { left: 46px; }
+/* speed 17 Dec: #cmpTop comes after the sidebar in <body> (tna_topbar.js appends it), so no :has() on <body> (Access Control: the sidebar sits in div#acApp). Same specificity: the div in :is() = the old body */
+html.tna-compact :is(aside.sidebar:is(.collapsed, .sidebar-collapsed), div:has(> aside.sidebar:is(.collapsed, .sidebar-collapsed))) ~ #cmpTop { left: 46px; }
 html.tna-compact #cmpTop .cmp-brand { display: none; }
 html.tna-compact aside.sidebar > .cmp-sbh { display: flex; position: absolute; top: 0; left: 0; right: 0; height: 34px; box-sizing: border-box; align-items: center; gap: 9px;
     padding: 0 42px 0 12px; border-bottom: 1px solid var(--c-line); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; z-index: 2; }
@@ -424,7 +440,10 @@ html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-
 html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) div:not(.tna-pager):has(> #auditPageInfo) {
     margin: 0 !important; padding: 4px 14px !important; border-radius: 0 !important; box-shadow: none !important; border: 0 !important; border-top: 1px solid var(--c-line) !important; background: var(--c-page) !important; min-height: 0 !important;
 }
-html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(div.flex.justify-between.items-center.mt-4, div:not(.tna-pager):has(> #auditPageInfo)) :is(button, select) { height: 24px !important; padding: 0 10px !important; font-size: 11.5px !important; border-radius: 5px !important; box-shadow: none !important; }
+/* speed 17 Dec: flag + @container style(), see the file header */
+html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) div:not(.tna-pager):has(> #auditPageInfo) { --cmpq-apg: 1; }
+html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(div.flex.justify-between.items-center.mt-4, zzq-x#zzq-a.zzq-b) :is(button, select) { height: 24px !important; padding: 0 10px !important; font-size: 11.5px !important; border-radius: 5px !important; box-shadow: none !important; }
+@container style(--cmpq-apg: 1) { html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) div:not(.tna-pager):not(#zzq-a) :is(button, select) { height: 24px !important; padding: 0 10px !important; font-size: 11.5px !important; border-radius: 5px !important; box-shadow: none !important; } }
 html.tna-compact .tna-scroll p.rs-hint, html.tna-compact #prFoot, html.tna-compact #trpDesc { margin: 0 !important; padding: 5px 14px !important; font-size: 11px !important; }
 
 /* ---- screens built differently ---- */
@@ -615,8 +634,8 @@ html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-
 /* 13b. the shadow under the headings was painted UNDER the rows (it only showed through a hovered row) -> its own strip on top */
 html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) thead th,
 html.tna-compact body #page-audit table thead th { box-shadow: none !important; }
-html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) thead:not(:has(tr + tr)) th { position: sticky !important; top: 0 !important; z-index: 8 !important; }
-html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) thead:has(tr + tr) th { position: sticky !important; }
+html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) thead > tr:where(:only-of-type) th:not(zzq-x) { position: sticky !important; top: 0 !important; z-index: 8 !important; }
+html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) thead > tr:where(:not(:only-of-type)) th:not(zzq-x) { position: sticky !important; }
 html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) thead tr:last-child th::after {
     content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 6px; pointer-events: none; z-index: 5;
     background: linear-gradient(to bottom, rgba(15,23,42,.13), rgba(15,23,42,0));
@@ -777,12 +796,19 @@ html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-
 html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(.settings-panel, .emr-bar, #emaBar, .glass-panel .tna-fbar, .hr-list > .hr-fbar, #caWrap .ca-bar) .form-group { margin: 0 !important; height: auto !important; }
 html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(.settings-panel, .emr-bar, #emaBar, .glass-panel .tna-fbar, .hr-list > .hr-fbar) .form-group > label,
 html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(.glass-panel .tna-fbar, .hr-list > .hr-fbar) > div > label { display: none !important; }
-html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(.settings-panel > div:has(> div > .form-group), #ltBar) > div { gap: 6px !important; align-items: center !important; height: auto !important; }
+/* speed 17 Dec: flag + @container style(), see the file header */
+html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) .settings-panel > div:has(> div > .form-group) { --cmpq-fb2: 1; }
+html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) #ltBar > div { gap: 6px !important; align-items: center !important; height: auto !important; }
+@container style(--cmpq-fb2: 1) { html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(.settings-panel > div, #zzq-a) > div { gap: 6px !important; align-items: center !important; height: auto !important; } }
 /* 2026-11-28 the shared paging footer (css/tna_pager.css) keeps its own compact sizes: :not(.tna-pager *) on the two button rules below */
-html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(.settings-panel > div:has(.form-group), #ltBar, .emr-bar, #emaBar, .glass-panel .tna-fbar, .hr-list > .hr-fbar, #hlBody > .tna-fbar, #caWrap .ca-bar) :is(input:not([type=checkbox]):not([type=radio]), select, button, .form-control, .btn, .btn-primary, .tna-filters-btn, .ca-pbtn, .ca-arrow, .ca-btn):not(:is([role="menu"], [role="listbox"], [role="dialog"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], [class*="pop"], .emdp, .dropdown, .profile-dropdown-menu, .rs-dd-m, [class*="dd-menu"]) *):not(.dropdown-item):not([role="menuitem"]):not(.tna-pager *) {
+/* speed 17 Dec: flag + @container style(), see the file header */
+html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) .settings-panel > div:has(.form-group) { --cmpq-fb: 1; }
+html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(#ltBar, .emr-bar, #emaBar, .glass-panel .tna-fbar, .hr-list > .hr-fbar, #hlBody > .tna-fbar, #caWrap .ca-bar) :is(input:not([type=checkbox]):not([type=radio]), select, button, .form-control, .btn, .btn-primary, .tna-filters-btn, .ca-pbtn, .ca-arrow, .ca-btn):not(:is([role="menu"], [role="listbox"], [role="dialog"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], [class*="pop"], .emdp, .dropdown, .profile-dropdown-menu, .rs-dd-m, [class*="dd-menu"]) *):not(.dropdown-item):not([role="menuitem"]):not(.tna-pager *) {
     height: 26px !important; min-height: 0 !important; font-size: 12px !important; border-radius: 5px !important; box-shadow: none !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1 !important;
 }
-html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(.settings-panel > div:has(.form-group), #ltBar, .emr-bar, .glass-panel .tna-fbar, .hr-list > .hr-fbar, #caWrap .ca-bar) :is(input:not([type=checkbox]):not([type=radio]), select, .form-control:not(button)):not(:is([role="menu"], [role="listbox"], [role="dialog"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], [class*="pop"], .emdp, .dropdown, .profile-dropdown-menu, .rs-dd-m, [class*="dd-menu"]) *):not(.dropdown-item):not([role="menuitem"]) { background-color: var(--c-fill) !important; border: 1px solid transparent !important; color: var(--c-text) !important; }
+@container style(--cmpq-fb: 1) { html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(.settings-panel > div, #zzq-a.zzq-b) :is(input:not([type=checkbox]):not([type=radio]), select, button, .form-control, .btn, .btn-primary, .tna-filters-btn, .ca-pbtn, .ca-arrow, .ca-btn):not(:is([role="menu"], [role="listbox"], [role="dialog"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], [class*="pop"], .emdp, .dropdown, .profile-dropdown-menu, .rs-dd-m, [class*="dd-menu"]) *):not(.dropdown-item):not([role="menuitem"]):not(.tna-pager *) { height: 26px !important; min-height: 0 !important; font-size: 12px !important; border-radius: 5px !important; box-shadow: none !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1 !important; } }
+html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(#ltBar, .emr-bar, .glass-panel .tna-fbar, .hr-list > .hr-fbar, #caWrap .ca-bar) :is(input:not([type=checkbox]):not([type=radio]), select, .form-control:not(button)):not(:is([role="menu"], [role="listbox"], [role="dialog"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], [class*="pop"], .emdp, .dropdown, .profile-dropdown-menu, .rs-dd-m, [class*="dd-menu"]) *):not(.dropdown-item):not([role="menuitem"]) { background-color: var(--c-fill) !important; border: 1px solid transparent !important; color: var(--c-text) !important; }
+@container style(--cmpq-fb: 1) { html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(.settings-panel > div, #zzq-a.zzq-b) :is(input:not([type=checkbox]):not([type=radio]), select, .form-control:not(button)):not(:is([role="menu"], [role="listbox"], [role="dialog"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], [class*="pop"], .emdp, .dropdown, .profile-dropdown-menu, .rs-dd-m, [class*="dd-menu"]) *):not(.dropdown-item):not([role="menuitem"]) { background-color: var(--c-fill) !important; border: 1px solid transparent !important; color: var(--c-text) !important; } }
 html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) :is(.ca-grp, .emx-seg) { height: 26px !important; padding: 2px !important; border-radius: 5px !important; }
 html.tna-compact .main-content section.page-section:where(:not(.tsp-open, #page-settings.tsp-open *, .csp-open, #page-settings.csp-open *, .smp-open, #page-sms.smp-open *, #page-esssettings)) .emx-seg button { height: 20px !important; width: 28px !important; }
 /* the little grey intro lines under a heading */
@@ -1438,10 +1464,11 @@ html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-ba
     width: 28px !important; height: 28px !important; min-width: 28px !important; padding: 0 !important; display: inline-grid !important; place-items: center;
     border: 1px solid var(--pw-btnline) !important; background: var(--pw-btn) !important; color: var(--pw-mut) !important; box-shadow: none !important; border-radius: 0 !important;
 }
-html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-back):not(.otw-ov, #confirmLeaveToggleModal, #confirmHolidayToggleModal, #ppAskModal, #prAskModal, #tnaReasonModal, #viewModal, #rv2SOv, #rv2DOv, #rv2POv) > :first-child > button:has(> i.fa-times) i, html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-back):not(.otw-ov, #confirmLeaveToggleModal, #confirmHolidayToggleModal, #ppAskModal, #prAskModal, #tnaReasonModal, #viewModal, #rv2SOv, #rv2DOv, #rv2POv) > :first-child > div > button:has(> i.fa-times:only-child) i { font-size: 12px !important; color: inherit !important; }
+html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-back):not(.otw-ov, #confirmLeaveToggleModal, #confirmHolidayToggleModal, #ppAskModal, #prAskModal, #tnaReasonModal, #viewModal, #rv2SOv, #rv2DOv, #rv2POv) > :first-child > button:has(> i.fa-times), html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-back):not(.otw-ov, #confirmLeaveToggleModal, #confirmHolidayToggleModal, #ppAskModal, #prAskModal, #tnaReasonModal, #viewModal, #rv2SOv, #rv2DOv, #rv2POv) > :first-child > div > button:has(> i.fa-times:only-child) { --cmpq-px: 1; }
+@container style(--cmpq-px: 1) { html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-back):not(.otw-ov, #confirmLeaveToggleModal, #confirmHolidayToggleModal, #ppAskModal, #prAskModal, #tnaReasonModal, #viewModal, #rv2SOv, #rv2DOv, #rv2POv) > :first-child > button:not(zzq-x.zzq-a) i, html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-back):not(.otw-ov, #confirmLeaveToggleModal, #confirmHolidayToggleModal, #ppAskModal, #prAskModal, #tnaReasonModal, #viewModal, #rv2SOv, #rv2DOv, #rv2POv) > :first-child > div > button:not(zzq-x.zzq-a.zzq-b) i { font-size: 12px !important; color: inherit !important; } }
 /* a search box drawn as a wrapper with an icon (not the Tailwind .relative + absolute icon kind): the wrapper is the box */
-html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-back):not(.otw-ov, #confirmLeaveToggleModal, #confirmHolidayToggleModal, #ppAskModal, #prAskModal, #tnaReasonModal, #viewModal, #rv2SOv, #rv2DOv, #rv2POv) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])):not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 1px solid var(--pw-btnline) !important; background: var(--pw-in) !important; box-shadow: none !important; min-height: 30px; padding-top: 0 !important; padding-bottom: 0 !important; display: flex; align-items: center; gap: 8px; }
-html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-back):not(.otw-ov, #confirmLeaveToggleModal, #confirmHolidayToggleModal, #ppAskModal, #prAskModal, #tnaReasonModal, #viewModal, #rv2SOv, #rv2DOv, #rv2POv) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])) > input:not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 0 !important; box-shadow: none !important; background: transparent !important; height: 28px !important; min-height: 28px !important; flex: 1; min-width: 0; }
+html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-back):not(.otw-ov, #confirmLeaveToggleModal, #confirmHolidayToggleModal, #ppAskModal, #prAskModal, #tnaReasonModal, #viewModal, #rv2SOv, #rv2DOv, #rv2POv) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])):not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 1px solid var(--pw-btnline) !important; background: var(--pw-in) !important; box-shadow: none !important; min-height: 30px; padding-top: 0 !important; padding-bottom: 0 !important; display: flex; align-items: center; gap: 8px; --cmpq-srch: 1; }
+@container style(--cmpq-srch: 1) { html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-back):not(.otw-ov, #confirmLeaveToggleModal, #confirmHolidayToggleModal, #ppAskModal, #prAskModal, #tnaReasonModal, #viewModal, #rv2SOv, #rv2DOv, #rv2POv) > :first-child   :not(.relative, button):not(zzq-x.zzq-a):not(zzq-y) > input:not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 0 !important; box-shadow: none !important; background: transparent !important; height: 28px !important; min-height: 28px !important; flex: 1; min-width: 0; } }
 /* navy only: coloured tint boxes (green / blue / red / yellow ...) = the sheet's light grey; coloured icons and titles = navy.
    Real messages (role=alert, *Msg, *Warning, *Error, p) keep their colour. */
 html.tna-compact :is(.modal-backdrop, .rv2-ov, #lspWin, .emset-back, .ep2-dlg-back):not(.otw-ov, #confirmLeaveToggleModal, #confirmHolidayToggleModal, #ppAskModal, #prAskModal, #tnaReasonModal, #viewModal, #rv2SOv, #rv2DOv, #rv2POv) > :first-child :is([style*="rgba(16, 185, 129"], [style*="rgba(59, 130, 246"], [style*="rgba(239, 68, 68"], [style*="rgba(234, 179, 8"], [style*="rgba(245, 158, 11"], [style*="rgba(34, 197, 94"], [style*="rgba(6, 182, 212"], [style*="rgba(168, 85, 247"], [style*="rgba(20, 184, 166"],
@@ -1817,10 +1844,14 @@ html.tna-compact body.fd-page .main-content section.page-section:where(:not(.csp
     margin: 0 !important; padding: 6px 14px !important; gap: 6px !important; align-items: center !important; min-height: 0 !important; height: auto !important; flex-wrap: nowrap !important;
     border: 0 !important; border-bottom: 1px solid var(--c-line) !important; border-radius: 0 !important; box-shadow: none !important; background: var(--c-page) !important;
 }
-html.tna-compact body.fd-page .main-content section.page-section:where(:not(.csp-open, .smp-open, #page-esssettings)) :is(.settings-panel > div:first-child:has(.form-group), .co-bar, .dl-bar, .ib-filters, .rc-bar) > div { gap: 6px !important; align-items: center !important; margin: 0 !important; }
-html.tna-compact body.fd-page .main-content section.page-section:where(:not(.csp-open, .smp-open, #page-esssettings)) :is(.settings-panel > div:first-child:has(.form-group), .co-bar, .dl-bar, .ib-filters, .rc-bar) :is(input[type="text"], input[type="search"], input:not([type])):not(:is(.profile-dropdown-menu, [class*="menu"]:not([class*="container"]), [class*="pop"]) *) {
+/* speed 17 Dec: flag + @container style(), see the file header */
+html.tna-compact body.fd-page .main-content section.page-section:where(:not(.csp-open, .smp-open, #page-esssettings)) .settings-panel > div:first-child:has(.form-group) { --cmpq-fd: 1; --cmpq-fd1: 1; }
+html.tna-compact body.fd-page .main-content section.page-section:where(:not(.csp-open, .smp-open, #page-esssettings)) :is(zzq-x.zzq-a.zzq-b.zzq-c, .co-bar, .dl-bar, .ib-filters, .rc-bar) > div { gap: 6px !important; align-items: center !important; margin: 0 !important; }
+@container style(--cmpq-fd1: 1) { html.tna-compact body.fd-page .main-content section.page-section:where(:not(.csp-open, .smp-open, #page-esssettings)) :is(.settings-panel > div:first-child, zzq-x.zzq-a.zzq-b.zzq-c) > div { gap: 6px !important; align-items: center !important; margin: 0 !important; } }
+html.tna-compact body.fd-page .main-content section.page-section:where(:not(.csp-open, .smp-open, #page-esssettings)) :is(zzq-x.zzq-a.zzq-b.zzq-c, .co-bar, .dl-bar, .ib-filters, .rc-bar) :is(input[type="text"], input[type="search"], input:not([type])):not(:is(.profile-dropdown-menu, [class*="menu"]:not([class*="container"]), [class*="pop"]) *) {
     background: var(--c-fill) !important; border-color: transparent !important; box-shadow: none !important; color: var(--c-text) !important;
 }
+@container style(--cmpq-fd: 1) { html.tna-compact body.fd-page .main-content section.page-section:where(:not(.csp-open, .smp-open, #page-esssettings)) :is(.settings-panel > div:first-child, zzq-x.zzq-a.zzq-b.zzq-c) :is(input[type="text"], input[type="search"], input:not([type])):not(:is(.profile-dropdown-menu, [class*="menu"]:not([class*="container"]), [class*="pop"]) *) { background: var(--c-fill) !important; border-color: transparent !important; box-shadow: none !important; color: var(--c-text) !important; } }
 
 /* ---- 42e. paging rows under the lists: MOVED (speed (3 Dec)) to css/contractors_dark.css - the F&D page loads it after this file. In this shared file
    their :has() made every pop-up on every compact page restyle all ~5,000 elements (Store Transfers Month 172 ms -> 43 ms per pop-up). ---- */
@@ -1959,8 +1990,10 @@ html.tna-compact body.fd-page #page-audit .settings-panel > div:has(.tdr-wrap, #
     margin: 0 !important; padding: 6px 14px !important; gap: 6px !important; align-items: center !important; flex-wrap: nowrap !important;
     background: var(--c-page) !important; border: 0 !important; border-bottom: 1px solid var(--c-line) !important; border-radius: 0 !important;
 }
-html.tna-compact body.fd-page #page-audit .settings-panel > div:has(.tdr-wrap, #auditSearch) label { display: none !important; }
-html.tna-compact body.fd-page #page-audit .settings-panel > div:has(.tdr-wrap, #auditSearch) > div { margin: 0 !important; }
+/* speed 17 Dec: flag + @container style(), see the file header */
+html.tna-compact body.fd-page #page-audit .settings-panel > div:has(.tdr-wrap, #auditSearch) { --cmpq-fda: 1; --cmpq-fda1: 1; }
+@container style(--cmpq-fda: 1) { html.tna-compact body.fd-page #page-audit .settings-panel > div:not(#zzq-a) label { display: none !important; } }
+@container style(--cmpq-fda1: 1) { html.tna-compact body.fd-page #page-audit .settings-panel > div:not(#zzq-a) > div { margin: 0 !important; } }
 html.tna-compact body.fd-page #page-audit :is(.tdr-wrap, .tdr-wrap > *:not(.tdr-pop):not([class*="pop"])), html.tna-compact body.fd-page #page-audit #auditSearch { height: 26px !important; min-height: 0 !important; font-size: 12px !important; border-radius: 5px !important; padding-top: 0 !important; padding-bottom: 0 !important; box-shadow: none !important; }
 html.tna-compact body.fd-page #page-audit #auditSearch { background: var(--c-fill) !important; border-color: transparent !important; }
 html.tna-compact body.fd-page #page-audit .settings-panel > .panel-header { min-height: 36px !important; }
@@ -2365,10 +2398,11 @@ html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop,
     width: 28px !important; height: 28px !important; min-width: 28px !important; padding: 0 !important; display: inline-grid !important; place-items: center;
     border: 1px solid var(--pw-btnline) !important; background: var(--pw-btn) !important; color: var(--pw-mut) !important; box-shadow: none !important; border-radius: 0 !important;
 }
-html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop, #fxpModal, #fciModal, #fttModal, #lsModal, #mbModal, #dpaModal, #inbModal, .inb-pop, .ib-modal-bg, .ps-modal, #cxiw, .fda-modal, #maHist > .bx, #ciPop, #cwImportBox, #maRejectModal, #rcDmModal) > :first-child > button:has(> i.fa-times) i, html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop, #fxpModal, #fciModal, #fttModal, #lsModal, #mbModal, #dpaModal, #inbModal, .inb-pop, .ib-modal-bg, .ps-modal, #cxiw, .fda-modal, #maHist > .bx, #ciPop, #cwImportBox, #maRejectModal, #rcDmModal) > :first-child > div > button:has(> i.fa-times:only-child) i { font-size: 12px !important; color: inherit !important; }
+html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop, #fxpModal, #fciModal, #fttModal, #lsModal, #mbModal, #dpaModal, #inbModal, .inb-pop, .ib-modal-bg, .ps-modal, #cxiw, .fda-modal, #maHist > .bx, #ciPop, #cwImportBox, #maRejectModal, #rcDmModal) > :first-child > button:has(> i.fa-times), html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop, #fxpModal, #fciModal, #fttModal, #lsModal, #mbModal, #dpaModal, #inbModal, .inb-pop, .ib-modal-bg, .ps-modal, #cxiw, .fda-modal, #maHist > .bx, #ciPop, #cwImportBox, #maRejectModal, #rcDmModal) > :first-child > div > button:has(> i.fa-times:only-child) { --cmpq-px: 1; }
+@container style(--cmpq-px: 1) { html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop, #fxpModal, #fciModal, #fttModal, #lsModal, #mbModal, #dpaModal, #inbModal, .inb-pop, .ib-modal-bg, .ps-modal, #cxiw, .fda-modal, #maHist > .bx, #ciPop, #cwImportBox, #maRejectModal, #rcDmModal) > :first-child > button:not(zzq-x.zzq-a) i, html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop, #fxpModal, #fciModal, #fttModal, #lsModal, #mbModal, #dpaModal, #inbModal, .inb-pop, .ib-modal-bg, .ps-modal, #cxiw, .fda-modal, #maHist > .bx, #ciPop, #cwImportBox, #maRejectModal, #rcDmModal) > :first-child > div > button:not(zzq-x.zzq-a.zzq-b) i { font-size: 12px !important; color: inherit !important; } }
 /* a search box drawn as a wrapper with an icon (not the Tailwind .relative + absolute icon kind): the wrapper is the box */
-html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop, #fxpModal, #fciModal, #fttModal, #lsModal, #mbModal, #dpaModal, #inbModal, .inb-pop, .ib-modal-bg, .ps-modal, #cxiw, .fda-modal, #maHist > .bx, #ciPop, #cwImportBox, #maRejectModal, #rcDmModal) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])):not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 1px solid var(--pw-btnline) !important; background: var(--pw-in) !important; box-shadow: none !important; min-height: 30px; padding-top: 0 !important; padding-bottom: 0 !important; display: flex; align-items: center; gap: 8px; }
-html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop, #fxpModal, #fciModal, #fttModal, #lsModal, #mbModal, #dpaModal, #inbModal, .inb-pop, .ib-modal-bg, .ps-modal, #cxiw, .fda-modal, #maHist > .bx, #ciPop, #cwImportBox, #maRejectModal, #rcDmModal) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])) > input:not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 0 !important; box-shadow: none !important; background: transparent !important; height: 28px !important; min-height: 28px !important; flex: 1; min-width: 0; }
+html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop, #fxpModal, #fciModal, #fttModal, #lsModal, #mbModal, #dpaModal, #inbModal, .inb-pop, .ib-modal-bg, .ps-modal, #cxiw, .fda-modal, #maHist > .bx, #ciPop, #cwImportBox, #maRejectModal, #rcDmModal) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])):not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 1px solid var(--pw-btnline) !important; background: var(--pw-in) !important; box-shadow: none !important; min-height: 30px; padding-top: 0 !important; padding-bottom: 0 !important; display: flex; align-items: center; gap: 8px; --cmpq-srch: 1; }
+@container style(--cmpq-srch: 1) { html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop, #fxpModal, #fciModal, #fttModal, #lsModal, #mbModal, #dpaModal, #inbModal, .inb-pop, .ib-modal-bg, .ps-modal, #cxiw, .fda-modal, #maHist > .bx, #ciPop, #cwImportBox, #maRejectModal, #rcDmModal) > :first-child   :not(.relative, button):not(zzq-x.zzq-a):not(zzq-y) > input:not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 0 !important; box-shadow: none !important; background: transparent !important; height: 28px !important; min-height: 28px !important; flex: 1; min-width: 0; } }
 /* navy only: coloured tint boxes (green / blue / red / yellow ...) = the sheet's light grey; coloured icons and titles = navy.
    Real messages (role=alert, *Msg, *Warning, *Error, p) keep their colour. */
 html.tna-compact body.fd-page :is(#cbeModal, .cps-ov, #cserModal, .aim-backdrop, #fxpModal, #fciModal, #fttModal, #lsModal, #mbModal, #dpaModal, #inbModal, .inb-pop, .ib-modal-bg, .ps-modal, #cxiw, .fda-modal, #maHist > .bx, #ciPop, #cwImportBox, #maRejectModal, #rcDmModal) > :first-child :is([style*="rgba(16, 185, 129"], [style*="rgba(59, 130, 246"], [style*="rgba(239, 68, 68"], [style*="rgba(234, 179, 8"], [style*="rgba(245, 158, 11"], [style*="rgba(34, 197, 94"], [style*="rgba(6, 182, 212"], [style*="rgba(168, 85, 247"], [style*="rgba(20, 184, 166"],
@@ -2464,10 +2498,12 @@ html.tna-compact body.ess-page :is(.ec-bar:not(#page-esssettings *), .ed-docbar,
     border: 0 !important; border-bottom: 1px solid var(--c-line) !important; border-radius: 0 !important; box-shadow: none !important; background: var(--c-page) !important; display: flex !important;
 }
 html.tna-compact body.ess-page #page-broadcasts .ed-bar .ed-lbl { display: none !important; }
-html.tna-compact body.ess-page :is(.ec-bar:not(#page-esssettings *), .ed-docbar, #page-broadcasts .ed-bar, #page-payslips .settings-panel > div:has(> #adminPayslipSearch), :is(#page-locate, #page-requests, #page-bulkleave, #page-leavepolicyengine) .elo-bar) :is(input.form-control, input[type="text"], input[type="search"], .ec-search, .ed-search, .profile-menu-container > input):not(:is(.profile-dropdown-menu, [class*="menu"]:not([class*="container"]), [class*="pop"]) *) {
-    height: 26px !important; min-height: 0 !important; font-size: 12.5px !important; background: var(--c-fill) !important; border: 0 !important; border-color: transparent !important;
-    border-radius: 5px !important; box-shadow: none !important; color: var(--c-text) !important; padding-top: 0 !important; padding-bottom: 0 !important; box-sizing: border-box;
+/* speed 17 Dec: flag + @container style(), see the file header */
+html.tna-compact body.ess-page #page-payslips .settings-panel > div:has(> #adminPayslipSearch) { --cmpq-esp: 1; }
+html.tna-compact body.ess-page :is(.ec-bar:not(#page-esssettings *), .ed-docbar, #page-broadcasts .ed-bar, zzq-x#zzq-a#zzq-b.zzq-c, :is(#page-locate, #page-requests, #page-bulkleave, #page-leavepolicyengine) .elo-bar) :is(input.form-control, input[type="text"], input[type="search"], .ec-search, .ed-search, .profile-menu-container > input):not(:is(.profile-dropdown-menu, [class*="menu"]:not([class*="container"]), [class*="pop"]) *) {
+    height: 26px !important; min-height: 0 !important; font-size: 12.5px !important; background: var(--c-fill) !important; border: 0 !important; border-color: transparent !important; border-radius: 5px !important; box-shadow: none !important; color: var(--c-text) !important; padding-top: 0 !important; padding-bottom: 0 !important; box-sizing: border-box;
 }
+@container style(--cmpq-esp: 1) { html.tna-compact body.ess-page :is(#page-payslips .settings-panel > div, zzq-x#zzq-a#zzq-b.zzq-c) :is(input.form-control, input[type="text"], input[type="search"], .ec-search, .ed-search, .profile-menu-container > input):not(:is(.profile-dropdown-menu, [class*="menu"]:not([class*="container"]), [class*="pop"]) *) { height: 26px !important; min-height: 0 !important; font-size: 12.5px !important; background: var(--c-fill) !important; border: 0 !important; border-color: transparent !important; border-radius: 5px !important; box-shadow: none !important; color: var(--c-text) !important; padding-top: 0 !important; padding-bottom: 0 !important; box-sizing: border-box; } }
 html.tna-compact body.ess-page .ec-bar:not(#page-esssettings *) .ec-search input { background: transparent !important; height: 26px !important; }
 html.tna-compact body.ess-page :is(.ec-bar:not(#page-esssettings *), .ed-docbar, #page-broadcasts .ed-bar) :is(.ed-search, .ec-search) svg, html.tna-compact body.ess-page .ec-bar:not(#page-esssettings *) .ec-search i { width: 12px !important; height: 12px !important; font-size: 11px !important; left: 9px !important; }
 html.tna-compact body.ess-page :is(.ed-search, .ec-search) :is(.form-control, input) { padding-left: 28px !important; }
@@ -2714,10 +2750,11 @@ html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-c
     width: 28px !important; height: 28px !important; min-width: 28px !important; padding: 0 !important; display: inline-grid !important; place-items: center;
     border: 1px solid var(--pw-btnline) !important; background: var(--pw-btn) !important; color: var(--pw-mut) !important; box-shadow: none !important; border-radius: 0 !important;
 }
-html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-child > button:has(> i.fa-times) i, html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-child > div > button:has(> i.fa-times:only-child) i { font-size: 12px !important; color: inherit !important; }
+html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-child > button:has(> i.fa-times), html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-child > div > button:has(> i.fa-times:only-child) { --cmpq-px: 1; }
+@container style(--cmpq-px: 1) { html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-child > button:not(zzq-x.zzq-a) i, html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-child > div > button:not(zzq-x.zzq-a.zzq-b) i { font-size: 12px !important; color: inherit !important; } }
 /* a search box drawn as a wrapper with an icon (not the Tailwind .relative + absolute icon kind): the wrapper is the box */
-html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])):not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 1px solid var(--pw-btnline) !important; background: var(--pw-in) !important; box-shadow: none !important; min-height: 30px; padding-top: 0 !important; padding-bottom: 0 !important; display: flex; align-items: center; gap: 8px; }
-html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])) > input:not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 0 !important; box-shadow: none !important; background: transparent !important; height: 28px !important; min-height: 28px !important; flex: 1; min-width: 0; }
+html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])):not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 1px solid var(--pw-btnline) !important; background: var(--pw-in) !important; box-shadow: none !important; min-height: 30px; padding-top: 0 !important; padding-bottom: 0 !important; display: flex; align-items: center; gap: 8px; --cmpq-srch: 1; }
+@container style(--cmpq-srch: 1) { html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-child   :not(.relative, button):not(zzq-x.zzq-a):not(zzq-y) > input:not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 0 !important; box-shadow: none !important; background: transparent !important; height: 28px !important; min-height: 28px !important; flex: 1; min-width: 0; } }
 /* navy only: coloured tint boxes (green / blue / red / yellow ...) = the sheet's light grey; coloured icons and titles = navy.
    Real messages (role=alert, *Msg, *Warning, *Error, p) keep their colour. */
 html.tna-compact body.ess-page :is(#ecTypeModal, #ecDrawer, #shModal) > :first-child :is([style*="rgba(16, 185, 129"], [style*="rgba(59, 130, 246"], [style*="rgba(239, 68, 68"], [style*="rgba(234, 179, 8"], [style*="rgba(245, 158, 11"], [style*="rgba(34, 197, 94"], [style*="rgba(6, 182, 212"], [style*="rgba(168, 85, 247"], [style*="rgba(20, 184, 166"],
@@ -3102,10 +3139,11 @@ html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child > button
     width: 28px !important; height: 28px !important; min-width: 28px !important; padding: 0 !important; display: inline-grid !important; place-items: center;
     border: 1px solid var(--pw-btnline) !important; background: var(--pw-btn) !important; color: var(--pw-mut) !important; box-shadow: none !important; border-radius: 0 !important;
 }
-html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child > button:has(> i.fa-times) i, html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child > div > button:has(> i.fa-times:only-child) i { font-size: 12px !important; color: inherit !important; }
+html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child > button:has(> i.fa-times), html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child > div > button:has(> i.fa-times:only-child) { --cmpq-px: 1; }
+@container style(--cmpq-px: 1) { html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child > button:not(zzq-x.zzq-a) i, html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child > div > button:not(zzq-x.zzq-a.zzq-b) i { font-size: 12px !important; color: inherit !important; } }
 /* a search box drawn as a wrapper with an icon (not the Tailwind .relative + absolute icon kind): the wrapper is the box */
-html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])):not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 1px solid var(--pw-btnline) !important; background: var(--pw-in) !important; box-shadow: none !important; min-height: 30px; padding-top: 0 !important; padding-bottom: 0 !important; display: flex; align-items: center; gap: 8px; }
-html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])) > input:not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 0 !important; box-shadow: none !important; background: transparent !important; height: 28px !important; min-height: 28px !important; flex: 1; min-width: 0; }
+html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child   :not(.relative, button):has(> i):has(> input:not([type=checkbox], [type=radio], [type=hidden])):not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 1px solid var(--pw-btnline) !important; background: var(--pw-in) !important; box-shadow: none !important; min-height: 30px; padding-top: 0 !important; padding-bottom: 0 !important; display: flex; align-items: center; gap: 8px; --cmpq-srch: 1; }
+@container style(--cmpq-srch: 1) { html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child   :not(.relative, button):not(zzq-x.zzq-a):not(zzq-y) > input:not(:is([role="menu"], [role="listbox"], [class*="menu"]:not([class*="container"]), [class*="-dd-"], .emdp, .dropdown, .rs-dd-m, [class*="dd-menu"], .flatpickr-calendar, .tss-list, [class*="tsel"]) *) { border: 0 !important; box-shadow: none !important; background: transparent !important; height: 28px !important; min-height: 28px !important; flex: 1; min-width: 0; } }
 /* navy only: coloured tint boxes (green / blue / red / yellow ...) = the sheet's light grey; coloured icons and titles = navy.
    Real messages (role=alert, *Msg, *Warning, *Error, p) keep their colour. */
 html.tna-compact body.fuel-page .fuel-modal:not(.hidden) > :first-child :is([style*="rgba(16, 185, 129"], [style*="rgba(59, 130, 246"], [style*="rgba(239, 68, 68"], [style*="rgba(234, 179, 8"], [style*="rgba(245, 158, 11"], [style*="rgba(34, 197, 94"], [style*="rgba(6, 182, 212"], [style*="rgba(168, 85, 247"], [style*="rgba(20, 184, 166"],
@@ -3239,6 +3277,97 @@ html.tna-compact body.ac-page .acv-list { max-height: calc(100vh - 230px); }
 html.tna-compact body.ac-page .acv-list li { padding: 3px 0; font-size: 12px; box-shadow: inset 0 -1px 0 var(--c-line2); }
 html.tna-compact body.ac-page .acv-list .acv-t { width: 58px; font-size: 11px; }
 html.tna-compact body.dark-mode.ac-page .acv-ring::before, html.tna-compact body.ac-page.dark-mode .acv-ring::before { background: var(--c-card); }
+/* 2026-12-17 Door panels + the panel POP-UP (header icon + name line inside the 45P white heading bar), cards = square bordered tiles, key / value rows 12px */
+html.tna-compact body.ac-page .apn-dh { gap: 10px; }
+html.tna-compact body.ac-page .apn-ic { width: 28px; height: 28px; border-radius: 0; font-size: 13px; color: var(--c-acc); }
+html.tna-compact body.ac-page .apn-hd-s { margin: 0; font-size: 11.5px; color: var(--c-muted); }
+html.tna-compact body.ac-page .apn-body { margin: 8px 0 0; padding: 0; }
+html.tna-compact body.ac-page .apn-grid { gap: 8px; }
+html.tna-compact body.ac-page .apn-grid.two { margin-top: 8px; }
+html.tna-compact body.ac-page .apn-card { margin: 0; padding: 8px 12px; }   /* the grid gap spaces them (the compact .acv-card margin would add to it) */
+html.tna-compact body.ac-page .apn-kv { gap: 3px 12px; font-size: 12px; }
+html.tna-compact body.ac-page .apn-kv .k { color: var(--c-muted); }
+html.tna-compact body.ac-page .apn-kv .v { color: var(--c-text); }
+html.tna-compact body.ac-page .apn-sum, html.tna-compact body.ac-page .apn-help { font-size: 11.5px; }
+html.tna-compact body.ac-page .apn-f { grid-template-columns: 150px 1fr; gap: 6px 12px; }
+html.tna-compact body.ac-page .apn-f .acv-lbl { font-size: 12px; }
+html.tna-compact body.ac-page #acModal .apn-f textarea.form-control { height: auto; }
+html.tna-compact body.ac-page .apn-foot { margin-top: 8px; font-size: 11.5px; }
+html.tna-compact body.ac-page .apn-note { margin-bottom: 8px; font-size: 11.5px; }
+/* panel pop-up step 2 (2026-12-17): the side menu fills the white body box; square corners, tighter rows (rule 14) */
+html.tna-compact body.ac-page #acModal .apn-dlg .acv-dlg-bd { padding: 0; }
+html.tna-compact body.ac-page .apn-nav { width: 184px; padding: 6px; background: #f8f9fb; border-right-color: #e5e5e5; }
+html.tna-compact body.ac-page .apn-nv { gap: 8px; padding: 6px 8px; border: 1px solid transparent; border-radius: 0; font-size: 12px; }
+html.tna-compact body.ac-page .apn-nv.on { border-color: #e2e8f0; box-shadow: none; }
+html.tna-compact body.ac-page .apn-nav h6 { margin: 10px 8px 3px; }
+html.tna-compact body.ac-page .apn-main { padding: 10px 12px 12px; }
+html.tna-compact body.ac-page .apn-main > * + * { margin-top: 8px; }
+html.tna-compact body.ac-page :is(.apn-n, .apn-chip, .apn-x, .apn-box, .apn-tile, .apn-st, .apn-tr, .apn-tr i, .apn-wait i) { border-radius: 0; }
+html.tna-compact body.ac-page .apn-x { width: 28px; height: 28px; border: 1px solid #d6dbe1; background: #fff; }
+html.tna-compact body.ac-page .apn-chip { padding: 0 6px; font-size: 10.5px; }
+html.tna-compact body.ac-page :is(.apn-ev, .apn-zr) { padding: 5px 0; font-size: 12px; }
+html.tna-compact body.ac-page .apn-mtr { font-size: 12px; }
+html.tna-compact body.ac-page .apn-sel.form-control { height: 26px; }
+/* 2026-12-17 step 3 door settings + the Site row, compact: square, 26px */
+html.tna-compact body.ac-page .apn-seg, html.tna-compact body.ac-page .apn-tl, html.tna-compact body.ac-page .apn-key { border-radius: 0; }
+html.tna-compact body.ac-page .apn-sg { height: 26px; padding: 0 10px; font-size: 12px; }
+html.tna-compact body.ac-page .apn-dside { gap: 10px; }
+html.tna-compact body.ac-page .apn-big > b { font-size: 18px; }
+html.tna-compact body.dark-mode.ac-page .apn-nav { background: #151b24; border-right-color: rgba(255, 255, 255, .1); }
+html.tna-compact body.dark-mode.ac-page .apn-nv.on { border-color: rgba(255, 255, 255, .12); }
+html.tna-compact body.dark-mode.ac-page .apn-x { background: #151b24; border-color: rgba(255, 255, 255, .12); }
+/* 2026-12-17 Doors & panels (one screen). Jarod: compact "feels so suffocated - let it breathe a bit" -> the approved mockup air:
+   boxed tiles + filter strip + list with 18px around them, 36px rows; still square, thin lines, navy */
+html.tna-compact body.ac-page .adp-live { font-size: 11.5px; }
+html.tna-compact body.ac-page .adp-kp { margin: 0; padding: 12px 18px; gap: 10px; }
+html.tna-compact body.ac-page .adp-t { padding: 8px 14px; border-radius: 0; border: 1px solid var(--c-line); background: var(--c-card); box-shadow: none; }
+html.tna-compact body.ac-page .adp-t.on { border-color: var(--c-acc); box-shadow: inset 0 -2px 0 var(--c-acc); }
+html.tna-compact body.ac-page .adp-t small { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--c-muted); }
+html.tna-compact body.ac-page .adp-t b { font-size: 17px; color: var(--c-text); }
+html.tna-compact body.ac-page .adp-t span { font-size: 11.5px; color: var(--c-muted); }
+html.tna-compact body.ac-page .adp .acv-fbar.tna-fbar { margin: 0 18px 12px; padding: 8px 10px; border: 1px solid var(--c-line); background: var(--c-card); }
+html.tna-compact body.ac-page .adp #acPnBox { margin: 0 18px 18px; border: 1px solid var(--c-line); background: var(--c-card); }
+html.tna-compact body.ac-page .adp #acPnBox.adp-isbrd { margin-bottom: 4px; border: 0; background: none; }
+html.tna-compact body.ac-page .adp-list .acv-tbl thead th { padding: 9px 12px; }
+html.tna-compact body.ac-page .adp-list .acv-tbl tbody td { height: 36px; padding: 4px 12px; }
+html.tna-compact body.ac-page .adp-list .acv-tbl tbody .adp-dr > td.adp-nm { padding-left: 50px; }
+html.tna-compact body.ac-page .adp-list .acv-tbl :is(thead th, tbody td).adp-ty { padding-right: 4px; }
+html.tna-compact body.ac-page :is(.adp-dots, .adp-addlk, .adp-menu, .adp-menu button) { border-radius: 0; }
+html.tna-compact body.ac-page .adp-list .acv-grp-b { padding: 7px 14px; }
+html.tna-compact body.ac-page .adp-nm .acv-sub2 { padding-left: 0; }
+html.tna-compact body.ac-page .adp-lk { border-radius: 0; background: var(--c-fill); color: var(--c-muted); }
+html.tna-compact body.ac-page .adp-ic { color: var(--c-acc); }
+html.tna-compact body.ac-page .adp-brd { gap: 14px; }
+html.tna-compact body.ac-page .adp-brd-site { margin: 4px 0 8px; font-size: 10.5px; color: var(--c-muted); }
+html.tna-compact body.ac-page .adp-pc { border-radius: 0; border: 1px solid var(--c-line); background: var(--c-card); box-shadow: none; }
+html.tna-compact body.ac-page .adp-pc-h { padding: 10px 12px; }
+html.tna-compact body.ac-page .adp-pc-ic { width: 28px; height: 28px; border-radius: 0; font-size: 13px; background: var(--c-fill); color: var(--c-acc); }
+html.tna-compact body.ac-page .adp-slots { padding: 4px 12px 12px; gap: 8px; }
+html.tna-compact body.ac-page .adp-slot { min-height: 52px; padding: 7px 10px; border-radius: 0; border-color: var(--c-line); background: var(--c-card); }
+html.tna-compact body.ac-page .adp-slot.open { border-color: var(--c-acc); }
+html.tna-compact body.ac-page .adp-slot.free { color: var(--c-muted); }
+html.tna-compact body.ac-page .adp-pc-f { padding: 8px 12px; border-top-color: var(--c-line2); color: var(--c-muted); }
+html.tna-compact body.ac-page .adp-n { border-radius: 0; background: var(--c-fill); }
+
+/* 2026-12-18 AC phase 1: "On the panel" cell + Retry, greyed menu items, the pop-up's On the panel page, licence banner, emergency sites - square, 26px */
+html.tna-compact body.ac-page .adp-op .acb.sm { height: 22px; padding: 0 7px; font-size: 11.5px; }
+html.tna-compact body.ac-page .adp-menu-ro { border-radius: 0; background: var(--c-fill); color: var(--c-muted); font-size: 11.5px; }
+html.tna-compact body.ac-page .adp-menu hr { border-top-color: var(--c-line); }
+html.tna-compact body.ac-page .apn-big { font-size: 17px; color: var(--c-text); }
+html.tna-compact body.ac-page .apn-of { font-size: 12.5px; color: var(--c-muted); }
+html.tna-compact body.ac-page :is(.apn-p, .apn-fx) { font-size: 12px; color: var(--c-text); }
+html.tna-compact body.ac-page .apn-mt { margin-top: 8px; }
+html.tna-compact body.ac-page .apn-seg { border-radius: 0; border-color: var(--c-line); }
+html.tna-compact body.ac-page .apn-seg button { height: 26px; min-width: 34px; font-size: 12px; background: var(--c-card); color: var(--c-acc); border-left-color: var(--c-line); }
+html.tna-compact body.ac-page .apn-seg button.on { background: var(--c-acc); color: #fff; }
+html.tna-compact body.ac-page .apn-stp span { border-radius: 0; font-size: 11px; color: var(--c-muted); border-color: var(--c-line); }
+html.tna-compact body.ac-page .acv-licbar { margin: 0; padding: 6px 14px; gap: 10px; border-radius: 0; border-width: 0 0 1px; border-color: var(--c-line); background: var(--c-fill); color: var(--c-text); }
+html.tna-compact body.ac-page .acv-licbar > i { color: var(--c-acc); }
+html.tna-compact body.ac-page .acv-licbar b { font-size: 12.5px; }
+html.tna-compact body.ac-page .acv-licbar small { font-size: 11.5px; color: var(--c-muted); }
+html.tna-compact body.ac-page .acv-empick-r { padding: 5px 8px; border-radius: 0; border-color: var(--c-line); }
+html.tna-compact body.ac-page .acv-empick-r span { color: var(--c-text); font-size: 12px; }
+html.tna-compact body.ac-page .acv-empick-r small { color: var(--c-muted); font-size: 11.5px; }
 
 /* 45P pop-ups = the Create shift sheet look (rule 14): light grey window, white header / body / footer bars, 30px boxes + buttons,
    square corners, Inter, navy only. The heading still moves the pop-up (lesson 4). */
@@ -3486,29 +3615,73 @@ html.tna-compact #dv2 #dv2People .rv-tab b { flex: none; }
 /* ---- 46 END ---- */
 
 /* =====================================================================
-   47. TRANSFERS tab on the Weekly Roster (Hungry Lion B5, 30 Nov 2026 - js/tna_store_plan.js, css/tna_store_plan.css)
+   47. SHIFT TRANSFERS tab on the Weekly Roster (Hungry Lion B5, 30 Nov 2026; rebuilt 21 Dec 2026 - js/tna_store_plan.js, css/tna_store_plan.css)
    The sheet, filter strip, tabs and pager already follow the roster's compact rules above; here only the new bits:
-   bulk strip = the User Access strip (rule 13), button 26px, tags square-ish, list rows ~29px, pop-up = the shift sheet look (rule 14: 30px boxes + buttons, square).
+   tiles = one slim strip (rule 7), bulk strip = the User Access strip (rule 13), buttons 26px, tags square-ish, list rows ~29px,
+   the 3-step pop-up = the shift sheet look (rule 14: light grey window, white header / body / footer bars, 30px boxes + buttons, square).
+   Plain id / class rules only (tna-fast-ui): no :has().
    ===================================================================== */
-html.tna-compact #storePlanView .sp-new { height: 26px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 600 !important; border-radius: 5px !important; }
+html.tna-compact #storePlanView .sp-tiles { gap: 0 !important; margin: 0 !important; border: 1px solid #e2e8f0; border-width: 0 0 1px; background: #ffffff; }
+html.tna-compact #storePlanView .sp-tile { border: 0 !important; border-right: 1px solid #e2e8f0 !important; border-radius: 0 !important; padding: 4px 14px !important; box-shadow: none !important; }
+html.tna-compact #storePlanView .sp-tile.on { background: rgba(26, 76, 123, .07) !important; box-shadow: inset 0 -2px 0 #1a4c7b !important; }
+html.tna-compact #storePlanView .sp-tile b { font-size: 14px !important; }
+html.tna-compact #storePlanView .sp-tile small { font-size: 10px !important; }
+html.tna-compact :is(#page-roster, #spLPop) .sp-new { height: 26px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 600 !important; border-radius: 5px !important; }
 html.tna-compact #storePlanView .sp-bulk { margin: 0 !important; padding: 4px 14px !important; border-radius: 0 !important; border-width: 0 0 1px !important; background: rgba(26, 76, 123, .06) !important; }
-html.tna-compact #storePlanView .sp-bb { height: 26px !important; border-radius: 5px !important; font-weight: 600 !important; }
+html.tna-compact .sp-bb { height: 26px !important; border-radius: 5px !important; font-weight: 600 !important; }
 html.tna-compact .sp-tag { height: 18px !important; padding: 0 6px !important; border-radius: 3px !important; font-size: 10.5px !important; }
-html.tna-compact #storePlanView .sp-list { margin-top: 0 !important; border-radius: 0 !important; border-width: 1px 0 0 !important; }
-html.tna-compact #storePlanView .sp-list-hd { padding: 6px 14px !important; }
-html.tna-compact #storePlanView .sp-list-hd h4 { font-size: 12.5px !important; }
-html.tna-compact #storePlanView .sp-list-t td { padding: 5px 12px !important; font-size: 12px !important; }
-html.tna-compact #storePlanView .sp-list-t th { padding: 6px 12px !important; }
-html.tna-compact :is(#spPop, #tvEscPop) .sp-in, html.tna-compact :is(#spPop, #tvEscPop) .tna-ss-trigger, html.tna-compact :is(#spPop, #tvEscPop) .sp-dates .drp-trigger { height: 30px !important; min-height: 30px !important; border-radius: 0 !important; font-size: 12.5px !important; }
-html.tna-compact :is(#spPop, #tvEscPop) .sp-btn { height: 30px !important; padding: 0 14px !important; font-size: 12px !important; border-radius: 0 !important; }
-html.tna-compact :is(#spPop, #tvEscPop) .sp-x { border-radius: 0 !important; }
-/* 2026-12-03 the big Transfer pop-up (Move people | Swap) + the transfers list's filter bar: square, 30px boxes in the pop-up, 26px in the list bar */
-html.tna-compact #spPop :is(.sp-card, .sp-plist, .sp-mtabs, .sp-mtabs button, .sp-unpick, .sp-swap > .sp-check, .sp-prow .rs-pin) { border-radius: 0 !important; }
+/* 22 Dec the grid as in the approved mockup: 29px rows, one-line cells, square-ish blocks */
+html.tna-compact #page-roster #storePlanView .sp-table:not(.sp-month) :is(td.rs-emp, td.roster-cell, td.sp-cov, td.sp-none) { height: 29px !important; padding-top: 2px !important; padding-bottom: 2px !important; }
+html.tna-compact #page-roster #storePlanView .sp-table tr.sp-store td { height: 26px !important; }
+html.tna-compact #storePlanView .sp-table:not(.sp-month) .sp-cl { height: 23px; line-height: 23px; }
+html.tna-compact #storePlanView .sp-table:not(.sp-month) .sp-cl:is(.out, .lv) { line-height: 20px; }
+html.tna-compact #storePlanView .sp-fy-hd { height: 29px; padding: 0 14px; }
+html.tna-compact .sp-cl { border-radius: 3px; }
+html.tna-compact .main-content section#page-roster.page-section #storePlanView .sp-table thead th.rs-today { background: #1a4c7b !important; }
+html.tna-compact .main-content section#page-roster.page-section #storePlanView .sp-table thead th.rs-today :is(b, span) { color: #ffffff !important; }
+html.tna-compact #spLPop .sp-list-t td { padding: 0 9px !important; white-space: nowrap; height: 29px; font-size: 12px !important; }
+html.tna-compact #spLPop#spLPop > .sp-lbox > .sp-bd { padding: 0 !important; }
+html.tna-compact #spLPop .sp-lbar { flex-wrap: nowrap; }
+html.tna-compact #spLPop .sp-lbar .sp-new { border-radius: 0 !important; }
+html.tna-compact #spLPop .sp-list-t th { padding: 6px 9px !important; }
+html.tna-compact #spLPop .sp-dots { width: 26px !important; height: 22px !important; border-radius: 3px !important; }
+html.tna-compact #spLPop .sp-lbar { padding: 5px 14px !important; }
+html.tna-compact #spLPop .sp-lbar :is(.sp-lsearch input, .tna-filters-btn) { height: 26px !important; min-height: 26px !important; border-radius: 0 !important; font-size: 12px !important; }
+html.tna-compact #spLPop .sp-lbar .drp-trigger { height: 26px !important; min-height: 26px !important; border-radius: 0 !important; font-size: 12px !important; }
+html.tna-compact #spLPop .sp-fpop { border-radius: 0 !important; padding: 10px 12px !important; }
+html.tna-compact #spLPop .sp-fpop :is(select, .tna-ss-trigger, .tna-md-btn) { height: 28px !important; min-height: 28px !important; border-radius: 0 !important; }
+html.tna-compact .sp-menu { border-radius: 0 !important; }
+html.tna-compact .sp-menu button { height: 28px !important; border-radius: 0 !important; }
+html.tna-compact .sp-rmx, html.tna-compact .sp-rmx-b { border-radius: 0 !important; }
+html.tna-compact #rosterBody .sp-rmark { border-radius: 2px !important; width: 13px !important; height: 13px !important; }
+/* the pop-ups (the base box is shared with the Team View "Escalate to HR" pop-up) */
+html.tna-compact :is(#spPop, #tvEscPop, #spLPop) .sp-in, html.tna-compact :is(#spPop, #tvEscPop, #spLPop) .tna-ss-trigger, html.tna-compact :is(#spPop, #tvEscPop, #spLPop) .sp-dates .drp-trigger { height: 30px !important; min-height: 30px !important; border-radius: 0 !important; font-size: 12.5px !important; }
+html.tna-compact :is(#spPop, #tvEscPop, #spLPop) .sp-btn { height: 30px !important; padding: 0 14px !important; font-size: 12px !important; border-radius: 0 !important; }
+html.tna-compact :is(#spPop, #tvEscPop, #spLPop) .sp-x { border-radius: 0 !important; }
+html.tna-compact :is(#spPop, #spLPop) > .sp-box.sp-big { border-radius: 0 !important; background: #f3f4f6 !important; }
+html.tna-compact :is(#spPop, #spLPop) .sp-big .sp-hd { padding: 7px 14px !important; background: #ffffff; }
+html.tna-compact :is(#spPop, #spLPop) .sp-big .sp-hd h3 { font-size: 13.5px !important; }
+html.tna-compact :is(#spPop, #spLPop) .sp-big .sp-x { width: 28px !important; height: 28px !important; }
+html.tna-compact :is(#spPop, #spLPop) .sp-big .sp-bd { margin: 10px !important; padding: 12px 14px !important; background: #ffffff; border: 1px solid #e2e8f0; }
+html.tna-compact :is(#spPop, #spLPop) .sp-big .sp-ft { padding: 7px 14px !important; background: #ffffff !important; }
+html.tna-compact #spPop .sp-steps button { height: 26px !important; border-radius: 0 !important; }
+html.tna-compact #spPop :is(.sp-card, .sp-plist, .sp-ctw, .sp-wkbox, .sp-m, .sp-opt label, .sp-wknav button, .sp-sc, .sp-chip, .rs-pin, .sp-wk th.sp-wk-td) { border-radius: 0 !important; }
 html.tna-compact #spPop .sp-card { padding: 10px 12px !important; }
-html.tna-compact #spPop .sp-prow { padding: 4px 10px !important; }
-html.tna-compact #spPop .sp-mtabs button { height: 26px !important; font-size: 12px !important; }
-html.tna-compact #storePlanView .sp-lbar { padding: 5px 14px !important; }
-html.tna-compact #storePlanView .sp-lbar > select, html.tna-compact #storePlanView .sp-lbar :is(.tna-ss-trigger, .tna-md-btn, .drp-trigger) { height: 26px !important; min-height: 26px !important; border-radius: 0 !important; font-size: 12px !important; }
+html.tna-compact #spPop .sp-prow { height: 29px !important; }
+html.tna-compact #spPop .sp-sc { height: 34px !important; }
+html.tna-compact #spPop .sp-ct td { padding: 5px 12px !important; }
+html.tna-compact #spPop .sp-wknav button { width: 26px !important; height: 26px !important; }
+html.tna-compact body.dark-mode :is(#spPop, #spLPop) > .sp-box.sp-big { background: #161b23 !important; }
+html.tna-compact body.dark-mode :is(#spPop, #spLPop) .sp-big :is(.sp-hd, .sp-ft) { background: #1a212c !important; }
+html.tna-compact body.dark-mode :is(#spPop, #spLPop) .sp-big .sp-bd { background: #1a212c; border-color: rgba(255, 255, 255, .09); }
+html.tna-compact body.dark-mode #storePlanView .sp-tiles { background: #1a212c; border-color: rgba(255, 255, 255, .09); }
+html.tna-compact body.dark-mode #storePlanView .sp-tile { border-right-color: rgba(255, 255, 255, .09) !important; }
+html.tna-compact body.dark-mode #storePlanView .sp-tile.on { background: rgba(147, 197, 253, .08) !important; box-shadow: inset 0 -2px 0 #93c5fd !important; }
+/* 22 Dec phase B: "For you to answer" + the note box */
+html.tna-compact #storePlanView > .sp-fy { margin: 10px 18px !important; padding: 0 !important; border-radius: 0 !important; }
+html.tna-compact #storePlanView .sp-rq { padding: 5px 0 !important; }
+html.tna-compact #storePlanView .sp-rq-w textarea, html.tna-compact #spPop .sp-note textarea { border-radius: 0 !important; font-size: 12px !important; }
+html.tna-compact #storePlanView .sp-fy .sp-bb { border-radius: 0 !important; }
 /* ---- 47 END ---- */
 
 /* ---- 48. ESSENTIAL T&A (tna_dashboard_v1.html = the Essential system grade's T&A module, body.tna-essential) - Jarod 2 Dec 2026:
@@ -3621,3 +3794,297 @@ html.tna-compact body.hr-page :is(.hr-pri, .hr-pick-btn) { height: 30px; border-
 /* ---- 49d. the KPI screen's section titles + chart cards: slimmer (as the T&A dashboard in compact, 46d) ---- */
 html.tna-compact body.hr-page #page-kpi .hr-chart { padding: 8px !important; border-radius: 0 !important; box-shadow: none !important; }
 /* ---- 49 END ---- */
+
+
+/* =====================================================================
+   50. 1:1 WITH ACCESS CONTROL > DOORS & PANELS: the filter strip and the list = own cards 18px in   2026-12-18
+   Jarod 18 Dec (AC Doors & panels): "i love the gap ... add it to time and attendance on compact mode ... everywhere on the system".
+   v1 (one card round the whole screen) was "not 1:1" (Jarod, same day: "look at the way this section look like on the doors and
+   pannel screen but look at employee master same place"), so v1 is gone. v2 = mockup public/mockups/CompactGap_mockup.html,
+   approved: the tab strip and the heading row stay FULL WIDTH; under them the filter strip is its own card (12px air above and
+   below) and the list + its paging footer is its own card, both 18px in from the sides, 18px air at the bottom - the AC 45 values
+   (.acv-fbar / #acPnBox). All grades. Built SCREEN BY SCREEN (each screen's heading / filter / list differ); a screen not done
+   yet stays flush. Step 1: EM Active Personnel + Terminated Records, T&A Team View (Standard + Essential page).
+   The bottom air is PADDING on the screen's box, never a margin under the footer: js/tna_pager.js fits the list box to the window
+   and counts the space between its footer and the end of the section (a margin would push the footer under the window).
+   :is(#a, #b) twice = two ids, so these win over the older compact strip rules (margin: 0 !important) without a long chain.
+   Speed (tna-fast-ui): the one :has() sits on the element it styles, child combinator + class only.
+   ===================================================================== */
+/* 50a Employee Master - Active Personnel + Terminated Records */
+html.tna-compact .main-content section.page-section:is(#page-employees, #page-terminated):is(#page-employees, #page-terminated) .settings-panel { padding-bottom: 18px !important; }
+html.tna-compact .main-content section.page-section:is(#page-employees, #page-terminated):is(#page-employees, #page-terminated) .settings-panel > div:has(> .em-fbar) { margin: 12px 18px !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+html.tna-compact .main-content section.page-section:is(#page-employees, #page-terminated):is(#page-employees, #page-terminated) :is(#empTableWrap, #termTableWrap) { margin: 0 18px !important; width: auto !important; border: 1px solid var(--c-line) !important; border-bottom: 0 !important; }
+html.tna-compact .main-content section.page-section:is(#page-employees, #page-terminated):is(#page-employees, #page-terminated) .settings-panel > .tna-pager { margin: 0 18px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+/* the cards are 36px narrower: the department pill (the first span in its cell, before the HOD / pending badges) stays on one line (rule 6) */
+html.tna-compact :is(#empTableBody, #termTableBody) > tr > td > span:first-child[style*="padding: 4px 8px"] { white-space: nowrap; }
+/* 50b T&A Team View (tna_dashboard.html + tna_dashboard_v1.html): heading row full width, filter strip + list (with its footer) = cards */
+html.tna-compact .main-content section#page-team-view.page-section:is(#page-team-view) #tvTraditionalPane { padding-bottom: 18px !important; }
+html.tna-compact .main-content section#page-team-view.page-section:is(#page-team-view) #tvFilterRow { margin: 12px 18px !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+html.tna-compact .main-content section#page-team-view.page-section:is(#page-team-view) #tvTraditionalPane > div.overflow-x-auto { margin: 0 18px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+/* Team View cells 4px each side instead of 6px: the 36px gap made the table scroll sideways (Essential 13 -> 51px with the sidebar
+   open, Standard 0 -> 40px folded); the narrower cells win it back. Both pages. */
+html.tna-compact #page-team-view .tv-scroll > table > * > tr > :is(th, td):not(:first-child) { padding-left: 4px !important; padding-right: 4px !important; }
+/* 50c the bulk bar (rows ticked) = the top of the list card: 18px in, sides + top line, no line under it (the list card has one) */
+html.tna-compact .main-content section.page-section:is(#page-employees, #page-terminated, #page-team-view):is(#page-employees, #page-terminated, #page-team-view) :is(#contextualBulkToolbar, #termContextualBulkToolbar, #tvContextualBulkToolbar) { margin: 0 18px !important; border: 1px solid var(--c-line) !important; border-bottom: 0 !important; }
+/* 50d EM headcount tiles (switch on) and Card view = 18px in like the AC tiles; the EM list card in dark = card colour (no two-tone) */
+html.tna-compact .main-content section.page-section:is(#page-employees, #page-terminated):is(#page-employees, #page-terminated) :is(#emTiles, #emTermTiles) { margin: 12px 18px 0 !important; }
+/* 50d2 the tiles themselves = one slim strip like Payroll Readiness / AC (Jarod 22 Dec: "ensure these head tiles on compact mode in employee
+   master are in compact mode"): label on top, number + note on one line, thin dividers, square corners, no shadow; picked tile = navy line under */
+html.tna-compact :is(#emTiles, #emTermTiles).emx-kpis { border-radius: 0; box-shadow: none; background: var(--c-card); border-color: var(--c-line); }
+html.tna-compact :is(#emTiles, #emTermTiles) .emx-kpi { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 6px; row-gap: 0; align-items: baseline;
+    padding: 3px 12px 7px; border-right-color: var(--c-line2); color: var(--c-text); white-space: nowrap; overflow: hidden; transition: none; }
+html.tna-compact :is(#emTiles, #emTermTiles) .emx-kpi .k { grid-column: 1 / -1; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--c-text2); }
+html.tna-compact :is(#emTiles, #emTermTiles) .emx-kpi .v { grid-column: 1; font-size: 16px; font-weight: 700; line-height: 1.15; color: var(--c-acc); }
+html.tna-compact :is(#emTiles, #emTermTiles) .emx-kpi .s { grid-column: 2; font-size: 10.5px; color: var(--c-muted); }
+html.tna-compact :is(#emTiles, #emTermTiles) .emx-kpi:hover, html.tna-compact :is(#emTiles, #emTermTiles) .emx-kpi:focus-visible { background: var(--c-hover); }
+html.tna-compact :is(#emTiles, #emTermTiles) .emx-kpi.on { background: var(--c-hover); box-shadow: inset 0 -2px 0 var(--c-acc); }
+html.tna-compact .main-content section.page-section:is(#page-employees, #page-terminated):is(#page-employees, #page-terminated) :is(#emCards, #emTermCards) { padding-left: 18px !important; padding-right: 18px !important; }
+html.tna-compact .main-content section.page-section:is(#page-employees, #page-terminated):is(#page-employees, #page-terminated) :is(#empTableWrap, #termTableWrap) { background: var(--c-card) !important; }
+/* 50e STEP 2 - the other T&A screens (both pages), same values as 50a/50b. Jarod 18 Dec: "step 2 begin" + "look at issues with the
+   dashboard and weekly roster not following this". P = the screen (two ids, so it beats the older margin-0 strip rules). */
+/* bottom air (padding - tna_pager.js counts it) */
+html.tna-compact .main-content section.page-section:is(#page-roster, #page-attendance, #page-timelogs, #page-workflow, #page-workflow-routing, #page-violations, #page-shifts, #page-ot-validations, #page-ot-auth, #page-payroll-readiness, #page-reports):is(#page-roster, #page-attendance, #page-timelogs, #page-workflow, #page-workflow-routing, #page-violations, #page-shifts, #page-ot-validations, #page-ot-auth, #page-payroll-readiness, #page-reports) > :is(div.bg-gray-800, #prPage, #reportGeneratorContent),
+html.tna-compact .main-content section#page-team-view.page-section:is(#page-team-view) :is(#tvVisualPane, #tvOverviewPane) { padding-bottom: 18px !important; }
+/* filter strips = cards */
+html.tna-compact .main-content section.page-section:is(#page-roster, #page-attendance, #page-timelogs, #page-workflow, #page-workflow-routing, #page-violations, #page-shifts, #page-ot-validations, #page-ot-auth, #page-team-view, #page-reports):is(#page-roster, #page-attendance, #page-timelogs, #page-workflow, #page-workflow-routing, #page-violations, #page-shifts, #page-ot-validations, #page-ot-auth, #page-team-view, #page-reports) :is(#rosterGridView > .rs-bar, .att-fbar, #tlFilterRow, #wrTop, .vio-bar, .sr-fbar, #otaPanePlan > .rs-bar, #tvVisualPane > .tvv-filters, #tvOverviewPane > .tvo-filters, #trlBar),
+html.tna-compact .main-content section.page-section:is(#page-workflow, #page-ot-validations):is(#page-workflow, #page-ot-validations) > div.bg-gray-800 > div.flex.flex-wrap.items-end {
+    margin: 12px 18px !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+/* things between the filter card and the list, and hints under it = 18px in, no card */
+html.tna-compact .main-content section.page-section:is(#page-roster, #page-attendance, #page-workflow-routing, #page-ot-validations, #page-ot-auth, #page-team-view, #page-payroll-readiness, #page-reports):is(#page-roster, #page-attendance, #page-workflow-routing, #page-ot-validations, #page-ot-auth, #page-team-view, #page-payroll-readiness, #page-reports) :is(#rosterLvLegend, p.rs-hint, #wrBody > .wr-row, #page-ot-validations > div.bg-gray-800 > div.flex.justify-between:not(:first-child), #tvVisualPane > .meta, #tvOverviewPane > .meta, p.hint2, #prFoot, #trpDesc) { margin-left: 18px !important; margin-right: 18px !important; padding-left: 0 !important; padding-right: 0 !important; }
+/* the selection strip on Pre-approved OT = top of the list card (like the bulk bars) */
+html.tna-compact .main-content section#page-ot-auth.page-section:is(#page-ot-auth) .otp-selbar { margin: 0 18px !important; border: 1px solid var(--c-line) !important; border-bottom: 0 !important; }
+/* lists = cards (a footer that sits under the list box gets its own sides) */
+html.tna-compact .main-content section.page-section:is(#page-roster, #page-attendance, #page-timelogs, #page-workflow, #page-workflow-routing, #page-violations, #page-shifts, #page-ot-validations, #page-ot-auth, #page-team-view, #page-payroll-readiness, #page-reports):is(#page-roster, #page-attendance, #page-timelogs, #page-workflow, #page-workflow-routing, #page-violations, #page-shifts, #page-ot-validations, #page-ot-auth, #page-team-view, #page-payroll-readiness, #page-reports) :is(.rs-wrap, .att-wrap, #tlListWrap, #page-workflow > div.bg-gray-800 > .overflow-x-auto, .wr-sheetwrap, #vioScroll, .sr-wrap, #page-ot-validations > div.bg-gray-800 > .overflow-x-auto, #tvvTl, #tvOverviewPane > .ovwrap, .pr-wrap, #trlRoot > div.bg-gray-800) {
+    margin: 0 18px !important; width: auto !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+/* list + footer: the footer has no top line (the list card has its bottom line) - a border-bottom:0 on the list loses to the list rule above */
+html.tna-compact .main-content section.page-section:is(#page-roster, #page-attendance, #page-violations):is(#page-roster, #page-attendance, #page-violations) :is(#rosterGridView > .tna-pager, .att-wrap + .tna-pager, #vioScroll + .tna-pager) { margin: 0 18px !important; border: 1px solid var(--c-line) !important; border-top: 0 !important; background: var(--c-card) !important; }
+/* tile strips and the Dashboard = 18px in like the AC tiles */
+html.tna-compact .main-content section.page-section:is(#page-shifts, #page-payroll-readiness, #page-dashboard):is(#page-shifts, #page-payroll-readiness, #page-dashboard) :is(#shiftCards, #prCards) { padding: 12px 18px 0 !important; }
+html.tna-compact .main-content section.page-section:is(#page-shifts, #page-payroll-readiness, #page-dashboard):is(#page-shifts, #page-payroll-readiness, #page-dashboard) #dv2 > .dv-pane { padding: 12px 18px 18px !important; }
+/* narrower cells win back the 36px the cards take (sideways scroll at 1366, sidebar open): Shift Rules 40 -> 78 -> 36px with 3px, Payroll Readiness 0 -> 16 -> 0px with 4px. Attendance Reports keeps its own wide report scroll (+36px). */
+html.tna-compact #page-shifts .sr-wrap > table > * > tr > :is(th, td):not(:first-child) { padding-left: 3px !important; padding-right: 3px !important; }
+html.tna-compact #page-payroll-readiness .pr-wrap > table > * > tr > :is(th, td):not(:first-child) { padding-left: 4px !important; padding-right: 4px !important; }
+/* Essential (tna_dashboard_v1.html) builds Weekly Timesheet, Time Logs, Shift Rules and the Manager Inbox footer without the classes above */
+html.tna-compact body.tna-essential .main-content section.page-section:is(#page-attendance, #page-timelogs, #page-shifts, #page-workflow):is(#page-attendance, #page-timelogs, #page-shifts, #page-workflow) :is(#page-attendance > div.bg-gray-800 > div.rs-bar, #page-timelogs > div.bg-gray-800 > div.flex.flex-wrap.items-end, #srFilterRow) { margin: 12px 18px !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+html.tna-compact body.tna-essential .main-content section.page-section:is(#page-attendance, #page-timelogs, #page-shifts, #page-workflow):is(#page-attendance, #page-timelogs, #page-shifts, #page-workflow) :is(#page-attendance > div.bg-gray-800 > div > div.glass-table-container, #page-timelogs > div.bg-gray-800 > .overflow-x-auto, #page-shifts > div.bg-gray-800 > .glass-table-container) { margin: 0 18px !important; width: auto !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.tna-essential .main-content section.page-section:is(#page-attendance, #page-timelogs, #page-shifts, #page-workflow):is(#page-attendance, #page-timelogs, #page-shifts, #page-workflow) :is(#page-attendance > div.bg-gray-800 > div > div.flex.justify-between.items-center, #page-workflow > div.bg-gray-800 > .overflow-x-auto + div.flex.justify-between.items-center) { margin: 0 18px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+html.tna-compact body.tna-essential .main-content section#page-workflow.page-section:is(#page-workflow) > div.bg-gray-800 > .overflow-x-auto + div.flex.justify-between.items-center:is(.items-center, #cmpq-w1):is(.items-center, #cmpq-w2) { border-top: 0 !important; }
+/* 50f STEP 2 - the other Employee Master screens (body.em-page: #page-reports / #page-audit also exist on F&D, ESS, Fuel) (Departments, Teams, Leave Management, Pay runs, Data Reports, Audit), same values */
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) > div > .settings-panel,
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) > .settings-panel,
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) #tmRoot > .tm2 { padding-bottom: 18px !important; }
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) :is(.settings-panel > div:has(> .em-fbar), .tm2-fs, #ltBar, .em-audit-bar) { margin: 12px 18px !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) #emrBar { margin: 12px 18px !important; padding: 0 !important; border: 0 !important; }
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) #emrBar > .emr-bar { padding: 8px 10px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) :is(.settings-panel > .glass-table-container, #tmWrap, .pcr-tw, #empReportPreviewPanel) { margin: 0 18px !important; width: auto !important; border: 1px solid var(--c-line) !important; border-bottom: 0 !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) #empReportPreviewPanel { padding: 0 !important; border-bottom: 1px solid var(--c-line) !important; }
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) #pcrCy .pcr-tw { border-bottom: 1px solid var(--c-line) !important; }
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) :is(#emDeptPager, #tmPager, #emLtPager, #pcrPg, #auditTableWrap + .tna-pager) { margin: 0 18px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) :is(#tmSum, .eml-bn, .pcr-h) { margin-left: 18px !important; margin-right: 18px !important; padding-left: 0 !important; padding-right: 0 !important; }
+html.tna-compact body.em-page .main-content section.page-section:is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit):is(#page-departments, #page-teams, #page-leave, #page-paycycles, #page-reports, #page-audit) #tmSum { margin-top: 12px !important; padding: 0 !important; }
+/* 50g the T&A tabs / panes step 2 missed (reviewer 18 Dec): Roster Transfers + Break plan, Pre-approved OT Authorisations + High level
+   overview, T&A Audit Trail, Time Logs Clock health, Team View Visual bulk / pending bars, tile strips without a full-width line */
+html.tna-compact .main-content section#page-roster.page-section:is(#page-roster) :is(#storePlanView > .sp-bar, #breakPlanView > .bpv-bar),
+html.tna-compact .main-content section#page-ot-auth.page-section:is(#page-ot-auth) :is(#otaPaneList > .rs-bar, #otaPaneReport > .rs-bar),
+html.tna-compact .main-content section#page-audit.page-section:is(#page-audit) > div.bg-gray-800 > div.flex.flex-wrap.items-end,
+html.tna-compact .main-content section#page-timelogs.page-section:is(#page-timelogs) #rclHealth > .rcl-top { margin: 12px 18px !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+html.tna-compact .main-content section#page-timelogs.page-section:is(#page-timelogs) #rclHealth > .rcl-top > .rcl-tool { padding: 0 !important; }
+html.tna-compact .main-content section#page-roster.page-section:is(#page-roster) :is(#breakPlanView > .bpv-grid),
+html.tna-compact .main-content section#page-ot-auth.page-section:is(#page-ot-auth) #otaTable,
+html.tna-compact .main-content section#page-audit.page-section:is(#page-audit) > div.bg-gray-800 > .overflow-x-auto,
+html.tna-compact .main-content section#page-timelogs.page-section:is(#page-timelogs) #rclGrid { margin: 0 18px !important; width: auto !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact .main-content section#page-roster.page-section:is(#page-roster) #breakPlanView > .bpv-grid { border-bottom: 0 !important; }
+html.tna-compact .main-content section#page-roster.page-section:is(#page-roster) :is(#storePlanView > .tna-pager, #breakPlanView > .bpv-foot) { margin: 0 18px !important; border: 1px solid var(--c-line) !important; border-top: 0 !important; background: var(--c-card) !important; }
+html.tna-compact .main-content section#page-ot-auth.page-section:is(#page-ot-auth) #otaSelBar { margin: 0 18px !important; border: 1px solid var(--c-line) !important; border-bottom: 0 !important; }
+html.tna-compact .main-content section#page-timelogs.page-section:is(#page-timelogs) #rclHealth > .rcl-key { margin: 0 18px !important; padding-left: 0 !important; padding-right: 0 !important; }
+html.tna-compact .main-content section#page-team-view.page-section:is(#page-team-view) :is(#tvvBulk, #tvvPending) { margin-left: 18px !important; margin-right: 18px !important; }
+html.tna-compact .main-content section#page-audit.page-section:is(#page-audit) > div.bg-gray-800 { border: 0 !important; padding-bottom: 18px !important; }
+html.tna-compact .main-content section.page-section:is(#page-shifts, #page-payroll-readiness):is(#page-shifts, #page-payroll-readiness) :is(#shiftCards, #prCards) { border-bottom: 0 !important; }
+/* 50h STEP 3 - Company Settings, F&D, ESS, Fuel, HR (Jarod 18 Dec: "do everything all of the screens"). Built from the shared blocks:
+   the screen's panel gets 18px inside, its heading / tabs are pulled back to full width, filter strips + lists = cards, the footer joins
+   the list. Scoped by page (body.fd-page / .ess-page / .fuel-page / .hr-page, Company Settings by its section ids); pop-up windows that
+   are sections are left out. T&A, EM and AC keep 50a-50g / section 45. Generated (scratchpad gen3.js) - edit as a whole. */
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1),
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1),
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) { padding-left: 18px !important; padding-right: 18px !important; padding-bottom: 18px !important; }
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(.panel-header, .elo-head, .ed-head, .ec-head, .fuel-panel-head, .hr-head, .ca-h, .stab, .fuel-tabs, div.flex.justify-between.items-center:first-child, div.flex.items-center.gap-2:first-child),
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > .frc-wrap > .frc-head,
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(.panel-header, .elo-head, .ed-head, .ec-head, .fuel-panel-head, .hr-head, .ca-h, .stab, .fuel-tabs, div.flex.justify-between.items-center:first-child, div.flex.items-center.gap-2:first-child),
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > .frc-wrap > .frc-head,
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(.panel-header, .elo-head, .ed-head, .ec-head, .fuel-panel-head, .hr-head, .ca-h, .stab, .fuel-tabs, div.flex.justify-between.items-center:first-child, div.flex.items-center.gap-2:first-child),
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > .frc-wrap > .frc-head { margin-left: -18px !important; margin-right: -18px !important; }
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) :is(.tna-fbar, .fuel-toolbar, .ib-filters, .dl-bar, .rc-bar, .frc-bar, .ca-bar, .ed-bar, .elo-bar, .ec-bar, .co-bar, #cmpq-w1),
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) :is(.tna-fbar, .fuel-toolbar, .ib-filters, .dl-bar, .rc-bar, .frc-bar, .ca-bar, .ed-bar, .elo-bar, .ec-bar, .co-bar, #cmpq-w1),
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) :is(.tna-fbar, .fuel-toolbar, .ib-filters, .dl-bar, .rc-bar, .frc-bar, .ca-bar, .ed-bar, .elo-bar, .ec-bar, .co-bar, #cmpq-w1) { margin: 12px 0 !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(.glass-table-container, .tna-pscroll, .fuel-table-wrap, .hwt2-box, .ca-t, .rc-table-box, .overflow-x-auto, #cmpq-w1),
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > div > :is(.glass-table-container, .tna-pscroll, .fuel-table-wrap, .hwt2-box, .ca-t, .rc-table-box, .overflow-x-auto, #cmpq-w1),
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > div > div > #hlSheet,
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(.glass-table-container, .tna-pscroll, .fuel-table-wrap, .hwt2-box, .ca-t, .rc-table-box, .overflow-x-auto, #cmpq-w1),
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > div > :is(.glass-table-container, .tna-pscroll, .fuel-table-wrap, .hwt2-box, .ca-t, .rc-table-box, .overflow-x-auto, #cmpq-w1),
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > div > div > #hlSheet,
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(.glass-table-container, .tna-pscroll, .fuel-table-wrap, .hwt2-box, .ca-t, .rc-table-box, .overflow-x-auto, #cmpq-w1),
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > div > :is(.glass-table-container, .tna-pscroll, .fuel-table-wrap, .hwt2-box, .ca-t, .rc-table-box, .overflow-x-auto, #cmpq-w1),
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > div > div > #hlSheet { margin-left: 0 !important; margin-right: 0 !important; width: auto !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(.tna-pager, .fuel-pager, .ed-pager, .rc-pager, #dlPager, #cmpq-w1),
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > div:not(.overflow-x-auto, .glass-table-container, .tna-pscroll) > :is(.tna-pager, .fuel-pager, .ed-pager, .rc-pager, #dlPager, #cmpq-w1),
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > .glass-table-container + div:not([id]),
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(.tna-pager, .fuel-pager, .ed-pager, .rc-pager, #dlPager, #cmpq-w1),
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > div:not(.overflow-x-auto, .glass-table-container, .tna-pscroll) > :is(.tna-pager, .fuel-pager, .ed-pager, .rc-pager, #dlPager, #cmpq-w1),
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > .glass-table-container + div:not([id]),
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(.tna-pager, .fuel-pager, .ed-pager, .rc-pager, #dlPager, #cmpq-w1),
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > div:not(.overflow-x-auto, .glass-table-container, .tna-pscroll) > :is(.tna-pager, .fuel-pager, .ed-pager, .rc-pager, #dlPager, #cmpq-w1),
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > .glass-table-container + div:not([id]) { margin-left: 0 !important; margin-right: 0 !important; margin-top: 0 !important; border: 1px solid var(--c-line) !important; border-top: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(p, .frc-desc, .trp-desc, .api-category, .sync-category, .rc-board, .rv2-lfoot),
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > .frc-wrap > .frc-desc,
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) .rc-body > .rc-board,
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(p, .frc-desc, .trp-desc, .api-category, .sync-category, .rc-board, .rv2-lfoot),
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > .frc-wrap > .frc-desc,
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) .rc-body > .rc-board,
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > :is(p, .frc-desc, .trp-desc, .api-category, .sync-category, .rc-board, .rv2-lfoot),
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) > .frc-wrap > .frc-desc,
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) .rc-body > .rc-board { padding-left: 0 !important; padding-right: 0 !important; }
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) :is(.rc-kpis, .cp-kpis, #rcTiles),
+html.tna-compact body:is(.ess-page, .fuel-page, .hr-page) .main-content section.page-section:not(#page-settings, #page-esssettings, #page-sms) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) :is(.rc-kpis, .cp-kpis, #rcTiles),
+html.tna-compact .main-content section.page-section:is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing):is(#page-worklocations, #page-countries, #page-profile, #page-api, #page-sync, #page-notifications, #page-users, #page-mobile-tx, #page-my-tickets, #page-orgh, #page-roles, #page-zones, #page-devices, #page-errors, #page-billing) :is(.settings-panel:not(#lhRoot, #ecRoot, #trlPanel), .glass-panel, #cmpq-w1) :is(.rc-kpis, .cp-kpis, #rcTiles) { margin-left: 0 !important; margin-right: 0 !important; }
+/* filter rows without a class (one screen each) */
+html.tna-compact body.fd-page .main-content section#page-contractors.page-section:is(#page-contractors, #cmpq-w1) > .settings-panel > .panel-header + div,
+html.tna-compact body.fd-page .main-content section#page-locations.page-section:is(#page-locations, #cmpq-w1) > .settings-panel > p + div,
+html.tna-compact body.fd-page .main-content section#page-contracts.page-section:is(#page-contracts, #cmpq-w1) #cont-contract-manage > .settings-panel > .panel-header + div,
+html.tna-compact body.fd-page .main-content section#page-audit.page-section:is(#page-audit, #cmpq-w1) > .settings-panel > p + div,
+html.tna-compact body.ess-page .main-content section#page-payslips.page-section:is(#page-payslips, #cmpq-w1) > .settings-panel > .panel-header + div,
+html.tna-compact body.ess-page .main-content section#page-trips.page-section:is(#page-trips, #cmpq-w1) > .settings-panel > .panel-header + div,
+html.tna-compact body.ess-page .main-content section#page-leaveimport.page-section:is(#page-leaveimport, #cmpq-w1) > .settings-panel:first-of-type > .panel-header + div,
+html.tna-compact body.ess-page .main-content section#page-leavebalances.page-section:is(#page-leavebalances, #cmpq-w1) > .settings-panel > div:first-child,
+html.tna-compact body.ess-page .main-content section#page-leavetrans.page-section:is(#page-leavetrans, #cmpq-w1) > .settings-panel > div:first-child,
+html.tna-compact body.ess-page .main-content section#page-leavelinkage.page-section:is(#page-leavelinkage, #cmpq-w1) > .settings-panel:not(#llPreviewPanel) > div:first-child { margin: 12px 0 !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.fd-page .main-content section#page-contractors.page-section:is(#page-contractors, #cmpq-w1) > .settings-panel > #cont-main-deact-tab + div { margin-left: 0 !important; margin-right: 0 !important; margin-top: 0 !important; border: 1px solid var(--c-line) !important; border-top: 0 !important; background: var(--c-card) !important; }
+/* dashboards = 18px in */
+html.tna-compact body:is(.fd-page, .fuel-page) .main-content section.page-section :is(#cdPOv, #cdPMap, #cdPApp, #fdbOv, #fdbMapTab) { padding: 12px 18px 18px !important; }
+html.tna-compact body.hr-page .main-content section.page-section #hrDash { padding-left: 18px !important; padding-right: 18px !important; }
+html.tna-compact body.hr-page .main-content section.page-section #hrDash > #hdStick { margin-left: -18px !important; margin-right: -18px !important; padding-left: 18px !important; padding-right: 18px !important; }
+html.tna-compact body.ess-page .main-content section.page-section #dv2 { padding: 0 18px 18px !important; border: 0 !important; }
+html.tna-compact body.ess-page .main-content section.page-section #dv2 > #dv2Head { margin: 0 -18px !important; }
+/* ESS: Claims register (its own frame), Leave dashboard (a grid of small panels), Reports (the T&A report frame = 50e + its table box),
+   the leave hub inside Employee Master (EM > Leave Management tabs): no side padding of its own, the panels give the 18px */
+html.tna-compact body.ess-page .main-content section#page-claimsregister.page-section:is(#page-claimsregister, #cmpq-w1) #ecRegister > div { padding: 0 18px 18px !important; }
+html.tna-compact body.ess-page .main-content section#page-claimsregister.page-section:is(#page-claimsregister, #cmpq-w1) #ecRegister > div > .ec-tablewrap { margin-left: 0 !important; margin-right: 0 !important; width: auto !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.ess-page .main-content section#page-claimsregister.page-section:is(#page-claimsregister, #cmpq-w1) #ecRegister > div > .ec-bar { margin: 12px 0 !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.ess-page .main-content section#page-leavedash.page-section:is(#page-leavedash, #cmpq-w1) > div { padding-left: 18px !important; padding-right: 18px !important; }
+html.tna-compact body.ess-page .main-content section#page-reports.page-section:is(#page-reports, #cmpq-w1) #trlRoot > .trl-table-box { margin-left: 0 !important; margin-right: 0 !important; width: auto !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; margin-left: 18px !important; margin-right: 18px !important; }
+html.ess-emleave.tna-compact body.ess-page #lhRoot:is(#lhRoot, #cmpq-w1) { padding-left: 0 !important; padding-right: 0 !important; }
+/* Company Settings screens with their own frame */
+html.tna-compact .main-content section#page-audit.page-section:is(#page-audit) > #caWrap { padding: 0 18px 18px !important; }
+html.tna-compact .main-content section#page-audit.page-section:is(#page-audit) > #caWrap > .ca-h { margin: 0 -18px !important; }
+html.tna-compact .main-content section#page-audit.page-section:is(#page-audit) > #caWrap > .ca-bar { margin: 12px 0 !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact .main-content section#page-audit.page-section:is(#page-audit) > #caWrap > .ca-t { margin-left: 0 !important; margin-right: 0 !important; width: auto !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact .main-content section#page-audit.page-section:is(#page-audit) > #caWrap > .tna-pager { margin-left: 0 !important; margin-right: 0 !important; margin-top: 0 !important; border: 1px solid var(--c-line) !important; border-top: 0 !important; background: var(--c-card) !important; }
+html.tna-compact .main-content section#page-profile.page-section:is(#page-profile, #cmpq-w1) #tab-comp-active > div:first-child { margin: 12px 0 !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact .main-content section#page-profile.page-section:is(#page-profile, #cmpq-w1):is(#page-profile, #cmpq-w2) #tab-comp-active > div:first-child > :is(.tna-fbar, #cmpq-w1) { margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+html.tna-compact .main-content section#page-countries.page-section:is(#page-countries) .crs-page { padding: 12px 18px 18px !important; }
+/* Fuel Vehicles: cells 4px each side - the 36px of cards made its table scroll 94 -> 132px at 1366; now 88px */
+html.tna-compact body.fuel-page #page-vehicles .fvr-scroll > table > * > tr > :is(th, td):not(:first-child) { padding-left: 4px !important; padding-right: 4px !important; }
+/* 50i STEP 4 - screens the sweep found not done yet (Jarod 19 Dec: "still a lot of screens not done yet start with those"), same values as 50a-h */
+/* T&A > TNA Employee Master (both T&A pages; body.em-page has its own #page-employees = 50a) */
+html.tna-compact body:not(.em-page) .main-content section#page-employees.page-section:is(#page-employees, #cmpq-w1) > div.bg-gray-800 { padding-bottom: 18px !important; }
+html.tna-compact body:not(.em-page) .main-content section#page-employees.page-section:is(#page-employees, #cmpq-w1) > div.bg-gray-800 > div.bg-gray-900:not(.mt-4) {
+    margin: 12px 18px !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body:not(.em-page) .main-content section#page-employees.page-section:is(#page-employees, #cmpq-w1) > div.bg-gray-800 > div.overflow-x-auto {
+    margin: 0 18px !important; width: auto !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+/* Company Settings > Countries: the page box loses its own side lines (the tab strip stays full width); search row = filter card, list = list card */
+html.tna-compact .main-content section#page-countries.page-section:is(#page-countries, #cmpq-w1) #cstRoot .crs-page { border: 0 !important; }
+html.tna-compact .main-content section#page-countries.page-section:is(#page-countries, #cmpq-w1) #cstRoot .crs-page[data-pg="list"] > .crs-head {
+    margin: 0 0 12px !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+html.tna-compact .main-content section#page-countries.page-section:is(#page-countries, #cmpq-w1) #cstRoot .crs-page[data-pg="list"] > .crs-lst { border: 1px solid var(--c-line) !important; background: var(--c-card) !important; }
+/* F&D tabs built like Farmers Master: the search toolbar after the heading / grey note (no class) = filter card */
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) .settings-panel > :is(.panel-header, p) + div:has(> .form-group):is(div, #cmpq-w1):is(div, #cmpq-w2) {
+    margin: 12px 0 !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+/* F&D pill tab rows inside a card (Active | Deactivated, Officers, Inbox, Contracts, Hierarchy ...): the card already gives 18px, so no extra 14px */
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(.settings-panel, .glass-panel) > div:has(> :is(.contract-tab-btn, .edit-tab-btn:not(.cont-form-tab-btn), #tab-h-levels, #tab-h-managers, #tab-h-transfer, #tab-h-depots)):is(div, #cmpq-w1) {
+    margin-left: 0 !important; margin-right: 0 !important; max-width: 100%; }
+/* F&D Progress (Contracts / Distribution) + Reports: the panel already gives 18px - no extra 14px on the children (section 42h) */
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) :is(#cpRoot, #dpRoot, #rcRoot):is(#cpRoot, #dpRoot, #rcRoot) > * { margin-left: 0 !important; margin-right: 0 !important; }
+/* F&D Assignments & Transfers: Manager / Depot toolbars = filter cards, their lists = list cards; Farmer Transfer bar = filter card */
+html.tna-compact body.fd-page .main-content section#page-hierarchy.page-section:is(#page-hierarchy, #cmpq-w1) :is(#maRoot > .ma-bar, #dpaRoot > .ma-bar, #fttRoot .fttm-bar) {
+    margin: 12px 0 !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.fd-page .main-content section#page-hierarchy.page-section:is(#page-hierarchy, #cmpq-w1) :is(#maRoot > #maListWrap, #dpaRoot > .ma-list) { border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+/* Essential Audit Trail: the paging footer joins the list card (18px in, no top line) */
+html.tna-compact body.tna-essential .main-content section#page-audit.page-section:is(#page-audit, #cmpq-w1) > div.bg-gray-800 > .overflow-x-auto + div.flex.justify-between {
+    margin: 0 18px !important; border: 1px solid var(--c-line) !important; border-top: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.fd-page .main-content section#page-hierarchy.page-section:is(#page-hierarchy, #cmpq-w1) #dpaRoot > #dpaFoot { border: 1px solid var(--c-line) !important; border-top: 0 !important; background: var(--c-card) !important; }
+/* Work locations (Company Settings AND Access Control - one script, #wlRoot in both): no full-width outer box; tiles, filter strip and list cards 18px in */
+html.tna-compact #wlRoot:is(#wlRoot, #cmpq-w1) > .wl2 { border: 0 !important; }
+html.tna-compact #wlRoot:is(#wlRoot, #cmpq-w1) #wlSum { margin: 12px 18px 10px !important; }
+html.tna-compact #wlRoot:is(#wlRoot, #cmpq-w1) .wl2-pane { padding-bottom: 18px !important; }
+html.tna-compact #wlRoot:is(#wlRoot, #cmpq-w1) .wl2-pane > :not(.wl2-fs, .wl2-cty, .tna-pscroll, .tna-pager) { padding-left: 18px !important; padding-right: 18px !important; }
+html.tna-compact #wlRoot:is(#wlRoot, #cmpq-w1) .wl2-pane > .wl2-fs { margin: 12px 18px !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact #wlRoot:is(#wlRoot, #cmpq-w1) .wl2-pane > .wl2-cty { margin: 0 18px 8px !important; }
+html.tna-compact #wlRoot:is(#wlRoot, #cmpq-w1) .wl2-pane > .tna-pscroll { margin: 0 18px !important; padding: 0 !important; width: auto !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact #wlRoot:is(#wlRoot, #cmpq-w1) .wl2-pane > .tna-pscroll + .tna-pager { margin: 0 18px !important; border: 1px solid var(--c-line) !important; border-top: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.tna-essential .main-content section#page-employees.page-section:is(#page-employees, #cmpq-w1) > div.bg-gray-800 > .overflow-x-auto + div.bg-gray-900.mt-4 { margin: 0 18px !important; border: 1px solid var(--c-line) !important; border-top: 0 !important; border-radius: 0 !important; background: var(--c-card) !important; box-shadow: none !important; }
+html.tna-compact body.fd-page .main-content section.page-section:not(#page-settings, #page-sms, #page-workflow, #page-performance) #rcRoot:is(#rcRoot, #cmpq-w1) > .rc-table-box + .rc-pager:is(.rc-pager, #cmpq-w2):is(.rc-pager, #cmpq-w3) { margin-top: -7px !important; }
+html.tna-compact .main-content section#page-countries.page-section:is(#page-countries, #cmpq-w1) #cstRoot > #crsMsg { margin-left: 18px !important; margin-right: 18px !important; }
+/* 50j STEP 4 - the OTHER Access Control screens (People, Unknown cards, Access Levels, Assignments, Visitors, Time Zones, Holidays,
+   Reports, Areas, Leavers ...) = 1:1 with Doors & panels (section 45 .adp values). Doors & panels itself (.adp) is left as it is. */
+html.tna-compact body.ac-page #acContent:is(#acContent, #cmpq-w1):not(:has(> .adp)) { padding-bottom: 18px !important; }
+html.tna-compact body.ac-page #acContent:is(#acContent, #cmpq-w1) .tna-fbar.acv-fbar:not(.adp > .tna-fbar) {
+    margin: 12px 18px !important; padding: 8px 10px !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.ac-page #acContent:is(#acContent, #cmpq-w1) .adp-kp + .tna-fbar.acv-fbar:not(.adp > .tna-fbar) { margin-top: 0 !important; }
+html.tna-compact body.ac-page #acContent:is(#acContent, #cmpq-w1) .tna-pscroll:not(.adp-list) {
+    margin: 0 18px !important; width: auto !important; border: 1px solid var(--c-line) !important; border-radius: 0 !important; background: var(--c-card) !important; }
+html.tna-compact body.ac-page #acContent:is(#acContent, #cmpq-w1) .tna-pscroll:not(.adp-list) + .tna-pager {
+    margin: 0 18px !important; border: 1px solid var(--c-line) !important; border-top: 0 !important; background: var(--c-card) !important; }
+/* AC form screens (Schedule Rules, Settings): their cards 18px in; chip rows + note rows (Reports, Access Levels) 18px in; Dashboard + Time Zones blocks padded 18px */
+html.tna-compact body.ac-page #acContent:is(#acContent, #cmpq-w1) section.acv-card:is(.acv-narrow, .acb-set) { margin: 12px 18px !important; }
+html.tna-compact body.ac-page #acContent:is(#acContent, #cmpq-w1) :is(.acv-chips-row, .acv-note-row, .acx-hint) { margin-left: 18px !important; margin-right: 18px !important; padding-left: 0 !important; padding-right: 0 !important; }
+html.tna-compact body.ac-page #acContent:is(#acContent, #cmpq-w1) > .acv-kpis { margin: 12px 18px 0 !important; }
+html.tna-compact body.ac-page #acContent:is(#acContent, #cmpq-w1) > :is(.acv-dash, .acv-hz) { padding: 0 !important; margin: 12px 18px 0 !important; border-top: 1px solid var(--c-line) !important; border-left: 1px solid var(--c-line) !important; }
+html.tna-compact body.ac-page #acContent:is(#acContent, #cmpq-w1) .acv-note-row { border-bottom: 0 !important; }
+html.tna-compact body.ac-page #acContent:is(#acContent, #cmpq-w1) .acv-bulk { margin: 0 18px !important; border: 1px solid var(--c-line) !important; border-bottom: 0 !important; }
+html.tna-compact body.fd-page .main-content section#page-hierarchy.page-section:is(#page-hierarchy, #cmpq-w1) :is(#dpaRoot, #fttRoot) > .ftt-start { padding-left: 0 !important; padding-right: 0 !important; }
+html.tna-compact body.fd-page .main-content section#page-hierarchy.page-section:is(#page-hierarchy, #cmpq-w1) #dpaRoot > #dpaFoot + .ftt-sec { margin-top: 12px !important; }
+/* ---- 50 END ---- */
+/* ---- 51 Company Settings > Hardware > Facial AI Licenses (19 Dec, Jarod: "compact mode is not being applied properly here"):
+   Team View yardstick - heading buttons 26px, filter groups 26px, cells 3px x 6px 12px on ONE line (rule 6), codes 12px navy,
+   status / type = outline pills (navy; Burned / Armatura grey), no sideways scroll at 1366. Ids + classes only, no :has() (tna-fast-ui). ---- */
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) > div:first-child > div { gap: 6px; }
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) > div:first-child > div > :is(button, span) {
+    display: inline-flex; align-items: center; gap: 4px; height: 26px; margin: 0 !important; padding: 0 10px; border-radius: 5px; box-shadow: none; font-size: 12px; line-height: 1; }
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) > div:first-child > div > span :is(#licenseUsageCount, #licenseLimitCount, b) { font-size: 12px; color: var(--c-acc); }
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) > p { font-size: 12px; color: var(--c-muted); }
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #flToolbar > .inline-flex { height: 26px; border-radius: 5px; }
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #flToolbar > .inline-flex > button { height: 24px; font-size: 12px; }
+/* cells: one line, Team View sizes */
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td { padding: 3px 6px; font-size: 12px; white-space: nowrap; vertical-align: middle; line-height: 1.35; }
+/* the code cell (a one-cell row = "No codes ..." / "Loading ..." message, left as it is) */
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td:first-child:not(:last-child) { padding-left: 14px; font-size: 12px !important; letter-spacing: .06em !important; }
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td > span.block:first-child { font-size: 12px; }
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td > :is(span.block, .nl-dim) + :is(span, .nl-dim) { display: inline; margin: 0 0 0 6px; font-size: 11px; }
+/* the burned payload chip: a block, not a flex box (settings_hw_theme.js .hwt-pill), so its ... shows */
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td > span.block + span.cursor-help { display: inline-block !important; width: auto; padding: 0 4px; border-radius: 3px; }
+/* status + type = Team View's outline pill */
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable :is(.nl-st, .nl-type) {
+    height: auto; gap: 4px; background: transparent; border: 1px solid rgba(26,76,123,.18); color: var(--c-acc); font-size: 9px; font-weight: 700; letter-spacing: .6px;
+    padding: 1px 8px; border-radius: 9px; line-height: 1.4; }
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable .nl-type.arm { color: var(--c-muted); border-color: var(--c-line); }
+html.tna-compact.dark-mode #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable :is(.nl-st, .nl-type.nos),
+html.tna-compact body.dark-mode #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable :is(.nl-st, .nl-type.nos) { border-color: rgba(147,197,253,.22); }
+/* row buttons 24px (Map Target / Release / Armatura's Map) */
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td:last-child button { height: 24px; padding: 0 8px; font-size: 11px; border-radius: 5px; }
+/* the note after a cell's text (NOSCIO "from TNA Admin", "active - a lease ...") beside it; long notes end in ... (full text on hover) */
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td > .nl-dim { display: inline; margin: 0 0 0 6px; font-size: 11px; }
+/* !important: beats the older compact "tbody td span.block { display: inline !important }" - an inline box ignores max-width */
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td > :is(span.block + span, span.block + .nl-dim) {
+    display: inline-block !important; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable :is(.font-mono, .nl-code) { font-family: inherit; }
+/* Armatura's Available / Burned = the same outline pill (Burned grey) */
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td.text-center > span:not(.nl-st) {
+    background: transparent !important; border: 1px solid rgba(26,76,123,.18) !important; color: var(--c-acc) !important; font-size: 9px !important; font-weight: 700 !important;
+    letter-spacing: .6px !important; padding: 1px 8px !important; border-radius: 9px !important; line-height: 1.4 !important; }
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td.text-center > span.text-red-400 { color: var(--c-muted) !important; border-color: var(--c-line) !important; }
+/* status pills = words only, like Team View's (no icon) */
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td.text-center > span > i { display: none; }
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr { height: 29px; }
+/* the device name (or a long device id) ends in ... too (full text on hover) */
+html.tna-compact #hw-licenses:is(#hw-licenses, #cmpq-w1) #facialLicensesTable > tr > td > span.block.font-mono:first-child {
+    display: inline-block !important; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+/* ---- 51 END ---- */

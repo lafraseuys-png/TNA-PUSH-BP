@@ -1,0 +1,124 @@
+/* 2026-12-19 Access Control PHASE 5 step A "Watch it": door alarms (js/ac_alarms.js, mockup public/mockups/AcPhase5_mockup.html).
+   The Alarms list + pop-up, the Settings > Alarms page (inside the Settings window, js/ac_settings_popup.js), the floating pick-lists.
+   Navy only, no red. Compact (html.tna-compact) = square corners like every AC screen. No :has() anywhere (tna-fast-ui). */
+
+/* filter strip: short search box with the magnifier inside (lesson 10), the Kind picker right next to it */
+.acal-srchw { position: relative; display: inline-flex; align-items: center; }
+.acal-srchw > i { position: absolute; left: 10px; font-size: 11px; color: #94a3b8; pointer-events: none; }
+.acal-srchw > input { width: 260px; }
+#acContent .acal-srchw > input.form-control { padding-left: 28px; }
+.acal-kbtn { gap: 7px; }
+.acal-chev { font-size: 10px; opacity: .7; }
+.acal-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #64748b; margin-right: 4px; }
+.acal-live i { width: 7px; height: 7px; border-radius: 50%; background: #1a4c7b; }
+.acal-kp { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* banner (nothing sent yet / licence ended) */
+.acal-ban { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid #1a4c7b; background: #eef4fa; color: #0f172a; }
+.acal-ban > i { font-size: 17px; color: #1a4c7b; }
+.acal-ban > div { flex: 1; min-width: 0; }
+.acal-ban b { display: block; font-size: 13px; }
+.acal-ban small { display: block; font-size: 12px; color: #475569; }
+.acal-inwin { margin: 0 0 14px; }
+
+/* list rows */
+.acal-icc { width: 46px; }
+.acal-ic { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: #eef4fa; color: #1a4c7b; flex: none; font-size: 13px; }
+.acal-ic.hot { background: #1a4c7b; color: #fff; }
+.acal-ic.sm { width: 24px; height: 24px; font-size: 11px; margin-right: 8px; vertical-align: middle; }
+.acal-r { cursor: pointer; }
+.acal-r.new > td:first-child { box-shadow: inset 3px 0 0 #1a4c7b; }
+.acal-nm { color: #0f172a; }
+.acal-x { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: #f1f5f9; color: #64748b; font-size: 10.5px; font-weight: 700; vertical-align: 1px; }
+.acal-sub { display: block; font-size: 11.5px; }
+.acal-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.acal-chip, .acal-hc { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 8px; background: #f1f5f9; color: #0f172a; font-size: 11.5px; white-space: nowrap; }
+.acal-st b { display: block; color: #0f172a; font-weight: 600; font-size: 12px; }
+.acal-st small { display: block; color: #64748b; font-size: 11.5px; }
+.acal-cn { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #1a4c7b; color: #fff; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+/* the alarm pop-up */
+.acal-dlg { width: min(860px, calc(100vw - 32px)); }
+.acal-dlg .acv-dlg-hd h3 { display: flex; align-items: center; gap: 10px; }
+.acal-hcs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.acal-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.acal-cd { padding: 12px 14px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; min-width: 0; }
+.acal-cd + .acal-cd, .acal-two + .acal-cd { margin-top: 0; }
+.acal-two + .acal-cd { margin-top: 12px; }
+.acal-cd h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 13px; color: #0f172a; }
+.acal-cd h4 > i { color: #1a4c7b; }
+.acal-tl { list-style: none; margin: 0; padding: 0; }
+.acal-tl li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid #eef2f6; font-size: 12.5px; }
+.acal-tl li:last-child { border-bottom: 0; }
+.acal-tl li > i { width: 15px; margin-top: 2px; color: #1a4c7b; text-align: center; flex: none; }
+.acal-tm { width: 42px; flex: none; color: #64748b; font-variant-numeric: tabular-nums; }
+.acal-note { width: 100%; min-height: 64px; resize: vertical; }
+#acModal textarea.acal-note.form-control { height: auto; padding: 8px 10px; }
+@media (max-width: 900px) { .acal-two { grid-template-columns: 1fr; } }
+
+/* Settings > Alarms (in the Settings window's box) */
+.acal-pad { padding: 10px 14px; margin: 0; }
+.acal-set .acal-rule { align-items: flex-start; }
+.acal-set .acb-rt b { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.acal-who { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.acal-rc { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.acal-seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 8px; background: #f1f5f9; }
+.acal-seg button { border: 0; background: none; padding: 4px 10px; border-radius: 6px; font: inherit; font-size: 12px; font-weight: 600; color: #64748b; cursor: pointer; white-space: nowrap; }
+.acal-seg button.on { background: #fff; color: #1a4c7b; box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+.acal-seg button:disabled { cursor: not-allowed; opacity: .7; }
+.acal-site { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e2e8f0; background: #fff; border-radius: 8px; padding: 3px 9px; font: inherit; font-size: 12px; color: #0f172a; cursor: pointer; }
+.acal-site i { color: #1a4c7b; font-size: 11px; }
+.acal-site:disabled { cursor: not-allowed; opacity: .7; }
+.acal-pc { display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px 2px 9px; border-radius: 8px; background: #f1f5f9; color: #0f172a; font-size: 12px; font-weight: 500; }
+.acal-pc button { border: 0; background: none; padding: 0 4px; color: #94a3b8; cursor: pointer; font-size: 10px; }
+.acal-pc button:hover { color: #1a4c7b; }
+.acal-add { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 8px; border: 1px dashed #94a3b8; background: none; color: #1a4c7b; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.acal-num { width: 64px; display: inline-block; margin: 0 4px; height: 28px; padding: 0 6px; }
+.acal-time { width: 104px; height: 28px; padding: 0 6px; border: 0; background: transparent; }
+.acal-times { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+.acal-h5 { display: flex; align-items: center; gap: 6px; margin: 18px 0 8px; font-size: 13px; color: #0f172a; }
+
+/* floating pick-lists (Kind, who, sites) - search box inside, short */
+.acal-pop { position: fixed; z-index: 10050; width: 250px; max-height: 360px; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 14px 30px -10px rgba(15, 23, 42, .3); }
+.acal-pop.wide { width: 330px; }
+.acal-ps { position: relative; display: block; margin-bottom: 4px; }
+.acal-ps > i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #94a3b8; pointer-events: none; }
+.acal-ps > input.form-control { width: 100%; height: 30px; padding-left: 28px; }
+.acal-pl { overflow: auto; min-height: 0; flex: 1; }
+.acal-pl h6 { margin: 8px 8px 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #94a3b8; }
+.acal-pi { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; border: 0; background: none; padding: 6px 9px; border-radius: 8px; color: #334155; font: inherit; font-size: 12.5px; cursor: pointer; }
+.acal-pi > i { width: 14px; color: #1a4c7b; text-align: center; flex: none; }
+.acal-pi small { display: block; color: #94a3b8; font-size: 11px; }
+.acal-pi:hover { background: #eef4fa; }
+.acal-pi.on { background: #eef4fa; color: #1a4c7b; font-weight: 700; }
+.acal-pi[hidden] { display: none; }
+.acal-pf { display: flex; justify-content: flex-end; gap: 6px; padding-top: 6px; border-top: 1px solid #eef2f6; margin-top: 4px; }
+
+/* dark */
+body.dark-mode .acal-ban { background: rgba(26, 76, 123, .18); border-color: #5b8fc7; color: #e2e8f0; }
+body.dark-mode .acal-ban > i, body.dark-mode .acal-live i { color: #93c5fd; }
+body.dark-mode .acal-live i { background: #93c5fd; }
+body.dark-mode .acal-ban small, body.dark-mode .acal-st small, body.dark-mode .acal-tm { color: #94a3b8; }
+body.dark-mode .acal-ic { background: rgba(147, 197, 253, .12); color: #93c5fd; }
+body.dark-mode .acal-ic.hot { background: #1a4c7b; color: #fff; }
+body.dark-mode .acal-nm, body.dark-mode .acal-st b, body.dark-mode .acal-cd h4, body.dark-mode .acal-h5 { color: #e2e8f0; }
+body.dark-mode .acal-chip, body.dark-mode .acal-hc, body.dark-mode .acal-pc, body.dark-mode .acal-x, body.dark-mode .acal-seg { background: rgba(148, 163, 184, .14); color: #e2e8f0; }
+body.dark-mode .acal-seg button.on { background: #1e293b; color: #93c5fd; }
+body.dark-mode .acal-cd, body.dark-mode .acal-pop, body.dark-mode .acal-site { background: #1e293b; border-color: rgba(148, 163, 184, .25); color: #e2e8f0; }
+body.dark-mode .acal-tl li, body.dark-mode .acal-pf { border-color: rgba(148, 163, 184, .18); }
+body.dark-mode .acal-tl li > i, body.dark-mode .acal-cd h4 > i, body.dark-mode .acal-pi > i, body.dark-mode .acal-site i, body.dark-mode .acal-add { color: #93c5fd; }
+body.dark-mode .acal-pi { color: #cbd5e1; }
+body.dark-mode .acal-pi:hover, body.dark-mode .acal-pi.on { background: rgba(147, 197, 253, .12); color: #e2e8f0; }
+body.dark-mode .acal-r.new > td:first-child { box-shadow: inset 3px 0 0 #93c5fd; }
+
+/* compact: square corners (tna-compact-mode) */
+html.tna-compact .acal-ban, html.tna-compact .acal-ic, html.tna-compact .acal-chip, html.tna-compact .acal-hc, html.tna-compact .acal-x, html.tna-compact .acal-cd,
+html.tna-compact .acal-seg, html.tna-compact .acal-seg button, html.tna-compact .acal-site, html.tna-compact .acal-pc, html.tna-compact .acal-add,
+html.tna-compact .acal-pop, html.tna-compact .acal-pi { border-radius: 0; }
+html.tna-compact .acal-ban { margin: 12px 18px; }
+html.tna-compact .acal-inwin { margin: 0 0 12px; }
+html.tna-compact .acal-ic { width: 26px; height: 26px; font-size: 12px; }
+html.tna-compact .acal-srchw > input { width: 220px; }
+
+/* narrow screens (tablet / phone): the 5 tiles wrap into rows */
+@media (max-width: 900px) { .acal-kp { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }

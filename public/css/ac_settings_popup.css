@@ -1,0 +1,195 @@
+/* =====================================================================
+   2026-12-19 ACCESS CONTROL SETTINGS WINDOW (js/ac_settings_popup.js; mockup public/mockups/AcSettingsPopup_mockup.html, approved).
+   Normal = the T&A Settings pop-up's sizes and colours (js/tna_settings_popup.js); Compact = its compact look (tna_compact.css section 37),
+   block at the end of this file (Jarod ticked "Same as T&A"). Rules start with .acsp-ov so the compact sheets (html.tna-compact .acb-row ...)
+   do not win. No !important: this window writes none itself, so more specific rules are enough.
+   Speed (tna-fast-ui): no :has(), no [class*=] - plain class rules on the window only; the window is removed when it closes.
+   ===================================================================== */
+.acsp-ov :where(*:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(kbd)) { font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+body.acsp-on { overflow: hidden; }
+.acsp-ov { position: fixed; inset: 0; z-index: 160; display: flex; align-items: center; justify-content: center; padding: 28px;
+    background: rgba(15, 23, 42, .45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: acspFade .2s ease-out both; }
+.acsp-ov > .acsp-win { animation: acspPop .28s cubic-bezier(.16, 1, .3, 1) both; transform-origin: 50% 40%; }
+.acsp-ov.closing { animation: acspFadeOut .17s ease-in both; pointer-events: none; }
+.acsp-ov.closing > .acsp-win { animation: acspPopOut .17s ease-in both; }
+@keyframes acspFade { from { background-color: rgba(15, 23, 42, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); } }
+@keyframes acspFadeOut { to { background-color: rgba(15, 23, 42, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); } }
+@keyframes acspPop { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes acspPopOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes acspPopFade { from { opacity: 0; } } @keyframes acspPopFadeOut { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .acsp-ov > .acsp-win { animation-name: acspPopFade; } .acsp-ov.closing > .acsp-win { animation-name: acspPopFadeOut; } }
+
+.acsp-ov .acsp-win { position: relative; width: min(1440px, 100%); height: min(960px, 100%); margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; box-shadow: 0 30px 60px -18px rgba(15, 23, 42, .45); outline: none; color: #1e293b; }
+.acsp-ov .acsp-hdr { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 20px 26px 20px 32px; border-bottom: 1px solid #e2e8f0; }
+.acsp-ov .acsp-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.acsp-ov .acsp-title > i { color: #1a4c7b; font-size: 18px; }
+.acsp-ov .acsp-title b { display: block; font-size: 20px; font-weight: 900; color: #1a4c7b; line-height: 1.2; }
+.acsp-ov .acsp-title small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: #64748b; }
+.acsp-ov .acsp-close { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e2e8f0; background: #ffffff; color: #64748b; display: inline-grid; place-items: center; cursor: pointer; flex: none; padding: 0; font-size: 15px; }
+.acsp-ov .acsp-close:hover { color: #0f172a; border-color: #cbd5e1; }
+.acsp-ov .acsp-close:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+.acsp-ov .acsp-lay { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+.acsp-ov .acsp-nav { overflow: auto; padding: 24px 18px 32px; background: #f7f9fb; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 4px; }
+.acsp-ov .acsp-content { overflow: auto; min-width: 0; padding: 40px 56px 140px; }
+
+/* search: fixed at the top of the menu while the menu scrolls (as T&A) */
+.acsp-ov .acsp-tools { position: sticky; top: -24px; z-index: 3; margin: -24px -18px 12px; padding: 24px 18px 10px; background: inherit; }
+.acsp-ov .acsp-search { position: relative; }
+.acsp-ov .acsp-search .box { display: flex; align-items: center; gap: 8px; margin: 0; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 10px 16px; color: #94a3b8; cursor: text; }
+.acsp-ov .acsp-search .box > i { font-size: 11px; }
+.acsp-ov .acsp-search input { flex: 1; min-width: 0; height: auto; min-height: 0; margin: 0; border: 0; background: none; outline: none; font-size: 13px; color: #1e293b; padding: 0; box-shadow: none; border-radius: 0; }
+.acsp-ov .acsp-search input::-webkit-search-cancel-button { display: none; }
+.acsp-ov .acsp-search kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 5px; padding: 0 5px; color: #64748b; background: #fff; }
+.acsp-ov .acsp-results { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, .35); padding: 6px; max-height: 330px; overflow: auto; }
+.acsp-ov .acsp-results[hidden] { display: none; }
+.acsp-ov .acsp-results button { display: flex; flex-direction: column; gap: 1px; width: 100%; text-align: left; border: 0; background: none; border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 13px; color: #1e293b; }
+.acsp-ov .acsp-results button:hover, .acsp-ov .acsp-results button.on { background: #eaf1f8; }
+.acsp-ov .acsp-results small { color: #64748b; font-size: 11.5px; }
+.acsp-ov .acsp-results p { padding: 10px; color: #64748b; font-size: 12.5px; margin: 0; }
+
+/* menu: numbered groups + items */
+.acsp-ov .acsp-group { display: flex; align-items: center; gap: 8px; padding: 22px 12px 8px; font-size: 10.5px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: #64748b; }
+.acsp-ov .acsp-group.first { padding-top: 4px; }
+.acsp-ov .acsp-n { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #cbd5e1; display: inline-grid; place-items: center; font-size: 10.5px; font-weight: 900; color: #1a4c7b; background: #ffffff; letter-spacing: 0; }
+.acsp-ov .acsp-nb { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; font-size: 14px; font-weight: 600; border-radius: 10px; color: #334155;
+    border: 1px solid transparent; background: none; text-align: left; cursor: pointer; }
+.acsp-ov .acsp-nb i { width: 16px; text-align: center; color: #1a4c7b; }
+.acsp-ov .acsp-nb:hover { background: rgba(26, 76, 123, .05); }
+.acsp-ov .acsp-nb.on { background: #ffffff; border-color: #c6d6e8; color: #1a4c7b; font-weight: 800; box-shadow: 0 2px 10px rgba(15, 23, 42, .06); }
+.acsp-ov .acsp-nb:focus-visible { outline: 2px solid #1a4c7b; outline-offset: 2px; }
+
+/* a page: crumb, big title + (i), the rows in one white box */
+.acsp-ov .acsp-pane { max-width: 1040px; }
+.acsp-ov .acsp-pane[hidden] { display: none; }
+.acsp-ov .acsp-crumb { font-size: 12.5px; font-weight: 700; color: #64748b; margin-bottom: 10px; }
+.acsp-ov .acsp-crumb span { margin: 0 5px; }
+.acsp-ov .acsp-ptl { display: flex; align-items: center; margin: 0 0 30px; font-size: 28px; font-weight: 900; color: #1e293b; letter-spacing: -.2px; line-height: 1.2; }
+.acsp-ov .acsp-ptl .tna-info { margin-left: 10px; font-size: 15px; }
+.acsp-ov .acsp-ptl .tna-tip { width: 360px; font-size: 12.5px; font-weight: 600; }
+.acsp-ov .acsp-box { margin: 0; padding: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, .05); overflow: hidden; max-width: none; }
+.acsp-ov .acsp-box .acb-row { gap: 24px; padding: 22px 28px; border-top: 1px solid #eef2f6; }
+.acsp-ov .acsp-box .acb-row:first-child { border-top: 0; }
+.acsp-ov .acsp-box .acb-rt { gap: 4px; }
+.acsp-ov .acsp-box .acb-rt b { font-size: 15px; font-weight: 800; color: #1e293b; }
+.acsp-ov .acsp-box .acb-rt .acv-sub { font-size: 13.5px; line-height: 1.65; color: #64748b; }
+.acsp-ov .acsp-box .acb-sw { font-size: 12.5px; font-weight: 700; color: #475569; }
+.acsp-ov .acsp-box .acl-keep { font-size: 13px; color: #475569; }
+.acsp-ov .acsp-box .acl-nbox { width: 76px; height: 36px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; color: #1e293b; box-shadow: none; }
+.acsp-ov .acsp-box .acl-nbox:focus { border-color: #1a4c7b; box-shadow: 0 0 0 3px rgba(26, 76, 123, .12); outline: none; }
+.acsp-ov .acsp-box .acb-why { margin: 0; padding: 14px 28px; border-top: 1px solid #eef2f6; }
+.acsp-ov .acsp-host > .acb-why { margin: 14px 2px 0; padding: 0; border: 0; }
+.acsp-ov .acb-why { font-size: 12.5px; color: #64748b; }
+.acsp-ov .acb-why i { color: #1a4c7b; }
+.acsp-ov .acsp-err { margin: 0; padding: 16px 20px; border: 1px solid #e2e8f0; border-radius: 14px; font-size: 13.5px; color: #b91c1c; background: #ffffff; }
+.acsp-ov .acb-row.acsp-flash { animation: acspFlash 1.8s ease-out; }
+@keyframes acspFlash { 0%, 70% { box-shadow: inset 0 0 0 3px rgba(26, 76, 123, .55); } 100% { box-shadow: inset 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .acsp-ov .acb-row.acsp-flash { animation: none; } }
+
+/* shimmer rows while a page loads (the one loading method: grey shapes with a soft shine, after 250 ms) */
+.acsp-ov .acsp-sk { animation: acspIn .2s ease-out .25s both; }
+.acsp-ov .acsp-sk i { position: relative; display: block; height: 76px; border-top: 1px solid #eef2f6; overflow: hidden; }
+.acsp-ov .acsp-sk i:first-child { border-top: 0; }
+.acsp-ov .acsp-sk i::before { content: ''; position: absolute; left: 28px; top: 22px; width: 42%; height: 12px; border-radius: 6px; background: #eef2f6; box-shadow: 0 20px 0 -2px #f1f5f9; }
+.acsp-ov .acsp-sk i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .75) 50%, rgba(255, 255, 255, 0) 65%); transform: translateX(-100%); animation: acspShine 1.4s ease-in-out infinite; }
+@keyframes acspIn { from { opacity: 0; } }
+@keyframes acspShine { to { transform: translateX(100%); } }
+
+@media (max-width: 900px) {
+    .acsp-ov { padding: 10px; }
+    .acsp-ov .acsp-lay { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .acsp-ov .acsp-nav { border-right: 0; border-bottom: 1px solid #e2e8f0; max-height: 40vh; padding: 16px 14px 18px; }
+    .acsp-ov .acsp-tools { top: -16px; margin: -16px -14px 10px; padding: 16px 14px 8px; }
+    .acsp-ov .acsp-content { padding: 22px 18px 120px; }
+    .acsp-ov .acsp-box .acb-row { padding: 18px; }
+}
+
+/* dark mode: the T&A Settings window's dark values */
+body.dark-mode .acsp-ov .acsp-win { background: rgba(30, 41, 59, .9); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-color: rgba(255, 255, 255, .08); color: #e2e8f0; }
+body.dark-mode .acsp-ov .acsp-hdr, body.dark-mode .acsp-ov .acsp-nav { border-color: rgba(255, 255, 255, .08); }
+body.dark-mode .acsp-ov .acsp-nav { background: rgba(0, 0, 0, .2); }
+body.dark-mode .acsp-ov .acsp-tools { background: #18212f; }   /* solid: the see-through menu would let rows show under the search */
+body.dark-mode .acsp-ov .acsp-title b, body.dark-mode .acsp-ov .acsp-title > i { color: #93c5fd; }
+body.dark-mode .acsp-ov .acsp-title small { color: #94a3b8; }
+body.dark-mode .acsp-ov .acsp-close, body.dark-mode .acsp-ov .acsp-search .box, body.dark-mode .acsp-ov .acsp-n { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .1); color: #cbd5e1; }
+body.dark-mode .acsp-ov .acsp-search kbd { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .14); color: #94a3b8; }
+body.dark-mode .acsp-ov .acsp-results { background: #1e293b; border-color: rgba(255, 255, 255, .1); }
+body.dark-mode .acsp-ov .acsp-search input, body.dark-mode .acsp-ov .acsp-results button { color: #e2e8f0; }
+body.dark-mode .acsp-ov .acsp-results button:hover, body.dark-mode .acsp-ov .acsp-results button.on { background: rgba(147, 197, 253, .12); }
+body.dark-mode .acsp-ov .acsp-results small, body.dark-mode .acsp-ov .acsp-results p { color: #94a3b8; }
+body.dark-mode .acsp-ov .acsp-group { color: #94a3b8; }
+body.dark-mode .acsp-ov .acsp-n { color: #93c5fd; }
+body.dark-mode .acsp-ov .acsp-nb { color: #cbd5e1; }
+body.dark-mode .acsp-ov .acsp-nb i { color: #93c5fd; }
+body.dark-mode .acsp-ov .acsp-nb:hover { background: rgba(255, 255, 255, .04); }
+body.dark-mode .acsp-ov .acsp-nb.on { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .12); color: #ffffff; box-shadow: none; }
+body.dark-mode .acsp-ov .acsp-crumb { color: #94a3b8; }
+body.dark-mode .acsp-ov .acsp-ptl { color: #f1f5f9; }
+body.dark-mode .acsp-ov .acsp-box, body.dark-mode .acsp-ov .acsp-err { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .08); box-shadow: none; }
+body.dark-mode .acsp-ov .acsp-err { color: #fca5a5; }
+body.dark-mode .acsp-ov .acsp-box .acb-row, body.dark-mode .acsp-ov .acsp-box .acb-why, body.dark-mode .acsp-ov .acsp-sk i { border-color: rgba(255, 255, 255, .06); }
+body.dark-mode .acsp-ov .acsp-box .acb-rt b { color: #f1f5f9; }
+body.dark-mode .acsp-ov .acsp-box .acb-rt .acv-sub, body.dark-mode .acsp-ov .acb-why { color: #a3b1c4; }
+body.dark-mode .acsp-ov .acsp-box .acb-sw, body.dark-mode .acsp-ov .acsp-box .acl-keep { color: #cbd5e1; }
+body.dark-mode .acsp-ov .acb-why i { color: #93c5fd; }
+body.dark-mode .acsp-ov .acsp-box .acl-nbox { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); color: #e2e8f0; }
+body.dark-mode .acsp-ov .acsp-sk i::before { background: rgba(255, 255, 255, .08); box-shadow: 0 20px 0 -2px rgba(255, 255, 255, .05); }
+body.dark-mode .acsp-ov .acsp-sk i::after { background: linear-gradient(90deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, 0) 65%); }
+
+/* =====================================================================
+   COMPACT = the T&A Settings window's compact look (tna_compact.css section 37), 1:1. Jarod 19 Dec: "compact mode is wrong on the
+   settings its not doing a compact mode". LOOK ONLY - the same sizes: light grey window #f4f5f7 (dark #151b24); header, menu and
+   settings = white boxes inside it with a thin line (dark #1a212c); Inter; every corner square; flat (no soft shadows); navy only.
+   ===================================================================== */
+html.tna-compact .acsp-ov {
+    --ts7-win: #f4f5f7; --ts7-wline: #e2e8f0; --ts7-card: #ffffff; --ts7-line: #e5e5e5; --ts7-line2: #efefef; --ts7-text: #1e293b; --ts7-mut: #64748b;
+    --ts7-in: #ffffff; --ts7-inline: #d6dbe1; --ts7-on: rgba(26, 76, 123, .06); --ts7-onl: #1a4c7b; --ts7-acc: #1a4c7b;
+}
+html.tna-compact body.dark-mode .acsp-ov {
+    --ts7-win: #151b24; --ts7-wline: rgba(255, 255, 255, .1); --ts7-card: #1a212c; --ts7-line: rgba(255, 255, 255, .1); --ts7-line2: rgba(255, 255, 255, .07); --ts7-text: #e2e8f0; --ts7-mut: #94a3b8;
+    --ts7-in: #151b24; --ts7-inline: rgba(255, 255, 255, .14); --ts7-on: rgba(147, 197, 253, .1); --ts7-onl: #93c5fd; --ts7-acc: #93c5fd;
+}
+html.tna-compact .acsp-ov :where(*:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(kbd)) { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+/* the window */
+html.tna-compact .acsp-ov .acsp-win, html.tna-compact body.dark-mode .acsp-ov .acsp-win { background: var(--ts7-win); border: 1px solid var(--ts7-wline); border-radius: 0; box-shadow: 0 30px 60px -18px rgba(15, 23, 42, .45); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ts7-text); }
+/* every corner square, the number circles and switches too (as section 37) */
+html.tna-compact .acsp-ov .acsp-win :is(.acsp-close, .acsp-search .box, .acsp-search kbd, .acsp-results, .acsp-results button, .acsp-n, .acsp-nb, .acsp-box, .acsp-err, .acl-nbox, .apn-sw, .tna-tip),
+html.tna-compact .acsp-ov .acsp-win .apn-sw::after, html.tna-compact .acsp-ov .acsp-win .acsp-sk i::before { border-radius: 0; }
+/* the header = a white bar inside the window */
+html.tna-compact .acsp-ov .acsp-hdr, html.tna-compact body.dark-mode .acsp-ov .acsp-hdr { margin: 10px 10px 0; background: var(--ts7-card); border: 1px solid var(--ts7-line); }
+html.tna-compact .acsp-ov .acsp-title > i, html.tna-compact .acsp-ov .acsp-title b, html.tna-compact body.dark-mode .acsp-ov .acsp-title > i, html.tna-compact body.dark-mode .acsp-ov .acsp-title b { color: var(--ts7-acc); }
+html.tna-compact .acsp-ov .acsp-title small, html.tna-compact body.dark-mode .acsp-ov .acsp-title small { color: var(--ts7-mut); }
+html.tna-compact .acsp-ov .acsp-close, html.tna-compact body.dark-mode .acsp-ov .acsp-close { background: var(--ts7-card); border: 1px solid var(--ts7-inline); color: var(--ts7-mut); }
+/* menu + settings = two white boxes side by side */
+html.tna-compact .acsp-ov .acsp-lay { margin: 10px; gap: 10px; }
+html.tna-compact .acsp-ov .acsp-nav, html.tna-compact .acsp-ov .acsp-content,
+html.tna-compact body.dark-mode .acsp-ov .acsp-nav, html.tna-compact body.dark-mode .acsp-ov .acsp-content { background: var(--ts7-card); border: 1px solid var(--ts7-line); }
+html.tna-compact .acsp-ov .acsp-tools, html.tna-compact body.dark-mode .acsp-ov .acsp-tools { background: var(--ts7-card); }
+html.tna-compact .acsp-ov .acsp-nb, html.tna-compact body.dark-mode .acsp-ov .acsp-nb { color: var(--ts7-text); box-shadow: none; }
+html.tna-compact .acsp-ov .acsp-nb i, html.tna-compact body.dark-mode .acsp-ov .acsp-nb i { color: var(--ts7-acc); }
+html.tna-compact .acsp-ov .acsp-nb.on, html.tna-compact body.dark-mode .acsp-ov .acsp-nb.on { background: var(--ts7-on); border-color: var(--ts7-onl); color: var(--ts7-acc); box-shadow: inset 2px 0 0 var(--ts7-onl); }
+html.tna-compact .acsp-ov .acsp-group, html.tna-compact .acsp-ov .acsp-crumb, html.tna-compact body.dark-mode .acsp-ov .acsp-group, html.tna-compact body.dark-mode .acsp-ov .acsp-crumb { color: var(--ts7-mut); }
+html.tna-compact .acsp-ov .acsp-n, html.tna-compact body.dark-mode .acsp-ov .acsp-n { background: var(--ts7-card); border-color: var(--ts7-inline); color: var(--ts7-acc); }
+html.tna-compact .acsp-ov .acsp-search .box, html.tna-compact body.dark-mode .acsp-ov .acsp-search .box { background: var(--ts7-in); border: 1px solid var(--ts7-inline); }
+html.tna-compact .acsp-ov .acsp-results, html.tna-compact body.dark-mode .acsp-ov .acsp-results { background: var(--ts7-card); border: 1px solid var(--ts7-line); }
+html.tna-compact .acsp-ov .acsp-ptl, html.tna-compact body.dark-mode .acsp-ov .acsp-ptl { color: var(--ts7-text); }
+/* the setting box: flat, thin line */
+html.tna-compact .acsp-ov .acsp-box, html.tna-compact body.dark-mode .acsp-ov .acsp-box { background: var(--ts7-card); border: 1px solid var(--ts7-line); box-shadow: none; }
+html.tna-compact .acsp-ov .acsp-box .acb-row, html.tna-compact .acsp-ov .acsp-box .acb-why, html.tna-compact .acsp-ov .acsp-sk i,
+html.tna-compact body.dark-mode .acsp-ov .acsp-box .acb-row, html.tna-compact body.dark-mode .acsp-ov .acsp-box .acb-why { border-color: var(--ts7-line2); }
+html.tna-compact .acsp-ov .acsp-box .acb-rt b, html.tna-compact body.dark-mode .acsp-ov .acsp-box .acb-rt b { color: var(--ts7-text); }
+html.tna-compact .acsp-ov .acsp-box .acb-rt .acv-sub, html.tna-compact body.dark-mode .acsp-ov .acsp-box .acb-rt .acv-sub { color: var(--ts7-mut); }
+/* boxes */
+html.tna-compact .acsp-ov .acsp-box .acl-nbox, html.tna-compact body.dark-mode .acsp-ov .acsp-box .acl-nbox { height: 36px; background: var(--ts7-in); border: 1px solid var(--ts7-inline); color: var(--ts7-text); }
+html.tna-compact .acsp-ov .acsp-box .acl-nbox:focus { border-color: var(--ts7-onl); box-shadow: inset 0 0 0 1px var(--ts7-onl); }
+
+/* ---------- 2026-12-21 Settings > Schedule rules (AC.rulesSettings in js/access_control.js): tabs, rows, a two-way choice, the shift list ---------- */
+.acsp-ov .acsr-tabs { margin: 0 0 14px; }
+.acsp-ov .acsr-ft { margin: 12px 0 0; }
+.acsp-ov .acsr-box.acsp-box { padding: 16px 18px; overflow: visible; }
+.acsp-ov .acsr-box .acv-fbar { margin: 0 0 10px; padding: 0; background: transparent; border: 0; box-shadow: none; }
+.acsp-ov .acsr-box .tna-pscroll { max-height: 46vh; }
+html.tna-compact .acsp-ov .acsr-box.acsp-box { padding: 10px 12px; }
+html.tna-compact .acsp-ov .acsr-tabs { margin: 0 0 10px; }
+.acsp-ov .acsr-rows .acsr-num { width: 74px; text-align: right; }

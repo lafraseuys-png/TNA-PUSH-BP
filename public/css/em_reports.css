@@ -1,0 +1,92 @@
+/* =====================================================================
+   em_reports.css - Employee Master > Data Reports: the Potential Duplicates look                     16 Dec 2026
+   Step 3 of the employee-numbers review (mockup public/mockups/EmDuplicates_mockup.html). Drawn by js/em_reports.js
+   (dupStrip / drawDup). Navy only. AUTO-HEAL: file missing = the groups show unstyled, nothing else changes.
+   ===================================================================== */
+.emr-dstrip { display: flex; margin: 0 0 10px; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #fff; }
+.emr-dstrip button { flex: 1; min-width: 0; border: 0; border-right: 1px solid #e2e8f0; background: transparent; color: #0f172a; padding: 6px 10px; text-align: left; cursor: pointer; font: inherit; }
+.emr-dstrip button:last-child { border-right: 0; }
+.emr-dstrip button:disabled { cursor: default; opacity: .55; }
+.emr-dstrip small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .4px; color: #64748b; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.emr-dstrip small i { color: #1a4c7b; }
+.emr-dstrip b { font-size: 16px; }
+.emr-dstrip button.on { background: #eef3f8; box-shadow: inset 0 -2px 0 #1a4c7b; }
+
+/* a group heading row */
+tr.emr-dg td { background: #eef3f8; cursor: pointer; white-space: normal; font-size: 12px; }
+tr.emr-dg:focus-visible { outline: 2px solid #1a4c7b; outline-offset: -2px; }
+.emr-dg-c { width: 12px; color: #64748b; transition: transform .12s; }
+tr.emr-dg.fold .emr-dg-c { transform: rotate(-90deg); }
+.emr-dg-p { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid #1a4c7b; color: #1a4c7b; font-size: 10.5px; font-weight: 700; background: #fff; vertical-align: middle; }
+.emr-dg-p.s { background: #1a4c7b; color: #fff; }
+.emr-dg-w { font-size: 12px; color: #64748b; font-weight: 500; }
+.emr-dg-n { margin-left: 8px; font-size: 10.5px; font-weight: 700; color: #64748b; white-space: nowrap; }
+
+/* a person row */
+tr.emr-dr td:first-child { white-space: normal; min-width: 130px; }   /* long names wrap: no sideways scroll at 1366 */
+tr.emr-do td { color: #94a3b8; }                                       /* outside your departments: name + code only */
+.emr-hit { font-weight: 800; text-decoration: underline; text-decoration-color: #1a4c7b; text-underline-offset: 3px; }
+td.emr-dop { width: 1%; text-align: right; white-space: nowrap; }
+.emr-open { height: 24px; padding: 0 10px; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; color: #1a4c7b; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.emr-open:hover { border-color: #1a4c7b; }
+
+/* compact: square corners */
+html.tna-compact .emr-dstrip, html.tna-compact .emr-open, html.tna-compact .emr-dg-p { border-radius: 0; }
+html.tna-compact .emr-open { height: 22px; }
+
+/* dark */
+body.dark-mode .emr-dstrip { background: #0f1726; border-color: #334155; }
+body.dark-mode .emr-dstrip button { color: #e2e8f0; border-color: #334155; }
+body.dark-mode .emr-dstrip button.on { background: #14233a; box-shadow: inset 0 -2px 0 #8fb3d9; }
+body.dark-mode .emr-dstrip small, body.dark-mode .emr-dg-w, body.dark-mode .emr-dg-n { color: #94a3b8; }
+body.dark-mode .emr-dstrip small i { color: #8fb3d9; }
+body.dark-mode tr.emr-dg td { background: #14233a; }
+body.dark-mode .emr-dg-p { background: #0f1726; border-color: #8fb3d9; color: #8fb3d9; }
+body.dark-mode .emr-dg-p.s { background: #8fb3d9; color: #0f1726; }
+body.dark-mode .emr-open { background: #0f1726; border-color: #334155; color: #8fb3d9; }
+body.dark-mode .emr-hit { text-decoration-color: #8fb3d9; }
+body.dark-mode tr.emr-do td { color: #64748b; }
+/* 2026-12-16 Import history (js/em_reports.js): rows open the details; the history line keeps its line breaks */
+#empReportPreviewBody tr.emr-ih-row { cursor: pointer; }
+.emr-ih-line { white-space: pre-wrap; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.emr-ih-back .emr-open { margin-left: 6px; }
+/* 2026-12-17 Data Reports > Leave (js/em_leave_report.js, mockup EmLeaveReport_mockup.html): tabs, filter row, notes, statement headings */
+.emr-lv { margin: 0 0 8px; background: transparent; }
+/* tabs = the EM tab strip .ems-tabs (em_sheet_view.css, unchanged); open tab = own class like Leave Management (no shared "on" restyle) */
+.emr-lv-tb { display: contents; }
+#emrLeaveStrip .ems-tabs button.emr-lv-sel { background: var(--pan) !important; color: var(--tx); }
+#emrLeaveStrip .ems-tabs button:not(.emr-lv-sel):hover { background: linear-gradient(var(--hov), var(--hov)), var(--tabin) !important; }
+#emrLeaveStrip .ems-tabs button:focus-visible { outline: 2px solid var(--n); outline-offset: -2px; }
+#emrLeaveStrip .emr-lv-f { background: var(--pan); border: 1px solid var(--ln); border-radius: 0 10px 10px 10px; padding: 8px 12px; }
+/* compact: the filter-panel button rule (tna_compact.css "height: 26px") must not squash the tab strip - same 32px as Leave Management */
+html.tna-compact #page-reports #emrLeaveStrip .ems-tabs button { height: 32px !important; padding: 0 14px !important; border-radius: 0 !important; font-size: 12.5px !important; line-height: normal !important; }
+html.tna-compact #emrLeaveStrip .emr-lv-f { border-radius: 0; border-top: 0; padding: 4px 10px; }
+.emr-lv-f { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.emr-lv-f select.form-control, .emr-lv-f input.form-control { width: auto; min-width: 150px; height: 32px; padding: 0 10px; font-size: 12px; }
+.emr-lv-asat { display: inline-flex; align-items: center; gap: 6px; } .emr-lv-asat[hidden], .emr-lv-rp[hidden] { display: none; }
+.emr-lv-asat label { margin: 0; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .4px; }
+.emr-lv-note { margin-top: 8px; padding: 7px 12px; border: 1px solid #e2e8f0; border-left: 3px solid #1a4c7b; border-radius: 8px; background: #eef3f8; font-size: 12px; color: #0f172a; }
+.emr-lv-note i { color: #1a4c7b; margin-right: 4px; }
+tr.emr-lv-st td { background: #f8fafc; font-size: 12px; white-space: normal; }
+tr.emr-lv-st td i { color: #1a4c7b; margin-right: 4px; }
+tr.emr-lv-st small { margin-left: 10px; color: #64748b; font-weight: 500; }
+td.emr-lv-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.emr-lv-n small { color: #64748b; font-size: 10.5px; }
+td.emr-lv-neg { color: #b42318; font-weight: 700; }
+td.emr-lv-in { color: #1a4c7b; font-weight: 700; }
+.emr-lv-src { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; border: 1px solid #e2e8f0; color: #64748b; white-space: nowrap; }
+.emr-lv-src.real { border-color: #1a4c7b; color: #1a4c7b; }
+tr.emr-lv-tot td { font-weight: 800; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+td.emr-lv-empty { text-align: center; color: #64748b; padding: 30px; }
+html.tna-compact .emr-lv-f select.form-control, html.tna-compact .emr-lv-f input.form-control { height: 26px; border-radius: 0; }
+html.tna-compact .emr-lv-note, html.tna-compact .emr-lv-src { border-radius: 0; }
+body.dark-mode .emr-lv-asat label, body.dark-mode tr.emr-lv-st small, body.dark-mode td.emr-lv-n small { color: #94a3b8; }
+body.dark-mode .emr-lv-note { background: #14233a; border-color: #334155; border-left-color: #8fb3d9; color: #e2e8f0; }
+body.dark-mode .emr-lv-note i, body.dark-mode tr.emr-lv-st td i, body.dark-mode td.emr-lv-in { color: #8fb3d9; }
+body.dark-mode tr.emr-lv-st td, body.dark-mode tr.emr-lv-tot td { background: #111c2e; border-color: #334155; }
+body.dark-mode td.emr-lv-neg { color: #f19a8f; }
+body.dark-mode .emr-lv-src { border-color: #334155; color: #94a3b8; }
+body.dark-mode .emr-lv-src.real { border-color: #8fb3d9; color: #8fb3d9; }
+th.emr-th-n { text-align: right; }   /* 2026-12-17 number columns (Leave): heading over the numbers */
+.emr-open { white-space: nowrap; }
+td.emr-lv-dash { color: #94a3b8; }

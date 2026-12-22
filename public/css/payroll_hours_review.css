@@ -1,0 +1,121 @@
+/* =====================================================================
+   payroll_hours_review.css - T&A > Reports > "Payroll hours review" (js/payroll_hours_review.js)      2026-12-22
+   Mockup public/mockups/PayrollHoursReview_mockup.html. Navy only; light, dark (body.dark-mode) and compact (html.tna-compact,
+   the Team View yardstick: 26px boxes, ~29px rows, 10px navy caps headings). Plain selectors only (tna-fast-ui: no :has(),
+   no [class*=]).
+   ===================================================================== */
+.phr { --phr-navy: #1a4c7b; --phr-navy-t: #e8eff7; --phr-line: #e3e8ef; --phr-text: #0f172a; --phr-mut: #64748b; --phr-card: #fff; --phr-alt: #f7f9fc; --phr-z: #b6c0cc;
+    display: flex; flex-direction: column; gap: 10px; margin-top: 10px; color: var(--phr-text); font-size: 13px; }
+.phr[hidden] { display: none; }
+body.dark-mode .phr, body.dark-mode .phr-ov { --phr-navy: #7fb0e0; --phr-navy-t: #243246; --phr-line: rgba(255,255,255,.09); --phr-text: #e2e8f0; --phr-mut: #94a3b8; --phr-card: #1a212c; --phr-alt: #202833; --phr-z: #4a5566; }   /* slate like the other T&A pop-ups (answer key 12) */
+.phr-ov { --phr-navy: #1a4c7b; --phr-navy-t: #e8eff7; --phr-line: #e3e8ef; --phr-text: #0f172a; --phr-mut: #64748b; --phr-card: #fff; --phr-alt: #f7f9fc; --phr-z: #b6c0cc; }
+
+/* filter strip (lesson 3: one card; lesson 10: magnifier inside a short search box) */
+.phr-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--phr-card); border: 1px solid var(--phr-line); border-radius: 12px; padding: 8px 10px; }
+.phr-srch { position: relative; width: 200px; flex: 0 1 200px; min-width: 150px; }
+.phr-srch i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--phr-mut); pointer-events: none; }
+.phr-srch input { width: 100%; height: 32px; box-sizing: border-box; padding: 0 10px 0 28px; border: 1px solid var(--phr-line); border-radius: 8px; background: var(--phr-alt); color: var(--phr-text); font-size: 12.5px; }
+.phr-sel { height: 32px; border: 1px solid var(--phr-line); border-radius: 8px; background: var(--phr-alt); color: var(--phr-text); font-size: 12.5px; padding: 0 8px; min-width: 170px; }
+/* the department box (js/tna_dept_multi.js button) keeps the strip on one line */
+.phr-dept { width: 200px; flex: 0 0 auto; }
+.phr-dept .tna-md-btn { height: 32px; box-sizing: border-box; border: 1px solid var(--phr-line); border-radius: 8px; background: var(--phr-alt); color: var(--phr-text); padding: 0 10px; font-size: 12.5px; }
+.phr-seg { display: inline-flex; height: 32px; border: 1px solid var(--phr-line); border-radius: 8px; overflow: hidden; }
+.phr-seg button { border: 0; border-right: 1px solid var(--phr-line); background: var(--phr-card); color: var(--phr-mut); font-size: 12px; font-weight: 600; padding: 0 10px; cursor: pointer; }
+.phr-seg button:last-child { border-right: 0; }
+.phr-seg button.on { background: var(--phr-navy-t); color: var(--phr-navy); }
+.phr-sp { flex: 1; }
+/* shown with Show = Waiting for approval: what waits + the way to approve it */
+.phr-wbar { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 6px 8px 6px 12px; border: 1px solid var(--phr-line); border-radius: 8px; background: var(--phr-navy-t); color: var(--phr-text); font-size: 12px; }
+.phr-wbar[hidden] { display: none; }
+.phr-wbar > i { color: var(--phr-navy); }
+.phr-wbar > span { flex: 1; min-width: 0; }
+.phr-btn { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--phr-line); border-radius: 8px; background: var(--phr-card); color: var(--phr-navy); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.phr-btn.pri { background: #1a4c7b; border-color: #1a4c7b; color: #fff; }
+.phr-btn.sm { height: 24px; padding: 0 8px; font-size: 11px; }
+.phr-btn[hidden] { display: none; }
+.phr-btn:disabled { opacity: .6; cursor: wait; }
+
+/* tiles = filters */
+.phr-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--phr-card); border: 1px solid var(--phr-line); border-radius: 12px; overflow: hidden; }
+.phr-tiles:empty { display: none; }
+.phr-tile { padding: 8px 14px; border-right: 1px solid var(--phr-line); cursor: pointer; min-width: 0; }
+.phr-tile:last-child { border-right: 0; }
+.phr-tile.phr-tile-x { cursor: default; }
+.phr-tile.on { background: var(--phr-navy-t); }
+.phr-tile label { display: block; font-size: 10px; letter-spacing: .6px; text-transform: uppercase; color: var(--phr-mut); font-weight: 600; cursor: inherit; }
+.phr-tile b { font-size: 18px; font-weight: 700; color: var(--phr-text); }
+.phr-tile b.phr-sm { font-size: 14px; }
+.phr-tile small { margin-left: 6px; color: var(--phr-mut); font-size: 11.5px; }
+
+.phr-msgs[hidden] { display: none; }
+.phr-msg { display: flex; gap: 8px; align-items: flex-start; padding: 6px 10px; margin-bottom: 4px; border: 1px solid var(--phr-line); border-radius: 8px; background: var(--phr-alt); color: var(--phr-text); font-size: 12px; }
+.phr-msg i { color: var(--phr-navy); margin-top: 2px; }
+
+/* the list (lesson 7: pinned headings, own scroll box, locked paging footer) */
+.phr-list { display: flex; flex-direction: column; background: var(--phr-card); border: 1px solid var(--phr-line); border-radius: 12px; overflow: hidden; }
+/* the box is as tall as the pager fits it (--tna-pfit, js/tna_pager.js); contain: strict = restyling its rows never relayouts the page (tna-fast-ui, 22 Dec: 84 -> ~45 ms for 50 rows) */
+.phr .phr-scroll { overflow: auto; height: var(--tna-pfit, calc(100vh - 360px)); max-height: none; min-height: 220px; contain: strict; }
+.phr-t { border-collapse: separate; border-spacing: 0; width: 100%; }
+.phr-t th { position: sticky; top: 0; z-index: 2; background: var(--phr-card); box-shadow: 0 2px 4px rgba(15,23,42,.08); padding: 8px 6px; font-size: 10px; letter-spacing: .5px; text-transform: uppercase; color: var(--phr-navy); font-weight: 700; white-space: nowrap; text-align: left; }
+.phr-t th.phr-n { text-align: right; }
+.phr-t th.phr-wh { cursor: pointer; }
+.phr-t th.phr-wh::after { content: "not in the totals"; display: block; font-size: 9px; letter-spacing: .2px; text-transform: none; color: var(--phr-mut); font-weight: 600; }
+.phr-t td.phr-out { font-weight: 400; font-style: italic; color: var(--phr-mut); }
+.phr .phr-t th .phr-pc, .phr-ov .phr-t th .phr-pc, .phr-pc { display: block; font-size: 9px; letter-spacing: .2px; text-transform: none; color: var(--phr-mut); font-weight: 600; }
+.phr-t td { padding: 7px 6px; border-bottom: 1px solid var(--phr-line); white-space: nowrap; color: var(--phr-text); }
+.phr-t td.phr-n { text-align: right; font-variant-numeric: tabular-nums; }
+.phr-t td.phr-z, .phr-z { color: var(--phr-z); }
+.phr-t td.phr-tot { font-weight: 700; }
+.phr-code { color: var(--phr-mut); font-size: 11.5px; margin-right: 6px; }
+/* long names end in ... (full name on hover) so the Sent column fits at 1366 wide */
+.phr-who { display: flex; align-items: center; max-width: 180px; }
+.phr-who .phr-code { flex: none; }
+.phr-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.phr-who > :not(.phr-code):not(.phr-nm) { flex: none; margin-left: 4px; }
+.phr-ni { color: var(--phr-mut); font-size: 11px; margin-left: 4px; }
+.phr-p { cursor: pointer; }
+.phr-p:nth-child(even) td { background: var(--phr-alt); }
+.phr-p:hover td { background: var(--phr-navy-t); }
+.phr-g td { font-weight: 700; padding: 8px; cursor: pointer; background: var(--phr-card); }
+.phr-g i { width: 14px; color: var(--phr-mut); font-size: 11px; }
+.phr-gn { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: var(--phr-navy-t); color: var(--phr-navy); font-size: 11px; font-weight: 600; }
+.phr-sum td { position: sticky; bottom: 0; z-index: 1; background: var(--phr-navy-t); color: var(--phr-navy); font-weight: 700; border-top: 1px solid var(--phr-line); border-bottom: 0; }
+.phr-empty { padding: 28px; text-align: center; color: var(--phr-mut); font-style: italic; }
+.phr-pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--phr-line); border-radius: 10px; font-size: 11px; font-weight: 600; color: var(--phr-mut); white-space: nowrap; }
+.phr-pill.w { border-color: var(--phr-navy); color: var(--phr-navy); cursor: pointer; }
+.phr-pill.ch { border-style: dashed; border-color: var(--phr-navy); color: var(--phr-navy); }
+.phr-pill.bad { border-color: var(--phr-text); color: var(--phr-text); }
+.phr .tna-pager[hidden] { display: none; }
+
+/* day pop-up */
+.phr-ov .phr-win { width: min(1180px, 95vw); max-height: 88vh; display: flex; flex-direction: column; background: var(--phr-card); color: var(--phr-text); border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.3); overflow: hidden; }
+.phr-hd { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--phr-line); cursor: move; }
+.phr-hd-t { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
+.phr-hd-t b { font-size: 15px; }
+.phr-hd-t span { color: var(--phr-mut); font-size: 12px; }
+.phr-x { border: 0; background: none; color: var(--phr-mut); font-size: 15px; cursor: pointer; }
+.phr-bd { overflow: auto; padding: 0; flex: 1; min-height: 0; }
+.phr-bd #phrDNotes:not(:empty) { padding: 10px 14px 0; }
+.phr-dt tr.phr-wt td { color: var(--phr-mut); font-style: italic; }
+.phr-dt tr.phr-wt td:first-child { box-shadow: inset 3px 0 0 var(--phr-navy); }
+.phr-foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--phr-line); }
+.phr-foot-t { font-size: 12px; color: var(--phr-mut); }
+.phr-foot-t i { color: var(--phr-navy); }
+
+/* compact (Team View yardstick) */
+html.tna-compact .phr { --phr-line: var(--c-line, #e2e8f0); --phr-card: var(--c-card, #fff); --phr-text: var(--c-text, #0f172a); --phr-mut: var(--c-muted, #64748b); gap: 0; font-size: 12px; }
+html.tna-compact .phr-strip, html.tna-compact .phr-tiles, html.tna-compact .phr-list { border-radius: 0; }
+html.tna-compact .phr-strip { padding: 5px 8px; gap: 6px; border-bottom: 0; }
+html.tna-compact .phr-srch input, html.tna-compact .phr-sel, html.tna-compact .phr-dept .tna-md-btn, html.tna-compact .phr-seg, html.tna-compact .phr-btn { height: 26px; font-size: 12px; border-radius: 4px; }
+html.tna-compact .phr-tiles { border-bottom: 0; }
+html.tna-compact .phr-tile { padding: 4px 10px; }
+html.tna-compact .phr-tile b { font-size: 14px; }
+html.tna-compact .phr-tile b.phr-sm { font-size: 12px; }
+html.tna-compact .phr-msgs { margin: 6px 0; }
+html.tna-compact .phr-msg, html.tna-compact .phr-wbar { border-radius: 0; }
+html.tna-compact .phr-t th { padding: 6px 6px; }
+html.tna-compact .phr .phr-t th .phr-pc, html.tna-compact .phr-ov .phr-t th .phr-pc { margin-left: 5px; }
+html.tna-compact .phr .phr-t th.phr-wh::after { content: none; }   /* compact: "not in the totals" stays in the heading tooltip, so the Sent column fits at 1366 */   /* compact rule 6 keeps headings on one line: the code sits beside the name */
+html.tna-compact .phr-t td { padding: 0 6px; height: 29px; font-size: 12px; }
+html.tna-compact .phr .phr-scroll { height: var(--tna-pfit, calc(100vh - 290px)); }
+html.tna-compact .phr-ov .phr-win { border-radius: 0; }
