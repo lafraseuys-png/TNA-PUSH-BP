@@ -10,8 +10,8 @@
     <script src="tna_loader.js?v=20261219nm1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
     <script src="tna_session.js?v=20261222mp2"></script>
-    <link rel="stylesheet" href="css/tna_prefs_page.css?v=20261222mp2">
-    <script src="tna_prefs.js?v=20261222mp4"></script><!-- 2026-12-22 My Profile > Preferences: this person's own choices, before the page paints (right after tna_session.js) -->
+    <link rel="stylesheet" href="css/tna_prefs_page.css?v=20261225ph3">
+    <script src="tna_prefs.js?v=20261226ja6"></script><!-- 2026-12-22 My Profile > Preferences: this person's own choices, before the page paints (right after tna_session.js) -->
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <script src="tna_demo.js?v=20261201mt1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -158,7 +158,8 @@
     <!-- the pop-up font (Nunito), as the Settings pop-up; offline: Segoe UI / system font -->
     <link id="tspFont" rel="stylesheet" href="/vendor/fonts/nunito.css">
     <link rel="stylesheet" href="/tna_v1/css/tna_reports.css?v=20261127v1a">
-    <link rel="stylesheet" href="/css/payroll_hours_review.css?v=20261222hr9"><!-- 2026-12-22 T&A Reports: Payroll hours review (js/payroll_hours_review.js) -->
+    <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1"><!-- 2026-12-22 the (i) of Payroll hours review -->
+    <link rel="stylesheet" href="/css/payroll_hours_review.css?v=20261222hr22"><!-- 2026-12-22 T&A Reports: Payroll hours review (js/payroll_hours_review.js) -->
     <!-- 2026-11-14 the Dashboard (was injected by tna_dashboard_v2.js) -->
     <link rel="stylesheet" href="/tna_v1/css/tna_dashboard_v2.css?v=20261210lv1">
     <!-- 2026-12-10 the dashboard's Level Overview tab, copied from the Standard page (same shared files; the pager is used only by that tab here) -->
@@ -173,7 +174,7 @@
     <link rel="stylesheet" href="/css/tna_select_search.css?v=20261126b">
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
     <!-- 2026-11-15 Weekly Timesheet (#page-attendance) in the Weekly Roster look -->
-    <link rel="stylesheet" href="/tna_v1/css/tna_attendance.css?v=20261127v1a">
+    <link rel="stylesheet" href="/tna_v1/css/tna_attendance.css?v=20261225ph3">
     <!-- 2026-11-16 one look for every list of IN / OUT clockings: Timesheet pop-up, Fix pop-up, Dashboard Map pin bubble -->
     <link rel="stylesheet" href="/css/tna_clockings.css?v=20261203spd1">
     <!-- 2026-11-15 Employee Violations (#page-violations) + its Resolve pop-up in the T&A look -->
@@ -184,7 +185,7 @@
     <!-- 2026-11-24 Pre-approved Overtime screen + the module's pop-ups (only drawn while the module is switched on) -->
     <link rel="stylesheet" href="/tna_v1/css/tna_ot_auth.css?v=20261130rt8">
     <!-- 2026-11-24 Workflow Routing: the Org Hierarchy look (org_sheet.css) + the screen's own styles -->
-    <link rel="stylesheet" href="/css/org_sheet.css?v=20261210rz1">
+    <link rel="stylesheet" href="/css/org_sheet.css?v=20261227oh2">
     <link rel="stylesheet" href="/css/workflow_routing.css?v=20261124wr8">
     <!-- 2026-12-02 WORK TABS on the Essential T&A module too (Jarod: "even on essential sidebar screens should still get dragged to the top on compact mode") - compact only -->
     <link rel="stylesheet" href="/css/tna_stab.css?v=20261126a">
@@ -192,7 +193,7 @@
     <!-- 2026-12-02 ESSENTIAL T&A in COMPACT MODE (Jarod: "do v1 compact now" - the Essential grade T&A module): the same compact look
          + start-up class as the Standard page (copied block below); Essential-only fixes are scoped to body.tna-essential (tna_compact.css section 48). -->
     <!-- 2026-11-27 COMPACT MODE (profile menu > View: Normal | Compact, per user): the look + the class before the page paints. js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. -->
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261222emt1">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261226ov2">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <link rel="stylesheet" href="/css/tna_range_picker.css?v=20261128tv3"><!-- 2026-12-10 Team View calendar, as on the Standard page -->
@@ -897,11 +898,31 @@
                     #page-roster td.rs-total { text-align: center; }
                     #page-roster td.rs-total b { font-size: 13px; font-weight: 800; color: #1a4c7b; }
 
-                    #page-roster .rs-table th.rs-day, #page-roster td.roster-cell { min-width: 112px; }
+                    #page-roster .rs-table th.rs-day, #page-roster td.roster-cell { min-width: 98px; }
                     #page-roster .rs-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 140px; padding: 3px 10px; border-radius: 10px; font-size: 11.5px; line-height: 1.25; border: 1px solid transparent; vertical-align: middle; text-align: left; }
                     #page-roster .rs-chip b { font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
                     #page-roster .rs-table td.rs-emp, #page-roster .rs-table th.rs-emp-h { position: sticky; left: 0; z-index: 2; background: #f8fafc; box-shadow: 1px 0 0 rgba(15, 23, 42, .08); }
                     body.dark-mode #page-roster .rs-table td.rs-emp, body.dark-mode #page-roster .rs-table th.rs-emp-h { background: #111827; box-shadow: 1px 0 0 rgba(255, 255, 255, .08); }
+                    /* 2026-12-25 (Jarod) the employee code in its own frozen column, the name beside it (same look as the timesheet, css/tna_attendance.css).
+                       .rs-code + .rs-emp = only the roster grid, not the Shift transfers grid */
+                    #page-roster { --rs-codew: 96px; }
+                    #page-roster .rs-table td.rs-code, #page-roster .rs-table th.rs-code-h { position: sticky; left: 0; z-index: 2; box-sizing: border-box; width: var(--rs-codew); min-width: var(--rs-codew); max-width: var(--rs-codew); padding-left: 12px; padding-right: 6px; text-align: left; background: #f8fafc; }
+                    #page-roster .rs-table thead th.rs-code-h { z-index: 7; background: #f8fafc; }
+                    #page-roster td.rs-code .rs-pin { display: inline-block; max-width: 100%; padding: 1px 7px; border-radius: 6px; font-style: normal; font-size: 11px; font-weight: 800; background: rgba(26, 76, 123, .1); color: #1a4c7b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+                    #page-roster .rs-table td.rs-code + td.rs-emp, #page-roster .rs-table th.rs-code-h + th.rs-emp-h { left: var(--rs-codew); }
+                    #page-roster .rs-table td.rs-code + td.rs-emp { min-width: 166px; padding-left: 10px; padding-right: 6px; }
+                    body.dark-mode #page-roster .rs-table td.rs-code { background: #111827; }
+                    body.dark-mode #page-roster .rs-table thead th.rs-code-h { background: #111827; }
+                    body.dark-mode #page-roster td.rs-code .rs-pin { background: rgba(59, 130, 246, .18); color: #93c5fd; }
+                    html.tna-compact #page-roster { --rs-codew: 114px; }
+                    @media (max-width: 768px) {   /* a phone: only the name stays put, else the days have no room */
+                        #page-roster .rs-table td.rs-code { position: static; }
+                        #page-roster .rs-table thead th.rs-code-h { left: auto; z-index: 6; }
+                        #page-roster .rs-table td.rs-code + td.rs-emp, #page-roster .rs-table th.rs-code-h + th.rs-emp-h { left: 0; }
+                    }
+                    html.tna-compact #page-roster .rs-table td.rs-code + td.rs-emp { min-width: 120px; }
+                    html.tna-compact #page-roster#page-roster .rs-table thead th:is(.rs-code-h, .rs-emp-h, .rs-total-h) { z-index: 9 !important; }   /* the day headings slide under the frozen ones */
+                    html.tna-compact #page-roster .rs-table:not(.rs-month) .rs-code ~ td.roster-cell, html.tna-compact #page-roster .rs-table:not(.rs-month) .rs-code-h ~ th.rs-day { padding-left: 3px !important; padding-right: 3px !important; }
                     #page-roster .rs-chip i { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(15, 23, 42, .15); }
                     #page-roster .rs-shift { background: rgba(26, 76, 123, .08); border-color: rgba(26, 76, 123, .2); color: #1e293b; }
                     #page-roster .rs-shift.rs-auto { background: transparent; border-style: dashed; border-color: rgba(26, 76, 123, .35); color: #334155; }
@@ -4193,7 +4214,7 @@
    <script src="report_sort.js?v=20261209mg1"></script>
    <script src="tna_styled_pdf.js?v=20261125b"></script>
    <script src="/contractors_header_search.js?v=20261006a"></script><!-- 2026-11-28 the search box under every report column (window.tnaHeaderSearch, same as Employee Master) -->
-   <script src="/tna_v1/js/tna_dashboard.js?v=20261222hr9"></script>
+   <script src="/tna_v1/js/tna_dashboard.js?v=20261225wf1"></script>
    <script src="/js/tna_select_search.js?v=20261126rn1"></script>
    <script src="/js/tna_popup_drag.js?v=20261209mg1"></script>
    <script src="/js/tna_tv_escalate.js?v=20261209if5"></script><!-- 2026-12-09 HR I1: Team View "Escalate to HR" (shared with the Standard page) -->
@@ -4207,25 +4228,25 @@
         AUTO-HEAL: remove these two lines = no Level Overview tab, the dashboard as before. -->
    <script src="tna_pager.js?v=20261222mp1"></script>
    <script src="tna_level_overview.js?v=20261210tf5"></script>
-   <script src="/tna_v1/js/tna_dashboard_v2.js?v=20261210tf2"></script>
+   <script src="/tna_v1/js/tna_dashboard_v2.js?v=20261225wf1"></script>
    <!-- 2026-10-28 Shifts pop-up, step by step (the Scheduled reports look) - replaces the classic Create / Edit Shift form for
         everyone; it fills and saves that same form ("Classic form" link inside). AUTO-HEAL: safe to remove = the classic form. -->
    <script src="/tna_v1/js/tna_shift_steps.js?v=20261127v1a"></script>
    <!-- 2026-10-28 Bulk assign shifts popup (Fill roster). AUTO-HEAL: remove this line and the old Advanced Bulk Assignment popup is back -->
    <script src="tna_dept_multi.js?v=20261217mj1"></script><!-- 2026-12-03 pick several departments in Bulk assign / Shift patterns (Who). AUTO-HEAL: remove = plain department box -->
-   <script src="tna_bulk_assign.js?v=20261217tm1"></script>
+   <script src="tna_bulk_assign.js?v=20261225ph3"></script>
    <!-- 2026-10-28 Shift patterns popup (Fill roster > Create shift pattern). Needs tna_bulk_assign.js. AUTO-HEAL: remove this line and the old popup is back -->
-   <script src="tna_shift_patterns.js?v=20261217tm1"></script>
+   <script src="tna_shift_patterns.js?v=20261225ph3"></script>
    <script src="tna_photo_push.js?v=20261019a"></script>
     <!-- Team View > Visual tab (timeline, drag punches, approvals). AUTO-HEAL: safe to remove, Traditional keeps working. -->
    <script src="tna_range_picker.js?v=20261219g4"></script><!-- 2026-12-10 Team View calendar up to 31 days (before tna_tv_range.js, as on the Standard page) -->
    <script src="tna_tv_range.js?v=20261209es2"></script>
-   <script src="tna_team_visual.js?v=20261222mkd"></script>
+   <script src="tna_team_visual.js?v=20261225wf1"></script>
     <!-- Team View > Overview tab. Needs tna_team_visual.js. AUTO-HEAL: safe to remove, the other tabs keep working. -->
-   <script src="tna_team_overview.js?v=20261222st2"></script>
+   <script src="tna_team_overview.js?v=20261225ph3"></script>
    <!-- ⚡ 2026-10-13 Shift Setup Wizard + "recalculate the affected days" pop-up (window.tnaShiftWizard, window.tnaRecalcPrompt).
         Loaded only while TNA_SHIFT_WIZARD_ENABLED (top of the page) is true. Not loaded = no wizard, no pop-up, as before. -->
-   <script>if (window.TNA_SHIFT_WIZARD_ENABLED) document.write('<script src="tna_shift_wizard.js?v=20261221ph1"><\/script>');</script>
+   <script>if (window.TNA_SHIFT_WIZARD_ENABLED) document.write('<script src="tna_shift_wizard.js?v=20261225ot2"><\/script>');</script>
     <!-- Sage Push Queue page (AUTO-HEAL: if this file is missing, only that page is empty) -->
    <script src="tna_sage_queue.js?v=20261204pn2"></script>
    <!-- System Settings: left menu, one section at a time, (i) help, Save moves with the section. Safe to remove. -->
@@ -4264,14 +4285,14 @@
    <script src="/tna_v1/js/tna_settings_ui.js?v=20261216ba1"></script>
    <!-- Pre-approved overtime: the "Pre-approved Overtime" screen (Planner | Authorisations | Report), roster "Authorise OT" tab and badges,
         Team View figures. Only active while switched on. Styles: css/tna_ot_auth.css. AUTO-HEAL: safe to remove. -->
-   <script src="tna_ot_auth.js?v=20261222st6"></script>
+   <script src="tna_ot_auth.js?v=20261225wf1"></script>
    <!-- Shared top bar: search + quick access + profile menu (same as Employee Master). Safe to remove. -->
-   <script src="tna_work_tabs.js?v=20261210lf4"></script><!-- 2026-12-02 work tabs (compact only), same file + saved list as the Standard T&A page -->
-   <script src="tna_topbar.js?v=20261222mp5"></script>
+   <script src="tna_work_tabs.js?v=20261226it1"></script><!-- 2026-12-02 work tabs (compact only), same file + saved list as the Standard T&A page -->
+   <script src="tna_topbar.js?v=20261228ph1"></script>
    <!-- Guided tours, how-to guides + What's new (content in /tours/tna_dashboard_tours.json). AUTO-HEAL: safe to remove. -->
-   <script src="tna_tour.js?v=20261210tf1" data-tour-page="tna_dashboard" data-tour-help-position="right"></script>
+   <script src="tna_tour.js?v=20261225ot2" data-tour-page="tna_dashboard" data-tour-help-position="right"></script>
    <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
-   <script src="tna_help_panel.js?v=20261219on1" data-help-module="Time &amp; Attendance" data-help-anchor="#tnaTourHelpBtn"></script>
+   <script src="tna_help_panel.js?v=20261225ot2" data-help-module="Time &amp; Attendance" data-help-anchor="#tnaTourHelpBtn"></script>
    <!-- 2026-12-10 What's new on Essential Team View (Jarod: "when they log into team view it shows that whats new video popup"): the shared
         release notes pop-up (js/tna_releases.js, notes in /releases.json with "pages": ["tna_essential"]). The notes ask for
         #page-team-view.active, so they show when Team View is open: checked again each time Team View opens (one element watched).
@@ -4294,7 +4315,7 @@
    <!-- Audit Trail: tags every change with the TNA tab, records tab opens / reports / exports, and runs the Audit Trail tab. Safe to remove. -->
    <script src="tna_audit.js?v=20261203sl1"></script>
    <!-- Keep the last department / dates / employee when switching TNA tabs (TNA Settings > Keep filters when switching tabs) -->
-   <script src="tna_filter_memory.js?v=20261217tm1"></script>
+   <script src="tna_filter_memory.js?v=20261226ib1"></script>
    <!-- 2026-10-26: resize grip (bottom-right) on every T&A pop-up, also the ones built later by JavaScript. Drag to resize,
         double-click to reset, size remembered per pop-up. AUTO-HEAL: safe to remove (both lines). -->
    <script src="tna_modal_resize.js?v=20261026b"></script>
@@ -4311,7 +4332,7 @@
    <!-- 2026-10-27 Attendance Reports: tidier screen, report groups + description, the Automated Emailer as a pop-up. AUTO-HEAL: safe to remove. -->
    <script src="/tna_v1/js/tna_reports_ui.js?v=20261127v1a"></script>
    <script src="payspace_templates.js?v=20261210pt3"></script><!-- 2026-12-10 T&A Reports: PaySpace import templates (only when its switch is on). AUTO-HEAL: safe to remove. -->
-   <script src="payroll_hours_review.js?v=20261222hr10"></script><!-- 2026-12-22 T&A Reports: Payroll hours review (only for people who may review, PaySpace / Sage 300). AUTO-HEAL: safe to remove. -->
+   <script src="payroll_hours_review.js?v=20261225ph3"></script><!-- 2026-12-22 T&A Reports: Payroll hours review (only for people who may review, PaySpace / Sage 300). AUTO-HEAL: safe to remove. -->
    <script src="report_unsubs.js?v=20261031a"></script>
    <!-- 2026-10-27 Reopen the last screen used after a refresh / browser restart (per user). AUTO-HEAL: safe to remove. -->
    <script src="tna_last_screen.js?v=20261129kp2"></script>
@@ -4319,6 +4340,6 @@
    <script src="tna_holiday_calendar.js?v=20261221ph2"></script>
    <!-- 2026-10-27 Sidebar groups (same as Contractors & Distribution): Overview, Shifts & Rosters, Daily Attendance,
         Approvals & Overtime, Reports & Payroll, Setup. Moves the existing items only. AUTO-HEAL: safe to remove - flat menu again. -->
-   <script src="/tna_v1/js/tna_sidebar_groups.js?v=20261219rc1"></script>
+   <script src="/tna_v1/js/tna_sidebar_groups.js?v=20261228vg2"></script>
 </body>
 </html>

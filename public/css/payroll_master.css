@@ -1,0 +1,86 @@
+/* =====================================================================
+   Who is the master (js/payroll_master.js) - the three-way switch list + the lines both payroll sheets share      2026-12-25
+   Mockup: public/mockups/PayrollWhoIsMaster_mockup.html. Builds on css/payspace_sheet.css (.pss-*). Navy only, light + dark.
+   ===================================================================== */
+#cat-cvs.pm-on #pclCard { display: none; }   /* the pay cycles are a line of the list now */
+#cat-cvs .pm-shut { display: none; }          /* a code table: opened from its line */
+.pm-card[hidden] { display: none; }
+.pm-card .pss-sys-hd { margin: 0; padding: 12px 14px; gap: 4px; min-height: 50px; }
+.pm-card .cnt { margin-left: 10px; font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--pss-mut); }
+.pm-card .cnt b { color: var(--pss-navy); }
+#pmAct:not([data-st=chg]) .on-chg, #pmAct:not([data-st=start]) .on-start { display: none !important; }
+.pm-act { display: inline-flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; }
+.pm-card.pss-folded > :not(.pss-sys-hd) { display: none; }
+.pm-note { padding: 0 14px 10px; font-size: 12.5px; color: var(--pss-mut); }
+.pm-note i { margin-right: 7px; color: var(--pss-navy); }
+.pm-card .pss-grid thead th { border-top: 1px solid var(--pss-line); border-radius: 0 !important; }
+.pm-c-i { width: 206px; } .pm-c-s { width: 262px; } .pm-c-m { width: 210px; }
+.pm-card .pss-v:not(.mv) { white-space: normal; line-height: 1.3; }
+#cat-cvs.pm-on :is(#sageSheet, #psSheet) .pss-c-k { width: 32%; }
+.pm-card .pss-grid :is(td, th) { padding-left: 9px; padding-right: 9px; }
+.pm-card .pss-grid :is(td, th).pss-rn { padding: 0 4px; }
+.pm-card :is(th, td).c { text-align: center; }
+#pmCard .hd3 { display: grid !important; grid-template-columns: 82px 74px 82px; gap: 7px; justify-content: center; }
+.pm-card .hd3 span:first-child { text-align: right; } .pm-card .hd3 span:last-child { text-align: left; }
+.pm-card .mv { color: var(--pss-mut); }
+.pm-card .mv i { width: 18px; font-size: 11px; color: var(--pss-navy); }
+#pmCard tr.is-changed > td { box-shadow: none; }
+.pm-card tr.is-changed > .pss-k { box-shadow: inset 3px 0 0 var(--pss-navy); }
+
+/* the switch: TNA | either | payroll */
+.m3 { display: grid; grid-template-columns: 82px 74px 82px; align-items: center; justify-content: center; gap: 7px; }
+.m3 .l { border: 0; background: none; padding: 0; font-size: 12px; font-weight: 500; color: var(--pss-faint); cursor: pointer; white-space: nowrap; }
+.m3 .l.t { text-align: right; } .m3 .l.p { text-align: left; }
+.m3[data-v=T] .l.t, .m3[data-v=P] .l.p { color: var(--pss-navy); font-weight: 800; }
+.m3[data-v=E] .l { color: var(--pss-key); font-weight: 600; }
+.m3 .m3t { position: relative; display: flex; width: 74px; height: 22px; border-radius: 999px; background: #1a4c7b; }
+.m3[data-v=E] .m3t { background: #c9d8e8; }
+.m3 .m3t [role=radio] { position: relative; z-index: 1; flex: 1; min-width: 0; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 999px; }
+.m3 .m3t [role=radio]::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: rgba(255, 255, 255, .55); }
+.m3[data-v=E] .m3t [role=radio]::after { background: #7f9bb8; }
+.m3 .m3t [role=radio][aria-checked=true]::after { display: none; }
+.m3 .kn { position: absolute; top: 3px; left: 3px; width: 24px; height: 16px; display: grid; place-items: center; border-radius: 999px; background: #fff; color: #1a4c7b; font-size: 9px; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; pointer-events: none; }
+.m3[data-v=E] .kn { transform: translateX(22px); } .m3[data-v=P] .kn { transform: translateX(44px); }
+.m3 [role=radio]:focus-visible { outline: 2px solid var(--pss-navy); outline-offset: 2px; }
+.m3 [aria-disabled] { cursor: default; } .m3:not(.ro) [aria-disabled] { cursor: not-allowed; }
+.m3:not(.ro) .m3t [aria-disabled]::after { display: none; }
+.m3.one { opacity: .45; }
+body.dark-mode .m3 .m3t { background: #5b8fc7; } body.dark-mode .m3[data-v=E] .m3t { background: #334155; }
+@media (prefers-reduced-motion: reduce) { .m3 .kn { transition: none; } }
+
+/* the shared lines */
+.pm-why { font-size: 12px; font-weight: 600; color: var(--pss-mut); white-space: nowrap; }
+.pm-open { height: 24px; padding: 0 10px; border: 1px solid var(--pss-line-s); border-radius: 6px; background: transparent; color: var(--pss-navy); font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1; cursor: pointer; }
+.pm-open:hover { background: rgba(26, 76, 123, .08); } .pm-open[hidden] { display: none; }
+#psStCodes:not(:empty) { margin-right: 6px; }
+body.dark-mode .pm-open:hover { background: rgba(147, 197, 253, .12); }
+
+/* the confirm pop-up */
+#pmAsk .info-modal-content { max-width: 720px; }
+#pmAsk .info-modal-body { max-height: min(60vh, 560px); overflow: auto; }
+.pm-chl { border: 1px solid var(--pss-line-s); }
+.pm-chl > div { display: grid; grid-template-columns: 158px 150px 1fr; gap: 10px; padding: 7px 12px; border-top: 1px solid var(--pss-line-s); font-size: 12.5px; }
+.pm-chl > div:first-child { border-top: 0; }
+.pm-chl s { color: var(--pss-mut); } .pm-chl i { font-size: 10px; color: var(--pss-navy); }
+.pm-chl span:last-child { color: var(--pss-mut); }
+.pm-chn { margin: 10px 0 0; color: var(--pss-mut); }
+
+/* compact: dense and square, like the sheets under it */
+html.tna-compact .pm-card { padding: 0 !important; border-radius: 0 !important; }
+html.tna-compact .pm-card .pss-sys-hd { min-height: 36px; padding: 4px 8px 4px 12px; margin: 0; }
+html.tna-compact .pm-act .pss-btn { height: 26px; padding: 0 10px; font-size: 12px; border-radius: 0; box-shadow: none; }
+html.tna-compact .pm-note { padding: 0 12px 6px; font-size: 12px; }
+html.tna-compact .pm-open { height: 20px; padding: 0 8px; border-radius: 0; font-size: 11px; }
+@media (max-width: 1180px) { .pm-c-m { width: 0; } .pm-card .mv, .pm-card thead th:last-child { display: none; } }
+/* the compact look paints every icon navy / light blue: on the navy button and on the white knob they would vanish */
+:is(#pmCard, #cat-cvs) .pss-btn.is-main i { color: #fff !important; } #pmCard .m3 .kn i { color: #1a4c7b !important; }
+
+/* 26 Dec 2026 Jarod: "I dont like the gap on the PaySpace dropdown, remove it so it's like Who is the master":
+   the Sage / PaySpace bar and its sheet are one card. Folded = the bar alone, as before. Without the list (Essential) nothing changes. */
+#cat-cvs.pm-on .pss-host:not(.pss-folded) > .pss-bar { margin-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; box-shadow: none; }
+#cat-cvs.pm-on .pss-host > form > .pss-sheet:first-child { border-top: 0; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+#cat-cvs.pm-on .pss-host > form > .pss-sheet:first-child > .pss-grid > thead > tr > th { border-radius: 0; }
+#cat-cvs.pm-on .pss-host > .pss-pick:not(.hidden) { margin: 0; border-style: solid; border-top: 0; border-radius: 0; }   /* the company list after Test connection sits between the two */
+/* compact, scrolled down: the headings stop under the bar (both stuck at the top, so the bar covered them). 36px = the height of the bar */
+html.tna-compact #cat-cvs.pm-on .pss-host:not(.pss-folded) > .pss-bar { top: 0; }
+html.tna-compact #cat-cvs.pm-on .pss-host > form > .pss-sheet:first-child > .pss-grid > thead > tr > th { top: 36px !important; }

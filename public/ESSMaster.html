@@ -13,8 +13,8 @@
     <script src="tna_time.js?v=20261209mg1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
     <script src="tna_session.js?v=20261222mp2"></script>
-    <link rel="stylesheet" href="css/tna_prefs_page.css?v=20261222mp2">
-    <script src="tna_prefs.js?v=20261222mp4"></script><!-- 2026-12-22 My Profile > Preferences: this person's own choices, before the page paints (right after tna_session.js) -->
+    <link rel="stylesheet" href="css/tna_prefs_page.css?v=20261225ph3">
+    <script src="tna_prefs.js?v=20261226ja6"></script><!-- 2026-12-22 My Profile > Preferences: this person's own choices, before the page paints (right after tna_session.js) -->
     <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <!-- Demo / Setup mode: must load early so every call from this page goes to the demo copy when in demo. AUTO-HEAL: safe to remove. -->
     <!-- 2026-10-31: was included twice - harmless in QC, but the obfuscated production copy throws "already been declared" on the second load -->
@@ -489,12 +489,13 @@
     <link rel="stylesheet" href="/css/ess_whatsapp_flows.css?v=20261211wf19"><!-- 2026-12-11 ESS Settings > WhatsApp bot -->
 
     <!-- 2026-11-24 Settings > Approval routing = the shared Workflow Routing screen (js/workflow_routing.js): the Org Hierarchy look + its own styles -->
-    <link rel="stylesheet" href="/css/org_sheet.css?v=20261210rz1">
+    <link rel="stylesheet" href="/css/org_sheet.css?v=20261227oh2">
     <link rel="stylesheet" href="/css/workflow_routing.css?v=20261124wr8">
     <!-- 2026-12-01 Locate Employees + Mobile Requests in the T&A look (lessons 1, 3, 5, 6, 7) -->
     <link rel="stylesheet" href="/css/ess_locate.css?v=20261210lp1">
     <link rel="stylesheet" href="/css/tna_info_tip.css?v=20261204it1">
-    <link rel="stylesheet" href="/css/ess_leave_roster.css?v=20261219bl9">   <!-- 2026-12-12 Leave Calendar roster look (js/ess_leave_roster.js). AUTO-HEAL: safe to remove -->
+    <link rel="stylesheet" href="/css/ess_leave_screens.css?v=20261225lt1">   <!-- 2026-12-25 Leave tidy-up: Transactions, Balances, Take-On, Pack linking, Coverage rules. AUTO-HEAL: missing = plain look -->
+    <link rel="stylesheet" href="/css/ess_leave_roster.css?v=20261225lt1">   <!-- 2026-12-12 Leave Calendar roster look (js/ess_leave_roster.js). AUTO-HEAL: safe to remove -->
     <link rel="stylesheet" href="/css/ess_bulk_leave.css?v=20261219bli">   <!-- 2026-12-19 Bulk leave button on the Leave calendar (js/ess_bulk_leave.js). AUTO-HEAL: safe to remove -->
     <link rel="stylesheet" href="/css/ess_leave_policies.css?v=20261213lm1">   <!-- 2026-12-10 Leave Policies new screen (js/ess_leave_policies.js). AUTO-HEAL: safe to remove -->
     <!-- 2026-11-30 COMPACT MODE on ESS Master too (Jarod: "build a compact view for ess master like the tna modules compact view"): profile menu >
@@ -502,7 +503,7 @@
          js/tna_topbar.js COMPACT MODE block. Last in <head> so it wins. AUTO-HEAL: remove these 3 lines = Normal only. -->
     <link rel="stylesheet" href="/css/tna_work_tabs.css?v=20261130cg5"><!-- 2026-11-30 compact work tabs (js/tna_work_tabs.js) -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
-    <link rel="stylesheet" href="/css/tna_compact.css?v=20261222emt1">
+    <link rel="stylesheet" href="/css/tna_compact.css?v=20261226ov2">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <!-- 2026-12-13 EMPLOYEE MASTER LEAVE TABS (em_leave_tabs.js): ?emleave=1 inside a frame = only the leave screen shows (ess_leave_hub.js EMB). Before the first paint. -->
@@ -861,44 +862,36 @@
             </section>
 
             <section id="page-leavelinkage" class="page-section">
-                <div class="settings-panel" style="border-top-color: #1a4c7b;">
-
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px;">
-                        <div class="form-group" style="flex: 2 1 260px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Leave Policy <span style="color: #ef4444;">*</span></label>
-                            <select id="llPolicySelect" class="form-control w-full"><option value="">Loading...</option></select>
-                        </div>
-                        <div class="form-group" style="flex: 1 1 160px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Effective From <span style="color: #ef4444;">*</span></label>
-                            <input type="date" id="llEffectiveFrom" class="form-control w-full">
-                        </div>
-                        <div class="form-group" style="flex: 1 1 180px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Filter</label>
-                            <input type="text" id="llSearch" class="form-control w-full" placeholder="Department name..." oninput="llRenderDepartments()">
-                        </div>
-                        <button onclick="llPreview()" class="btn" style="margin: 0; padding: 10px 18px;"><i class="fas fa-eye mr-1"></i> Preview</button>
-                        <button onclick="llLoadDepartments()" class="btn btn-secondary" style="margin: 0; padding: 10px 14px;" title="Refresh"><i class="fas fa-sync" style="margin: 0;"></i></button>
+                <!-- 2026-12-25 LEAVE TIDY-UP (LeaveTidy_mockup.html): search left, "Link [policy] from [date]" right, one line per department, paging footer -->
+                <div class="settings-panel els-panel">
+                    <div class="els-bar">
+                        <label class="els-q"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="llSearch" placeholder="Department" autocomplete="off" spellcheck="false" aria-label="Search departments" oninput="llSearchTyped()"></label>
+                        <span class="els-gap"></span>
+                        <span class="els-word" id="llSelectedCount" aria-live="polite">Link</span>
+                        <select id="llPolicySelect" data-tna-search class="els-sel" aria-label="Leave policy"><option value="">Loading...</option></select>
+                        <span class="els-word">from</span>
+                        <input type="date" id="llEffectiveFrom" class="els-in els-date" aria-label="From this date">
+                        <button type="button" onclick="llPreview()" class="els-b els-main"><i class="fas fa-eye"></i> Preview</button>
+                        <button type="button" onclick="llLoadDepartments()" class="els-b els-ic" title="Refresh" aria-label="Refresh"><i class="fas fa-sync-alt"></i></button>
                     </div>
-
-                    <div class="glass-table-container" style="max-height: 460px; overflow: auto;">
-                        <table class="glass-table" style="min-width: 900px;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 40px;"><input type="checkbox" id="llCheckAll" onchange="llToggleAll()" style="width: 14px; height: 14px; accent-color: #1a4c7b;"></th>
-                                    <th>Department</th>
-                                    <th style="text-align: center;">Staff</th>
-                                    <th>Current Pack</th>
-                                    <th>Next Change</th>
-                                    <th style="text-align: center;">Personal</th>
-                                    <th style="text-align: right;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="llDeptBody">
-                                <tr><td colspan="7" style="text-align: center; color: #64748b; padding: 20px;">Loading departments...</td></tr>
-                            </tbody>
-                        </table>
+                    <div class="els-sheet">
+                        <div class="tna-pscroll" data-no-sticky-heads>
+                            <table class="elo-tbl els-tbl">
+                                <thead><tr>
+                                    <th><input type="checkbox" id="llCheckAll" onchange="llToggleAll()" title="Tick the departments on this page" aria-label="Tick the departments on this page">Department</th>
+                                    <th class="elo-c">Staff</th><th>Current pack</th><th>Next change</th><th class="elo-c">Personal</th><th class="elo-r">Actions</th>
+                                </tr></thead>
+                                <tbody id="llDeptBody"><tr><td colspan="6" class="els-empty">Loading departments...</td></tr></tbody>
+                            </table>
+                        </div>
+                        <div class="tna-pager">
+                            <span class="tna-pager-info" id="llPgInfo">Showing 0 of 0</span>
+                            <div class="tna-pager-r">
+                                <button type="button" id="llPgPrev" onclick="llMovePage(-1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                                <button type="button" id="llPgNext" onclick="llMovePage(1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
                     </div>
-                    <p id="llSelectedCount" style="font-size: 11px; color: #64748b; margin-top: 10px;">No departments selected.</p>
                 </div>
 
                 <div id="llPreviewPanel" class="settings-panel" style="border-top-color: #1a4c7b; display: none; margin-top: 20px;">
@@ -966,7 +959,7 @@
                         <div id="blRangeHost" class="ts-range"></div>
                         <input type="hidden" id="blStart"><input type="hidden" id="blEnd">
                         <div class="ts-dept" id="blUnitBox">
-                            <select id="blDept" data-tna-multi data-tna-multi-word="unit|units" class="form-control" aria-label="Units" onchange="blLoadCandidates()"><option value="">All my staff</option></select>
+                            <select id="blDept" data-tna-multi data-tna-multi-word="department|departments" class="form-control" aria-label="Departments" onchange="blLoadCandidates()"><option value="">All my staff</option></select>
                         </div>
                         <span class="bl-sep" aria-hidden="true"></span>
                         <div class="bl-type">
@@ -1042,51 +1035,32 @@
 
             <!-- 2026-12-09 LEAVE PHASE 3: Leave > Balances - each person's balances, the statement behind them, adjustments and undo -->
             <section id="page-leavebalances" class="page-section">
-                <style>#page-leavebalances .lb-note { margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(217, 119, 6, 0.35); background: rgba(217, 119, 6, 0.08); font-size: 12px; line-height: 1.5; }</style>
-                <div class="settings-panel" style="border-top-color: #1a4c7b;">
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 18px;">
-                        <div class="form-group" style="flex: 1 1 200px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Find</label>
-                            <input type="text" id="lbSearch" class="form-control w-full" placeholder="Name or employee number" oninput="lbFilterPeople()">
-                        </div>
-                        <div class="form-group" style="flex: 2 1 280px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Person</label>
-                            <select id="lbEmp" class="form-control w-full" onchange="lbPickPerson()"><option value="">Pick a person...</option></select>
-                        </div>
+                <!-- 2026-12-25 LEAVE TIDY-UP: one box to find a person (type, pick from the list) instead of two wide ones -->
+                <div class="settings-panel els-panel">
+                    <div class="els-bar">
+                        <label class="els-q els-wide"><i class="fas fa-search" aria-hidden="true"></i><input type="text" id="lbSearch" role="combobox" aria-expanded="false" aria-controls="lbList" aria-autocomplete="list" autocomplete="off" spellcheck="false" data-empcode-ph="Find a person: name or code" placeholder="Find a person: name or PIN" aria-label="Find a person" onfocus="lbListOpen(true)" oninput="lbListTyped()" onkeydown="lbListKey(event)" onblur="lbListClose()"></label>
+                        <div id="lbList" class="els-ppl" role="listbox" aria-label="People" onmousedown="lbListPick(event)" hidden></div>
                     </div>
                     <div id="lbPerson"></div>
                 </div>
             </section>
 
             <section id="page-leaveimport" class="page-section">
-                <div class="settings-panel" style="border-top-color: #1a4c7b;">
-                    <div class="panel-header" style="justify-content: flex-end; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
-                        <button onclick="liTemplate()" class="btn btn-secondary" style="margin: 0; padding: 8px 14px; font-size: 12px;"><i class="fas fa-download mr-1"></i> Template</button>
+                <!-- 2026-12-25 LEAVE TIDY-UP: everything on one line, a real "Choose file" button, the explanation behind the (i) -->
+                <div class="settings-panel els-panel">
+                    <div class="els-bar">
+                        <select id="liMode" data-tna-search class="els-sel" aria-label="What are you loading">
+                            <option value="BALANCES">Opening balances</option>
+                            <option value="TRANSACTIONS">Historic transactions</option>
+                        </select>
+                        <input type="text" id="liBatchName" class="els-in els-name" placeholder="Batch name, e.g. Take-on March 2026" aria-label="Batch name">
+                        <button type="button" id="liFileBtn" onclick="liFilePicked('open')" class="els-b els-file" title="Choose the filled-in spreadsheet"><i class="fas fa-paperclip"></i><span id="liFileName">Choose file</span></button>
+                        <input type="file" id="liFile" accept=".csv,.xlsx,.xls,text/csv" onchange="liFilePicked()" aria-label="File" hidden>
+                        <button type="button" onclick="liValidate()" class="els-b els-main"><i class="fas fa-check"></i> Check file</button>
+                        <span class="tna-info r" tabindex="0" role="note" aria-label="About the file"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Columns are matched by name, so <b>Employee Number</b>, <b>Emp No</b> and <b data-empcode="Employee code">PIN</b> all work.<br>A balance of <b>0</b> is a real balance and will be loaded. Leave the cell blank only if you want the row rejected.</span></span>
+                        <span class="els-gap"></span>
+                        <button type="button" onclick="liTemplate()" class="els-b"><i class="fas fa-download"></i> Template</button>
                     </div>
-
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 18px;">
-                        <div class="form-group" style="flex: 1 1 200px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">What Are You Loading</label>
-                            <select id="liMode" class="form-control w-full">
-                                <option value="BALANCES">Opening balances</option>
-                                <option value="TRANSACTIONS">Historic transactions</option>
-                            </select>
-                        </div>
-                        <div class="form-group" style="flex: 2 1 240px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Batch Name</label>
-                            <input type="text" id="liBatchName" class="form-control w-full" placeholder="e.g. Feedem take-on March 2026">
-                        </div>
-                        <div class="form-group" style="flex: 2 1 260px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">File <span style="color: #ef4444;">*</span></label>
-                            <input type="file" id="liFile" accept=".csv,.xlsx,.xls,text/csv" onchange="liFilePicked()" class="form-control w-full" style="padding: 6px;">
-                        </div>
-                        <button onclick="liValidate()" class="btn" style="margin: 0; padding: 10px 18px;"><i class="fas fa-search mr-1"></i> Check File</button>
-                    </div>
-
-                    <p style="font-size: 10px; color: #64748b; line-height: 1.5;">
-                        Columns are matched by name, so <strong>Employee Number</strong>, <strong>Emp No</strong> and <strong data-empcode="Employee code">PIN</strong> all work.
-                        A balance of <strong>0</strong> is a real balance and will be loaded &mdash; leave the cell blank only if you want the row rejected.
-                    </p>
                 </div>
 
                 <div id="liResultPanel" class="settings-panel" style="border-top-color: #1a4c7b; display: none; margin-top: 20px;">
@@ -1124,15 +1098,22 @@
                     </div>
                 </div>
 
-                <div class="settings-panel" style="border-top-color: #64748b; margin-top: 20px;">
-                    <div class="panel-header" style="border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
-                        <div><i class="fas fa-history theme-icon-sync mr-2"></i> Import History</div>
-                    </div>
-                    <div class="glass-table-container" style="max-height: 300px; overflow: auto;">
-                        <table class="glass-table" style="min-width: 760px;">
-                            <thead><tr><th>Batch</th><th>Name</th><th>Type</th><th style="text-align:center;">Loaded</th><th style="text-align:center;">Rejected</th><th>When</th><th>By</th></tr></thead>
-                            <tbody id="liBatchBody"><tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px;">Loading...</td></tr></tbody>
-                        </table>
+                <div class="settings-panel els-panel els-second">
+                    <div class="els-sheet">
+                        <div class="els-hd"><i class="fas fa-history"></i> Import history</div>
+                        <div class="tna-pscroll" data-no-sticky-heads>
+                            <table class="elo-tbl els-tbl">
+                                <thead><tr><th>Batch</th><th>Name</th><th>Type</th><th class="elo-c">Loaded</th><th class="elo-c">Rejected</th><th>When</th><th>By</th></tr></thead>
+                                <tbody id="liBatchBody"><tr><td colspan="7" class="els-empty">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                        <div class="tna-pager">
+                            <span class="tna-pager-info" id="liPgInfo">Showing 0 of 0</span>
+                            <div class="tna-pager-r">
+                                <button type="button" id="liPgPrev" onclick="liMovePage(-1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                                <button type="button" id="liPgNext" onclick="liMovePage(1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1194,7 +1175,7 @@
                                 <tr>
                                     <th>Date</th>
                                     <th>Employee</th>
-                                    <th>Unit</th>
+                                    <th>Department</th>
                                     <th>Type</th>
                                     <th style="text-align: right;">Amount</th>
                                     <th style="text-align: center;">Receipt</th>
@@ -1220,7 +1201,7 @@
                     </div>
                     <div class="glass-table-container" style="max-height: 400px; overflow: auto;">
                         <table class="glass-table" style="min-width: 640px;">
-                            <thead><tr><th>Unit</th><th style="text-align:center;">Claims</th><th style="text-align:center;">Claimants</th><th style="text-align:center;">Headcount</th><th style="text-align:right;">Total</th><th style="text-align:right;">Per Head</th></tr></thead>
+                            <thead><tr><th>Department</th><th style="text-align:center;">Claims</th><th style="text-align:center;">Claimants</th><th style="text-align:center;">Headcount</th><th style="text-align:right;">Total</th><th style="text-align:right;">Per Head</th></tr></thead>
                             <tbody id="crSiteBody"></tbody>
                         </table>
                     </div>
@@ -1239,7 +1220,7 @@
                         <div class="panel-header" style="justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
                             <div>
                                 <i class="fas fa-calendar-alt theme-icon-sync mr-2"></i> Payroll Periods
-                                <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">The cycles payroll runs on. Assigned to a unit, overridable per employee.</p>
+                                <p style="font-size: 11px; color: #64748b; margin-top: 4px; font-weight: normal;">The cycles payroll runs on. Assigned to a department, overridable per employee.</p>
                             </div>
                             <button onclick="pyOpenPeriodModal()" class="btn"><i class="fas fa-plus mr-1"></i> New Period</button>
                         </div>
@@ -1325,7 +1306,7 @@
                             <div class="trl-bar tna-fbar" id="trlBar">
                                 <div id="trlRepBox"><label class="trl-lbl" for="rpReport">Report</label><select id="rpReport" onchange="rpPicked()" class="form-control" aria-label="Report" data-tna-search></select></div>
                                 <div class="trl-f" id="rpDatesBox"><label class="block">Date range</label><div class="trl-rangenew" id="rpRange"></div></div>
-                                <div class="trl-f" id="rpDeptBox"><label class="block" for="rpDept">Unit</label><select id="rpDept" class="form-control" aria-label="Unit" data-tna-search><option value="">All units</option></select></div>
+                                <div class="trl-f" id="rpDeptBox"><label class="block" for="rpDept">Department</label><select id="rpDept" class="form-control" aria-label="Department" data-tna-search><option value="">All departments</option></select></div>
                                 <div class="trl-f" id="rpTypeBox"><label class="block" for="rpType">Leave type</label><select id="rpType" class="form-control" aria-label="Leave type" data-tna-search><option value="">All leave types</option></select></div>
                                 <div id="trlGenBox"><button type="button" id="rpGenBtn" onclick="rpRun(true)" class="text-white px-6 py-1.5 rounded text-xs font-bold transition h-8 trp-gen"><i class="fas fa-sync mr-1"></i> Generate</button></div>
                                 <div class="trl-dd">
@@ -1343,7 +1324,7 @@
                                     <table class="w-full text-left text-sm border-collapse whitespace-nowrap min-w-full" id="reportPreviewTable">
                                         <thead id="rpHead" class="uppercase text-[10px] font-bold"></thead>
                                         <tbody id="rpBody" class="text-xs">
-                                        <tr><td class="p-8 text-center trl-empty"><span class="trl-empty-new"><span class="trl-empty-ic"><i class="fas fa-chart-bar" aria-hidden="true"></i></span><b>Pick a report and press Generate</b><small>Choose the report, the dates and a unit above - the report shows here.</small></span></td></tr>
+                                        <tr><td class="p-8 text-center trl-empty"><span class="trl-empty-new"><span class="trl-empty-ic"><i class="fas fa-chart-bar" aria-hidden="true"></i></span><b>Pick a report and press Generate</b><small>Choose the report, the dates and a department above - the report shows here.</small></span></td></tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -1362,10 +1343,10 @@
 
             <section id="page-leavedash" class="page-section">
                 <div style="display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 12px; flex-wrap: wrap; align-items: center;">
-                    <button id="dbTabUnit" onclick="dbSwitch('unit')" class="btn" style="margin: 0; padding: 8px 16px; font-size: 12px;"><i class="fas fa-store mr-1"></i> Unit Manager</button>
+                    <button id="dbTabUnit" onclick="dbSwitch('unit')" class="btn" style="margin: 0; padding: 8px 16px; font-size: 12px;"><i class="fas fa-store mr-1"></i> Department Manager</button>
                     <button id="dbTabHr" onclick="dbSwitch('hr')" class="btn btn-secondary" style="margin: 0; padding: 8px 16px; font-size: 12px;"><i class="fas fa-building mr-1"></i> HR &amp; Operations</button>
                     <div style="flex: 1;"></div>
-                    <select id="dbDept" class="form-control" style="width: auto; min-width: 200px;" onchange="dbLoadUnit()" data-tna-search><option value="">All my units</option></select>
+                    <select id="dbDept" class="form-control" style="width: auto; min-width: 200px;" onchange="dbLoadUnit()" data-tna-search><option value="">All my departments</option></select>
                 </div>
 
                 <!-- ==================== UNIT MANAGER ==================== -->
@@ -1438,7 +1419,7 @@
                         </div>
                         <div class="glass-table-container" style="max-height: 460px; overflow: auto;">
                             <table class="glass-table" style="min-width: 640px;">
-                                <thead><tr><th>Unit</th><th style="text-align:center;">People</th><th style="text-align:right;">Earned</th><th style="text-align:right;">Taken</th><th style="text-align:right;">Used</th><th style="text-align:right;">On The Books</th></tr></thead>
+                                <thead><tr><th>Department</th><th style="text-align:center;">People</th><th style="text-align:right;">Earned</th><th style="text-align:right;">Taken</th><th style="text-align:right;">Used</th><th style="text-align:right;">On The Books</th></tr></thead>
                                 <tbody id="dbBySite"></tbody>
                             </table>
                         </div>
@@ -1450,7 +1431,7 @@
                 <div class="settings-panel" style="border-top-color: #1a4c7b;">
                     <div class="panel-header" style="justify-content: flex-end; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 15px; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
                         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                            <select id="lcDept" class="form-control" style="width: auto; min-width: 180px;" onchange="lcLoad()"><option value="">All my units</option></select>
+                            <select id="lcDept" class="form-control" style="width: auto; min-width: 180px;" onchange="lcLoad()"><option value="">All my departments</option></select>
                             <button onclick="lcMove(-1)" class="btn btn-secondary" style="margin: 0; padding: 8px 12px;"><i class="fas fa-chevron-left" style="margin: 0;"></i></button>
                             <span id="lcMonth" style="font-weight: 700; min-width: 150px; text-align: center;"></span>
                             <button onclick="lcMove(1)" class="btn btn-secondary" style="margin: 0; padding: 8px 12px;"><i class="fas fa-chevron-right" style="margin: 0;"></i></button>
@@ -1937,61 +1918,30 @@
             </section>
 
             <section id="page-leavetrans" class="page-section">
-                <div class="settings-panel" style="border-top-color: #1a4c7b;">
-
-                    <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; align-items: flex-end; background: rgba(148, 163, 184, 0.05); padding: 15px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2);">
-                        <div class="form-group" style="width: 140px; margin-bottom: 0;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Start Date</label>
-                            <div style="position: relative;">
-                                <input type="date" id="ltStartDate" class="form-control w-full flatpickr-custom-alt-input" style="padding-right: 32px;" placeholder="YYYY-MM-DD">
-                                <i class="fas fa-calendar-alt" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none;"></i>
-                            </div>
+                <!-- 2026-12-25 LEAVE TIDY-UP: one filter line that filters as you pick (no Filter button), department headings that fold, paging footer.
+                     The dates sit in the two hidden boxes, written by the shared date range picker. -->
+                <div class="settings-panel els-panel">
+                    <div class="els-bar">
+                        <label class="els-q"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="ltSearch" oninput="ltSearchTyped()" data-empcode-ph="Name or code" placeholder="Name or PIN" autocomplete="off" spellcheck="false" aria-label="Search employee"></label>
+                        <div id="ltRangeHost" class="els-range"></div>
+                        <div class="els-dept">
+                            <select id="ltDeptFilter" data-tna-multi data-tna-multi-keep1 onchange="ltDeptPicked()" class="els-sel" aria-label="Departments"><option value="">All departments</option></select>
                         </div>
-                        <div class="form-group" style="width: 140px; margin-bottom: 0;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">End Date</label>
-                            <div style="position: relative;">
-                                <input type="date" id="ltEndDate" class="form-control w-full flatpickr-custom-alt-input" style="padding-right: 32px;" placeholder="YYYY-MM-DD">
-                                <i class="fas fa-calendar-alt" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none;"></i>
-                            </div>
-                        </div>
-                        <div class="form-group" style="width: 180px; margin-bottom: 0;">
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Department</label>
-                            <select id="ltDeptFilter" onchange="filterLeaveTransactions()" class="form-control w-full">
-                                <option value="">-- Select Department --</option>
-                            </select>
-                        </div>
-                        <div class="form-group" style="flex: 0 1 280px; min-width: 200px; max-width: 300px; margin-bottom: 0;"><!-- 1 Dec: never a long search bar -->
-                            <label style="font-size: 10px; font-weight: bold; text-transform: uppercase;">Search Employee</label>
-                            <input type="text" id="ltSearch" oninput="filterLeaveTransactions()" data-empcode-ph="Search Name or code..." placeholder="Search Name or PIN..." class="form-control w-full">
-                        </div>
-                        <button onclick="filterLeaveTransactions()" class="btn" style="background: var(--pw-btn-c, #1a4c7b) !important; border-color: var(--pw-btn-c, #9333ea) !important; color: #ffffff !important;">
-                            <i class="fas fa-filter mr-1"></i> Filter
-                        </button>
+                        <input type="hidden" id="ltStartDate"><input type="hidden" id="ltEndDate">
                     </div>
-
-                    <div class="glass-table-container">
-                        <table class="glass-table">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Employee</th>
-                                    <th>Leave Type</th>
-                                    <th style="text-align: center;">Hours</th>
-                                    <th style="text-align: center;">Proof</th>
-                                    <th style="text-align: right;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="leaveTransBody">
-                                <tr><td colspan="6" style="text-align: center; color: #64748b; padding: 20px;">Loading leave records...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; background: rgba(148, 163, 184, 0.05); padding: 10px 15px; border-radius: 8px;">
-                        <span id="ltPageInfo" style="font-size: 11px; font-weight: bold; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">Showing 0 of 0</span>
-                        <div style="display: flex; gap: 8px;">
-                            <button id="ltBtnPrev" onclick="changeLtPage(-1)" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" disabled><i class="fas fa-chevron-left mr-1"></i> Prev</button>
-                            <button id="ltBtnNext" onclick="changeLtPage(1)" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" disabled>Next <i class="fas fa-chevron-right ml-1"></i></button>
+                    <div class="els-sheet">
+                        <div class="tna-pscroll" data-no-sticky-heads>
+                            <table class="elo-tbl els-tbl">
+                                <thead><tr><th>Date</th><th>Employee</th><th>Leave type</th><th class="elo-c">Hours</th><th class="elo-c">Proof</th><th class="elo-r">Actions</th></tr></thead>
+                                <tbody id="leaveTransBody"><tr><td colspan="6" class="els-empty">Loading leave records...</td></tr></tbody>
+                            </table>
+                        </div>
+                        <div class="tna-pager">
+                            <span class="tna-pager-info" id="ltPageInfo">Showing 0 of 0</span>
+                            <div class="tna-pager-r">
+                                <button type="button" id="ltBtnPrev" onclick="changeLtPage(-1)" class="tna-pager-btn" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                                <button type="button" id="ltBtnNext" onclick="changeLtPage(1)" class="tna-pager-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -3028,44 +2978,32 @@
     </div>
 
     <div id="lcSettingsModal" class="modal-backdrop z-[70]">
-        <div class="info-modal-content" style="max-width: 720px;">
+        <!-- 2026-12-25 LEAVE TIDY-UP: one short list; the default is its first row, the explanation sits behind the (i) -->
+        <div class="info-modal-content" style="max-width: 640px;">
             <div class="info-modal-header" style="justify-content: space-between;">
-                <h2 class="info-modal-title" style="display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(26, 76, 123,0.1); color: #1a4c7b; display: flex; align-items: center; justify-content: center; font-size: 14px;"><i class="fas fa-users-slash"></i></div>
-                    <span>Coverage Rules</span>
+                <h2 class="info-modal-title" style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-users-slash" style="color: var(--tnb-navy-fg, #1a4c7b); font-size: 15px;"></i>
+                    <span>Coverage rules</span>
+                    <span class="tna-info" tabindex="0" role="note" aria-label="About Coverage rules"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">A day is <b>thin</b> when either rule is broken. A percentage suits a large department; a minimum on duty suits a small one.<br>Leave a department blank to use the default. It is a warning: it does not stop leave.</span></span>
                 </h2>
                 <button type="button" onclick="lcCloseSettings()" class="info-modal-close"><i class="fas fa-times"></i></button>
             </div>
-            <div class="info-modal-body" style="padding: 20px; max-height: 480px; overflow-y: auto;">
-                <p style="font-size: 11px; color: #64748b; margin-bottom: 14px; line-height: 1.5;">
-                    A day is flagged when <strong>either</strong> rule is broken. Percentage suits a large site; a minimum on duty suits a kitchen, where &ldquo;fewer than four and we cannot serve&rdquo; is not a percentage.
-                    Leave a unit blank to use the default.
-                </p>
-
-                <div style="padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(26, 76, 123,0.35); background: rgba(26, 76, 123,0.05); margin-bottom: 16px;">
-                    <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #1a4c7b; margin-bottom: 10px;">Default for every unit</div>
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                        <div class="form-group" style="flex: 1 1 160px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Max % Off</label>
-                            <input type="number" id="lcDefPct" min="1" max="100" class="form-control w-full">
-                        </div>
-                        <div class="form-group" style="flex: 1 1 160px; margin: 0;">
-                            <label style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Min On Duty</label>
-                            <input type="number" id="lcDefMin" min="0" max="999" class="form-control w-full" placeholder="Blank = no minimum">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="glass-table-container" style="max-height: 280px; overflow: auto;">
-                    <table class="glass-table">
-                        <thead><tr><th>Unit</th><th style="text-align:center;">Staff</th><th style="text-align:center;">Max % Off</th><th style="text-align:center;">Min On Duty</th></tr></thead>
+            <div class="info-modal-body els-covbody">
+                <div class="els-cov">
+                    <table class="elo-tbl">
+                        <thead><tr><th>Department</th><th class="elo-c">Staff</th><th class="elo-c">Max % off</th><th class="elo-c">Min on duty</th></tr></thead>
+                        <tbody>
+                            <tr class="els-def"><td>Default for every department</td><td></td>
+                                <td class="elo-c"><input type="number" id="lcDefPct" oninput="lcDefHint('lcP_', this.value)" min="1" max="100" class="form-control els-num" aria-label="Default: max % off"></td>
+                                <td class="elo-c"><input type="number" id="lcDefMin" oninput="lcDefHint('lcM_', this.value)" min="0" max="999" class="form-control els-num" placeholder="none" title="Blank = no minimum" aria-label="Default: min on duty"></td></tr>
+                        </tbody>
                         <tbody id="lcSettingsBody"></tbody>
                     </table>
                 </div>
             </div>
             <div class="info-modal-footer" style="gap: 10px;">
                 <button type="button" onclick="lcCloseSettings()" class="btn btn-secondary" style="margin: 0; padding: 10px 20px; width: auto;">Cancel</button>
-                <button type="button" onclick="lcSaveSettings()" id="lcSaveBtn" class="btn" style="margin: 0; padding: 10px 20px;">Save Rules</button>
+                <button type="button" onclick="lcSaveSettings()" id="lcSaveBtn" class="btn" style="margin: 0; padding: 10px 20px; background: #1a4c7b !important; border-color: #163f66 !important; color: #fff !important;">Save Rules</button>
             </div>
         </div>
     </div>
@@ -3660,7 +3598,9 @@
         });
     </script>
     <script src="/js/tna_code_move.js?v=20261215kf4"></script>
-    <script src="ess_master.js?v=20261222ld1"></script>
+    <link rel="stylesheet" href="/css/tna_payroll_lock.css?v=20261225pm5">
+    <script src="tna_payroll_lock.js?v=20261227ec1"></script>   <!-- 2026-12-25 what payroll is the master of is locked (Std+Ent) -->
+    <script src="ess_master.js?v=20261228cx2"></script>
     <!-- 2026-11-30 Reports (T&A look): searchable drop-downs, paging footer, search under each column (all shared). AUTO-HEAL: each one
          missing = that part falls back (plain drop-down / all rows / no column search) - ess_master.js checks for each first -->
     <script src="tna_select_search.js?v=20261126rn1"></script>
@@ -3671,7 +3611,7 @@
     <script src="tna_popup_drag.js?v=20261209mg1"></script>
     <script src="tna_styled_pdf.js?v=20261125b"></script>
     <script src="ess_doc_filters.js?v=20261126df3"></script>   <!-- 2026-11-26 Document Center Filters button + pop-up (Timesheet tab, Documents, Track) + Upload pop-up look -->
-    <script src="ess_tsign.js?v=20261209mg1"></script>
+    <script src="ess_tsign.js?v=20261225ph3"></script>
     <script src="em_job_lists.js?v=20261209mg1"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
     <!-- 2026-11-30 the Dashboard (T&A look) + the department picker it uses. AUTO-HEAL: safe to remove - the old dashboard below comes back. -->
     <script src="tna_dept_multi.js?v=20261217mj1"></script>
@@ -3680,12 +3620,12 @@
     <script src="ess_overview.js?v=20261212ib1"></script>
     <!-- ⚡ Claims: Register (search, Filters, Columns, Data Tools, detail + receipt, PDF, Mark paid, charts) and Claim Types
          (was Expense Policies). AUTO-HEAL: safe to remove - the old Claims Register screen comes back. -->
-    <script src="ess_claims.js?v=20261209es1"></script>
+    <script src="ess_claims.js?v=20261225lw1"></script>
     <!-- 2026-12-10 Leave Policies: list + the policy in a big pop-up + rules / wizard / change from a date / settings pop-ups. Same routes, same
          saves as the old screen. Must load BEFORE ess_leave_hub.js (the hub wraps these functions for view only). AUTO-HEAL: safe to remove = the old screen. -->
     <script src="ess_leave_policies.js?v=20261213lm1"></script>
-    <script src="ess_bulk_leave.js?v=20261219bli"></script>   <!-- 2026-12-19 Bulk leave = a button on the Leave calendar (Quick 3 steps | staging sheet | template). Before the roster + hub. AUTO-HEAL: missing = the old Bulk Leave screen -->
-    <script src="ess_leave_roster.js?v=20261219bl9"></script>   <!-- 2026-12-12 Leave Calendar as a monthly leave roster. AUTO-HEAL: missing = the old calendar -->
+    <script src="ess_bulk_leave.js?v=20261225lt1"></script>   <!-- 2026-12-19 Bulk leave = a button on the Leave calendar (Quick 3 steps | staging sheet | template). Before the roster + hub. AUTO-HEAL: missing = the old Bulk Leave screen -->
+    <script src="ess_leave_roster.js?v=20261225lt1"></script>   <!-- 2026-12-12 Leave Calendar as a monthly leave roster. AUTO-HEAL: missing = the old calendar -->
 
     <script src="ess_leave_hub.js?v=20261219bl1"></script>
     <script src="workflow_routing.js?v=20261211pg4"></script>
@@ -3694,13 +3634,13 @@
     <script src="ess_whatsapp_flows.js?v=20261211wf10"></script>
     <script src="ess_settings_hub.js?v=20261212wa2"></script>
     <!-- Shared top bar: search + quick access + profile menu. Safe to remove. -->
-      <script src="tna_work_tabs.js?v=20261210lf4"></script><!-- 2026-11-30 compact mode: drag an ESS screen up under the top bar to keep it as a tab (compact only). AUTO-HEAL: safe to remove = no tabs -->
-      <script src="tna_sidebar_groups.js?v=20261219rc1"></script><!-- 2026-11-30 compact mode: the ESS menu under Every day / Pay & documents / Reports & tracking (Normal unchanged). AUTO-HEAL: safe to remove = no groups -->
-      <script src="tna_topbar.js?v=20261222mp5"></script>
+      <script src="tna_work_tabs.js?v=20261226it1"></script><!-- 2026-11-30 compact mode: drag an ESS screen up under the top bar to keep it as a tab (compact only). AUTO-HEAL: safe to remove = no tabs -->
+      <script src="tna_sidebar_groups.js?v=20261228vg2"></script><!-- 2026-11-30 compact mode: the ESS menu under Every day / Pay & documents / Reports & tracking (Normal unchanged). AUTO-HEAL: safe to remove = no groups -->
+      <script src="tna_topbar.js?v=20261228ph1"></script>
     <!-- Guided tours, how-to guides + What's new (content in /tours/essmaster_tours.json). AUTO-HEAL: safe to remove. -->
-    <script src="tna_tour.js?v=20261215ec2" data-tour-page="essmaster" data-tour-help-position="right"></script>
+    <script src="tna_tour.js?v=20261225ot2" data-tour-page="essmaster" data-tour-help-position="right"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
-    <script src="tna_help_panel.js?v=20261219on1" data-help-module="ESS Master" data-help-anchor="#tnaTourHelpBtn"></script>
+    <script src="tna_help_panel.js?v=20261225ot2" data-help-module="ESS Master" data-help-anchor="#tnaTourHelpBtn"></script>
     <!-- Guided setup in Demo / Setup mode (plan in /tours/essmaster_setup.json). AUTO-HEAL: safe to remove. -->
     <script src="tna_setup.js" data-setup-page="essmaster"></script>
     <!-- 2026-10-26: resize grip (six dots, same as the ticket system) on every pop-up. Drag to resize, double-click to reset. Safe to remove. -->

@@ -1,0 +1,121 @@
+/* =====================================================================
+   LEAVE SCREENS TIDY-UP (2026-12-25) - Transactions, Balances, Take-On, Pack linking, Coverage rules.
+   Jarod approved public/mockups/LeaveTidy_mockup.html ("Build all six"), all grades, Normal + Compact. The screens live once, in
+   ESSMaster.html + js/ess_master.js; Employee Master > Leave Management shows the same ones in a frame.
+   Look = the Leave calendar next to them (css/ess_leave_roster.css: one bar card + one sheet card). Rows, headings and department
+   groups = .elo-tbl / .elo-grp (css/ess_locate.css), footer = tna_pager.css, (i) = tna_info_tip.css. Navy only.
+   AUTO-HEAL: safe to remove (the screens then work without their look).
+   Speed (tna-fast-ui): plain classes only, no :has(), no attribute tests.
+   ===================================================================== */
+.els-panel { --els-card: #fff; --els-line: #e2e8f0; --els-txt: #0f172a; --els-mut: #64748b; --els-navy: #1a4c7b; --els-fg: #1a4c7b; --els-soft: #f8fafc; }
+:is(html, body).dark-mode .els-panel { --els-card: #1a212c; --els-line: #2a3442; --els-txt: #e2e8f0; --els-mut: #94a3b8; --els-navy: #2563a8; --els-fg: #93c5fd; --els-soft: #1f2733; }
+/* the panel's own border and padding are !important elsewhere (the hub, the base panel): only those two need it here */
+.page-section .settings-panel.els-panel { padding: 0 !important; background: transparent; border: 0 !important; box-shadow: none; backdrop-filter: none; color: var(--els-txt); }
+
+/* ---- the bar: one card, everything on one line ---- */
+.els-bar { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--els-card); border: 1px solid var(--els-line); border-radius: 12px; padding: 8px 10px; margin: 0 0 10px; box-shadow: 0 2px 10px rgba(15, 23, 42, .05); }
+.els-gap { flex: 1; min-width: 0; }
+.els-q { position: relative; display: inline-flex; align-items: center; width: 180px; margin: 0; flex: none; }
+.els-q.els-wide { width: 330px; }
+.els-q > i { position: absolute; left: 11px; font-size: 11px; color: #94a3b8; pointer-events: none; }
+.els-q > input, .els-in { height: 32px; width: 100%; box-sizing: border-box; border: 1px solid var(--els-line); border-radius: 8px; background: var(--els-card); color: var(--els-txt); font: inherit; font-size: 12.5px; padding: 0 10px; margin: 0; box-shadow: none; outline: 0; }
+.els-q > input { padding-left: 30px; }
+.els-q > input:focus, .els-in:focus { border-color: var(--els-navy); }
+.els-in.els-name { width: 230px; }
+.els-in.els-date { width: 122px; }
+.els-dept { width: 200px; flex: none; }
+.els-panel .els-sel, .els-panel .els-bar .tna-ss-trigger { height: 32px; width: 200px; box-sizing: border-box; border: 1px solid var(--els-line); border-radius: 8px; background: var(--els-card); color: var(--els-txt); font-size: 12.5px; font-weight: 600; padding: 0 10px; margin: 0; box-shadow: none; }
+.els-panel .els-dept .tna-md-btn { width: 100%; }
+.els-word { color: var(--els-mut); font-size: 12.5px; white-space: nowrap; }
+.els-b { height: 32px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--els-line); border-radius: 8px; background: var(--els-card); color: var(--els-fg); font: inherit; font-size: 12px; font-weight: 700; padding: 0 12px; margin: 0; cursor: pointer; box-shadow: none; white-space: nowrap; }
+.els-b:hover { border-color: #c6d6e8; }
+.els-b:focus-visible { outline: 2px solid var(--els-navy); outline-offset: 1px; }
+.els-b:disabled { opacity: .5; cursor: default; }
+.els-b i { margin: 0; font-size: 11.5px; }
+.els-b.els-main { background: var(--els-navy); border-color: var(--els-navy); color: #fff; }
+.els-b.els-main:hover { filter: brightness(1.1); }
+.els-b.els-ic { width: 32px; padding: 0; justify-content: center; }
+.els-b.els-sm { height: 26px; font-size: 11.5px; padding: 0 9px; border-radius: 6px; }
+.els-b.els-sm.els-ic { width: 26px; padding: 0; }
+.els-file { max-width: 230px; }
+.els-file > span { overflow: hidden; text-overflow: ellipsis; }
+/* the shared date range button on one line, the size of the other boxes */
+.els-range .drp-trigger { height: 32px; min-height: 0; padding: 0 10px; border: 1px solid var(--els-line); border-radius: 8px; background: var(--els-card); color: var(--els-txt); box-shadow: none; font-size: 12.5px; font-weight: 600; }
+.els-range .drp-trigger:hover:not(:disabled) { transform: none; box-shadow: none; border-color: #c6d6e8; }
+.els-range .drp-trigger :is(.drp-trigger-main, .drp-trigger-sub) { display: none; }
+.els-range .drp-trigger .drp-trigger-short { display: block; white-space: nowrap; }
+
+/* ---- the sheet: a card with a heading (when it has one), the list and the footer ---- */
+.els-sheet { background: var(--els-card); border: 1px solid var(--els-line); border-radius: 12px; box-shadow: 0 2px 10px rgba(15, 23, 42, .05); overflow: hidden; margin: 0; }
+.els-sheet + .els-sheet { margin-top: 12px; }
+.els-sheet.els-over { overflow: visible; }   /* a sheet whose heading has an (i): the text may hang over the edge */
+.els-hd { position: relative; display: flex; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 4px 14px; border-bottom: 1px solid var(--els-line); font-size: 13px; font-weight: 700; color: var(--els-fg); }
+.els-hd > i { font-size: 12px; }
+.els-hd .els-sub { font-weight: 500; font-size: 12px; color: var(--els-mut); }
+.els-tbl td { white-space: nowrap; }
+.els-tbl td.els-wrap { white-space: normal; }
+.els-tbl > * > tr > .els-unit { padding-left: 30px; }
+.els-second { margin-top: 0; }
+.els-tbl .els-nm { font-weight: 700; color: var(--els-txt); }
+.els-tbl .els-mu { color: var(--els-mut); font-size: 11.5px; font-weight: 400; margin-left: 7px; }
+.els-tbl .els-no { color: var(--els-mut); }
+.els-tbl tr.els-pick > td { cursor: pointer; }
+.els-tbl tr.els-on > td { background: rgba(26, 76, 123, .08); }
+:is(html, body).dark-mode .els-tbl tr.els-on > td { background: rgba(147, 197, 253, .1); }
+.els-tbl tr.els-undone > td { opacity: .55; }
+.els-tbl input[type=checkbox] { width: 15px; height: 15px; accent-color: #1a4c7b; cursor: pointer; margin: 0 9px 0 0; vertical-align: -3px; }
+.els-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--els-fg); border: 1px solid #a9bdd1; border-radius: 5px; padding: 1px 7px; }
+.els-tag.els-soft { color: var(--els-mut); border-color: var(--els-line); }
+:is(html, body).dark-mode .els-tag { border-color: #34507a; }
+.els-lnk { color: var(--els-fg); font-weight: 700; font-size: 12px; text-decoration: none; }
+.els-lnk:hover { text-decoration: underline; }
+.els-note { margin: 0 0 12px; padding: 10px 14px; border: 1px solid #c6d6e8; border-radius: 10px; background: #f3f7fb; color: #1a4c7b; font-size: 12.5px; line-height: 1.5; }
+:is(html, body).dark-mode .els-note { background: #1f2938; border-color: #34507a; color: #93c5fd; }
+.els-empty { padding: 48px 16px; text-align: center; color: var(--els-mut); font-size: 12.5px; }
+.els-empty i { display: block; font-size: 20px; margin-bottom: 8px; color: var(--els-fg); opacity: .7; }
+
+/* ---- Balances: the people list under the search box + the adjustment form ---- */
+.els-ppl { position: absolute; left: 10px; top: calc(100% - 4px); z-index: 40; width: 380px; max-width: calc(100vw - 40px); max-height: 320px; overflow: auto; background: var(--els-card); border: 1px solid var(--els-line); border-radius: 10px; box-shadow: 0 14px 36px rgba(15, 23, 42, .22); padding: 5px; }
+.els-ppl[hidden] { display: none; }
+.els-ppl > div { padding: 7px 10px; border-radius: 6px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--els-txt); }
+.els-ppl > .els-opt { cursor: pointer; }
+.els-ppl > .els-opt:hover, .els-ppl > .els-cur { background: rgba(26, 76, 123, .08); }
+:is(html, body).dark-mode .els-ppl > .els-opt:hover, :is(html, body).dark-mode .els-ppl > .els-cur { background: rgba(147, 197, 253, .12); }
+.els-ppl b { font-weight: 700; }
+.els-ppl span { color: var(--els-mut); font-size: 11.5px; margin-left: 7px; }
+.els-adj { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--els-line); background: var(--els-soft); }
+.els-adj[hidden] { display: none; }
+.els-adj label { display: block; font-size: 11px; font-weight: 600; color: var(--els-mut); margin: 0; }
+.els-adj label > :is(input, select) { margin-top: 3px; width: 100%; }
+
+/* ---- Coverage rules (the gear on the Leave calendar): one short list ---- */
+#lcSettingsModal .els-covbody { padding: 0; overflow: visible; }
+.els-cov { max-height: min(420px, calc(100vh - 260px)); overflow: auto; }
+/* thin rows (29px) in both views; !important: the general pop-up rules give every box in a pop-up 30px and every cell more air */
+#lcSettingsModal .els-cov .elo-tbl > tbody > tr > td { padding-top: 2px !important; padding-bottom: 2px !important; }
+.els-cov tr.els-def > td { font-weight: 700; background: #f1f5f9; border-bottom: 1px solid #dbe3ec; }
+:is(html, body).dark-mode .els-cov tr.els-def > td { background: #223044; border-bottom-color: #34507a; }
+#lcSettingsModal#lcSettingsModal .els-cov .form-control.els-num { width: 74px; height: 24px !important; min-height: 0 !important; padding: 0 6px !important; font-size: 12.5px; text-align: center; display: inline-block; margin: 0; }
+
+/* ---- compact (tna-compact-mode): 26px boxes, one-line rows of about 29px, square cards ---- */
+html.tna-compact .els-panel > .els-bar { border-radius: 0; box-shadow: none; gap: 7px; }
+html.tna-compact .els-panel :is(.els-q > input, .els-in, .els-sel, .els-b, .drp-trigger, .els-bar .tna-ss-trigger, .tna-md-btn) { height: 26px; border-radius: 0; }
+html.tna-compact .els-panel .els-q > input { background: rgba(15, 23, 42, .04); }
+html.tna-compact.dark-mode .els-panel .els-q > input, html.tna-compact body.dark-mode .els-panel .els-q > input { background: rgba(255, 255, 255, .05); }
+html.tna-compact .els-panel .els-b.els-ic { width: 26px; }
+/* !important: compact gives every button in a list 26px, a white fill and a line - the row buttons are 22px (rows stay 29px), a department heading is no button box */
+html.tna-compact .main-content section.page-section:is(#page-leavetrans, #page-leavebalances, #page-leavelinkage, #page-leaveimport, #zz-a#zz-b) :is(.els-tbl, .els-hd) .els-b.els-sm { height: 22px !important; min-height: 0 !important; font-size: 11px; }
+html.tna-compact .els-panel .els-b.els-sm.els-ic { width: 24px; }
+html.tna-compact :is(.els-sheet, .els-ppl, .els-ppl > div, .els-note) { border-radius: 0; }
+html.tna-compact .els-sheet { box-shadow: none; }
+html.tna-compact .els-hd { min-height: 34px; font-size: 12.5px; }
+html.tna-compact .els-tbl > tbody > tr > td { padding-top: 0; padding-bottom: 0; height: 29px; font-size: 12px; }
+html.tna-compact .els-tbl > thead > tr > th { padding-top: 8px; padding-bottom: 8px; font-size: 10px; }
+html.tna-compact .main-content section.page-section:is(#page-leavetrans, #page-leavebalances, #page-leavelinkage, #page-leaveimport, #zz-a#zz-b) .els-tbl tr.elo-grow > td { padding: 0 !important; height: 28px; }
+html.tna-compact .main-content section.page-section:is(#page-leavetrans, #page-leavebalances, #page-leavelinkage, #page-leaveimport, #zz-a#zz-b) .els-tbl .elo-grp { height: 27px !important; padding: 0 10px !important; border: 0 !important; background: transparent !important; box-shadow: none !important; font-size: 12px; }
+html.tna-compact .els-tag { border-radius: 0; font-size: 9.5px; }
+/* Take-On: the same air around the bar as on the other leave screens (its two sheets are two panels) */
+html.tna-compact #page-leaveimport .els-panel > .els-bar { margin: 12px 0 !important; }
+html.tna-compact #page-leavebalances .els-tbl > * > tr > .els-unit { padding-left: 30px !important; }
+html.tna-compact #page-leaveimport#page-leaveimport > .els-second { margin-top: -18px !important; }
+.els-tbl > thead > tr > th > input[type=checkbox] { vertical-align: middle; margin: -2px 6px 0 0; }

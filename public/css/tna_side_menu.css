@@ -1,0 +1,191 @@
+/* =====================================================================================================================
+   tna_side_menu.css - MY PREFERENCES > SIDE MENU                                                      2026-12-26 (Jarod)
+   "give me preference ideas for the side panel ... whether it's making it more roomy or look different" -> "build it all I love it all".
+   Mockup mockups/SideMenuPrefs_mockup.html (12 ideas). ALL grades, every module with a side menu except Employee Costs.
+   js/tna_prefs.js loads this file ONLY for a person who chose something, and puts the choices on <html>:
+     data-sm-sp t|r (space) · data-sm-w + --sm-k (width, times the standard) · data-sm-lk light|soft|navy (colour) · data-sm-mk solid|line
+     (the open screen) · data-sm-ic box|none (icons) · data-sm-hd small (top of the menu) · data-sm-gr one|line (groups) · data-sm-fo names (folded)
+   Favourites, hidden screens and the numbers are put in by js/tna_side_menu.js.
+   *** no attribute = nothing here applies = the menu as it always was ***     Phone width and paper: never.
+   ===================================================================================================================== */
+/* speed: not handed down, and the colours sit on the menu itself (never on html / body) - else every element of the page is worked out again */
+@property --sm-k { syntax: '<number>'; inherits: false; initial-value: 1; }
+@media screen and (min-width: 769px) {
+html[data-sm] #mainSidebar { --sm-nav: #1a4c7b; }
+html[data-sm].dark-mode #mainSidebar, html[data-sm] body.dark-mode #mainSidebar { --sm-nav: #2d6ba6; }
+
+/* ---------- width (Normal 260 / Compact 220 = standard). Folded stays as it is ---------- */
+html[data-sm-w]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) { width: calc(260px * var(--sm-k)) !important; }
+html[data-sm-w]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) ~ .main-content { margin-left: calc(260px * var(--sm-k) + 40px) !important; }
+html[data-sm-w].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) { width: max(206px, 220px * var(--sm-k)) !important; }
+html[data-sm-w].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) ~ .main-content { margin-left: max(206px, 220px * var(--sm-k)) !important; }
+html[data-sm-w].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) ~ #cmpTop,
+html[data-sm-w].tna-compact #acApp:has(> #mainSidebar:not(.collapsed, .sidebar-collapsed)) ~ #cmpTop { left: max(206px, 220px * var(--sm-k)); }
+/* the module buttons at the bottom stay inside a narrow menu */
+html[data-sm-w="n"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) :is(.tnd-tile, .tnd-more) { width: 30px; }
+html[data-sm-w="n"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .tnd-gear { width: 32px; }
+html[data-sm-w="n"].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .tnd-more { min-width: 0; }
+
+/* the edge to drag (js/tna_side_menu.js) */
+#mainSidebar > .sm-grip { position: absolute; right: 0; top: 70px; bottom: 80px; width: 7px; z-index: 70; cursor: col-resize; touch-action: none; }
+#mainSidebar > .sm-grip::after { content: ''; position: absolute; right: 1px; top: calc(50% - 24px); width: 4px; height: 48px; border-radius: 4px; background: var(--sm-nav, #1a4c7b); opacity: 0; transition: opacity .15s; }
+#mainSidebar > .sm-grip:is(:hover, .on)::after { opacity: 1; }
+html[data-sm-edit] #mainSidebar > .sm-grip::after { opacity: .55; } html[data-sm-edit] #mainSidebar > .sm-grip:is(:hover, .on)::after { opacity: 1; }
+#mainSidebar:is(.collapsed, .sidebar-collapsed) > .sm-grip { display: none; }
+
+/* ---------- space between screens ---------- */
+html[data-sm-sp="t"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) { padding-top: 6px; padding-bottom: 6px; }
+html[data-sm-sp="t"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu li { margin-bottom: 1px; }
+html[data-sm-sp="t"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu { padding-top: 2px !important; }
+html[data-sm-sp="t"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg { margin: 2px 0 0; }
+html[data-sm-sp="t"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg-title { padding-top: 4px; padding-bottom: 3px; }
+html[data-sm-sp="r"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) { padding-top: 15px; padding-bottom: 15px; font-size: 15px; }
+html[data-sm-sp="r"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu li { margin-bottom: 7px; }
+html[data-sm-sp="r"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg { margin: 10px 0 6px; }
+html[data-sm-sp="t"].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) { height: 25px !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+html[data-sm-sp="t"].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg-title { padding-top: 5px !important; padding-bottom: 2px !important; }
+html[data-sm-sp="r"].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) { height: 38px !important; margin-bottom: 4px !important; font-size: 13.5px !important; }
+html[data-sm-sp="r"].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg { margin-bottom: 9px !important; }
+html[data-sm-sp="r"] #mainSidebar#mainSidebar .sidebar-menu .tsg.open > .tsg-items { max-height: 1400px; }
+
+/* ---------- colour. Light = bright white, on a dark page a lighter grey (Jarod: "maybe call it light instead of white") ---------- */
+html[data-sm-lk="light"] #mainSidebar { --sm-bg: #ffffff; --sm-ln: #dfe6ee; }
+html[data-sm-lk="soft"] #mainSidebar { --sm-bg: #dfeaf5; --sm-ln: #c5d7e9; }
+html[data-sm-lk="navy"] #mainSidebar { --sm-bg: #17436d; --sm-ln: #17436d; }
+html[data-sm-lk="light"].dark-mode #mainSidebar, html[data-sm-lk="light"] body.dark-mode #mainSidebar { --sm-bg: #3a475c; --sm-ln: #536179; }
+html[data-sm-lk="soft"].dark-mode #mainSidebar, html[data-sm-lk="soft"] body.dark-mode #mainSidebar { --sm-bg: #263f59; --sm-ln: #37597b; }
+html[data-sm-lk="navy"].dark-mode #mainSidebar, html[data-sm-lk="navy"] body.dark-mode #mainSidebar { --sm-bg: #0f3f6e; --sm-ln: #1c5791; }
+html[data-sm-lk] #mainSidebar#mainSidebar { background: var(--sm-bg) !important; border-color: var(--sm-ln) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-sm-lk].tna-compact #mainSidebar#mainSidebar :is(.cmp-sbh, .tnd-wrap) { border-color: var(--sm-ln) !important; }
+/* Light / Soft blue on a dark page: the words a step lighter, the menu is lighter too */
+html:is([data-sm-lk="light"], [data-sm-lk="soft"]).dark-mode #mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item):not(.active) { color: #e2e8f0 !important; }
+html:is([data-sm-lk="light"], [data-sm-lk="soft"]).dark-mode #mainSidebar#mainSidebar :is(.tsg-title, .tsg-title i, .sidebar-group-label, .sidebar-header-text p) { color: #b9c5d5 !important; }
+/* white words: Navy */
+html[data-sm-lk="navy"] #mainSidebar#mainSidebar :is(.sidebar-menu a, .sidebar-menu button.sidebar-item, .cmp-sbn, .sidebar-header-text h2, .tnd-swl) { color: #e8f0f8 !important; }
+html[data-sm-lk="navy"] #mainSidebar#mainSidebar :is(.sidebar-menu a > i, .sidebar-menu a > .cmp-ic, .sidebar-menu button.sidebar-item > i, .sidebar-menu button.sidebar-item > .cmp-ic, .sidebar-toggle-btn, .tnd-swc, .tnd-more, .tnd-more > svg) { color: #bcd3e8 !important; }
+html[data-sm-lk="navy"] #mainSidebar#mainSidebar :is(.tsg-title, .tsg-title i, .sidebar-header-text p, .sidebar-group-label) { color: #a9c4dd !important; }
+html[data-sm-lk="navy"] #mainSidebar#mainSidebar :is(.sidebar-menu a:hover, .sidebar-menu button.sidebar-item:hover, .sidebar-toggle-btn:hover) { background: rgba(255, 255, 255, .09) !important; color: #fff !important; }
+html[data-sm-lk="navy"].tna-compact #mainSidebar#mainSidebar :is(.cmp-sbh, .tnd-wrap) { border-color: rgba(255, 255, 255, .16) !important; }
+html[data-sm-lk="navy"].tna-compact #mainSidebar#mainSidebar :is(.tnd-more, .tnd-gear) { background: rgba(255, 255, 255, .1) !important; border-color: rgba(255, 255, 255, .18) !important; color: #e8f0f8 !important; }
+html[data-sm-lk="navy"].tna-compact #mainSidebar#mainSidebar .cmp-sbl { background: #fff; }
+html[data-sm-lk="navy"].tna-compact #mainSidebar#mainSidebar::before { background: rgba(255, 255, 255, .16); }
+html[data-sm-lk="navy"].tna-compact #mainSidebar#mainSidebar .tsg { border-color: rgba(255, 255, 255, .16); }
+html[data-sm-lk="navy"]:not(.tna-compact) #mainSidebar#mainSidebar .tnd-card { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .16); box-shadow: none; }
+html[data-sm-lk="navy"]:not(.tna-compact) #mainSidebar#mainSidebar :is(.tnd-tile, .tnd-more, .tnd-gear) { background: rgba(255, 255, 255, .13); border-color: rgba(255, 255, 255, .24); color: #fff !important; }
+html[data-sm-lk="navy"]:not(.tna-compact) #mainSidebar#mainSidebar .tnd-more > svg { color: #fff !important; }
+html[data-sm-lk]:not(.tna-compact) #mainSidebar#mainSidebar .tnd-wrap { border-top-color: var(--sm-ln); }
+html[data-sm-lk="navy"]:not(.tna-compact) #mainSidebar#mainSidebar .tnd-wrap { border-top-color: rgba(255, 255, 255, .16); }
+html[data-sm-lk="navy"]:not(.tna-compact) #mainSidebar#mainSidebar .tnd-vdiv { background: rgba(255, 255, 255, .2); }
+html[data-sm-lk="navy"]:not(.tna-compact) #mainSidebar#mainSidebar .logo-container { background: #fff; border-radius: 12px; }
+html[data-sm-lk="navy"]:not(.tna-compact):not([data-sm-hd]) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .logo-container { padding: 8px 14px; }
+html[data-sm-lk="navy"]:not(.tna-compact):not([data-sm-hd]) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-header { padding-top: 48px; }
+html[data-sm-lk="navy"] #mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item).active { background: rgba(255, 255, 255, .17) !important; border-color: transparent !important; box-shadow: none !important; color: #fff !important; }
+html[data-sm-lk="navy"] #mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item).active > :is(i, .cmp-ic) { color: #fff !important; }
+
+/* ---------- the screen you are on ---------- */
+html[data-sm-mk="solid"] #mainSidebar#mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item).active { background: var(--sm-nav) !important; border-color: var(--sm-nav) !important; box-shadow: none !important; color: #fff !important; }
+html[data-sm-mk="solid"] #mainSidebar#mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item).active > :is(i, .cmp-ic) { color: #fff !important; }
+html[data-sm-mk="solid"][data-sm-lk="navy"] #mainSidebar#mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item).active { background: #fff !important; border-color: #fff !important; color: #1a4c7b !important; }
+html[data-sm-mk="solid"][data-sm-lk="navy"] #mainSidebar#mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item).active > :is(i, .cmp-ic) { color: #1a4c7b !important; }
+html[data-sm-mk="line"] #mainSidebar#mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item).active { background: rgba(26, 76, 123, .08) !important; border-color: transparent !important; border-radius: 0 8px 8px 0 !important; box-shadow: inset 4px 0 0 #1a4c7b !important; }
+html[data-sm-mk="line"][data-sm-lk="navy"] #mainSidebar#mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item).active,
+html[data-sm-mk="line"].dark-mode #mainSidebar#mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item).active,
+html[data-sm-mk="line"] body.dark-mode #mainSidebar#mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item).active { background: rgba(255, 255, 255, .09) !important; box-shadow: inset 4px 0 0 #fff !important; }
+
+/* ESS Master compact: its buttons ran 8px past the edge (only seen with a coloured box) */
+html[data-sm].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu button.sidebar-item { width: calc(100% - 16px); }
+
+/* ---------- icons ---------- */
+html[data-sm-ic="box"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > i:not(.cmp-keep) { flex: none; display: inline-grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; margin: -7px -3px -7px -5px; border-radius: 9px; background: rgba(26, 76, 123, .1); font-size: 14px; }
+html[data-sm-ic="box"][data-sm-sp="t"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > i:not(.cmp-keep) { width: 27px; height: 27px; margin: -5px -1px -5px -4px; border-radius: 7px; }
+html[data-sm-ic="box"].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > .cmp-ic { box-sizing: border-box; width: 24px; height: 24px; padding: 4px; margin: 0 -4px; border-radius: 6px; background: rgba(26, 76, 123, .1); }
+html[data-sm-ic="box"][data-sm-sp="t"].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > .cmp-ic { width: 21px; height: 21px; padding: 3px; margin: 0 -2px; }
+html[data-sm-ic="box"][data-sm-sp="r"].tna-compact #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > .cmp-ic { width: 28px; height: 28px; padding: 6px; }
+/* (Compact: a screen without a line icon keeps its own icon) */
+html[data-sm-ic="box"].tna-compact #mainSidebar { --sm-bx: 24px; } html[data-sm-ic="box"][data-sm-sp="t"].tna-compact #mainSidebar { --sm-bx: 21px; } html[data-sm-ic="box"][data-sm-sp="r"].tna-compact #mainSidebar { --sm-bx: 28px; } html[data-sm-ic="box"].tna-compact #mainSidebar:is(.collapsed, .sidebar-collapsed) { --sm-bx: 26px; }
+html[data-sm-ic="box"].tna-compact #mainSidebar#mainSidebar .sidebar-menu :is(a, button.sidebar-item) > i:not(.cmp-keep) { display: inline-grid; place-items: center; box-sizing: border-box; flex: none; width: var(--sm-bx) !important; min-width: 0 !important; height: var(--sm-bx); margin: 0 calc((16px - var(--sm-bx)) / 2) !important; border-radius: 6px; background: rgba(26, 76, 123, .1); }
+html[data-sm-ic="box"][data-sm-lk="navy"] #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > :is(i:not(.cmp-keep), .cmp-ic),
+html[data-sm-ic="box"].dark-mode #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > :is(i:not(.cmp-keep), .cmp-ic),
+html[data-sm-ic="box"] body.dark-mode #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > :is(i:not(.cmp-keep), .cmp-ic) { background: rgba(255, 255, 255, .12); }
+html[data-sm-ic="box"][data-sm-mk="solid"] #mainSidebar#mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item).active > :is(i:not(.cmp-keep), .cmp-ic) { background: rgba(255, 255, 255, .18); }
+html[data-sm-ic="box"][data-sm-mk="solid"][data-sm-lk="navy"] #mainSidebar#mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item).active > :is(i:not(.cmp-keep), .cmp-ic) { background: rgba(26, 76, 123, .12); }
+/* folded: the same boxes, on the middle line */
+html[data-sm-ic="box"]:not(.tna-compact) #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > i:not(.cmp-keep) { display: inline-grid; place-items: center; box-sizing: border-box; width: 34px; height: 34px; margin: -6px 0; border-radius: 9px; background: rgba(26, 76, 123, .1); font-size: 16px; }
+html[data-sm-ic="box"].tna-compact #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > .cmp-ic { box-sizing: border-box; width: 26px; height: 26px; padding: 5px; border-radius: 6px; background: rgba(26, 76, 123, .1); }
+html[data-sm-ic="box"]:is(.dark-mode, [data-sm-lk="navy"]) #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > :is(i:not(.cmp-keep), .cmp-ic) { background: rgba(255, 255, 255, .12); }
+html[data-sm-ic="none"] #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > :is(i:not(.cmp-keep), .cmp-ic) { display: none !important; }
+
+/* ---------- top of the menu: small, one line (Normal only; Compact always has the small one) ---------- */
+.logo-container > img.sm-logo { display: none; }
+html[data-sm-hd="small"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-header { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; padding: 16px 50px 10px 18px; min-height: 0; height: auto; text-align: left; }
+html[data-sm-hd="small"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .logo-container { display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex: none; width: 34px; height: 34px; min-width: 0; min-height: 0; margin: 0; padding: 4px; background: #fff; border: 1px solid #dfe6ee; border-radius: 8px; overflow: hidden; }
+html[data-sm-hd="small"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .logo-container img { width: auto; height: auto; min-width: 0; min-height: 0; max-width: 100% !important; max-height: 100% !important; margin: 0; padding: 0; transform: none; object-fit: contain; }
+html[data-sm-hd="small"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .logo-container.sm-has > img:not(.sm-logo) { display: none !important; }
+html[data-sm-hd="small"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .logo-container.sm-has > img.sm-logo { display: block; }
+html[data-sm-hd="small"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-header-text { margin: 0; padding: 0; text-align: left; min-width: 0; }
+html[data-sm-hd="small"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-header-text h2 { font-size: 13px; letter-spacing: .02em; line-height: 1.25; margin: 0; }
+html[data-sm-hd="small"][data-sm-w="n"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-header-text h2 { font-size: 12px; letter-spacing: 0; }
+html[data-sm-hd="small"]:not(.tna-compact) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-header-text p { display: none; }
+
+/* ---------- groups ---------- */
+/* lines, no headings: every screen in sight */
+html[data-sm-gr="line"] #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg:not(.sm-hid) > .tsg-title { display: none !important; }
+html[data-sm-gr="line"] #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg:not(.sm-hid) > .tsg-items { max-height: none; }
+html[data-sm-gr="line"] #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg ~ .tsg:not(.sm-first) { border-top: 1px solid rgba(100, 116, 139, .28); padding-top: 5px; margin-top: 4px !important; }
+html[data-sm-gr="line"][data-sm-sp="t"] #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg ~ .tsg:not(.sm-first) { padding-top: 2px; margin-top: 2px !important; }
+html[data-sm-gr="line"][data-sm-lk="navy"] #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg ~ .tsg:not(.sm-first) { border-color: rgba(255, 255, 255, .22); }
+/* one open at a time (.sm-open from the script; the person's own open / closed groups stay remembered for when they go back to Standard) */
+html[data-sm-gr="one"] #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu.sm-on .tsg:not(.sm-open) > .tsg-items { max-height: 0; }
+html[data-sm-gr="one"] #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu.sm-on .tsg:not(.sm-open) > .tsg-title i { transform: none; }
+html[data-sm-gr="one"] #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu.sm-on .tsg.sm-open > .tsg-items { max-height: 1400px; }
+html[data-sm-gr="one"] #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu.sm-on .tsg.sm-open > .tsg-title i { transform: rotate(90deg); }
+
+/* ---------- favourites on top, hidden screens at the bottom (same look as the other groups, also in menus without groups) ---------- */
+.sidebar-menu .sm-g { list-style: none; margin: 6px 0 2px; }
+.sidebar-menu .sm-g > .tsg-title { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 15px 6px; border: none; background: transparent; cursor: pointer; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #64748b; text-align: left; }
+.sidebar-menu .sm-g > .tsg-title:hover { color: #1a4c7b; } .dark-mode .sidebar-menu .sm-g > .tsg-title { color: #94a3b8; } .dark-mode .sidebar-menu .sm-g > .tsg-title:hover { color: #e2e8f0; }
+.sidebar-menu .sm-g > .tsg-title i { font-size: 9px; transition: transform .2s; } .sidebar-menu .sm-g.open > .tsg-title i { transform: rotate(90deg); }
+.sidebar-menu .sm-g > .tsg-items { list-style: none; margin: 0; padding: 0; overflow: hidden; max-height: 0; transition: max-height .25s ease; } .sidebar-menu .sm-g.open > .tsg-items { max-height: 1400px; }
+.sidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu .sm-g > .tsg-title { display: none; }
+.sidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu .sm-g > .tsg-items { max-height: none; overflow: visible; }
+#mainSidebar#mainSidebar .sidebar-menu .tsg.sm-none { display: none !important; }
+/* a menu without groups: a thin line under the favourites */
+.sidebar-menu.sm-flat > .sm-fav { padding-bottom: 5px; margin-bottom: 7px; border-bottom: 1px solid rgba(100, 116, 139, .28); }
+html[data-sm-lk="navy"] .sidebar-menu.sm-flat > .sm-fav { border-color: rgba(255, 255, 255, .22); }
+/* folded menu: hidden screens take no room (still there for links and the search) */
+#mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg.sm-hid { height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden; visibility: hidden; }
+/* the star: only when you point at a screen, for someone who has favourites or has Preferences > Side menu open */
+.sidebar-menu .sm-star { display: none; }
+html:is([data-sm-star], [data-sm-edit]) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) { position: relative; }
+html:is([data-sm-star], [data-sm-edit]) #mainSidebar#mainSidebar:not(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item):hover > .sm-star { display: grid; place-items: center; position: absolute; right: 5px; top: calc(50% - 12px); width: 24px; height: 24px; border-radius: 6px; background: #fff; color: #1a4c7b; cursor: pointer; }
+.sidebar-menu .sm-star svg { width: 14px; height: 14px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; } .sidebar-menu .sm-star.on svg { fill: currentColor; }
+
+/* ---------- numbers for waiting work (drawn from data-sm-n, so the words of the menu item stay the words) ---------- */
+#mainSidebar#mainSidebar .sidebar-menu [data-sm-n]::after { content: attr(data-sm-n); box-sizing: border-box; flex: none; margin-left: auto; min-width: 22px; height: 18px; padding: 0 6px; border-radius: 9px; background: #1a4c7b; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.dark-mode #mainSidebar#mainSidebar .sidebar-menu [data-sm-n]::after { background: #5b8fc7; }
+html[data-sm-lk="navy"] #mainSidebar#mainSidebar#mainSidebar .sidebar-menu [data-sm-n]::after, html[data-sm-mk="solid"] #mainSidebar#mainSidebar#mainSidebar .sidebar-menu .active[data-sm-n]::after { background: #fff; color: #1a4c7b; }
+html[data-sm-mk="solid"][data-sm-lk="navy"] #mainSidebar#mainSidebar#mainSidebar .sidebar-menu .active[data-sm-n]::after { background: #1a4c7b; color: #fff; }
+#mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu [data-sm-n] { position: relative; }
+#mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu [data-sm-n]::after { position: absolute; top: 1px; right: 1px; min-width: 16px; height: 15px; line-height: 15px; padding: 0 4px; font-size: 9.5px; }
+
+/* ---------- folded: icons with small names ---------- */
+html[data-sm-fo="names"]:not(.tna-compact) #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) { width: 100px !important; }
+html[data-sm-fo="names"]:not(.tna-compact) #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) ~ .main-content { margin-left: 140px !important; }
+html[data-sm-fo="names"].tna-compact #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) { width: 88px !important; }
+html[data-sm-fo="names"].tna-compact #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) ~ .main-content { margin-left: 88px !important; }
+html[data-sm-fo="names"].tna-compact #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) ~ #cmpTop,
+html[data-sm-fo="names"].tna-compact #acApp:has(> #mainSidebar:is(.collapsed, .sidebar-collapsed)) ~ #cmpTop { left: 88px; }
+html[data-sm-fo="names"].tna-compact #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-toggle-btn { right: 30px !important; }
+/* one middle line (Jarod: "the panel opener is not aligned in the center when closed"): no scroll bar beside the icons (the wheel still scrolls) */
+html[data-sm-fo="names"] #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu { padding-left: 4px !important; padding-right: 4px !important; padding-bottom: 26px !important; scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }   /* fades out at the bottom = there is more */
+html[data-sm-fo="names"] #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .lh-sub [title="Leave Dashboard"] > span::before { content: 'Leave '; }
+html[data-sm-fo="names"] #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu::-webkit-scrollbar { width: 0; }
+html[data-sm-fo="names"] #mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu .tsg { margin-left: 0 !important; margin-right: 0 !important; }
+html[data-sm-fo="names"] #mainSidebar#mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) { flex-direction: column; justify-content: center !important; gap: 4px !important; height: auto !important; width: 100% !important; margin: 0 0 3px !important; padding: 7px 2px !important; white-space: normal; text-align: center; transform: none !important; box-sizing: border-box; }
+html[data-sm-fo="names"] #mainSidebar#mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > span:not(.acal-cn) { display: block !important; width: auto !important; font-size: 10.5px !important; line-height: 1.2 !important; font-weight: 600 !important; white-space: normal !important; overflow: visible !important; opacity: 1 !important; }
+html[data-sm-fo="names"] #mainSidebar#mainSidebar#mainSidebar:is(.collapsed, .sidebar-collapsed) .sidebar-menu :is(a, button.sidebar-item) > :is(i, .cmp-ic) { margin: 0 !important; }
+}
+@media not (screen and (min-width: 769px)) { .sm-grip, .sm-star, .logo-container > img.sm-logo { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sidebar-menu .sm-g > .tsg-items, .sidebar-menu .sm-g > .tsg-title i { transition: none; } }
+html[data-pref-calm] .sidebar-menu .sm-g > .tsg-items { transition: none; }
+html[data-sm-drag] #mainSidebar { transition: none !important; }

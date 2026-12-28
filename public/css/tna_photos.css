@@ -1,0 +1,34 @@
+/* Photos next to names (js/tna_photos.js, only loaded for a person who switched it on in My Profile > Preferences).   2026-12-25 (Jarod)
+   A photo never makes a row taller: it takes the space of one line of text (16px) and hangs evenly over and under it.
+   The size follows "Space between rows".                                                                                              */
+html { --tph: 28px; --tph-gap: 8px; }
+html[data-pref-gap="1"] { --tph: 36px; }
+html[data-pref-gap="2"] { --tph: 42px; }
+html.tna-compact { --tph: 20px; --tph-gap: 7px; }
+html.tna-compact[data-pref-gap="1"] { --tph: 26px; }
+html.tna-compact[data-pref-gap="2"] { --tph: 32px; }
+
+tna-ph {
+    display: inline-grid; place-items: center; flex: none; box-sizing: border-box; vertical-align: middle;
+    width: var(--tph); height: var(--tph); margin: calc((16px - var(--tph)) / 2) var(--tph-gap) calc((16px - var(--tph)) / 2) 0;
+    border-radius: 50%; background: #dbe5ef center / cover no-repeat; color: #1a4c7b;
+    font: 700 calc(var(--tph) * .38)/1 Inter, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; cursor: default;
+}
+tna-ph::before { content: attr(data-i); }
+tna-ph.has::before { content: none; }
+:is(html.dark-mode, body.dark-mode) tna-ph { background-color: #2b3b50; color: #bfdbfe; }
+
+/* the name stays on one line beside its photo; a name box that cuts long names off keeps doing that, but never the photo.
+   (:not(#tph) only makes these strong enough for the lists' own #id rules) */
+.tph-on:not([data-tph-fill], #tph#tph#tph) { white-space: nowrap !important; }
+.tph-on:not(td, [data-tph-fill], #tph#tph#tph) { overflow-x: clip !important; overflow-y: visible !important; }
+#tvTraditionalPane #teamViewBody > tr > td.tvx-name.tph-on { max-width: calc(150px + var(--tph) + var(--tph-gap)); }
+
+/* a small line under the name: the photo stands beside both lines (the script measures it, for Normal and Compact apart) */
+html:not(.tna-compact) .tph-2n > tna-ph, html.tna-compact .tph-2c > tna-ph { transform: translateY(9px); }
+html:not(.tna-compact) .tph-un:not(#tph#tph), html.tna-compact .tph-uc:not(#tph#tph) { padding-left: calc(var(--tph) + var(--tph-gap)); }
+
+/* a list that already shows a round with initials (Production Pay teams): the photo goes behind them */
+.tph-on.has[data-tph-fill] { background-position: center !important; background-size: cover !important; color: transparent !important; }
+
+@media print { tna-ph { display: none !important; } }

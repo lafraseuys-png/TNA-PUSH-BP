@@ -297,3 +297,30 @@ body.dark-mode #page-attendance .att-tq:hover, body.dark-mode #page-attendance .
 .att-st-pop { max-height: calc(100vh - 24px); overflow-y: auto; }
 .dv2-pop.att-st-pop .ps input[type="search"], .dv2-pop.att-st-pop .ps input[type="search"]:focus { height: 36px; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: inherit; }
 .att-st-pop .att-st-btns { display: flex; gap: 6px; }
+
+/* ---------- Employee code: its own column, 2026-12-25 (Jarod: code and name "in the same column ... its irritating") ----------
+   Frozen on the left with the name beside it. The width is fixed, so the name column knows where to freeze; a longer code ends
+   in ... and shows in full on hover. */
+#page-attendance { --att-codew: 114px; }
+#page-attendance .rs-table td.rs-code, #page-attendance .rs-table th.rs-code-h { position: sticky; left: 0; z-index: 3; width: var(--att-codew); min-width: var(--att-codew); max-width: var(--att-codew); padding-left: 12px; box-sizing: border-box; text-align: left; background: #f8fafc; }
+#page-attendance .rs-table thead th.rs-code-h { z-index: 7; padding: 10px 4px 10px 10px; background: var(--oh-head, #f1f1f1); }
+#page-attendance .rs-code-h .rs-sorts { width: 100%; white-space: normal; }
+#page-attendance .rs-code-h .rs-sort { padding-left: 2px; padding-right: 0; text-align: left; }
+#page-attendance td.rs-code .rs-pin { display: inline-block; max-width: 100%; padding: 1px 7px; border-radius: 6px; font-style: normal; font-size: 11px; font-weight: 800; background: rgba(26, 76, 123, .1); color: #1a4c7b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+#page-attendance .rs-table td.rs-emp, #page-attendance .rs-table th.rs-emp-h { left: var(--att-codew); }
+#page-attendance .rs-table td.rs-emp { min-width: 172px; padding-right: 6px; }
+#page-attendance .rs-table tr.att-total td.rs-emp { left: 0; }
+#page-attendance .rs-table tbody tr.rs-row:hover td.rs-code { background-color: #f2f5f8; }
+#page-attendance .att-month td.rs-code { cursor: pointer; }
+body.dark-mode #page-attendance .rs-table td.rs-code { background: #1a212c; }
+body.dark-mode #page-attendance .rs-table thead th.rs-code-h { background: var(--oh-head, #11151c); }
+body.dark-mode #page-attendance .rs-table tbody tr.rs-row:hover td.rs-code { background-color: #232a35; }
+body.dark-mode #page-attendance td.rs-code .rs-pin { background: rgba(59, 130, 246, .18); color: #93c5fd; }
+html.tna-compact #page-attendance { --att-codew: 156px; }
+@media (max-width: 768px) {   /* a phone: only the name stays put, else the days have no room */
+    #page-attendance .rs-table td.rs-code { position: static; }
+    #page-attendance .rs-table thead th.rs-code-h { left: auto; z-index: 6; }
+    #page-attendance .rs-table td.rs-code + td.rs-emp, #page-attendance .rs-table th.rs-code-h + th.rs-emp-h { left: 0; }
+}
+html.tna-compact #page-attendance .rs-code-h .rs-sorts { white-space: nowrap; }
+html.tna-compact #page-attendance#page-attendance .rs-table thead th:is(.rs-code-h, .rs-emp-h) { z-index: 9 !important; }   /* the day headings slide under the frozen ones */

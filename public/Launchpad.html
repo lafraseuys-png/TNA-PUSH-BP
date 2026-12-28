@@ -7,8 +7,8 @@
     <script src="tna_loader.js?v=20261219nm1"></script>
     <!-- 2026-11-13 the login session for this page (code repetition review step 1): right after the loader, before the other scripts -->
     <script src="tna_session.js?v=20261222mp2"></script>
-    <link rel="stylesheet" href="css/tna_prefs_page.css?v=20261222mp2">
-    <script src="tna_prefs.js?v=20261222mp4"></script><!-- 2026-12-22 My Profile > Preferences: this person's own choices, before the page paints (right after tna_session.js) -->
+    <link rel="stylesheet" href="css/tna_prefs_page.css?v=20261225ph3">
+    <script src="tna_prefs.js?v=20261226ja6"></script><!-- 2026-12-22 My Profile > Preferences: this person's own choices, before the page paints (right after tna_session.js) -->
     <script src="tna_money.js?v=20261209mg1"></script>   <!-- 2026-12-08 the company's currency (window.TNA_MONEY), before the page's own scripts -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <title>Launchpad</title>
@@ -1097,7 +1097,7 @@
          layout (js/lp_compact.js); js/tna_topbar.js compactMode switches it. Last in <head>: the class goes on before the page paints. -->
     <link rel="stylesheet" href="/vendor/fonts/inter-orbitron.css">
     <link rel="stylesheet" href="/css/tna_select_search.css?v=20261126b"><!-- shared searchable drop-down (select[data-tna-search]) - the compact Launchpad's pop-ups -->
-    <link rel="stylesheet" href="/css/lp_compact.css?v=20261201sp2">
+    <link rel="stylesheet" href="/css/lp_compact.css?v=20261226pm1">
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
 </head>
@@ -1402,7 +1402,7 @@
     </script>
 
     <script src="theme.js?v=20261106a"></script>
-    <script src="launchpad.js?v=20261212ib1"></script>
+    <script src="launchpad.js?v=20261228ph1"></script>
     <script src="logo_scale.js?v=20261102d"></script>
     <!-- GA licence banner + central sign-in switcher bar (AUTO-HEAL: each shows nothing while its switch is OFF) -->
     <script src="ga_licence.js?v=20261125ga"></script>
@@ -1702,7 +1702,7 @@
             { id: 'billing',       name: 'Billing & Quota',     icon: 'fa-file-invoice-dollar', perm: 'set_billing',                        keys: 'billing invoice licence license quota' },
             { id: 'audit',         name: 'Audit Trail',         icon: 'fa-clipboard-list',      perm: 'set_audit,sys_users',                keys: 'audit log history changes' },
             { id: 'mobile-tx',     name: 'Mobile Transactions', icon: 'fa-exchange-alt',        perm: 'set_mobile_tx,sys_api',              keys: 'sync logs batches transactions' },
-            { id: 'my-tickets',    name: 'My Tickets',          icon: 'fa-headset',             perm: 'set_tickets',                        keys: 'support tickets help' },
+            { id: 'my-tickets',    name: 'Support tickets',     icon: 'fa-headset',             perm: 'set_tickets',                        keys: 'support tickets help' },
             { id: 'notifications', name: 'Notifications',       icon: 'fa-bell',                perm: 'set_notifications,set_sync,sys_api', keys: 'reminders alerts clock violations email' }
         ];
 
@@ -1743,7 +1743,9 @@
             // Tiles are still read above only to check which modules this user can open.
 
             // The original sub-screens - only when their parent module is open
+            const otGone = !!(window.TnaOtMoved && window.TnaOtMoved.on());   // 2026-12-25 Overtime Rules is in Company Settings > Hierarchy codes then (js/tna_topbar.js)
             (typeof systemScreens !== 'undefined' ? systemScreens : []).forEach(s => {
+                if (otGone && /[?&]view=overtime$/.test(s.url || '')) return;
              const allowed = s.ess ? lpEssAllowed(s.perm)
                     : s.contractors ? (isOpen(s.module) && lpContractorAllowed(s.perm))
                     : s.ehs ? (isOpen(s.module) && (lpScreenAllowed(s.perm) || lpScreenAllowed('ehs_all')))
@@ -2308,17 +2310,17 @@
 
     <!-- Guided page tour + What's new (steps in /tours/launchpad.json). AUTO-HEAL: safe to remove. -->
     <!-- My Profile screen (shared with the top bar on the modules). AUTO-HEAL: remove it and the old pop-up is back. -->
-    <script src="tna_profile.js?v=20261222mp5"></script>
+    <script src="tna_profile.js?v=20261226ja1"></script>
     <!-- Notifications bell + help "?" in the top bar, next to the profile. AUTO-HEAL: safe to remove. -->
     <script src="lp_topbar_icons.js?v=20261212ib1"></script>
     <!-- 2026-11-09: the shared top bar (search, inbox, help, profile) on the Launchpad too - its old search / bell / profile are hidden by it -->
     <!-- 2026-11-29 the compact Launchpad (option E); before tna_topbar.js, whose compact switch calls it. AUTO-HEAL: safe to remove = no compact Launchpad -->
     <script src="tna_select_search.js?v=20261126rn1"></script>
     <script src="lp_compact.js?v=20261209es2"></script>
-    <script src="tna_topbar.js?v=20261222mp5"></script>
-    <script src="tna_tour.js?v=20261215ec2" data-tour-page="launchpad"></script>
+    <script src="tna_topbar.js?v=20261228ph1"></script>
+    <script src="tna_tour.js?v=20261225ot2" data-tour-page="launchpad"></script>
     <!-- 2026-10-23: help as the side panel (same as Employee Master); the page's "?" opens it. AUTO-HEAL: safe to remove. -->
-    <script src="tna_help_panel.js?v=20261219on1" data-help-module="Home" data-help-anchor="#tnaTourHelpBtn"></script>
+    <script src="tna_help_panel.js?v=20261225ot2" data-help-module="Home" data-help-anchor="#tnaTourHelpBtn"></script>
     <!-- Support Ticket popup: right module name, new look (2026-11-15), your name/email + My tickets pass. AUTO-HEAL: safe to remove. -->
     <script src="tna_support_polish.js?v=20261115a"></script>
     <!-- What's new notes for this page (AUTO-HEAL: shows nothing unless a note lists "launchpad") -->

@@ -29,6 +29,11 @@ html.tna-compact .ems-tabs{border-radius:0;border-left:0;border-right:0;width:au
 /* ---- the sheet ---- */
 .ems-host{display:flex;flex-direction:column;background:var(--pan);border:1px solid var(--ln);border-radius:0 10px 10px 10px;overflow:hidden;min-height:420px}
 html.tna-compact .ems-host{border-radius:0;border-left:0;border-right:0}
+/* 25 Dec the compact gap rule (tna_compact.css 50): the tab strip stays full width, its first tab starts 14px in; the open person's sheet = a card
+   18px in from the side menu, 12px under the tabs, 18px above the status bar (fit() in em_sheet_view.js) */
+html.tna-compact :is(#page-employees,#page-terminated,#page-leave,#emrLeaveStrip) .ems-tabs{padding-left:14px}
+html.tna-compact :is(#page-employees,#page-terminated,#page-leave,#emrLeaveStrip) .ems-tabs button:first-child{box-shadow:-1px 0 0 var(--ln)}
+html.tna-compact :is(#page-employees,#page-terminated) .ems-host{margin:12px 18px 0;border:1px solid var(--ln)}
 .ems-hdr{display:flex;align-items:center;gap:12px;padding:6px 14px;border-bottom:1px solid var(--ln);min-height:46px}
 .ems-av{width:30px;height:30px;border-radius:50%;background:var(--n);color:#fff;display:grid;place-items:center;font-weight:800;font-size:11.5px;flex:none;overflow:hidden}
 .ems-av img{width:100%;height:100%;object-fit:cover}
@@ -107,7 +112,7 @@ html.tna-compact .ems-xg tr.hd th{font-size:10px;text-transform:uppercase;color:
 .ems-xg td.act{outline:2px solid var(--n);outline-offset:-2px;z-index:2}
 .ems-xg td.chg{background-color:var(--wash)}
 .ems-xg td.chg::before{content:'';position:absolute;top:0;right:0;border-style:solid;border-width:0 7px 7px 0;border-color:transparent var(--n) transparent transparent}
-.ems-xg td.bad{box-shadow:inset 0 -2px 0 var(--err)}
+.ems-xg td.bad{box-shadow:inset 0 0 0 1.5px var(--err)}   /* 27 Dec 2026: the whole cell, the reason stands beside it */
 .ems-xg tr.grp td{background:var(--hd);font-weight:800;cursor:pointer;color:var(--n)}
 .ems-xg tr.grp td:not(.rn){position:sticky;left:42px}
 .ems-xg tr.grp td i{font-size:10px;margin-right:7px;transition:transform .12s}
@@ -182,7 +187,7 @@ html.tna-compact .ems-btn,html.tna-compact .ems-modal input{border-radius:0}
 .ems .ems-fval.hasf .fa2{display:inline;color:var(--mu);margin:0 7px}
 .ems .ems-fval.hasf .fv{color:var(--mu)}
 .ems .ems-fsrc i{display:none}
-.ems .ems-fsrc.k-lock .fa-lock,.ems .ems-fsrc.k-link .fa-link,.ems .ems-fsrc.k-err .fa-exclamation-circle{display:inline-block}
+.ems .ems-fsrc.k-lock .fa-lock,.ems .ems-fsrc.k-link .fa-link,.ems .ems-fsrc.k-err .fa-exclamation-circle,.ems .ems-fsrc.k-warn .fa-exclamation-triangle{display:inline-block}
 .ems .ems-fsrc.k-err,.ems .ems-fsrc.k-err i{color:var(--err)}
 .ems .ems-fsrc .fs{overflow:hidden;text-overflow:ellipsis}
 .ems .ems-ced.off{display:none}
@@ -231,5 +236,85 @@ html.tna-compact .ems-pmenu{border-radius:0}
 .ems .ems-pane:not(.ems-pact) .ems-tab.on{color:var(--mu)}
 .ems .ems-pane:not(.ems-pact) .ems-xg td.act{outline:1px dashed var(--mu)}
 .ems .ems-btabs .ems-stat{padding-right:70px}   /* the floating support button sits over the bottom-right corner */
-/* 2026-12-14 Countries phase 6: the Country of work rows - the value now, struck through, until Save (js/em_sheet_view.js disp) */
-.ems .ems-was{color:var(--mu);text-decoration:line-through;margin-right:6px}
+/* 27 Dec 2026 the hierarchy code: two rows + "What they get" on the heading (js/em_sheet_view.js cr6) */
+.ems .ems-cd{color:var(--tx);font-weight:700;margin-right:4px}
+.ems .ems-sect .ems-gets{margin:0 0 0 8px;height:18px;line-height:18px;font-size:11.5px;font-weight:700}   /* beside the name of the section */
+.ems .ems-xg td.hcx.lst{padding-right:18px}
+.ems .ems-xg td.hcx.lst .car{float:none;position:absolute;right:6px;top:0;line-height:26px}
+.ems .ems-c6b{display:flex;align-items:center;gap:4px;height:24px}
+.ems .ems-c6b>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ems .ems-c6b .ems-back6{flex:none;padding:0 4px;margin-right:-4px}
+.ems .ems-n6{padding:4px 2px 0;color:var(--tx)}
+.ems .ems-n6 i{color:var(--n);margin-right:7px}
+
+/* 27 Dec 2026 "Contacts & family": four lists under each other, every list its own columns (js/em_sheet_view.js, tables) */
+.ems-sect{position:sticky;left:0;width:max-content;padding:13px 12px 6px;font-size:12.5px;font-weight:800;color:var(--n);line-height:18px}
+.ems-xt{border-top:1px solid var(--gr)}
+.ems-xt tr.hd th{top:0}
+.ems-xg td.ems-actd{position:sticky;right:0;z-index:1;background:var(--pan);padding:0 6px;cursor:default}
+.ems-xt td.lst{padding-right:18px}
+.ems-xt td.lst .car{float:none;position:absolute;right:6px;top:0;line-height:26px}
+.ems-act{display:flex;align-items:center;gap:6px;height:19px}
+.ems-mn{border:1px solid var(--n);color:var(--n);border-radius:4px;padding:0 7px;font-size:10px;font-weight:700;line-height:16px}
+.ems-ax{height:20px;border:1px solid var(--ln);background:var(--pan);color:var(--n);border-radius:4px;padding:0 7px;font:600 10.5px/18px inherit;font-family:inherit;cursor:pointer}
+.ems-ax:hover{background:var(--wash)}
+.ems-axd{margin-left:auto;border-color:transparent;background:transparent;color:var(--mu);padding:0 5px}
+.ems-axd:hover{color:var(--n)}
+.ems-xg tr.ems-addr td{background:var(--pan);cursor:default}
+.ems-ab{height:22px;border:0;background:transparent;color:var(--n);font:700 11.5px/20px inherit;font-family:inherit;cursor:pointer;padding:0 6px;border-radius:4px}
+.ems-ab i{font-size:9px;margin-right:6px}
+.ems-ab:hover,.ems-ab:focus-visible{background:var(--wash);outline:none}
+.ems-ab.ems-sgn i{margin-right:0}   /* 27 Dec 2026 a contract line: View + the signed copy, their heading stays above them */
+.ems-cvn .ems-cw{display:none}   /* a narrow half: icons only */
+.ems-cvn .ems-act{gap:4px}
+.ems-cvn .ems-act .ems-ab{width:26px;padding:0}
+.ems-cvn .ems-act .ems-ab i{margin-right:0}
+.ems-xg.ems-cvn td.ems-actd{padding:0 5px}
+.ems-xg thead th.ems-acth{right:0;z-index:5}
+
+/* 27 Dec 2026 the drag line of a column: the Org Hierarchy look (Jarod), straight from css/tna_col_resize.css. ONE line per column, in the middle of
+   both heading rows (it sits in the letter cell and reaches over the name row); no cell borders between the headings, so nothing stands next to it. */
+.ems-xg thead th{border-right-color:transparent}
+.ems-xg tr.let th[data-rz]{overflow:visible;z-index:4}
+.ems-xg tr.let th.c0[data-rz]{z-index:5}
+.ems-xg tr.let .tna-rz{bottom:-29px}
+html.tna-compact .ems-xg tr.let .tna-rz{bottom:-19px}   /* the name row is lower in compact */
+
+/* 27 Dec 2026 what is wrong with a value stands in the last column of its own row (js/em_sheet_view.js, sayOf); the sign comes from here, so no element is added */
+.ems .ems-xg td.ems-er{color:var(--err);font-weight:700}
+.ems .ems-xg td.ems-wa{color:var(--tx);font-weight:700}
+.ems .ems-xg td.ems-er::before,.ems .ems-xg td.ems-wa::before{font:900 10.5px/1 'Font Awesome 6 Free';margin-right:6px;content:'\f06a'}
+.ems .ems-xg td.ems-wa::before{content:'\f071';color:var(--n)}
+.ems-fix td.ems-er{color:var(--err);font-weight:700}
+.ems-fix td.ems-er i,.ems-wr td i{margin-right:7px}
+.ems-ctab tr.ems-wr td{border-bottom:1px solid var(--gr);padding-top:0;color:var(--mu)}
+.ems-wr td i{color:var(--n)}
+
+/* 27 Dec 2026 the tabs Documents + History and the "..." menu */
+.ems .ems-sect .ems-hbtn{margin:0 0 0 8px;height:18px;line-height:18px}
+.ems .ems-more{width:30px;padding:0;justify-content:center}
+.ems button.ems-pmi{width:100%;border:0;background:transparent;font:inherit;font-size:12.5px;text-align:left}
+.ems button.ems-pmi:hover,.ems button.ems-pmi:focus-visible{background:var(--hov);outline:none}
+.ems .ems-pmi>i{width:15px;text-align:center;color:var(--n);font-size:11.5px}
+.ems .ems-mline{height:1px;background:var(--ln);margin:4px 0}
+.ems-seg{display:inline-flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden;background:var(--pan)}
+.ems-seg button{height:24px;border:0;border-right:1px solid var(--ln);background:transparent;color:var(--mu);font:inherit;font-size:11.5px;font-weight:700;padding:0 11px;cursor:pointer}
+.ems-seg button:last-child{border-right:0}
+.ems-seg button:hover{background:var(--wash);color:var(--n)}
+.ems-seg button.ems-on{background:var(--n);color:#fff}
+.ems-seg button:focus-visible{outline:2px solid var(--n);outline-offset:-2px}
+.ems-hs{position:relative;display:inline-flex;align-items:center}
+.ems-hs i{position:absolute;left:9px;font-size:11px;color:var(--mu);pointer-events:none}
+.ems .ems-hs .ems-hfind{width:170px;height:26px;border:1px solid var(--ln);border-radius:5px;background:var(--pan);color:var(--tx);font:inherit;font-size:12px;padding:0 8px 0 27px;outline:none;margin:0;box-shadow:none}
+.ems .ems-hs .ems-hfind:focus{border-color:var(--n)}
+html.tna-compact .ems-seg,html.tna-compact .ems .ems-hs .ems-hfind{border-radius:0}
+.ems-hmore{position:sticky;left:0;width:max-content;padding:9px 12px 14px;color:var(--mu);font-size:11.5px}
+.ems-hmore .ems-ab{margin-left:6px}
+.ems-upl{display:flex;gap:14px;flex-wrap:wrap}
+.ems-upl label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:700;color:var(--mu);margin:0}
+.ems .ems-modal .ems-upl input{height:30px;border:1px solid var(--ln);border-radius:5px;padding:0 6px;font:inherit;font-size:12px;background:var(--pan);color:var(--tx)}
+.ems .ems-modal .ems-upl input[type=file]{padding:3px 4px;width:300px;max-width:100%}
+html.tna-compact .ems .ems-modal .ems-upl input{border-radius:0}
+.ems-uerr{color:var(--err);font-weight:700;font-size:12px;min-height:18px;margin-top:9px}
+.ems-ph2{text-align:center}
+.ems-ph2 img{max-width:220px;max-height:220px;border-radius:8px;border:1px solid var(--ln)}

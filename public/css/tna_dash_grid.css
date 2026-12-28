@@ -1,0 +1,71 @@
+/* =====================================================================
+   tna_dash_grid.css - T&A dashboard: the Manager tab's boxes + day grid, the HR tab's day grid look       2026-12-23
+   Drawn by js/tna_dash_grid.js, only on tna_dashboard.html (Standard + Enterprise). Navy only; dark has its own steps.
+   Nothing here shows without the class .dg-on that the script puts on the tab, so a missing script = the dashboard as before.
+   SPEED (tna-fast-ui): ids and classes only, no :has(), no attribute tests.
+   ===================================================================== */
+#dgBoxes, #dgCard, #dgHr { display: none; }
+#dv2 .dg-on > #dgBoxes { display: grid; } #dv2 .dg-on.dg-grid-on > #dgCard { display: block; } #dv2 .dg-on > #dgHr { display: flex; }
+#dv2 .dg-on > :is(#dv2Msg, #dv2HrMsg):empty { display: none; }
+#dv2 #dv2PMgr.dg-on > :is(.dv-sec, #dv2Kpis), #dv2 #dv2PMgr.dg-grid-on > #dv2PerDay { display: none; }
+#dv2 #dv2PHr.dg-on > :is(#dv2HrTiles, #dv2HrPerfSec, #dv2HrPerf, #dv2HrCharts, #dv2HrBody, .dv-sec) { display: none; }
+#dv2 #dv2PHr.dg-on.dg-hr-all > #dv2HrPerfSec:not([hidden]) { display: flex; } #dv2 #dv2PHr.dg-on.dg-hr-all > #dv2HrPerf:not([hidden]) { display: grid; }
+#dv2 #dv2PHr.dg-on.dg-hr-all > #dv2HrCharts { display: grid; } #dv2 #dv2PHr.dg-on.dg-hr-all > #dv2HrBody { display: flex; }
+
+#dv2 { --g1: #1a4c7b; --g2: #6a96c0; --g3: #a9c3dc; --gl: #dde4ec; --gs: #55657a; --gh: #eef4fa; --gc: #fff; --h0: #f0f4f8; --h1: #cfdeed; --h2: #a3c0dc; --h3: #3f74a6; --h4: #143f68; --hd: #fff; }
+:is(html.dark-mode, body.dark-mode) #dv2 { --g1: #8ab9ea; --g2: #6597ca; --g3: #4a76a4; --gl: #334155; --gs: #a3b1c4; --gh: #27364b; --gc: #1e293b; --h0: #253449; --h1: #2f4c6d; --h2: #3f6b98; --h3: #7fb0e2; --h4: #cfe3f8; --hd: #0f172a; }
+#dv2 .dg-boxes, #dv2 .dg-card, #dv2 #dgHr { font-variant-numeric: tabular-nums; color: var(--dv-text); }
+#dv2 .dg-boxes button, #dv2 #dgHr button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; box-shadow: none; min-height: 0; }
+#dv2 .dg-boxes button:focus-visible, #dv2 #dgHr button:focus-visible { outline: 2px solid var(--g1); outline-offset: -2px; }
+
+/* the boxes: one strip in compact, two rows of five in normal */
+#dv2 .dg-boxes { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; padding: 0; overflow: hidden; background: var(--gl); }
+#dv2 .dg-boxes button { background: var(--gc); padding: 11px 16px 12px; white-space: nowrap; overflow: hidden; min-width: 0; }
+#dv2 .dg-boxes button:hover { background: var(--gh); }
+#dv2 .dg-boxes span { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--gs); font-size: 12px; font-weight: 600; }
+#dv2 .dg-boxes b { font-size: 20px; font-weight: 700; line-height: 1.3; margin-right: 7px; } #dv2 .dg-boxes small { font-size: 11px; color: var(--gs); font-weight: 500; }
+#dv2 .dg-boxes button[aria-pressed="true"] { background: var(--h1); box-shadow: inset 0 0 0 2px var(--g1); } #dv2 .dg-boxes button[aria-pressed="true"] :is(span, small) { color: var(--dv-text); }
+@media (min-width: 1700px) { #dv2 .dg-boxes { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+@media (max-width: 700px) { #dv2 .dg-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* the day grid */
+#dv2 .dg-sw { flex-wrap: nowrap; } #dv2 .dg-sw i.fas { margin-right: 5px; }
+#dv2 .dg-scale { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--gs); white-space: nowrap; } #dv2 .dg-scale[hidden] { display: none; } #dv2 .dg-scale i { width: 16px; height: 10px; border-radius: 2px; } #dv2 .dg-scale span:first-child { margin-right: 4px; } #dv2 .dg-scale span:last-child { margin-left: 4px; }
+#dv2 :is(.dg-scale, .dg-cal) > .h0 { background: var(--h0); } #dv2 :is(.dg-scale, .dg-cal) > .h1 { background: var(--h1); } #dv2 :is(.dg-scale, .dg-cal) > .h2 { background: var(--h2); } #dv2 :is(.dg-scale, .dg-cal) > .h3 { background: var(--h3); } #dv2 :is(.dg-scale, .dg-cal) > .h4 { background: var(--h4); }
+#dv2 .dg-cal > .h3, #dv2 .dg-cal > .h4 { color: var(--hd); }
+#dv2 .dg-scroll { overflow: auto; max-height: var(--tna-pfit, 62vh); }
+/* only whole rows above the pinned Everyone row: heading + n rows + Everyone (browsers without round() keep the line above) */
+#dv2 #dgScroll { --dg-step: 36px; --dg-rest: 76px; max-height: calc(round(down, var(--tna-pfit, 62vh) - var(--dg-rest), var(--dg-step)) + var(--dg-rest)); } html.tna-compact #dv2 #dgScroll { --dg-step: 30px; --dg-rest: 69px; } #dv2 .dg-scroll[hidden] { display: none; }
+/* the squares themselves are drawn in a sealed box (shadow root, js/tna_dash_grid.js CSS): the page's thousands of rules then never
+   look at them - another box = 480 squares redrawn in ~5 ms instead of ~90 ms in compact. These sizes and the colours above reach inside. */
+#dv2 #dgHost { container-type: inline-size; --dg-hd: 35px; --dg-h: 34px; --dg-f: 13px; --dg-fc: 12px; font-size: var(--dg-f); } html.tna-compact #dv2 #dgHost { --dg-hd: 34px; --dg-h: 28px; --dg-f: 12px; --dg-fc: 11px; }
+#dv2 .dg-none { margin: 0; padding: 18px 0; color: var(--gs); font-size: 13px; } #dv2 .dg-card > .dg-none[hidden] { display: none; }
+#dv2 .dg-card .tna-pager { padding: 8px 0 0; margin-top: 8px; } #dv2 .dg-card .tna-info { font-weight: 400; }
+
+/* HR */
+#dv2 #dgHr { flex-direction: column; gap: 16px; font-size: 13px; line-height: 1.4; }
+#dv2 .dg-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; padding: 0; overflow: hidden; background: var(--gl); }
+#dv2 #dgHr .dg-strip button { background: var(--gc); padding: 11px 16px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #dv2 #dgHr .dg-strip button:hover { background: var(--gh); }
+#dv2 .dg-strip span { display: block; color: var(--gs); font-size: 12px; font-weight: 600; } #dv2 .dg-strip b { font-size: 20px; font-weight: 700; margin-right: 7px; } #dv2 .dg-strip small { font-size: 11px; color: var(--gs); }
+#dv2 .dg-r { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; } @media (max-width: 1100px) { #dv2 .dg-r { grid-template-columns: minmax(0, 1fr); } #dv2 .dg-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#dv2 .dg-hc { padding: 16px 18px; display: flex; flex-direction: column; min-width: 0; } #dv2 .dg-hc > header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; } #dv2 .dg-hc h3 { margin: 0; font-size: 13px; font-weight: 800; }
+#dv2 .dg-lgs { margin-left: auto; display: inline-flex; gap: 12px; flex-wrap: wrap; font-size: 11px; font-weight: 600; color: var(--gs); } #dv2 .dg-lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } #dv2 .dg-lg i { width: 10px; height: 10px; border-radius: 2px; }
+#dv2 .dg-lg .b1 { background: var(--g1); } #dv2 .dg-lg .b2 { background: var(--g2); } #dv2 .dg-lg .b3 { background: var(--g3); }
+#dv2 .dg-ch { position: relative; flex: 1 1 auto; min-height: var(--h); } #dv2 .dg-ch svg { position: absolute; inset: 0; display: block; overflow: visible; }
+#dv2 .dg-ch .b1 { fill: var(--g1); } #dv2 .dg-ch .b2 { fill: var(--g2); } #dv2 .dg-ch .b3 { fill: var(--g3); } #dv2 .dg-ch .gl { stroke: var(--gl); } #dv2 .dg-ch .ax { fill: var(--gs); font-size: 10.5px; } #dv2 .dg-ch .lb { fill: var(--dv-text); font-size: 11.5px; font-weight: 700; }
+#dv2 .dg-ch .hr-hit { fill: transparent; } #dv2 .dg-ch .clk { cursor: pointer; } #dv2 .dg-ch .clk:hover { stroke: var(--dv-text); stroke-width: 1.5; }
+#dv2 .dg-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; flex: 1; grid-template-rows: auto; grid-auto-rows: minmax(38px, 1fr); } #dv2 .dg-cal .h { text-align: center; color: var(--gs); font-size: 11.5px; }
+#dv2 .dg-cal > div { border-radius: 5px; padding: 3px 6px; display: flex; justify-content: space-between; align-items: flex-end; box-sizing: border-box; } #dv2 .dg-cal > div > span { align-self: flex-start; font-size: 10.5px; opacity: .85; } #dv2 .dg-cal .hx { border: 1px solid var(--gl); } #dv2 .dg-cal .off { visibility: hidden; } #dv2 .dg-cal .td { border: 1.5px dashed var(--g1); } #dv2 .dg-cal small { color: var(--gs); font-size: 11px; } #dv2 .dg-cal b { font-weight: 700; }
+#dv2 .dg-off { display: grid; grid-template-columns: minmax(0, 42fr) repeat(7, minmax(0, 8fr)); align-items: stretch; } #dv2 #dgHr .dg-off .h { text-align: center; color: var(--gs); font-size: 11.5px; line-height: 1.25; padding-bottom: 4px; }
+#dv2 #dgHr .dg-off .n, #dv2 .dg-off .c { border-top: 1px solid var(--gl); height: 26px; box-sizing: border-box; } #dv2 #dgHr .dg-off .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #dv2 .dg-off .n b { font-weight: 600; margin-right: 5px; } #dv2 .dg-off .n span { color: var(--gs); } #dv2 .dg-off .n:hover b { color: var(--g1); text-decoration: underline; }
+#dv2 .dg-off .c { display: flex; align-items: center; } #dv2 .dg-off .hol, #dv2 .dg-off .sun { background: var(--h0); } #dv2 .dg-off .c i { height: 12px; width: 100%; background: var(--g1); } #dv2 .dg-off .c i.a { border-radius: 4px 0 0 4px; margin-left: 3px; } #dv2 .dg-off .c i.z { border-radius: 0 4px 4px 0; margin-right: 3px; } #dv2 .dg-off .c i.a.z { border-radius: 4px; }
+#dv2 #dgHr .dg-more { color: var(--g1); font-weight: 600; padding: 8px 0 0; } #dv2 #dgHr .dg-more:hover { text-decoration: underline; } #dv2 .dg-note { margin: 6px 0 0; font-size: 11px; color: var(--gs); }
+#dv2 #dgHr .dg-hrmore { align-self: center; color: var(--g1); font-size: 12px; font-weight: 600; padding: 4px 10px; } #dv2 #dgHr .dg-hrmore:hover span { text-decoration: underline; } #dv2 .dg-hrmore i { margin-right: 7px; } #dv2 .dg-hr-all .dg-hrmore i { transform: rotate(180deg); }
+
+/* compact: the same flat cards as the graph card (tna_compact.css section 46) */
+html.tna-compact #dv2 .dg-boxes { grid-template-columns: repeat(10, minmax(0, 1fr)); } html.tna-compact #dv2 .dg-boxes button { padding: 3px 8px 5px; } html.tna-compact #dv2 .dg-boxes span, html.tna-compact #dv2 .dg-strip span { font-size: 11px; } html.tna-compact #dv2 .dg-boxes b, html.tna-compact #dv2 .dg-strip b { font-size: 16px; margin-right: 5px; } html.tna-compact #dv2 .dg-boxes small { font-size: 10px; letter-spacing: -.02em; }
+html.tna-compact #dv2 #dgCard .tna-pager { padding-right: 72px; }   /* the support button sits in this corner */
+@media (max-width: 1150px) { html.tna-compact #dv2 .dg-boxes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+html.tna-compact #dv2 #dgCard { padding: 8px 12px; } html.tna-compact #dv2 #dgCard .dv-pd-h { margin-bottom: 6px; } html.tna-compact #dv2 #dgCard .dv-pd-h b { font-size: 12.5px; }
+html.tna-compact #dv2 #dgCard :is(.dv-seg button, #dgList) { height: 22px; padding: 0 9px; font-size: 11px; border-radius: 4px; box-shadow: none; } html.tna-compact #dv2 #dgCard .dv-seg { padding: 2px; border-radius: 6px; }
+html.tna-compact #dv2 #dgHr { gap: 8px; font-size: 12px; } html.tna-compact #dv2 .dg-r { gap: 8px; } html.tna-compact #dv2 .dg-hc { padding: 8px 12px; } html.tna-compact #dv2 .dg-hc > header { margin-bottom: 6px; } html.tna-compact #dv2 .dg-hc h3 { font-size: 12.5px; } html.tna-compact #dv2 #dgHr .dg-strip button { padding: 3px 12px 5px; }
