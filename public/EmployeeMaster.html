@@ -863,6 +863,8 @@
     <link rel="stylesheet" href="/css/em_teams.css?v=20261217t2a"><!-- 2026-12-17 Teams screen + the Departments | Teams switch (js/em_teams.js), every class tm2-*. AUTO-HEAL: missing = unstyled, nothing else changes -->
     <link rel="stylesheet" href="/css/em_dept_people.css?v=20261217dp3"><!-- 2026-12-17 Departments > People (js/em_dept_people.js). AUTO-HEAL: missing = a few parts unstyled -->
     <link rel="stylesheet" href="/css/em_leave_delete.css?v=20261227ld3"><!-- 2026-12-27 Leave types > Delete (js/em_leave_delete.js) -->
+    <link rel="stylesheet" href="/css/em_person_delete.css?v=20261229pd2"><!-- 2026-12-29 Terminated Records > Delete for good (js/em_person_delete.js) -->
+    <link rel="stylesheet" href="/css/em_code_transfer.css?v=20261229ct1"><!-- 2026-12-29 profile > Transfer employee code (js/em_code_transfer.js) -->
     <!-- 2026-12-01 MODULE TABS: a compact page opened on its own goes into the tabs page (/workspace.html, js/tna_workspace.js); inside it (window.tnaInWorkspace, tna_session.js) it is compact as before. ?ws=0 = stay out. -->
     <script>try { if (localStorage.getItem(('tnaCompact::' + (localStorage.getItem('tenant') || '') + '::' + (localStorage.getItem('username') || '')).toLowerCase()) === '1') { if (window.self === window.top && !/[?&]ws=0(&|$)/.test(location.search)) { location.replace('/workspace.html?page=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash)); document.write('<plaintext style="display:none">'); } else if (window.self === window.top || window.tnaInWorkspace) { document.documentElement.classList.add('tna-compact'); window.addEventListener('load', function () { setTimeout(function () { if (!document.getElementById('tnbBar')) document.documentElement.classList.remove('tna-compact'); }, 6000); }); } } } catch (e) { }</script>
     <!-- 2026-12-04 which payroll system this company uses (Connectivity > Payroll Systems): names, columns and menus follow it -->
@@ -3693,6 +3695,7 @@
                         <div class="form-group">
                             <label for="terminateEmpDate">Termination date <span class="lvt-req">*</span></label>
                             <input type="date" id="terminateEmpDate" required class="form-control">
+                            <span class="lvt-hint">On that date their login goes too, with all its rights. If they come back, somebody makes a new one in User Access.</span>
                         </div>
 
                         <!-- 2026-12-09 LEAVE PHASE 4: shown only when GET /api/employees/<pin>/notice says gradeOn (Standard and up; employeemaster.js termNoticeLoad) -->
@@ -4483,6 +4486,7 @@
     <script src="country_leave.js?v=20261225hn2"></script>   <!-- 2026-12-04 country leave types: shared (window.CountryLeave). AUTO-HEAL: safe to remove -->
     <script src="em_leave_country.js?v=20261226tl2"></script>
     <script src="em_leave_delete.js?v=20261227ld5"></script>   <!-- 2026-12-27 Leave types > Delete (move or clear the days, undo for 30 days). AUTO-HEAL: safe to remove -->
+    <script src="em_person_delete.js?v=20261229ll2"></script>   <!-- 2026-12-29 Terminated Records > Delete a person for good, bin + Put back. AUTO-HEAL: safe to remove -->
     <script src="em_profile_country.js?v=20261227hc2"></script>   <!-- 2026-12-04 profile Country of work. AUTO-HEAL: safe to remove (fields stay hidden) -->   <!-- 2026-12-04 Leave Types Filters + Country / code columns. AUTO-HEAL: safe to remove -->
     <script src="/js/hr_contract_print.js?v=20261228sg1"></script>   <!-- 28 Dec 2026 the one maker of a contract PDF -->
     <script src="/js/tna_contract_preview.js?v=20261228sg1"></script>
@@ -4491,7 +4495,7 @@
     <script src="/js/em_blacklist.js?v=20261211bl1"></script>   <!-- 2026-12-11 blacklisting: status, lock, Lift blacklist (Terminated Records) -->   <!-- 2026-12-10 HR files in the profile (Documents) -->
     <script src="/js/tna_code_move.js?v=20261215kf4"></script>
     <script src="tna_payroll_lock.js?v=20261227ec1"></script>   <!-- 2026-12-25 what payroll is the master of is locked (Std+Ent). AUTO-HEAL: safe to remove = boxes open, the server still keeps the stored values -->
-    <script src="employeemaster.js?v=20261228sg1"></script>
+    <script src="employeemaster.js?v=20261229ll2"></script>
     <!-- GA licence banner (AUTO-HEAL: shows nothing unless GA licence enforcement is ON) -->
     <script src="ga_licence.js?v=20261125ga"></script>
      <!-- Contacts/addresses rows, Scheduled End Date, Date Engaged, full Create save. AUTO-HEAL: safe to remove. -->
@@ -4501,15 +4505,16 @@
     <script src="em_settings.js?v=20261226ov1"></script>   <!-- 2026-11-19 Employee Master Settings pop-up (switches, Display, Lists - one item with a tab per list since 4 Dec) -->
     <script src="em_pay_cycles.js?v=20261225pm5"></script>   <!-- 2026-12-04 PAYROLL group: Pay cycles / Payroll sync / Payroll system (Standard + Enterprise). AUTO-HEAL: safe to remove = the group stays hidden -->
     <script src="tna_popup_drag.js?v=20261209sd1"></script>   <!-- 2026-12-04 shared: drag a pop-up by its heading (the Pay cycle pop-up) -->
-    <script src="em_display.js?v=20261222kw2"></script>   <!-- 2026-11-20 Settings > Display switches on the lists (photo, compact, pinned, tiles, cards, ...). AUTO-HEAL: safe to remove = the plain lists -->
+    <script src="em_display.js?v=20261229pd1"></script>   <!-- 2026-11-20 Settings > Display switches on the lists (photo, compact, pinned, tiles, cards, ...). AUTO-HEAL: safe to remove = the plain lists -->
     <script src="em_job_lists.js?v=20261207mt1"></script>   <!-- 2026-11-20 Job Title / Grade / Occupation pick from Employee Master Settings > Job lists. AUTO-HEAL: safe to remove = typing boxes -->
-    <script src="em_import_sheet.js?v=20261216ih2"></script>   <!-- 2026-12-09 Data Tools > Import (staging sheet): Excel-like sheet, sends to the wizard's own routes (no server change). AUTO-HEAL: safe to remove = menu item does nothing -->
+    <script src="em_import_sheet.js?v=20261229ct1"></script>   <!-- 2026-12-09 Data Tools > Import (staging sheet): Excel-like sheet, sends to the wizard's own routes (no server change). AUTO-HEAL: safe to remove = menu item does nothing -->
     <script src="em_quick_add.js?v=20261126dd1"></script>   <!-- 2026-11-20 right-click / "+ New ..." quick add on the profile (department, job title ...). AUTO-HEAL: safe to remove -->
 
 
     <script src="/js/em_profile_rules.js?v=20261227pg1"></script>   <!-- 2026-12-27 the checks of a person's fields, one copy for the pop-up and the profile sheet -->
-    <script src="em_profile_v2.js?v=20261227pg1"></script>
+    <script src="em_profile_v2.js?v=20261229ct1"></script>
     <script src="/js/em_history_view.js?v=20261227pg3"></script>   <!-- 2026-12-27 History of a person (look only). AUTO-HEAL: remove and the tabs stay hidden -->
+    <script src="/js/em_code_transfer.js?v=20261229ct1"></script>   <!-- 2026-12-29 profile > Transfer the employee code to another person, administrators. AUTO-HEAL: safe to remove -->
     <script src="/js/ac_person.js?v=20261218lv2"></script>   <!-- 2026-12-18 the Access Control person page (one shared script) for the Door access tab -->
     <script src="/js/em_door_access.js?v=20261218da2"></script>   <!-- 2026-12-18 profile > Door access (look-only). AUTO-HEAL: remove and the tab stays hidden -->
     <script src="/js/tna_col_resize.js?v=20261227rz4"></script>   <!-- drag a heading edge (shared with Access Control). AUTO-HEAL: missing = fixed widths as before -->

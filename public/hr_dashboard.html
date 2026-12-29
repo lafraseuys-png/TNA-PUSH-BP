@@ -376,7 +376,7 @@
     <link rel="stylesheet" href="/css/hr_phone_onboarding.css?v=20261209mc2">
     <link rel="stylesheet" href="/css/hr_phone_wizards.css?v=20261208hr1">
     <link rel="stylesheet" href="/css/hr_phone_app.css?v=20261208hr1">
-    <link rel="stylesheet" href="/css/hr_module.css?v=20261228sg1">
+    <link rel="stylesheet" href="/css/hr_module.css?v=20261229cal1">
     <link rel="stylesheet" href="/css/hr_contract_history.css?v=20261222ha2">
     <!-- 2026-12-11 Workflow & Approvals: the shared T&A approvers screen (Org Hierarchy look) + the HR screen's own styles -->
     <link rel="stylesheet" href="/css/org_sheet.css?v=20261227oh2">
@@ -398,6 +398,8 @@
     <link rel="stylesheet" href="/css/tna_popup_drag.css?v=20261126a">
     <link rel="stylesheet" href="/css/hr_contract_cancel.css?v=20261228cx2"><!-- 28 Dec 2026 Cancel a contract -->
     <link rel="stylesheet" href="/css/hr_what_next.css?v=20261222kw1"><!-- 22 Dec 2026 "What happens to ..." box -->
+    <link rel="stylesheet" href="/css/hr_approve_who.css?v=20261229ac1"><!-- 29 Dec 2026 Approve pop-up: who comes back -->
+    <link rel="stylesheet" href="/css/hr_give_contracts.css?v=20261229mc4"><!-- 29 Dec 2026 more than one contract per person -->
     <link rel="stylesheet" href="/css/hr_edit_pending.css?v=20261210ep3"><!-- 2026-12-10 Edit before approving pop-up -->
 
     <!-- 2026-12-07 compact mode (View: Compact in the profile menu, per user): every rule in it sits under html.tna-compact; the HR rules under body.hr-page -->
@@ -708,7 +710,7 @@
                 <div id="onboarding-audit" class="onboarding-tab block">
                     <div class="settings-panel hr-list">
                         <div class="panel-header hr-head">
-                            <div><i class="fas fa-file-signature theme-icon-sync"></i> Contracts Audit <span class="tna-info" tabindex="0" role="note" aria-label="About Contracts Audit"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Everyone and their contract: who has one, who has none, who is missing the signed copy, and whose contract ends in a chosen month or soon (Filters &gt; Ending in the next days - tick them and press <b>Renew</b>; the new contracts go to Awaiting Approval). Assign a contract with the Assign button on the row of someone without one; preview, edit, swap or upload the signed copy from the row.</span></span></div>
+                            <div><i class="fas fa-file-signature theme-icon-sync"></i> Contracts Audit <span class="tna-info" tabindex="0" role="note" aria-label="About Contracts Audit"><i class="fas fa-circle-info" aria-hidden="true"></i><span class="tna-tip">Everyone and their contract: who has one, who has none, who is missing the signed copy, and whose contract ends in a chosen month or soon (Filters &gt; Ending in the next days - tick them and press <b>Renew</b>; the new contracts go to Awaiting Approval). Assign gives one or more people a contract; the + on a row gives somebody another contract, next to the one they have; preview, edit, swap or upload the signed copy from the row.</span></span></div>
                         </div>
                         <div class="tna-fbar hr-fbar">
                             <span class="hr-q"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="auditContractSearch" class="form-control" placeholder="Search name or PIN" autocomplete="off" onkeydown="if(event.key==='Enter'){currentAuditPage=1;fetchContractsAudit();}" oninput="hrAuditSearchSoon()"></span>
@@ -729,6 +731,7 @@
                             <span class="hr-dept"><select id="auditContractDept" data-tna-multi class="form-control" onchange="currentAuditPage = 1; hrListSave(); fetchContractsAudit()"><option value="">All departments</option></select></span>
                             <label class="hr-swl" hidden><span class="hrs-sw"><input type="checkbox" id="auditShowTerminated" onchange="currentAuditPage = 1; hrListSave(); fetchContractsAudit()"><span class="yn"></span></span> Show terminated</label>
                             <span id="auditFilterHost" class="hr-fhost"></span>
+                            <button type="button" class="hr-btn-pri gv-open" id="auditAssign" hidden onclick="hrGive.open([])" title="Give one or more people a contract"><i class="fas fa-plus" aria-hidden="true"></i> Assign</button><!-- 29 Dec 2026 next to Filters (Jarod); shown once the server has it, js/hr_give_contracts.js -->
                         </div>
                         <!-- 2026-12-09 I4 bulk renew: the bulk strip (compact rule 13) when contracts are ticked; Renew opens the Renew pop-up (js/hr_renewals.js) -->
                         <div class="hr-bulk" id="auditBulk" hidden><span class="hr-bulk-n" id="auditBulkN">0</span><span class="hr-bulk-w">Selected</span>
@@ -1913,12 +1916,14 @@
            <script src="/js/tna_styled_export.js?v=20261117cdn"></script>
            <script src="/js/hr_contract_history_all.js?v=20261228cx1"></script>   <!-- 22 Dec 2026 Contracts & Onboard > History; before hr_dashboard.js, which remembers its filters -->
            <link rel="stylesheet" href="/css/tna_payroll_lock.css?v=20261225pm5"><script src="/js/tna_payroll_lock.js?v=20261227ec1"></script>   <!-- 2026-12-25 says which values stayed as in payroll after a contract is saved (Std+Ent) -->
-           <script src="/js/hr_what_next.js?v=20261222kw4"></script>   <!-- 22 Dec 2026 "What happens to ..." box (Assign, Approve, Edit, Renew). AUTO-HEAL: missing = no box -->
+           <script src="/js/hr_what_next.js?v=20261229aw1"></script>   <!-- 22 Dec 2026 "What happens to ..." box (Assign, Approve, Edit, Renew). AUTO-HEAL: missing = no box -->
            <script src="/js/hr_contract_cancel.js?v=20261228cx5"></script>   <!-- 28 Dec 2026 Cancel a contract + Put back. AUTO-HEAL: missing = no buttons -->
-           <script src="hr_dashboard.js?v=20261228un1"></script>
-           <script src="hr_renewals.js?v=20261225pm5"></script>   <!-- 2026-12-09 I4 contract renewals: Renew pop-up, renewal strips, HR Settings > Renewal reminders -->
+           <script src="/js/hr_approve_who.js?v=20261229mc4"></script>   <!-- 29 Dec 2026 Approve: exactly who the contract goes onto. AUTO-HEAL: missing = the pop-up as before -->
+           <script src="/js/hr_give_contracts.js?v=20261229mc4"></script>   <!-- 29 Dec 2026 more than one contract per person: Assign window. AUTO-HEAL: missing = the older pop-up -->
+           <script src="hr_dashboard.js?v=20261229ct1"></script>
+           <script src="hr_renewals.js?v=20261229mc4"></script>   <!-- 2026-12-09 I4 contract renewals: Renew pop-up, renewal strips, HR Settings > Renewal reminders -->
            <script src="/js/hr_contract_history.js?v=20261228sg1"></script>   <!-- 22 Dec 2026 Contracts Audit: all contracts of one person -->
-           <script src="hr_bulk_assign.js?v=20261228sg1"></script>   <!-- 2026-12-10 Contracts Audit: tick people without a contract + Assign contract in the bulk bar -->
+           <script src="hr_bulk_assign.js?v=20261229mc4"></script>   <!-- 2026-12-10 Contracts Audit: tick people without a contract + Assign contract in the bulk bar -->
            <script src="hr_infringements.js?v=20261225pm5"></script>   <!-- 2026-12-09 I1 infringements: register status / Void / Appeal, Suggested Accept (step-up) / Dismiss / bulk / Put back -->
            <script src="hr_dash.js?v=20261211nv1"></script>   <!-- 2026-12-09 the HR Dashboard: Visual + High level overview (/api/hr/dashboard) -->
            <!-- 2026-12-08 Contract templates 1:1 with F&D: HR copies (own routes /api/hr/contracts) + the F&D look file unchanged. AUTO-HEAL: remove these 4 and the old table comes back (no mapper). -->
